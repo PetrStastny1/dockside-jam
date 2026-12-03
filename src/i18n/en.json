@@ -1,0 +1,32 @@
+{
+  "common": {
+    "gameTitle": "Dockside Jam",
+    "loading": "Loading…",
+    "loadFailed": "The game could not load. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "content": {
+    "colors": {
+      "R": "Red",
+      "B": "Blue",
+      "Y": "Yellow",
+      "G": "Green",
+      "O": "Orange",
+      "V": "Purple",
+      "P": "Pink",
+      "T": "Turquoise",
+      "W": "White",
+      "K": "Charcoal"
+    },
+    "vehicles": {
+      "car": "Car",
+      "van": "Van",
+      "caravan": "Caravan",
+      "bus": "Bus",
+      "truck": "Truck"
+    }
+  },
+  "game": {},
+  "shell": {},
+  "platform": {}
+}
