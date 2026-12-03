@@ -64,7 +64,7 @@ Lokální úložiště: `createLocalStore(storage = localStorage)` v `src/platfo
 | `startAttempt(portId, n)` | Start i restart úrovně | Dárky série pro tento pokus (`Boosters`). Zamčená úroveň vyhodí `RangeError`. Restart rozehraného pokusu nuluje sérii. |
 | `markAttemptPlayed()` | Po prvním přijatém výjezdu | Pokus je rozehraný; další volání nic neukládají. |
 | `useBooster(id, payWithCoins)` | Až se pomůcka skutečně použije | `'gift' \| 'stock' \| 'coins' \| 'unaffordable'`; dárek, pak zásoba, pak mince (cena z `boosterPrices`). Pomůcka za video meta nevolá. |
-| `finishAttempt(result)` | Výhra; prohra až po volbě hráče (Zkusit znovu, Na úvod, Mapa, křížek) | `WinSummary` (hvězdy, mince, série, nové truhly, splněné úkoly, týdenní výzva, razítko, zlaté razítko, vozidla, vzhledy, odemčený přístav) nebo `null` u prohry (série 0). Pokračování za video nic nevolá. |
+| `finishAttempt(result)` | Výhra; prohra až po volbě hráče (Zkusit znovu, Na úvod, Mapa, křížek) | `WinSummary` (hvězdy, mince, série, nové truhly, splněné úkoly, týdenní výzva, razítko, zlaté razítko, vozidla, vzhledy, odemčený přístav) nebo `null` u prohry (série 0). Výsledek se přijme jen jednou, pro rozehraný pokus (`startAttempt`) téže úrovně; bez pokusu, s jinou úrovní nebo podruhé vrátí `'rejected'` a nic se nezmění (ani se neuloží nic nového). Pokračování za video nic nevolá. |
 | `abandonAttempt()` | Odchod z rozehrané úrovně | Série 0, pokud byl pokus rozehraný. |
 | `collectChest(sourceId, double)` | Vzít / křížek (`false`), dokončené video (`true`) | Vyzvednutá truhla nebo `null`, když už vyzvednutá byla. |
 | `claimLogin(double)` | Okno přihlašovací odměny: Vzít, křížek, video | `LoginOffer` nebo `null` (dnes už vyzvednuto, zamčeno, hodiny zpět). |

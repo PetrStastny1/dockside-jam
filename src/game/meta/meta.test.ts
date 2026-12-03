@@ -59,13 +59,16 @@ function result(portId: string, levelNumber: number, stars: Stars = 3, extra: Pa
 }
 
 function win(profile: Profile, portId: string, levelNumber: number, stars: Stars = 3, now = T0, extra: Partial<AttemptResult> = {}): WinSummary {
+  startAttempt(profile, content, portId, levelNumber)
   const summary = finishAttempt(profile, content, result(portId, levelNumber, stars, extra), now)
-  assert.ok(summary, 'a won attempt returns a summary')
+  assert.ok(summary && summary !== 'rejected', 'a won attempt returns a summary')
   return summary
 }
 
-const lose = (profile: Profile, portId: string, levelNumber: number) =>
-  finishAttempt(profile, content, result(portId, levelNumber, 1, { won: false }), T0)
+function lose(profile: Profile, portId: string, levelNumber: number, extra: Partial<AttemptResult> = {}, now = T0) {
+  startAttempt(profile, content, portId, levelNumber)
+  return finishAttempt(profile, content, result(portId, levelNumber, 1, { won: false, ...extra }), now)
+}
 
 /** Setup shortcut: the first `ports` ports finished with `stars` everywhere, without rewards. */
 function finishedProfile(ports: number, stars: Stars = 2): Profile {
@@ -217,8 +220,9 @@ describe('level rewards and unlocking', () => {
     assert.equal(isPortUnlocked(reloaded, longer, 'testport'), true)
     assert.equal(highestUnlockedPort(reloaded, longer).port.id, 'testport')
     assert.deepEqual(reloaded, profile)
+    startAttempt(reloaded, longer, 'testport', 1)
     const summary = finishAttempt(reloaded, longer, result('testport', 1), T0)
-    assert.equal(summary?.coins, coinsAtPort(longer.economy, 20, 16) + coinsAtPort(longer.economy, 10, 16))
+    assert.equal(summary !== 'rejected' && summary?.coins, coinsAtPort(longer.economy, 20, 16) + coinsAtPort(longer.economy, 10, 16))
   })
 })
 
@@ -263,7 +267,9 @@ describe('streak and gifts', () => {
     startAttempt(profile, content, ROVINJ, 2)
     markAttemptPlayed(profile)
     // The loss window offers the video; the attempt goes on with +1 space and no result is reported until the win.
-    assert.equal(win(profile, ROVINJ, 2, 1, T0, { boostersUsed: 1 }).streak, 2)
+    const summary = finishAttempt(profile, content, result(ROVINJ, 2, 1, { boostersUsed: 1 }), T0)
+    assert.ok(summary && summary !== 'rejected')
+    assert.equal(summary.streak, 2)
   })
 
   test('a page closed mid-attempt counts as leaving at the next start', () => {
@@ -501,7 +507,7 @@ describe('daily tasks', () => {
 
     const ferries = dayWith(0, 'sendFerries')
     const sender = unlocked()
-    finishAttempt(sender, content, result(ROVINJ, 1, 1, { won: false, ferries: 40 }), ferries)
+    lose(sender, ROVINJ, 1, { ferries: 40 }, ferries)
     assert.equal(dailyTasksView(sender, content, ferries)?.[0].progress, 0)
     win(sender, ROVINJ, 1, 1, ferries, { ferries: 5 })
     assert.equal(dailyTasksView(sender, content, ferries)?.[0].progress, 5)
@@ -806,17 +812,38 @@ describe('session and storage', () => {
   test('a failed save keeps the change in memory and reports it until a save succeeds', () => {
     const store = memoryStore()
     const session = openMetaSession({ content, store, clock: settableClock(T0) })
+    session.startAttempt(ROVINJ, 1)
     store.failWrites = true
     const { result: summary, saved } = session.finishAttempt(result(ROVINJ, 1))
     assert.equal(saved, false)
     assert.equal(session.saveFailed, true)
-    assert.equal(summary?.coins, 30)
+    assert.equal(summary !== 'rejected' && summary?.coins, 30)
     assert.equal(session.profile.coins, 30)
-    assert.equal(store.data.has(PROFILE_KEY), false)
+    assert.equal(JSON.parse(store.data.get(PROFILE_KEY)!).coins, 0)
     store.failWrites = false
     assert.equal(session.markIntroSeen('login').saved, true)
     assert.equal(session.saveFailed, false)
     assert.equal(JSON.parse(store.data.get(PROFILE_KEY)!).coins, 30)
+  })
+
+  test('a result is accepted once, only for the running attempt of its level', () => {
+    const session = openMetaSession({ content, store: memoryStore(), clock: settableClock(T0) })
+    const empty = structuredClone(session.profile)
+    assert.equal(session.finishAttempt(result(ROVINJ, 1)).result, 'rejected')
+    assert.deepEqual(session.profile, empty)
+
+    session.startAttempt(ROVINJ, 1)
+    const first = session.finishAttempt(result(ROVINJ, 1)).result
+    assert.ok(first && first !== 'rejected')
+    const afterWin = structuredClone(session.profile)
+    assert.equal(afterWin.streak, 1)
+    assert.equal(session.finishAttempt(result(ROVINJ, 1)).result, 'rejected')
+    assert.deepEqual(session.profile, afterWin)
+
+    session.startAttempt(ROVINJ, 2)
+    const running = structuredClone(session.profile)
+    assert.equal(session.finishAttempt(result(ROVINJ, 1)).result, 'rejected')
+    assert.deepEqual(session.profile, running)
   })
 
   test('an action that throws leaves the profile unchanged', () => {
@@ -850,6 +877,7 @@ describe('session and storage', () => {
     const store = memoryStore()
     const clock = settableClock(T0)
     const session = openMetaSession({ content, store, clock })
+    session.startAttempt(ROVINJ, 1)
     session.finishAttempt(result(ROVINJ, 1))
     assert.equal(session.claimLogin(false).result?.sourceId, 'login:2026-12-03')
     clock.advance(DAY)

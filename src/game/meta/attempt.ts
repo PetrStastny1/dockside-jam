@@ -81,13 +81,20 @@ export function starsOf(result: AttemptResult): Stars {
 
 /**
  * Ends the attempt with its result. A loss closed by a choice ends the streak and returns `null`. A win saves
- * everything it earns in this one change of the profile and returns the summary for the result screen.
+ * everything it earns in this one change of the profile and returns the summary for the result screen. A result is
+ * accepted once, for the running attempt of that level; any other result changes nothing and returns `'rejected'`.
  */
-export function finishAttempt(profile: Profile, content: Content, result: AttemptResult, now: number): WinSummary | null {
+export function finishAttempt(
+  profile: Profile,
+  content: Content,
+  result: AttemptResult,
+  now: number,
+): WinSummary | null | 'rejected' {
   const { portId, levelNumber } = result
   if (!isLevelUnlocked(profile, content, portId, levelNumber)) {
     throw new RangeError(`Level ${levelKey(portId, levelNumber)} is locked`)
   }
+  if (profile.attempt?.level !== levelKey(portId, levelNumber)) return 'rejected'
   profile.attempt = null
   profile.resultsSinceInterstitial = profile.resultsSinceInterstitial === null ? null : profile.resultsSinceInterstitial + 1
   if (!result.won) {
