@@ -56,3 +56,10 @@
 
 - **Petr schválil** rozšířený návrh včetně reklam mezi úrovněmi od výhry úrovně 3, zlatých vzhledů a typů vozidel jen jako vzhledu.
 - **Změna od Petra:** příliv a odliv (Amsterdam, úrovně 181–200) a jednosměrky (Barcelona, 241–260) z původního zadání. Kapacita přílivové lodi se určí při připlutí podle fáze `floor(D / period) mod 2`, aby se uprostřed nakládky neměnila; řešič proto bere do klíče kapacity aktivních lodí. Jednosměrka je statická úprava průjezdnosti. Kombinované přístavy 11, 12, 14 a 15 je dostaly do seznamu mechanik (Lisabon místo dvojic závory, aby měl jiný mix než Porto).
+
+## 3. 12. 2026 – Plán stavby (arbitr)
+
+- **Otázka.** Schválit plán stavby `docs/plan/PLAN.md` (8 balíčků v 5 vlnách, nejvýš 2 vývojáři souběžně)?
+- **Rozhodnutí arbitra.** Schváleno s úpravami: jmenné prostory v i18n a sekce v API.md podle balíčku; hranice WP05/WP06 (herní obrazovka vystaví události, okna a nákupy napojí WP06); CI vypsané podle §14, `levels:verify` přidá WP04; repozitář a `pages.yml` s `release/**` zakládá stavba, blokace se neobcházejí; co nejde ověřit (60 fps na skutečném mobilu, test s lidmi, skutečné SDK) se v REPORT.md přizná.
+- **Důvod.** Plán pokrývá všechna kritéria §15, úpravy zavírají mezery mezi balíčky předem.
+- **K potvrzení Petrem.** Ne (organizace práce). Název a slug zůstávají k potvrzení před vydáním podle §17.
