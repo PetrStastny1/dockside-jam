@@ -6,3 +6,4 @@ dist/
 .env
 /test-results/
 /playwright-report/
+.claude/scheduled_tasks.lock
