@@ -117,7 +117,7 @@ describe('loadContent', () => {
   })
 
   test('the exact level count is checked only when required', () => {
-    const modules = diskModules()
+    const modules: ContentModules = { ...diskModules(), levels: {} }
     modules.levels['./ports/rovinj/levels/01.json'] = async () => LEVEL_1
     assert.doesNotThrow(() => loadContent(modules, { requireAllLevels: false }))
     const problems = problemsOf(() => loadContent(modules, { requireAllLevels: true }))
@@ -146,7 +146,7 @@ describe('loadContent', () => {
   })
 
   test('loadLevel validates the level against its port and rejects a missing one', async () => {
-    const modules = diskModules()
+    const modules: ContentModules = { ...diskModules(), levels: {} }
     modules.levels['./ports/rovinj/levels/01.json'] = async () => ({ ...LEVEL_1, tier: 'teach' })
     modules.levels['./ports/rovinj/levels/02.json'] = async () => ({ ...LEVEL_21, tier: 'teach' })
     const content = loadContent(modules, { requireAllLevels: false })

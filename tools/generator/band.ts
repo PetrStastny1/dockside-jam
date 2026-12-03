@@ -1,0 +1,50 @@
+// The band a level must meet (BRIEF §5 "Vlnovitá obtížnost"): bands.json for the port's band group and tier, with
+// the concessions written in the level applied. Shared by the generator and `levels:verify`.
+
+import type { Bands, Concession, Port, Range, Tier } from '../../src/content/types.ts'
+
+/** Concession 3 widens both P bounds by this much, never below `P_FLOOR`. */
+const P_WIDENING = 0.05
+const P_FLOOR = 0.001
+/** The standard queue has 5 places; a certified level is winnable with at most 4 of them occupied. */
+export const TARGET_OCCUPANCY_MAX = 4
+
+export interface Band {
+  k: Range
+  p: Range
+  cars: Required<Range>
+  minSolutions: number
+}
+
+export function tierBand(bands: Bands, port: Port, tier: Tier, concessions: readonly Concession[]): Band {
+  const band = bands.bands[port.bands].tiers[tier]
+  const widen = concessions.filter((step) => step === 3).length * P_WIDENING
+  const p: Range = {}
+  if (band.p.min !== undefined) p.min = Math.max(P_FLOOR, band.p.min - widen)
+  if (band.p.max !== undefined) p.max = Math.min(1, band.p.max + widen)
+  return { k: band.k, p, cars: band.cars, minSolutions: band.minSolutions }
+}
+
+const inRange = (value: number, { min, max }: Range) => (min === undefined || value >= min) && (max === undefined || value <= max)
+
+export interface MeasuredLevel {
+  cars: number
+  p: number
+  k: number
+  solutions: bigint
+  targetOccupancy: number
+}
+
+/** Why the measured level is outside the band, empty when it fits. */
+export function bandProblems(measured: MeasuredLevel, band: Band): string[] {
+  const problems: string[] = []
+  const show = ({ min, max }: Range) => `${min ?? '…'}–${max ?? '…'}`
+  if (!inRange(measured.cars, band.cars)) problems.push(`${measured.cars} cars, band ${show(band.cars)}`)
+  if (!inRange(measured.p, band.p)) problems.push(`P ${measured.p}, band ${show(band.p)}`)
+  if (!inRange(measured.k, band.k)) problems.push(`K ${measured.k}, band ${show(band.k)}`)
+  if (measured.solutions < BigInt(band.minSolutions)) problems.push(`${measured.solutions} solutions, at least ${band.minSolutions}`)
+  if (measured.targetOccupancy > TARGET_OCCUPANCY_MAX) {
+    problems.push(`target occupancy ${measured.targetOccupancy}, at most ${TARGET_OCCUPANCY_MAX}`)
+  }
+  return problems
+}

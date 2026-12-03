@@ -1,0 +1,113 @@
+// The level generator over the real port and band data (BRIEF §5 "Generátor").
+
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+import { campaignLevelNumber, tierAt } from '../../src/content/load.ts'
+import type { Bands, Level, Port } from '../../src/content/types.ts'
+import { validateLevel } from '../../src/content/validate.ts'
+import { diskContent } from '../economy/diskContent.ts'
+import { fingerprint } from '../solver/fingerprint.ts'
+import { tierBand } from './band.ts'
+import { buildCandidate, candidateIndexOf, candidateSeed, type LevelTarget } from './candidate.ts'
+import { candidatesTried, generateLevel } from './generate.ts'
+import { readStoredLevels, serializeLevel } from './levelFiles.ts'
+
+const content = diskContent()
+const portOf = (id: string): Port => content.ports.find(({ port }) => port.id === id)!.port
+const target = (portId: string, levelNumber: number, bands: Bands = content.bands): LevelTarget => {
+  const port = portOf(portId)
+  return { port, bands, tier: tierAt(bands, port, levelNumber), campaignNumber: campaignLevelNumber(content, portId, levelNumber) }
+}
+const plain = { fewerColors: false, fewerKinds: false }
+const candidates = (levelTarget: LevelTarget, count: number, options = plain): Level[] =>
+  Array.from({ length: count }, (_, index) => buildCandidate(levelTarget, index, options)).filter((level) => level !== null)
+
+describe('candidates', () => {
+  test('the seed is (20261126 + levelNumber × 65537 + candidateIndex) >>> 0', () => {
+    assert.equal(candidateSeed(300, 9999), (20261126 + 300 * 65537 + 9999) >>> 0)
+    assert.equal(candidateIndexOf(300, candidateSeed(300, 9999)), 9999)
+  })
+
+  test('the same parameters and seed build the same level twice', () => {
+    const valletta = target('valletta', 20)
+    for (let index = 0; index < 50; index++) {
+      const first = buildCandidate(valletta, index, plain)
+      const second = buildCandidate(valletta, index, plain)
+      assert.equal(first && serializeLevel(first), second && serializeLevel(second))
+    }
+  })
+
+  test('candidates are valid levels with the exact palette, the car band and only port mechanics', () => {
+    for (const [portId, levelNumber] of [['rovinj', 11], ['hamburg', 5], ['valletta', 20], ['amsterdam', 13]] as const) {
+      const levelTarget = target(portId, levelNumber)
+      const built = candidates(levelTarget, 40)
+      assert.ok(built.length > 10, `${portId} ${levelNumber}: ${built.length} candidates`)
+      const band = tierBand(content.bands, levelTarget.port, levelTarget.tier, [])
+      for (const level of built) {
+        assert.deepEqual(validateLevel(level, 'candidate', { port: levelTarget.port }), [])
+        assert.ok(level.cars.length >= band.cars.min && level.cars.length <= band.cars.max)
+      }
+    }
+  })
+
+  test('a lesson has exactly the new mechanic (and the port’s van); other tiers always include the new mechanic', () => {
+    for (const level of candidates(target('copenhagen', 1), 40)) {
+      assert.equal(level.tarps?.length, 1)
+      assert.equal(level.switches, undefined)
+      assert.equal(level.cars.filter(([, , , , size]) => size === 2).length, 1)
+    }
+    for (const level of candidates(target('copenhagen', 3), 40)) assert.ok(level.tarps, 'normal level of Copenhagen without a tarp')
+    for (const level of candidates(target('rovinj', 3), 40)) assert.ok(level.cars.every(([, , , , size]) => size === 1))
+  })
+
+  test('mechanic counts follow the tier table: a hard level of Valletta has three kinds besides vans', () => {
+    const kinds = (level: Level) =>
+      [
+        level.gates,
+        level.switches,
+        level.berths[0].some((ferry) => typeof ferry[2] === 'string') || undefined,
+        level.tarps,
+        level.ice,
+        level.tide,
+        level.oneway,
+      ].filter((present) => present !== undefined).length
+    for (const level of candidates(target('valletta', 5), 40)) assert.equal(kinds(level), 3)
+    for (const level of candidates(target('valletta', 5), 40, { fewerColors: false, fewerKinds: true })) assert.equal(kinds(level), 2)
+  })
+
+  test('concession 2 builds with one colour fewer', () => {
+    for (const level of candidates(target('rovinj', 13), 20, { fewerColors: true, fewerKinds: false })) {
+      assert.equal(new Set(level.cars.map(([, , , color]) => color)).size, 4)
+    }
+  })
+})
+
+describe('generateLevel', () => {
+  test('regenerates a stored level byte for byte', () => {
+    const stored = readStoredLevels()
+    const fingerprints = new Set(
+      stored.filter((file) => !(file.portId === 'rovinj' && file.levelNumber === 17)).map((file) => fingerprint(file.level as Level)),
+    )
+    const { level } = generateLevel({ ...target('rovinj', 17), fingerprints, previousHardP: null })
+    const file = stored.find((entry) => entry.portId === 'rovinj' && entry.levelNumber === 17)!
+    assert.equal(serializeLevel(level), serializeLevel(file.level as Level))
+  })
+
+  test('fails with the level number when no candidate passes after all concessions', () => {
+    const bands = structuredClone(content.bands)
+    bands.bands.p1.tiers.normal.cars = { min: 37, max: 37 }
+    assert.throws(
+      () => generateLevel({ ...target('rovinj', 13, bands), fingerprints: new Set(), previousHardP: null }),
+      /^Error: level 13 \(rovinj normal\): no candidate passed after all concessions$/,
+    )
+  })
+
+  test('the report counts the candidates of every round before the accepted one', () => {
+    const hard: LevelTarget = target('valletta', 5)
+    const normal: LevelTarget = target('valletta', 3)
+    assert.equal(candidatesTried(hard, [], 41), 42)
+    assert.equal(candidatesTried(hard, [1], 12_000), 12_001)
+    assert.equal(candidatesTried(hard, [1, 3], 7), 50_008)
+    assert.equal(candidatesTried(normal, [1, 2, 3, 3, 4], 0), 4 * 50_000 + 1)
+  })
+})

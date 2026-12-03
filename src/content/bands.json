@@ -176,7 +176,7 @@
       "final": { "min": 1, "max": 2 }
     },
     "tarp": {
-      "teach": { "min": 2, "max": 2 },
+      "teach": { "min": 1, "max": 1 },
       "relax": { "min": 2, "max": 2 },
       "normal": { "min": 2, "max": 4 },
       "hard": { "min": 4, "max": 6 },
