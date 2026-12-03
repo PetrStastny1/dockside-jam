@@ -55,4 +55,44 @@ Lokální úložiště: `createLocalStore(storage = localStorage)` v `src/platfo
 
 ## Meta (WP03)
 
+**Kontrakt:** `src/game/meta/types.ts` (`Profile` = `dockside-jam.profile.v1`, `AttemptResult`, `WinSummary`, `Chest`, `Clock`, `BoosterUse`, `PurchaseOutcome`, `IntroId`). `Grant` je v `src/content/types.ts`. Modul je čistý: nesahá na DOM, `Date.now()` ani `localStorage`, obsah (`Content`) a čas dostává.
+
+**Vstupní bod pro UI:** `openMetaSession({ content, store, clock })` v `session.ts`. Načte profil z `store` (`PlatformAdapter.store`), otevřený pokus z minula vyhodnotí jako opuštění a drží profil v paměti. Každá akce změní kopii profilu a uloží ji jako jednu transakci; akce, která vyhodí výjimku, profil nezmění. Vrací `{ result, saved }`; `saved: false` (a `session.saveFailed`) znamená, že změna je jen v paměti a UI má ukázat `shell.meta.saveFailed`. `session.loadProblem`: `'unreadable' | 'newer' | 'storageUnavailable' | null` (hra jede na novém profilu, text `shell.meta.loadFailed`).
+
+| Akce session | Kdy ji volat | Výsledek |
+|---|---|---|
+| `startAttempt(portId, n)` | Start i restart úrovně | Dárky série pro tento pokus (`Boosters`). Zamčená úroveň vyhodí `RangeError`. Restart rozehraného pokusu nuluje sérii. |
+| `markAttemptPlayed()` | Po prvním přijatém výjezdu | Pokus je rozehraný; další volání nic neukládají. |
+| `useBooster(id, payWithCoins)` | Až se pomůcka skutečně použije | `'gift' \| 'stock' \| 'coins' \| 'unaffordable'`; dárek, pak zásoba, pak mince (cena z `boosterPrices`). Pomůcka za video meta nevolá. |
+| `finishAttempt(result)` | Výhra; prohra až po volbě hráče (Zkusit znovu, Na úvod, Mapa, křížek) | `WinSummary` (hvězdy, mince, série, nové truhly, splněné úkoly, týdenní výzva, razítko, zlaté razítko, vozidla, vzhledy, odemčený přístav) nebo `null` u prohry (série 0). Pokračování za video nic nevolá. |
+| `abandonAttempt()` | Odchod z rozehrané úrovně | Série 0, pokud byl pokus rozehraný. |
+| `collectChest(sourceId, double)` | Vzít / křížek (`false`), dokončené video (`true`) | Vyzvednutá truhla nebo `null`, když už vyzvednutá byla. |
+| `claimLogin(double)` | Okno přihlašovací odměny: Vzít, křížek, video | `LoginOffer` nebo `null` (dnes už vyzvednuto, zamčeno, hodiny zpět). |
+| `buyUpgrade(portId)`, `buyPortSkin(portId)`, `buyGoldSkin(portId)` | Potvrzená koupě | `'bought' \| 'unaffordable' \| 'unavailable'` |
+| `equipSkin(skinId, gold)`, `setVehicleEnabled(id, enabled)` | Flotila, Vozidla | Nevlastněné nebo výchozí vypnutí vyhodí `RangeError`. |
+| `applyOffer(offerId, transactionId)` | Po `PurchaseResult` `completed` | `applyGrant` se `sourceId` `offer:<id>:<transactionId>`; jednorázová nabídka podruhé nic. |
+| `interstitialRequested()` | Po žádosti o průběžnou reklamu | Vynuluje počítadlo `resultsSinceInterstitial`. |
+| `updateSettings(partial)`, `markIntroSeen(id)` | Nastavení, okna představení §6 | |
+
+**Dotazy (čisté funkce nad `session.profile`, `content` a `session.now()`):**
+
+| Funkce | Kde | Co vrací |
+|---|---|---|
+| `isLevelUnlocked`, `isPortUnlocked`, `highestUnlockedPort`, `portWins`, `portStars`, `totalStars`, `coinsAtPort` | `progress.ts` | Postup se odvozuje z vyhraných úrovní (`levels[<portId>:<n>]`): úrovně lineárně, přístav po všech výhrách předchozího. Přidaný přístav na konci kampaně je tak pro hráče, který dohrál vše, hned odemčený. |
+| `streakGifts(content, streak)` | `attempt.ts` | Dárky pro stupeň série (ukazatel série). |
+| `loginOffer(profile, content, now)` | `login.ts` | Odměna k zobrazení na úvodu, nebo `null`. |
+| `dailyTasksView`, `weeklyView` | `tasks.ts` | Dnešní 3 úkoly s postupem a částkou; týdenní výzva s postupem a zbývajícími dny; `null` před odemčením. |
+| `fleetView`, `vehicleTypeFor(profile, content, size, campaignLevelNumber, carId)`, `portSkinPrice`, `goldSkinPrice` | `collections.ts` | Flotila bez skrytých vzhledů; typ vozidla pro auto ve hře (index `(levelId × 31 + carId) mod počet` ze zapnutých typů v pořadí odemčení). |
+| `upgradeView(profile, content, portId)` | `upgrades.ts` | Další vylepšení s cenou × F a prahem výher. |
+| `shopOffers(profile, economy)`, `shouldRequestInterstitial(profile, content)` | `offers.ts` | Nabídky s `visible` (s výchozími daty prázdné); smí se žádat o průběžnou reklamu (ne s `noAds`, ne před první výhrou úrovně `ads.interstitialFromLevel`, aspoň `interstitialMinLevelsBetween` výsledků od minulé). |
+
+**Pravidla**
+
+- Odměny jen přes `applyGrant(profile, grant, sourceId)` (`grant.ts`). `sourceId`: `level:<portId>:<n>` (první výhra), `level:<portId>:<n>:<hvězdy>` (zlepšení), `chest:stars:<k>`, `chest:port:<portId>:<n>`, `weekly:<isoRok>-W<tt>`, `login:<YYYY-MM-DD>`, `task:<YYYY-MM-DD>:<slot>`, `stamp:gold:<portId>`, `skin:<skinId>` (vzhled za hvězdy), `vehicle:<id>`, `offer:<id>:<transakce>`.
+- F: úroveň, vylepšení, vzhledy a zlaté razítko podle přístavu úrovně; truhly, úkoly a přihlášení podle nejvyššího odemčeného přístavu před výhrou, která je vytváří.
+- Čas: jediný zdroj `Clock` předaný session. Aplikace předá systémové hodiny, ve vývojovém a testovacím buildu `settableClock(ms)` z `?now=`. Den je UTC den, týden ISO týden v UTC.
+- Ukládání: klíč `PROFILE_KEY`, pole `version`. `readProfile` ověří tvar na hranici a migruje starší verze přes tabulku `migrations` v `profile.ts`; neplatný profil nahradí novým.
+- Texty meta prvků: `shell.meta.*` (`dailyTasks.<taskId>`, `weekly.<challengeId>` s `{count}`, `boosters`, `chests`, `intros`, `saveFailed`, `loadFailed`).
+- Simulace ekonomiky: `node tools/economy/simulate.ts` (model z PROTOTYPE.md nad skutečným `economy.json` a kampaní), test v `tools/economy/simulate.test.ts`. Obsah z disku pro nástroje a testy: `tools/economy/diskContent.ts`.
+
 ## Herní obrazovka (WP05)
