@@ -1,0 +1,70 @@
+/* Loading and title skeleton. The full title screen replaces it (WP06). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--color-sea);
+  color: var(--color-panel-text);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+}
+
+.boot {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: calc(var(--space-5) + var(--safe-top)) calc(var(--space-4) + var(--safe-right))
+    calc(var(--space-5) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
+  text-align: center;
+}
+
+/* The logo sits on a dark blue shield with cream letters (BRIEF §10). */
+.logo {
+  margin: 0;
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  border: var(--border-strong) solid var(--color-stone);
+  border-radius: var(--radius-card) var(--radius-card) 50% 50% / var(--radius-card) var(--radius-card) 24% 24%;
+  background: var(--color-button-dark);
+  box-shadow: var(--shadow-card);
+  color: var(--color-stone);
+  font-family: var(--font-logo);
+  font-size: var(--font-size-logo);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+}
+
+.boot-status,
+.boot-error {
+  margin: 0;
+  max-width: 32ch;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-panel);
+}
+
+.button-primary {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-strong) solid var(--color-stone);
+  border-radius: var(--radius-button);
+  background: var(--color-button-dark);
+  color: var(--color-button-dark-text);
+  font: inherit;
+  font-size: var(--font-size-action);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.button-primary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
