@@ -78,3 +78,24 @@ Rozhodnuto vývojářem WP01 bez arbitra (dílčí volby v rámci zadání, jdou
 - **Mapa.** `mapPos` je stylizovaná projekce zeměpisných souřadnic s posunem blízkých přístavů (Rovinj a Benátky, Barcelona a Marseille, Porto a Lisabon), aby body byly od sebe aspoň 44 px na mapě 320 × 480 i 568 × 300. Dodaná mapa je může upravit.
 - **Kontrakt platformy** má navíc `track(event)` pro události §13 a výsledek videa `busy` pro žádost podanou před uzavřením předchozí.
 - **Texty** umí kromě `{parametrů}` i plurálové tvary (`one`/`few`/`many`/`other` podle `Intl.PluralRules`), protože čeština je potřebuje u počtů.
+
+## 4. 12. 2026 – GitHub repozitář a push `main`
+
+- **Stav.** Repozitář `PetrStastny1/dockside-jam` vytvořen jako veřejný (jako Postcard Trail, kvůli Pages). Pages zapnuté se zdrojem GitHub Actions, prostředí `github-pages` povoluje větev `release/dockside-jam-v1`. Push `release/dockside-jam-v1` proběhl, první nasazení na Pages doběhlo.
+- **Blokace.** Push `main` zablokoval hook (`guard.py`: „Push na main/master je zakázaný“). Neobcházel jsem ho. Na GitHubu proto zatím `main` není a výchozí větev je `release/dockside-jam-v1`. Pro PR je potřeba, aby Petr (nebo ředitel s jeho svolením) jednou pushnul lokální `main` (2 commity s dokumentací): `git -C ~/Documents/Projekty/hry/dockside-jam push -u origin main`, a nastavil `main` jako výchozí větev.
+- **K potvrzení Petrem.** Ano (push `main`, výchozí větev, ochrana `main` s povinnými kontrolami CI).
+
+## 4. 12. 2026 – WP02 logika a WP03 meta: dílčí volby vývojářů
+
+Rozhodnuto bez arbitra (dílčí volby v rámci zadání). K potvrzení Petrem: ne, pokud není uvedeno jinak.
+
+- **Důvod prohry.** Zůstávají-li auta na mřížce a žádné se nevejde, je důvod „plná fronta“ (i u dodávky při 1 volném místě). Při prázdné mřížce s neodplutými loděmi nebo frontou je důvod „Už žádný výjezd“ (BRIEF §3 krok 4 obsahuje obě věty; zvolen výklad podle věty o nepřepravené frontě).
+- **+1 místo** je ve hře vždy dostupné, po prohře jen když nové místo umožní legální výjezd; limit na pokus bere logika z `economy.json`.
+- **Zamíchat.** Každý z 64 pokusů míchá původní rozložení dalším během stejného proudu xorshift32; pokus se stejným rozložením se počítá.
+- **F pro truhly a úkoly** se bere z nejvyššího odemčeného přístavu před výhrou, která odměnu vytváří (přístavní truhla po 20. úrovni má F dohraného přístavu).
+- **Výhra, která odemyká funkci** (úroveň 3 úkoly, úroveň 10 týdenní výzva), se do ní sama nezapočítá.
+- **Zlaté razítko** 100 × F podle přístavu razítka.
+- **Opuštění nebo restart pokusu bez výjezdu** sérii nemaže; dárky se berou podle série při startu pokusu.
+- **Výsledek pokusu** meta přijme jen jednou a jen pro rozehraný pokus téže úrovně (oprava z review).
+- **Neplatný nebo novější uložený profil** se nahradí novým a UI dostane `loadProblem`; první uložení původní data přepíše (otevřený bod z review: zvážit zálohu).
+- **Simulace ekonomiky** nad skutečným `economy.json`: běžný hráč průměrná mezera 3,09, nejdelší 7 (na hranici kritéria §15.7), 3hvězdičkový nejvyšší zůstatek 1 085.
