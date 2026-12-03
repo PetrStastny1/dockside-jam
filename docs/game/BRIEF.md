@@ -124,6 +124,8 @@ Má přednost před vším výše, včetně zákazu průběžných reklam v pův
 - **Směrovka otočného auta (§5).** Každý odjezd z přiřazeného mola otočí šipku auta na mřížce o 90° po směru hodinových ručiček. Jednotka výjezdu zůstává stejná. Na mřížce je kruhová šipka a značka přiřazeného mola.
 - **Plachta (§5, od Kodaně).** Auto s příznakem `tarp` má barvu skrytou pod šedou plachtou se symbolem „?“. Barva i symbol se odhalí trvale v okamžiku, kdy má auto po ustálení tahu volnou cestu k výjezdu, tedy dřív, než ho hráč může zvolit. Odhalení animuje sjetí plachty (240 ms). Zpět odhalení nevrací. Řešič plachtu ignoruje, protože barvu zná. Přístupný popisek skrytého auta zní „Zakryté auto / Covered car“.
 - **Led (§5, od Tallinnu).** Auto s hodnotou `ice` 1–3 je zamrzlé. Nelze ho zvolit, dokud součet odjezdů z obou mol od začátku pokusu nedosáhne této hodnoty. Párový odjezd se počítá jako 2. Na autě je ledový krunýř s číslem zbývajících odjezdů, při každém odjezdu se číslo sníží a při 0 krunýř praskne (300 ms). Zamrzlé auto blokuje cestu jako běžné auto. Stav je odvoditelný z indexů rozpisů, řešič nepotřebuje nový klíč.
+- **Příliv a odliv (§5, od Amsterdamu).** Úroveň s `tide` má stav moře, který se mění podle odjezdů: `D` je součet odjezdů z obou mol od začátku pokusu (párový odjezd = 2), fáze je `floor(D / period) mod 2`, 0 = příliv, 1 = odliv; `period` je 2 nebo 3. Přílivová loď v rozpisu má dvě kapacity: při přílivu `capacity`, při odlivu `lowCapacity` (vždy o 1–2 menší, nejméně 1). Kapacita se určí v okamžiku, kdy loď připluje k molu (stává se aktivní), podle fáze po dokončení odjezdu, který ji přivolal, a do jejího odjezdu se nemění. Lodě na začátku úrovně mají kapacitu podle fáze 0. Neodpluje-li loď, protože pro ni nezbývá dost aut její barvy, hra skončí prohrou „Už žádný výjezd“ jako obvykle. Ukazatel moře u mol ukazuje fázi a počet odjezdů do změny („Odliv za 2“); karty přílivových lodí mají ikonu vlny a obě kapacity, platná je zvýrazněná.
+- **Jednosměrky (§5, od Barcelony).** Prázdné políčko s `oneway` má pevný směr `N/E/S/W`. Vozidlo smí přes ně projet jen tehdy, když jede v jeho směru; jinak je to překážka jako zavřená závora. Na políčku nikdy nestojí vozidlo. Jednosměrka se nemění, je to statická úprava průjezdnosti. Na asfaltu je tmavší pruh `#3A4048` s bílými šipkami (chevrony) a přerušovanými okraji, aby se nepletl se šipkou na autě.
 - **Párový odjezd (§5).** Trajekty s totožným kódem na různých molech odplují současně, když jsou oba aktivní a plné. Plná loď čekající na partnera blokuje vlastní molo. Běžné lodě odjíždějí samostatně. Lodě ve dvojici mají shodný symbol nad rampou a plná čekající loď ukazuje „Čeká na druhou loď“.
 
 ### Tah a vyhodnocení
@@ -152,6 +154,8 @@ Počet validních výjezdů se rovná počtu aut v herním řešení bez Zpět. 
 | Okrajový případ | Výsledek |
 |---|---|
 | Auto neprojede nebo se velikostí nevejde do fronty | Krátce se zvýrazní první překážka nebo počet volných míst. Spotřeba a herní stav se nemění. |
+| Přílivová loď připluje za odlivu s větší kapacitou, než kolik zbývá aut její barvy | Kapacita se nemění. Loď nikdy neodpluje a po vyčerpání výjezdů nastane prohra „Už žádný výjezd“. Řešič takovou cestu počítá jako prohru. |
+| Auto jede proti jednosměrce | Výjezd se nepřijme, jednosměrka se 140 ms zvýrazní jako první překážka. |
 | Klepnutí na zamrzlé auto | Krunýř se zatřese (140 ms) a číslo zbývajících odjezdů pulzuje. Stav se nemění. |
 | Po vjezdu do 5. slotu se auto naloží | Vyhodnoť celou kaskádu. Pokud je fronta po ustálení pod kapacitou a existuje výjezd, hra pokračuje. |
 | Kamion má 1 zbývající místo na palubě | Zůstane ve frontě. Další menší auto již čekající ve frontě může na loď nastoupit, pokud splní pravidla kroku 3. |
@@ -172,7 +176,7 @@ Počet validních výjezdů se rovná počtu aut v herním řešení bez Zpět. 
 
 ### Obsah jako data
 
-Kampaň je čistě datová. Kód zná jen pravidla a sadu mechanik (`vans`, `gates`, `switches`, `pairs`, `tarp`, `ice`). Nový přístav se přidá bez zásahu do kódu: nová složka přístavu, záznam na konec `campaign.json`, vygenerované úrovně a kulisa. Odemčení se vždy počítá ze stavu profilu (přístav je odemčený, když má předchozí 20 výher), takže hráč, který dohrál poslední přístav, uvidí nově přidaný přístav odemčený. Součty (úrovně, hvězdy, razítka) se berou z kampaně, nikde nejsou čísla 300 ani 900 natvrdo. Build najde přístavy přes `import.meta.glob`, test ověří, že každý přístav z `campaign.json` má platný `port.json`, právě 20 úrovní a obě kulisy nebo zástupné parametry.
+Kampaň je čistě datová. Kód zná jen pravidla a sadu mechanik (`vans`, `gates`, `switches`, `pairs`, `tarp`, `ice`, `tide`, `oneway`). Nový přístav se přidá bez zásahu do kódu: nová složka přístavu, záznam na konec `campaign.json`, vygenerované úrovně a kulisa. Odemčení se vždy počítá ze stavu profilu (přístav je odemčený, když má předchozí 20 výher), takže hráč, který dohrál poslední přístav, uvidí nově přidaný přístav odemčený. Součty (úrovně, hvězdy, razítka) se berou z kampaně, nikde nejsou čísla 300 ani 900 natvrdo. Build najde přístavy přes `import.meta.glob`, test ověří, že každý přístav z `campaign.json` má platný `port.json`, právě 20 úrovní a obě kulisy nebo zástupné parametry.
 
 ```text
 src/content/
@@ -206,11 +210,13 @@ src/content/
 |---|---|
 | `grid` | `[width,height]`, celá čísla 2–6. |
 | `cars` | Neprázdné pole `[x,y,dir,color,size]`. Souřadnice jsou v mřížce, žádné dvě entity nesdílejí pole. `dir` je `N,E,S,W`, `color` je jeden z `R,B,Y,G,O,V,P,T,W,K` podle tabulky §9, `size` je 1/2. ID je index od 0. |
-| `berths` | Přesně 2 seznamy, každý obsahuje 0–7 položek ve tvaru `[color,capacity]` nebo `[color,capacity,pair]`. Dohromady nejvýše 14 lodí. Kapacita je celočíselná 1–4. Kód dvojice je 1–4 velká písmena A–Z, přesně jednou na každém molu. Součet velikostí aut podle každé barvy zvlášť přesně odpovídá kapacitě lodí téže barvy, včetně barev přítomných jen na jednom molu. |
+| `berths` | Přesně 2 seznamy, každý obsahuje 0–7 položek ve tvaru `[color,capacity]` nebo `[color,capacity,pair]`. Dohromady nejvýše 14 lodí. Kapacita je celočíselná 1–4. Kód dvojice je 1–4 velká písmena A–Z, přesně jednou na každém molu. Součet velikostí aut podle každé barvy zvlášť přesně odpovídá kapacitě lodí téže barvy, včetně barev přítomných jen na jednom molu (u úrovně s `tide` platí pravidlo z řádku `tide`). |
 | `gates` | Pole `[x,y,berth,openParity]`, v mřížce, `berth` a `openParity` jsou 0/1. Vlastní pole je jedinečné a bez vozidla. |
 | `switches` | Objekt, jehož klíč je ID existujícího auta zapsané desítkově a hodnota je index mola 0/1. |
 | `tarps` | Pole ID aut pod plachtou, nejvýš 6. Auto, které má volný výjezd už na začátku, plachtu mít nesmí. |
 | `ice` | Objekt ID auta → 1–3 odjezdy, nejvýš 4 auta. Součet hodnoty nesmí přesáhnout počet lodí v rozpisech. |
+| `tide` | `{ "period": 2 nebo 3 }`. Jen s ním smí lodě v `berths` mít 4. prvek `lowCapacity` (`[color, capacity, pair nebo null, lowCapacity]`), 1 ≤ lowCapacity < capacity, rozdíl 1–2. Pro každou barvu musí součet velikostí aut ležet mezi součtem nejmenších a největších možných kapacit jejích lodí; přesnou shodu na výherní cestě ověří řešič. |
+| `oneway` | Pole `[x,y,dir]`, nejvýš 4. Pole je prázdné, bez závory a jedinečné. |
 
 Prvních 10 pevných úrovní a výuky 21, 41, 61 a 81 jsou v [PROTOTYPE.md](PROTOTYPE.md#data-úrovní). Ostatní úrovně vzniknou generátorem. Barvy se přidávají v pořadí tabulky v §9. Každá úroveň obsahuje přesně předepsaný počet různých barev na autech i v souhrnu obou rozpisů.
 
@@ -227,12 +233,12 @@ Prvních 10 pevných úrovní a výuky 21, 41, 61 a 81 jsou v [PROTOTYPE.md](PRO
 | 7 | 121–140 | Stockholm, Švédsko | 8 / 9 / 10 | ×2, závory, plachta | mid |
 | 8 | 141–160 | Tallinn, Estonsko | 8 / 9 / 10 | ×2, směrovky, **led** | mid |
 | 9 | 161–180 | Gdaňsk, Polsko | 8 / 9 / 10 | směrovky, plachta, led | late |
-| 10 | 181–200 | Amsterdam, Nizozemsko | 9 / 9 / 10 | ×2, závory, led | late |
-| 11 | 201–220 | Porto, Portugalsko | 9 / 9 / 10 | ×2, dvojice, plachta | late |
-| 12 | 221–240 | Lisabon, Portugalsko | 9 / 10 / 10 | směrovky, dvojice, led | late |
-| 13 | 241–260 | Barcelona, Španělsko | 9 / 10 / 10 | závory, plachta, dvojice | late |
-| 14 | 261–280 | Marseille, Francie | 9 / 10 / 10 | ×2, závory, směrovky, led | late |
-| 15 | 281–300 | Valletta, Malta | 9 / 10 / 10 | všech 6 | late |
+| 10 | 181–200 | Amsterdam, Nizozemsko | 9 / 9 / 10 | ×2, led, **příliv a odliv** | late |
+| 11 | 201–220 | Porto, Portugalsko | 9 / 9 / 10 | ×2, dvojice, plachta, příliv | late |
+| 12 | 221–240 | Lisabon, Portugalsko | 9 / 10 / 10 | směrovky, závory, led, příliv | late |
+| 13 | 241–260 | Barcelona, Španělsko | 9 / 10 / 10 | závory, plachta, **jednosměrky** | late |
+| 14 | 261–280 | Marseille, Francie | 9 / 10 / 10 | ×2, dvojice, směrovky, příliv, jednosměrky | late |
+| 15 | 281–300 | Valletta, Malta | 9 / 10 / 10 | všech 8 | late |
 
 **Výběr mechanik pro úroveň** (deterministicky, seedem úrovně). Dodávka se řídí zvlášť a do počtu druhů se nepočítá. Ostatní mechaniky přístavu (bez `vans`) seřaď podle pořadí v `port.json`, zamíchej Fisher–Yates se seedem kandidáta a vezmi prvních k: výuka k = 1 a je to vždy `newMechanic` (v Benátkách, kde je `newMechanic` dodávka, je k = 0 a výuku obstará 1 dodávka podle tabulky); oddech k = 1; běžná k = min(2, počet); těžká a finále k = min(3, počet). Má-li přístav `newMechanic`, je mezi vybranými vždy (nahradí poslední vybranou). Kombinovaný přístav nemá výuku, jeho pozice 1 je oddech.
 
@@ -244,6 +250,8 @@ Prvních 10 pevných úrovní a výuky 21, 41, 61 a 81 jsou v [PROTOTYPE.md](PRO
 | Dvojice | 1 | 1 | 1 | 1–2 |
 | Plachty | 2 | 2 | 2–4 | 4–6 |
 | Led (hodnota 1–3) | 1 | 1 | 1–2 | 2–4 |
+| Příliv: přílivové lodě (`period` 2 nebo 3 seedem) | 1 | 1 | 1–2 | 2–3 |
+| Jednosměrky | 1 | 1–2 | 2–3 | 3–4 |
 
 Rozsah se volí seedem rovnoměrně. Dodávky: vyber seedem různé lodě s kapacitou ≥ 2 a v každé nahraď 2 jednotková auta její barvy jednou dodávkou. Kapacity lodí se volí rovnoměrně 1–4 a pak se upraví tak, aby počet aut padl do pásma tieru.
 
@@ -264,17 +272,17 @@ Přístav 1 má výuky na pozicích 1 a 2 (pevné úrovně 1–2), pozice 3–4 
 | p1 (Rovinj) | K = 0, P = 1, 5–9 aut | K 1–2, P 0,30–0,85, 7–12 aut | K 1–4, P 0,14–0,75, 7–16 aut | K ≥ 3, P 0,01–0,20, 10–16 aut | jako těžká |
 | early (2–3) | K = 0, P = 1, 6–10 aut | K 1–2, P 0,35–0,85, 8–14 aut | K 1–6, P 0,06–0,72, 8–18 aut | K ≥ 3, P 0,002–0,16, 12–20 aut | K ≥ 4, P ≤ 0,10 |
 | mid (4–8) | K = 0, P = 1, 8–12 aut | K 1–3, P 0,30–0,80, 10–16 aut | K 1–8, P 0,02–0,72, 10–20 aut | K ≥ 3, P 0,002–0,16, 12–20 aut | K ≥ 4, P ≤ 0,10 |
-| late (9–15) | — | K 1–3, P 0,25–0,75, 10–18 aut | K 2–8, P 0,02–0,55, 12–20 aut | K ≥ 4, P 0,001–0,12, 14–20 aut | K ≥ 5, P ≤ 0,06 |
+| late (9–15) | K = 0, P = 1, 10–14 aut (Amsterdam, Barcelona) | K 1–3, P 0,25–0,75, 10–18 aut | K 2–8, P 0,02–0,55, 12–20 aut | K ≥ 4, P 0,001–0,12, 14–20 aut | K ≥ 5, P ≤ 0,06 |
 
 Pevné úrovně 1–10 a výuky 21, 41, 61, 81 z PROTOTYPE.md pásmům svých pozic odpovídají (ověřeno 3. 12. 2026: úroveň 7 jako oddech má P 0,337 a K 1). Intervaly jsou včetně hranic. Každá úroveň kromě výuky má aspoň 1 rizikové rozhodnutí, takže jde prohrát i oddechová úroveň. Výuka má aspoň 1 řešení, ostatní běžné a oddechové aspoň 2, těžké a finále aspoň 1. Pásma jsou v `src/content/bands.json`, aby šla ladit bez kódu.
 
 ### Měření a výběr
 
-- Řešič prochází stavový graf od začátku bez pomůcek. Klíč zahrnuje ID vozidel zbývajících na mřížce, pořadí ID ve frontě, dva indexy rozpisů a obsazené jednotky palub. Barva je vlastnost vozidla či lodě. Používej všech deset ID barev, bez čtyřbarevných předpokladů nebo slučování podobných odstínů. Závoru, šipku a led lze dopočítat z indexů mol, plachta pravidla nemění. Hrany posouvají právě 1 auto z mřížky, graf je acyklický. Počet výherních pořadí počítej přesně pomocí memoizace a BigInt. Minimum tahů je u každé výhry počet aut. 0 výherních pořadí znamená odmítnutí.
+- Řešič prochází stavový graf od začátku bez pomůcek. Klíč zahrnuje ID vozidel zbývajících na mřížce, pořadí ID ve frontě, dva indexy rozpisů a obsazené jednotky palub. Barva je vlastnost vozidla či lodě. Používej všech deset ID barev, bez čtyřbarevných předpokladů nebo slučování podobných odstínů. Závoru, šipku, led a fázi moře lze dopočítat z indexů mol, plachta pravidla nemění, jednosměrka je statická. U úrovně s `tide` klíč navíc obsahuje kapacitu obou aktivních lodí, protože závisí na okamžiku připlutí. Hrany posouvají právě 1 auto z mřížky, graf je acyklický. Počet výherních pořadí počítej přesně pomocí memoizace a BigInt. Minimum tahů je u každé výhry počet aut. 0 výherních pořadí znamená odmítnutí.
 - **P** je přesná pravděpodobnost výhry při rovnoměrné náhodné volbě z aktuálně legálních výjezdů. **K** je minimální počet navštívených rizikových stavů v libovolném výherním řešení. Stav je rizikový, pokud existuje legální tah, po kterém žádné řešení bez pomůcek nezbývá. Hodnoty P a K jsou indikátory obtížnosti; potvrď je lidským testem.
 - **Generátor** je vývojový nástroj (`npm run levels:generate -- --port <id>`), kampaň se hráči nemění. Pro číslo úrovně a kandidáta použij xorshift32 s nenulovým počátečním seedem `(20261126 + levelNumber * 65537 + candidateIndex) >>> 0`, `candidateIndex` 0–9999. Parametry (barvy, mechaniky, pásmo, tier) bere jen z `port.json` a `bands.json`. Pro C barev vyber nejprve C odjezdů, po jednom pro každou barvu. Přidej 0–4 další odjezdy s opakovanou barvou, celkem nejvýše 14. Rozděl je seedovaně mezi dvě mola s nejvýše 7 loděmi na každém a alespoň 1 lodí na každém. Nastav kapacity a případné dvojice. Rozděl každou kapacitu na jednotková auta a po zavedení i auta velikosti 2. Pomocí Fisher–Yates rozmísti vozidla a směry, přidej prvky mechanik do limitů výše. Po překročení 250 000 memoizovaných stavů odmítni kandidáta. Vezmi první kandidát v pásmu. Když žádný z 10 000 neprojde, generátor použije ústupky v tomto pořadí a po každém zkusí znovu: (1) kandidáti 10 000–49 999; (2) u oddechu a běžné o 1 barvu méně; (3) rozšíření mezí P o 0,05 na každou stranu (dolní mez nejméně 0,001), nejvýš dvakrát; (4) k o 1 menší (ne pod 1 a ne u výuky). Použité ústupky se zapíšou do metadat úrovně a souhrnně do `docs/decisions/LOG.md`. Když neprojde ani po všech ústupcích, generátor skončí chybou s číslem úrovně.
 - **Pilotní generování** je první krok stavby obsahu: přístavy 1, 6 a 15 ve všech tierech. Report uvede pro každou úroveň počet zkoušených kandidátů a ústupky. Když víc než 3 úrovně jednoho přístavu potřebují ústupek 3 nebo 4, uprav `bands.json` pro jeho pásmo a zapiš to do `LOG.md` dřív, než se generuje zbytek. Generátor nezapisuje úrovně z `PROTOTYPE.md`, ty jsou pevné.
-- Mechanika musí v úrovni opravdu působit. Pro dodávku, závoru, směrovku, dvojici a led: na alespoň jedné výherní cestě ovlivní legální výjezdy, obsazenost nebo okamžik odjezdu oproti stejné úrovni bez ní. Plachta pravidla nemění, proto má vlastní kritérium. Ukázková výherní cesta je první výherní pořadí v lexikografickém pořadí ID. Ve výuce stačí, že je na ní aspoň jedno auto pod plachtou aspoň 1 tah zakryté a během cesty se odkryje. V ostatních tierech musí na ukázkové cestě existovat rizikový stav, v němž je auto X ještě zakryté, a auto Y jiné barvy na mřížce takové, že po prohození barev X a Y (součty barev zůstanou zachované) se změní množina bezpečných tahů tohoto stavu. Bezpečný tah je legální tah, po kterém zbývá aspoň jedno řešení bez pomůcek. Kandidáta, kde některý prvek kritérium nesplní, odmítni. Tutéž úroveň se stejnými parametry a seedem vygeneruj v testu dvakrát a porovnej serializaci.
+- Mechanika musí v úrovni opravdu působit. Pro dodávku, závoru, směrovku, dvojici, led, příliv a jednosměrku: na alespoň jedné výherní cestě ovlivní legální výjezdy, obsazenost nebo okamžik odjezdu oproti stejné úrovni bez ní. Plachta pravidla nemění, proto má vlastní kritérium. Ukázková výherní cesta je první výherní pořadí v lexikografickém pořadí ID. Ve výuce stačí, že je na ní aspoň jedno auto pod plachtou aspoň 1 tah zakryté a během cesty se odkryje. V ostatních tierech musí na ukázkové cestě existovat rizikový stav, v němž je auto X ještě zakryté, a auto Y jiné barvy na mřížce takové, že po prohození barev X a Y (součty barev zůstanou zachované) se změní množina bezpečných tahů tohoto stavu. Bezpečný tah je legální tah, po kterém zbývá aspoň jedno řešení bez pomůcek. Kandidáta, kde některý prvek kritérium nesplní, odmítni. Tutéž úroveň se stejnými parametry a seedem vygeneruj v testu dvakrát a porovnej serializaci.
 - Standard má 5 čekacích míst ve všech přístavech. Přijmi jen kandidáta, který má výherní cestu s nejvýše 4 obsazenými místy po ustálení každého tahu, a je tedy řešitelný bez boosteru.
 - Stejný hlavolam po výměně barev nebo zrcadlení mřížky neopakuj v celé kampani (kanonický otisk úrovně po normalizaci barev a 8 symetrií mřížky musí být jedinečný).
 - **Certifikace v CI.** `npm run levels:verify` načte všech 300 uložených úrovní, přepočítá P, K, počet řešení a cílovou obsazenost a porovná je s metadaty a pásmem svého tieru po uplatnění ústupků zapsaných v `concessions` úrovně (počet barev, meze P, k). Ústupky 1 a 4 kontrolu nemění, 2 a 3 ji upraví přesně o zapsanou hodnotu; report vypíše všechny úrovně s ústupky. Neshoda nebo nová úroveň mimo pásmo shodí CI. Report (`tools/report/levels.md`) vypíše všechny úrovně s metrikami a průběh P podle čísla úrovně, aby šla vlna vidět.
@@ -284,6 +292,7 @@ Pevné úrovně 1–10 a výuky 21, 41, 61, 81 z PROTOTYPE.md pásmům svých po
 - **1. Směr a paluba.** Na začátku pulzuje průjezdné modré auto. Přes ramínko šipky ukaž krátkou trasu k okraji, při pohybu bodovou stopu ke slotu a k lodi. První loď odpluje po zaplnění. Hráč může zvolit kterékoliv platné auto, značka se potom přesune na další demonstraci.
 - **2. Fronta a příští loď.** Řádek pulzuje při prvním čekajícím autě. Pokud se jeho barva shoduje s jednou z viditelných příštích lodí, propoj auto s touto kartou krátkou světelnou stopou. Je-li odpovídající loď až dál, zvýrazni tlačítko Rozpis. Po připlutí vhodné lodě se čekající auto naloží samo. Ukázkový tip „Příští trajekt“ zmizí po odplutí lodi, po 3 s nebo po interakci. Při zahájení jsou obě lodě modré. Značky drží pořadí mol a krátký tip „Napřed levá loď“ ukáže, proč může pravá modrá čekat. Při prvním souběhu trajektů stejné barvy od úrovně 3 se stejný tip jednou připomene. Tip neblokuje volbu.
 - **3. První volba.** Oba jízdní řády zůstávají vidět, žádný tah se nezvýrazňuje. Jakmile po tahu zbývá poslední volný slot, jeho obrys změní tvar a čítač ukáže „1 volné místo“. Jednorázová výuková značka jen při prvním takovém stavu.
+- **Výuka přílivu (181) a jednosměrek (241)** vzniká stejně. Příliv: ukazatel moře pulzuje při první změně fáze a tip „Za odlivu se vejde méně aut“. Jednosměrka: tip „Jen ve směru šipky“ a pruh pulzuje, když se o něj auto zastaví.
 - **Výuka plachty (101) a ledu (141)** vzniká generátorem v pásmu výuky s jediným prvkem nové mechaniky. Plachta: krátký tip „Odkryje se, až bude volná cesta“. Led: tip „Roztaje po odjezdech“ a číslo na krunýři pulzuje při každém odjezdu.
 - **Meta prvky** se představí jednou, v okamžiku prvního výskytu: série po první výhře v řadě, truhla po úrovni 10, vylepšení po 2. výhře, denní úkoly po úrovni 3, přihlašovací odměna po první výhře úrovně 1. Každé představení je jedno okno s křížkem a jednou větou.
 - První lekce další kapitoly zvýrazní nový prvek pulzem a ikonou, výukový popisek má do 5 slov v každém jazyce. Opakování úrovně zobrazí značky znovu. S omezeným pohybem použij stálé zvýraznění.
@@ -406,6 +415,7 @@ Typický hráč tedy dostane nebo koupí něco zhruba každé 3 úrovně a zůst
 | Série výher roste / se ztratí | 320 ms naplnění kotvy s pružným překmitem / 400 ms kotva zešedne a klesne | Stoupající dvojtón / tlumený tón | — |
 | Otevření truhly | 600 ms víko, pak rozlet mincí do počítadla 700 ms, počítadlo napočítá do 800 ms | Cinkání mincí | 20 ms |
 | Razítko, nový trajekt nebo vozidlo | 450 ms dopad razítka s mírnou rotací / 500 ms otočka náhledu | Razítko: tupé ťuknutí, odemčení: třízvuk | 25 ms |
+| Změna přílivu / odlivu | 500 ms posun hladiny u mol a výměna ikony ukazatele | Tiché šplouchnutí | — |
 | Odhalení plachty / prasknutí ledu | 240 ms sjetí plachty / 300 ms rozpad krunýře na 6 střepů | Šustnutí / křupnutí | — |
 
 Při `prefers-reduced-motion` vyměň pohyb a blikání za okamžitou změnu nebo ztlumený přechod do 100 ms. Veškerá pravidla, časy a polohy po ustálení jsou shodné.
@@ -580,7 +590,7 @@ TypeScript + Vite a DOM/CSS bez herního enginu. Čistá deterministická logika
 
 ## 15. Akceptační kritéria
 
-1. Unit testy pokrývají výjezd všemi směry, kolizi, FIFO s přeskočením, prioritu mola, plnou frontu po kaskádě i záchranu v posledním slotu, dokončení rozpisů, nedostatek výjezdů, kapacitu ×2, cyklickou závoru, otočnou směrovku, současný odjezd dvojice, odhalení plachty a tání ledu včetně párového odjezdu jako 2.
+1. Unit testy pokrývají výjezd všemi směry, kolizi, FIFO s přeskočením, prioritu mola, plnou frontu po kaskádě i záchranu v posledním slotu, dokončení rozpisů, nedostatek výjezdů, kapacitu ×2, cyklickou závoru, otočnou směrovku, současný odjezd dvojice, odhalení plachty a tání ledu včetně párového odjezdu jako 2, kapacitu přílivové lodi podle fáze v okamžiku připlutí (i při řetězovém odjezdu a dvojici) a blokování jednosměrkou ve všech směrech.
 2. `levels:verify` certifikuje 300 uložených úrovní: každá je řešitelná bez pomůcek s nejvýš 4 obsazenými místy, metriky odpovídají metadatům a pásmu tieru podle §5, každá mechanika v úrovni působí, otisky úrovní jsou jedinečné. Report ukazuje vlnu (P podle čísla úrovně): v každém přístavu má každá oddechová úroveň vyšší P než nejbližší předchozí těžká. Generátor je deterministický (dva běhy, stejná serializace).
 3. Test obsahu: přidání testovacího 16. přístavu jen novou složkou v `src/content/ports` a záznamem v `campaign.json` (fixture v testech) se bez změny kódu projeví na mapě, v deníku, ve flotile, ve vylepšeních a v počtu úrovní a hvězd na úvodu. Uložený profil hráče, který dohrál všech 15 přístavů, má po přidání 16. přístav odemčený a zachová všechny dosavadní odměny a klíče.
 4. Playwright z úvodu dohraje první úroveň myší na desktopu i dotykem v mobilním profilu, klávesnicí také. Druhá úroveň označí prioritu levé lodi. Na mobilu 320 px snímek úrovně 300 ukáže v Rozpisu a na kartách lodí všech 10 symbolů, dostupný Rozpis i s vybaveným skinem a zapnutými typy vozidel. Snímek v obou orientacích ukáže oba jízdní řády a celou hrací plochu nebo dostupný posun.

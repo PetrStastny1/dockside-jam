@@ -51,3 +51,8 @@
 - **1. kolo.** Opravit: 2 blockery (plachta neprojde obecným kritériem působení mechaniky; pevná úroveň 7 mimo pásmo oddechu), 8 majorů (barvy pro tier výuka/finále, kritérium vlny, rizika generování 300 úrovní, výběr mechanik, přidávání přístavů daty, dárkové Zamíchat, hromadění mincí u hráče se 3 hvězdami, zóny kulis), 4 minory. Vše zapracováno: vlastní kritérium plachty, P oddechu p1 od 0,30, seedovaný výběr mechanik a počty prvků, pořadí ústupků a pilotní generování, klíče `<portId>:n` a `campaign.json` jen na konec, zlaté vzhledy 600 × F (nová simulace), jedno pravidlo zarovnání kulisy.
 - **2. kolo.** Opravit: 1 blocker (plachta ve výuce s K = 0), 2 majory (kritérium plachty přes prohození barev dvou aut, verify uplatní zapsané ústupky), 4 minory. Zapracováno přesně podle návrhů kritika; kritérium plachty je teď prohození barev zakrytého auta s autem jiné barvy na mřížce a změna množiny bezpečných tahů.
 - **Rozhodnutí bez dalšího kola.** Skill povoluje 2 kola. Zbylé nálezy měly jednoznačnou opravu navrženou kritikem a nebyl v nich spor, proto arbitr nebyl potřeba.
+
+## 3. 12. 2026 – Schválení Petrem a 2 další mechaniky
+
+- **Petr schválil** rozšířený návrh včetně reklam mezi úrovněmi od výhry úrovně 3, zlatých vzhledů a typů vozidel jen jako vzhledu.
+- **Změna od Petra:** příliv a odliv (Amsterdam, úrovně 181–200) a jednosměrky (Barcelona, 241–260) z původního zadání. Kapacita přílivové lodi se určí při připlutí podle fáze `floor(D / period) mod 2`, aby se uprostřed nakládky neměnila; řešič proto bere do klíče kapacity aktivních lodí. Jednosměrka je statická úprava průjezdnosti. Kombinované přístavy 11, 12, 14 a 15 je dostaly do seznamu mechanik (Lisabon místo dvojic závory, aby měl jiný mix než Porto).
