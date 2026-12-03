@@ -27,6 +27,88 @@
     }
   },
   "game": {},
-  "shell": {},
+  "shell": {
+    "meta": {
+      "dailyTasks": {
+        "winDistinctLevels": {
+          "one": "Win {count} different level",
+          "other": "Win {count} different levels"
+        },
+        "boardCars": {
+          "one": "Board {count} car",
+          "other": "Board {count} cars"
+        },
+        "sendFerries": {
+          "one": "Send off {count} ferry",
+          "other": "Send off {count} ferries"
+        },
+        "winWithoutBooster": {
+          "one": "Win a level without a booster",
+          "other": "Win {count} levels without a booster"
+        },
+        "earnStars": {
+          "one": "Earn {count} star in wins",
+          "other": "Earn {count} stars in wins"
+        },
+        "winInARow": {
+          "one": "Win {count} level in a row",
+          "other": "Win {count} levels in a row"
+        },
+        "threeStarLevel": {
+          "one": "Get 3 stars in a level",
+          "other": "Get 3 stars in {count} levels"
+        },
+        "winHardOrFinal": {
+          "one": "Win a hard level or a finale",
+          "other": "Win {count} hard levels or finales"
+        },
+        "winLevels": {
+          "one": "Win {count} level",
+          "other": "Win {count} levels"
+        }
+      },
+      "weekly": {
+        "winLevels": {
+          "one": "Win {count} level",
+          "other": "Win {count} levels"
+        },
+        "earnStars": {
+          "one": "Earn {count} star in wins",
+          "other": "Earn {count} stars in wins"
+        },
+        "sendFerries": {
+          "one": "Send off {count} ferry",
+          "other": "Send off {count} ferries"
+        },
+        "winHardOrFinal": {
+          "one": "Win {count} hard level or finale",
+          "other": "Win {count} hard levels or finales"
+        },
+        "completeDailyTasks": {
+          "one": "Complete {count} daily task",
+          "other": "Complete {count} daily tasks"
+        }
+      },
+      "boosters": {
+        "undo": "Undo",
+        "shuffle": "Shuffle",
+        "space": "+1 space"
+      },
+      "chests": {
+        "stars": "Star chest",
+        "port": "Harbour chest",
+        "weekly": "Weekly chest"
+      },
+      "intros": {
+        "streak": "Win in a row to get free Undo and Shuffle for the next level.",
+        "chest": "Chests hold coins and boosters; open them on the result screen or at home.",
+        "upgrade": "Spend coins on upgrades that change how the harbour looks.",
+        "dailyTasks": "Three new tasks every day pay coins when you finish them.",
+        "login": "Come back each day for a reward; day 7 is the biggest."
+      },
+      "saveFailed": "Your progress could not be saved. Changes may be lost when the page reloads.",
+      "loadFailed": "Saved progress could not be read, so a new game has started."
+    }
+  },
   "platform": {}
 }

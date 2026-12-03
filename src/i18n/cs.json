@@ -27,6 +27,102 @@
     }
   },
   "game": {},
-  "shell": {},
+  "shell": {
+    "meta": {
+      "dailyTasks": {
+        "winDistinctLevels": {
+          "one": "Vyhraj {count} různou úroveň",
+          "few": "Vyhraj {count} různé úrovně",
+          "other": "Vyhraj {count} různých úrovní"
+        },
+        "boardCars": {
+          "one": "Naloď {count} auto",
+          "few": "Naloď {count} auta",
+          "other": "Naloď {count} aut"
+        },
+        "sendFerries": {
+          "one": "Pošli {count} trajekt",
+          "few": "Pošli {count} trajekty",
+          "other": "Pošli {count} trajektů"
+        },
+        "winWithoutBooster": {
+          "one": "Vyhraj úroveň bez pomůcky",
+          "few": "Vyhraj {count} úrovně bez pomůcky",
+          "other": "Vyhraj {count} úrovní bez pomůcky"
+        },
+        "earnStars": {
+          "one": "Získej {count} hvězdu ve výhrách",
+          "few": "Získej {count} hvězdy ve výhrách",
+          "other": "Získej {count} hvězd ve výhrách"
+        },
+        "winInARow": {
+          "one": "Vyhraj {count} úroveň za sebou",
+          "few": "Vyhraj {count} úrovně za sebou",
+          "other": "Vyhraj {count} úrovní za sebou"
+        },
+        "threeStarLevel": {
+          "one": "Získej 3 hvězdy v jedné úrovni",
+          "few": "Získej 3 hvězdy v {count} úrovních",
+          "other": "Získej 3 hvězdy v {count} úrovních"
+        },
+        "winHardOrFinal": {
+          "one": "Vyhraj těžkou úroveň nebo finále",
+          "few": "Vyhraj {count} těžké úrovně nebo finále",
+          "other": "Vyhraj {count} těžkých úrovní nebo finále"
+        },
+        "winLevels": {
+          "one": "Vyhraj {count} úroveň",
+          "few": "Vyhraj {count} úrovně",
+          "other": "Vyhraj {count} úrovní"
+        }
+      },
+      "weekly": {
+        "winLevels": {
+          "one": "Vyhraj {count} úroveň",
+          "few": "Vyhraj {count} úrovně",
+          "other": "Vyhraj {count} úrovní"
+        },
+        "earnStars": {
+          "one": "Získej {count} hvězdu ve výhrách",
+          "few": "Získej {count} hvězdy ve výhrách",
+          "other": "Získej {count} hvězd ve výhrách"
+        },
+        "sendFerries": {
+          "one": "Pošli {count} trajekt",
+          "few": "Pošli {count} trajekty",
+          "other": "Pošli {count} trajektů"
+        },
+        "winHardOrFinal": {
+          "one": "Vyhraj {count} těžkou úroveň nebo finále",
+          "few": "Vyhraj {count} těžké úrovně nebo finále",
+          "other": "Vyhraj {count} těžkých úrovní nebo finále"
+        },
+        "completeDailyTasks": {
+          "one": "Splň {count} denní úkol",
+          "few": "Splň {count} denní úkoly",
+          "other": "Splň {count} denních úkolů"
+        }
+      },
+      "boosters": {
+        "undo": "Zpět",
+        "shuffle": "Zamíchat",
+        "space": "+1 místo"
+      },
+      "chests": {
+        "stars": "Hvězdná truhla",
+        "port": "Přístavní truhla",
+        "weekly": "Týdenní truhla"
+      },
+      "intros": {
+        "streak": "Vyhrávej za sebou a do další úrovně dostaneš Zpět a Zamíchat zdarma.",
+        "chest": "Truhly skrývají mince a pomůcky, otevřeš je na výsledku nebo na úvodu.",
+        "upgrade": "Za mince kup vylepšení, která promění podobu přístavu.",
+        "dailyTasks": "Každý den čekají tři nové úkoly, za jejich splnění dostaneš mince.",
+        "login": "Vracej se každý den pro odměnu, 7. den je největší."
+      },
+      "saveFailed": "Postup se nepodařilo uložit. Po obnovení stránky se změny mohou ztratit.",
+      "loadFailed": "Uložený postup se nepodařilo načíst, začala nová hra."
+    }
+  },
   "platform": {}
 }
