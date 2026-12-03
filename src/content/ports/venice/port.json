@@ -1,0 +1,167 @@
+{
+  "id": "venice",
+  "name": {
+    "en": "Venice",
+    "cs": "Benátky"
+  },
+  "country": {
+    "en": "Italy",
+    "cs": "Itálie"
+  },
+  "colors": {
+    "relax": 5,
+    "normal": 6,
+    "hard": 6
+  },
+  "mechanics": [
+    "vans"
+  ],
+  "newMechanic": "vans",
+  "bands": "early",
+  "upgrades": [
+    {
+      "id": "striped-mooring-poles",
+      "name": {
+        "en": "Striped mooring poles",
+        "cs": "Pruhové vyvazovací kůly"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C9A227",
+          "#9E2B25"
+        ]
+      }
+    },
+    {
+      "id": "cafe-awning",
+      "name": {
+        "en": "Café awning",
+        "cs": "Markýza kavárny"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#9E2B25",
+          "#EAD7B7"
+        ]
+      }
+    },
+    {
+      "id": "canal-benches",
+      "name": {
+        "en": "Canal benches",
+        "cs": "Lavičky u kanálu"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C9A227",
+          "#9E2B25"
+        ]
+      }
+    },
+    {
+      "id": "reinforced-pier",
+      "name": {
+        "en": "Reinforced pier",
+        "cs": "Zpevněné molo"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#9E2B25",
+          "#EAD7B7"
+        ]
+      }
+    },
+    {
+      "id": "gondola",
+      "name": {
+        "en": "Gondola",
+        "cs": "Gondola"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#C9A227",
+          "#9E2B25"
+        ]
+      }
+    },
+    {
+      "id": "festive-lights",
+      "name": {
+        "en": "Festive lights",
+        "cs": "Sváteční osvětlení"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#9E2B25",
+          "#EAD7B7"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "venice-ferry",
+    "name": {
+      "en": "Lagoon Crown",
+      "cs": "Koruna laguny"
+    },
+    "hull": "#1F2A44",
+    "stripe": "#C9A227",
+    "cabin": "#F3E9D2",
+    "ornament": "crown",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#9E2B25"
+    }
+  },
+  "stamp": {
+    "shape": "shield",
+    "ink": "#7A1F1B",
+    "motif": "crown"
+  },
+  "placeholderBg": {
+    "sea": "#2D8C8A",
+    "stone": "#EAD7B7",
+    "accent": "#9E2B25",
+    "skyline": "lagoon"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 56,
+      "y": 57
+    },
+    "landscape": {
+      "x": 57,
+      "y": 56
+    }
+  }
+}

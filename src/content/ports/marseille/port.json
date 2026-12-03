@@ -1,0 +1,171 @@
+{
+  "id": "marseille",
+  "name": {
+    "en": "Marseille",
+    "cs": "Marseille"
+  },
+  "country": {
+    "en": "France",
+    "cs": "Francie"
+  },
+  "colors": {
+    "relax": 9,
+    "normal": 10,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "pairs",
+    "switches",
+    "tide",
+    "oneway"
+  ],
+  "newMechanic": null,
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "fish-market",
+      "name": {
+        "en": "Fish market",
+        "cs": "Rybí trh"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2E86C1",
+          "#2E86C1"
+        ]
+      }
+    },
+    {
+      "id": "pastis-cafe",
+      "name": {
+        "en": "Pastis café",
+        "cs": "Kavárna s pastisem"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2E86C1",
+          "#EFE1C6"
+        ]
+      }
+    },
+    {
+      "id": "benches",
+      "name": {
+        "en": "Benches",
+        "cs": "Lavičky"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2E86C1",
+          "#2E86C1"
+        ]
+      }
+    },
+    {
+      "id": "restored-pier",
+      "name": {
+        "en": "Restored pier",
+        "cs": "Opravené molo"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2E86C1",
+          "#EFE1C6"
+        ]
+      }
+    },
+    {
+      "id": "fishing-boat",
+      "name": {
+        "en": "Fishing boat",
+        "cs": "Rybářský člun"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2E86C1",
+          "#2E86C1"
+        ]
+      }
+    },
+    {
+      "id": "fort-lights",
+      "name": {
+        "en": "Fort lights",
+        "cs": "Světla pevnosti"
+      },
+      "placeholder": {
+        "shape": "lighthouse",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2E86C1",
+          "#EFE1C6"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "marseille-ferry",
+    "name": {
+      "en": "Calanque Leaf",
+      "cs": "List kalanky"
+    },
+    "hull": "#F4F1EA",
+    "stripe": "#2E86C1",
+    "cabin": "#E2725B",
+    "ornament": "leaf",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#2E86C1"
+    }
+  },
+  "stamp": {
+    "shape": "hex",
+    "ink": "#1F5F8B",
+    "motif": "leaf"
+  },
+  "placeholderBg": {
+    "sea": "#1B7A9E",
+    "stone": "#EFE1C6",
+    "accent": "#2E86C1",
+    "skyline": "rocks"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 46,
+      "y": 65
+    },
+    "landscape": {
+      "x": 45,
+      "y": 63
+    }
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "id": "geiranger",
+  "name": {
+    "en": "Geiranger",
+    "cs": "Geiranger"
+  },
+  "country": {
+    "en": "Norway",
+    "cs": "Norsko"
+  },
+  "colors": {
+    "relax": 7,
+    "normal": 8,
+    "hard": 8
+  },
+  "mechanics": [
+    "vans",
+    "gates",
+    "switches"
+  ],
+  "newMechanic": "switches",
+  "bands": "mid",
+  "upgrades": [
+    {
+      "id": "wooden-benches",
+      "name": {
+        "en": "Wooden benches",
+        "cs": "Dřevěné lavičky"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#E9E2CF",
+          "#3F7D3A"
+        ]
+      }
+    },
+    {
+      "id": "painted-kiosk",
+      "name": {
+        "en": "Painted kiosk",
+        "cs": "Barvený kiosk"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#3F7D3A",
+          "#D9DED6"
+        ]
+      }
+    },
+    {
+      "id": "viewpoint-railing",
+      "name": {
+        "en": "Viewpoint railing",
+        "cs": "Zábradlí vyhlídky"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#E9E2CF",
+          "#3F7D3A"
+        ]
+      }
+    },
+    {
+      "id": "floating-pier",
+      "name": {
+        "en": "Floating pier",
+        "cs": "Plovoucí molo"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#3F7D3A",
+          "#D9DED6"
+        ]
+      }
+    },
+    {
+      "id": "sightseeing-boat",
+      "name": {
+        "en": "Sightseeing boat",
+        "cs": "Vyhlídkový člun"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#E9E2CF",
+          "#3F7D3A"
+        ]
+      }
+    },
+    {
+      "id": "evening-lanterns",
+      "name": {
+        "en": "Evening lanterns",
+        "cs": "Večerní lucerny"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#3F7D3A",
+          "#D9DED6"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "geiranger-ferry",
+    "name": {
+      "en": "Fjord Pine",
+      "cs": "Fjordová borovice"
+    },
+    "hull": "#2F4F3A",
+    "stripe": "#E9E2CF",
+    "cabin": "#B33A2E",
+    "ornament": "leaf",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#3F7D3A"
+    }
+  },
+  "stamp": {
+    "shape": "hex",
+    "ink": "#2F5D34",
+    "motif": "leaf"
+  },
+  "placeholderBg": {
+    "sea": "#2E6E6A",
+    "stone": "#D9DED6",
+    "accent": "#3F7D3A",
+    "skyline": "fjord"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 48,
+      "y": 12
+    },
+    "landscape": {
+      "x": 48,
+      "y": 13
+    }
+  }
+}

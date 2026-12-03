@@ -1,0 +1,169 @@
+{
+  "id": "amsterdam",
+  "name": {
+    "en": "Amsterdam",
+    "cs": "Amsterdam"
+  },
+  "country": {
+    "en": "Netherlands",
+    "cs": "Nizozemsko"
+  },
+  "colors": {
+    "relax": 9,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "ice",
+    "tide"
+  ],
+  "newMechanic": "tide",
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "bikes-by-the-railing",
+      "name": {
+        "en": "Bikes by the railing",
+        "cs": "Kola u zábradlí"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#E07B24",
+          "#E07B24"
+        ]
+      }
+    },
+    {
+      "id": "flower-stall",
+      "name": {
+        "en": "Flower stall",
+        "cs": "Květinový stánek"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#E07B24",
+          "#E4D5C3"
+        ]
+      }
+    },
+    {
+      "id": "houseboat",
+      "name": {
+        "en": "Houseboat",
+        "cs": "Hausbót"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#E07B24",
+          "#E07B24"
+        ]
+      }
+    },
+    {
+      "id": "bridge-with-lamps",
+      "name": {
+        "en": "Bridge with lamps",
+        "cs": "Most s lampami"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#E07B24",
+          "#E4D5C3"
+        ]
+      }
+    },
+    {
+      "id": "canal-boat",
+      "name": {
+        "en": "Canal boat",
+        "cs": "Kanálová loď"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#E07B24",
+          "#E07B24"
+        ]
+      }
+    },
+    {
+      "id": "light-strings",
+      "name": {
+        "en": "Light strings",
+        "cs": "Světelné řetězy"
+      },
+      "placeholder": {
+        "shape": "flag",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#E07B24",
+          "#E4D5C3"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "amsterdam-ferry",
+    "name": {
+      "en": "Canal Stripes",
+      "cs": "Kanálové pruhy"
+    },
+    "hull": "#1D3557",
+    "stripe": "#E07B24",
+    "cabin": "#F1FAEE",
+    "ornament": "stripes",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#E07B24"
+    }
+  },
+  "stamp": {
+    "shape": "circle",
+    "ink": "#B4561A",
+    "motif": "stripes"
+  },
+  "placeholderBg": {
+    "sea": "#35707F",
+    "stone": "#E4D5C3",
+    "accent": "#E07B24",
+    "skyline": "canal"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 39,
+      "y": 38
+    },
+    "landscape": {
+      "x": 43,
+      "y": 41
+    }
+  }
+}

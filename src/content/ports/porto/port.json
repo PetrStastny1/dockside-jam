@@ -1,0 +1,170 @@
+{
+  "id": "porto",
+  "name": {
+    "en": "Porto",
+    "cs": "Porto"
+  },
+  "country": {
+    "en": "Portugal",
+    "cs": "Portugalsko"
+  },
+  "colors": {
+    "relax": 9,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "pairs",
+    "tarp",
+    "tide"
+  ],
+  "newMechanic": null,
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "azulejo-bench",
+      "name": {
+        "en": "Azulejo bench",
+        "cs": "Azulejo lavička"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#F1E3C6",
+          "#2457A6"
+        ]
+      }
+    },
+    {
+      "id": "wine-cellar",
+      "name": {
+        "en": "Wine cellar",
+        "cs": "Vinný sklep"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2457A6",
+          "#EADBC4"
+        ]
+      }
+    },
+    {
+      "id": "parasols",
+      "name": {
+        "en": "Parasols",
+        "cs": "Slunečníky"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#F1E3C6",
+          "#2457A6"
+        ]
+      }
+    },
+    {
+      "id": "wooden-landing",
+      "name": {
+        "en": "Wooden landing",
+        "cs": "Dřevěný přístavek"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2457A6",
+          "#EADBC4"
+        ]
+      }
+    },
+    {
+      "id": "rabelo-boat",
+      "name": {
+        "en": "Rabelo boat",
+        "cs": "Loď rabelo"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#F1E3C6",
+          "#2457A6"
+        ]
+      }
+    },
+    {
+      "id": "lit-bridge",
+      "name": {
+        "en": "Lit bridge",
+        "cs": "Osvětlený most"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2457A6",
+          "#EADBC4"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "porto-ferry",
+    "name": {
+      "en": "Douro Waves",
+      "cs": "Vlny Doura"
+    },
+    "hull": "#7B2D26",
+    "stripe": "#F1E3C6",
+    "cabin": "#2457A6",
+    "ornament": "waves",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#2457A6"
+    }
+  },
+  "stamp": {
+    "shape": "shield",
+    "ink": "#2457A6",
+    "motif": "waves"
+  },
+  "placeholderBg": {
+    "sea": "#2B6C8C",
+    "stone": "#EADBC4",
+    "accent": "#2457A6",
+    "skyline": "bridge"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 13,
+      "y": 71
+    },
+    "landscape": {
+      "x": 13,
+      "y": 67
+    }
+  }
+}
