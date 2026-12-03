@@ -1,0 +1,169 @@
+{
+  "id": "barcelona",
+  "name": {
+    "en": "Barcelona",
+    "cs": "Barcelona"
+  },
+  "country": {
+    "en": "Spain",
+    "cs": "Španělsko"
+  },
+  "colors": {
+    "relax": 9,
+    "normal": 10,
+    "hard": 10
+  },
+  "mechanics": [
+    "gates",
+    "tarp",
+    "oneway"
+  ],
+  "newMechanic": "oneway",
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "palm-trees",
+      "name": {
+        "en": "Palm trees",
+        "cs": "Palmy"
+      },
+      "placeholder": {
+        "shape": "tree",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#D64541",
+          "#D64541"
+        ]
+      }
+    },
+    {
+      "id": "churros-stand",
+      "name": {
+        "en": "Churros stand",
+        "cs": "Stánek s churros"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#D64541",
+          "#F3E2C2"
+        ]
+      }
+    },
+    {
+      "id": "mosaic-bench",
+      "name": {
+        "en": "Mosaic bench",
+        "cs": "Mozaiková lavička"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#D64541",
+          "#D64541"
+        ]
+      }
+    },
+    {
+      "id": "yacht-pier",
+      "name": {
+        "en": "Yacht pier",
+        "cs": "Jachetní molo"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#D64541",
+          "#F3E2C2"
+        ]
+      }
+    },
+    {
+      "id": "catamaran",
+      "name": {
+        "en": "Catamaran",
+        "cs": "Katamarán"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#D64541",
+          "#D64541"
+        ]
+      }
+    },
+    {
+      "id": "firework-lights",
+      "name": {
+        "en": "Firework lights",
+        "cs": "Ohňostrojová světla"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#D64541",
+          "#F3E2C2"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "barcelona-ferry",
+    "name": {
+      "en": "Mosaic Stars",
+      "cs": "Mozaikové hvězdy"
+    },
+    "hull": "#FFFFFF",
+    "stripe": "#D64541",
+    "cabin": "#F2C14E",
+    "ornament": "stars",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#D64541"
+    }
+  },
+  "stamp": {
+    "shape": "circle",
+    "ink": "#A8322F",
+    "motif": "stars"
+  },
+  "placeholderBg": {
+    "sea": "#1C86A8",
+    "stone": "#F3E2C2",
+    "accent": "#D64541",
+    "skyline": "hills"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 34,
+      "y": 74
+    },
+    "landscape": {
+      "x": 34,
+      "y": 74
+    }
+  }
+}

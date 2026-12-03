@@ -1,0 +1,32 @@
+{
+  "common": {
+    "gameTitle": "Přístav",
+    "loading": "Načítání…",
+    "loadFailed": "Hru se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.",
+    "retry": "Zkusit znovu"
+  },
+  "content": {
+    "colors": {
+      "R": "Červená",
+      "B": "Modrá",
+      "Y": "Žlutá",
+      "G": "Zelená",
+      "O": "Oranžová",
+      "V": "Fialová",
+      "P": "Růžová",
+      "T": "Tyrkysová",
+      "W": "Bílá",
+      "K": "Antracitová"
+    },
+    "vehicles": {
+      "car": "Osobní auto",
+      "van": "Dodávka",
+      "caravan": "Karavan",
+      "bus": "Autobus",
+      "truck": "Kamion"
+    }
+  },
+  "game": {},
+  "shell": {},
+  "platform": {}
+}

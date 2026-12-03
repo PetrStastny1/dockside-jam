@@ -1,0 +1,169 @@
+{
+  "id": "stockholm",
+  "name": {
+    "en": "Stockholm",
+    "cs": "Stockholm"
+  },
+  "country": {
+    "en": "Sweden",
+    "cs": "Švédsko"
+  },
+  "colors": {
+    "relax": 8,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "gates",
+    "tarp"
+  ],
+  "newMechanic": null,
+  "bands": "mid",
+  "upgrades": [
+    {
+      "id": "granite-steps",
+      "name": {
+        "en": "Granite steps",
+        "cs": "Žulové schody"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#F2C53D",
+          "#1F5AA6"
+        ]
+      }
+    },
+    {
+      "id": "flags",
+      "name": {
+        "en": "Flags",
+        "cs": "Vlajky"
+      },
+      "placeholder": {
+        "shape": "flag",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#1F5AA6",
+          "#E1DCD2"
+        ]
+      }
+    },
+    {
+      "id": "ice-cream-kiosk",
+      "name": {
+        "en": "Ice cream kiosk",
+        "cs": "Kiosek se zmrzlinou"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#F2C53D",
+          "#1F5AA6"
+        ]
+      }
+    },
+    {
+      "id": "wooden-jetty",
+      "name": {
+        "en": "Wooden jetty",
+        "cs": "Dřevěné molo"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#1F5AA6",
+          "#E1DCD2"
+        ]
+      }
+    },
+    {
+      "id": "little-steamer",
+      "name": {
+        "en": "Little steamer",
+        "cs": "Parníček"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#F2C53D",
+          "#1F5AA6"
+        ]
+      }
+    },
+    {
+      "id": "lanterns-on-the-rocks",
+      "name": {
+        "en": "Lanterns on the rocks",
+        "cs": "Lucerny na skalách"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#1F5AA6",
+          "#E1DCD2"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "stockholm-ferry",
+    "name": {
+      "en": "Archipelago Crown",
+      "cs": "Koruna souostroví"
+    },
+    "hull": "#1F5AA6",
+    "stripe": "#F2C53D",
+    "cabin": "#FFFFFF",
+    "ornament": "crown",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#1F5AA6"
+    }
+  },
+  "stamp": {
+    "shape": "star",
+    "ink": "#1B4F91",
+    "motif": "crown"
+  },
+  "placeholderBg": {
+    "sea": "#24657F",
+    "stone": "#E1DCD2",
+    "accent": "#1F5AA6",
+    "skyline": "rocks"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 72,
+      "y": 20
+    },
+    "landscape": {
+      "x": 73,
+      "y": 21
+    }
+  }
+}

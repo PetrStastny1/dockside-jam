@@ -63,3 +63,18 @@
 - **Rozhodnutí arbitra.** Schváleno s úpravami: jmenné prostory v i18n a sekce v API.md podle balíčku; hranice WP05/WP06 (herní obrazovka vystaví události, okna a nákupy napojí WP06); CI vypsané podle §14, `levels:verify` přidá WP04; repozitář a `pages.yml` s `release/**` zakládá stavba, blokace se neobcházejí; co nejde ověřit (60 fps na skutečném mobilu, test s lidmi, skutečné SDK) se v REPORT.md přizná.
 - **Důvod.** Plán pokrývá všechna kritéria §15, úpravy zavírají mezery mezi balíčky předem.
 - **K potvrzení Petrem.** Ne (organizace práce). Název a slug zůstávají k potvrzení před vydáním podle §17.
+
+## 4. 12. 2026 – WP01 základ: dílčí volby v datech a kontraktech
+
+Rozhodnuto vývojářem WP01 bez arbitra (dílčí volby v rámci zadání, jdou změnit úpravou dat). K potvrzení Petrem: ne.
+
+- **Zóny vylepšení.** `placeholder` má jednu sadu souřadnic pro obě orientace, proto leží jen v průniku povolených zón §9: x 15–85 %, y 0–10 % (4 místa) a x 15–50 %, y 88–100 % (2 místa). Validátor hlídá zónu i nepřekrývání.
+- **`bands.json`.** Obsahuje rytmus 20 pozic (počet úrovní přístavu je jeho délka), pásma p1/early/mid/late s mezemi K, P, počtu aut a minimem řešení, `mechanicKinds` a tabulku počtu prvků mechanik. Pásmo p1 má vlastní rytmus (výuka na pozicích 1 a 2). BRIEF neuvádí počet aut a dolní mez P pro finále early/mid/late: počet aut je převzatý z těžké úrovně téhož pásma, dolní mez P zůstává otevřená.
+- **Plachta ve výuce.** Tabulka §5 dává výuce 2 plachty, §6 mluví o „jediném prvku nové mechaniky“. Data drží tabulku (2); generátor (WP04) to může upravit v `bands.json`.
+- **Led.** „Součet hodnoty nesmí přesáhnout počet lodí“ validátor bere jako součet hodnot všech zamrzlých aut.
+- **`fleet.json`.** Vzhledy, které nepatří přístavu (výchozí, Kapitánský, skrytá Zlatá linka), jsou v samostatném souboru se stejnými barevnými poli jako `ferrySkin`, aby jejich názvy nebyly v kódu ani v i18n.
+- **Metadata úrovně** (`tier`, `seed`, `metrics`, `concessions`) jsou ve schématu volitelná, protože pevné úrovně z PROTOTYPE.md je zatím nemají. `metrics.solutions` je řetězec (počet může přesáhnout 2^53), `concessions` je seznam čísel kroků 1–4 v pořadí použití (krok 3 nejvýš dvakrát).
+- **Přístav 3** má `id` `athinios` a název „Athinios, Santorini“ v obou jazycích, země Řecko. Rovinj má prázdný seznam mechanik a `newMechanic: null`.
+- **Mapa.** `mapPos` je stylizovaná projekce zeměpisných souřadnic s posunem blízkých přístavů (Rovinj a Benátky, Barcelona a Marseille, Porto a Lisabon), aby body byly od sebe aspoň 44 px na mapě 320 × 480 i 568 × 300. Dodaná mapa je může upravit.
+- **Kontrakt platformy** má navíc `track(event)` pro události §13 a výsledek videa `busy` pro žádost podanou před uzavřením předchozí.
+- **Texty** umí kromě `{parametrů}` i plurálové tvary (`one`/`few`/`many`/`other` podle `Intl.PluralRules`), protože čeština je potřebuje u počtů.

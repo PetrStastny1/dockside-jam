@@ -1,0 +1,34 @@
+{
+  "skins": [
+    {
+      "id": "default",
+      "name": { "en": "Harbour Ferry", "cs": "Přístavní trajekt" },
+      "source": "default",
+      "hidden": false,
+      "hull": "#FFF4DD",
+      "stripe": "#B34830",
+      "cabin": "#0A4254",
+      "ornament": "anchor"
+    },
+    {
+      "id": "captain",
+      "name": { "en": "Captain's", "cs": "Kapitánský" },
+      "source": "login",
+      "hidden": false,
+      "hull": "#0A4254",
+      "stripe": "#F2CE3C",
+      "cabin": "#FFF4DD",
+      "ornament": "stars"
+    },
+    {
+      "id": "gold-line",
+      "name": { "en": "Gold Line", "cs": "Zlatá linka" },
+      "source": "offer",
+      "hidden": true,
+      "hull": "#122D37",
+      "stripe": "#D4A72C",
+      "cabin": "#F4E4C8",
+      "ornament": "crown"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "id": "lisbon",
+  "name": {
+    "en": "Lisbon",
+    "cs": "Lisabon"
+  },
+  "country": {
+    "en": "Portugal",
+    "cs": "Portugalsko"
+  },
+  "colors": {
+    "relax": 9,
+    "normal": 10,
+    "hard": 10
+  },
+  "mechanics": [
+    "switches",
+    "gates",
+    "ice",
+    "tide"
+  ],
+  "newMechanic": null,
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "cobbled-promenade",
+      "name": {
+        "en": "Cobbled promenade",
+        "cs": "Dlážděný chodník"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#1E3A5F",
+          "#F2B705"
+        ]
+      }
+    },
+    {
+      "id": "pasteis-cafe",
+      "name": {
+        "en": "Pastéis café",
+        "cs": "Kavárna s pastéis"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#F2B705",
+          "#F2E6CF"
+        ]
+      }
+    },
+    {
+      "id": "tram-stop",
+      "name": {
+        "en": "Tram stop",
+        "cs": "Tramvajová zastávka"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#1E3A5F",
+          "#F2B705"
+        ]
+      }
+    },
+    {
+      "id": "palm-trees",
+      "name": {
+        "en": "Palm trees",
+        "cs": "Palmy"
+      },
+      "placeholder": {
+        "shape": "tree",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#F2B705",
+          "#F2E6CF"
+        ]
+      }
+    },
+    {
+      "id": "sailboat",
+      "name": {
+        "en": "Sailboat",
+        "cs": "Plachetnice"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#1E3A5F",
+          "#F2B705"
+        ]
+      }
+    },
+    {
+      "id": "viewpoint-lights",
+      "name": {
+        "en": "Viewpoint lights",
+        "cs": "Vyhlídková světla"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#F2B705",
+          "#F2E6CF"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "lisbon-ferry",
+    "name": {
+      "en": "Tagus Sun",
+      "cs": "Slunce nad Tejem"
+    },
+    "hull": "#F2B705",
+    "stripe": "#1E3A5F",
+    "cabin": "#FFFFFF",
+    "ornament": "sun",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#F2B705"
+    }
+  },
+  "stamp": {
+    "shape": "star",
+    "ink": "#A8740A",
+    "motif": "sun"
+  },
+  "placeholderBg": {
+    "sea": "#2F7FA0",
+    "stone": "#F2E6CF",
+    "accent": "#F2B705",
+    "skyline": "hills"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 12,
+      "y": 82
+    },
+    "landscape": {
+      "x": 9,
+      "y": 83
+    }
+  }
+}

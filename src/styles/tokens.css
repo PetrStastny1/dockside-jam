@@ -1,0 +1,136 @@
+/*
+ * The only source of colours, type, spacing and motion (BRIEF §8, §9). The game has its own sun-warmed harbour
+ * style: stone, turquoise sea, terracotta and vivid cars. Screens use these variables, never raw values.
+ */
+:root {
+  /* Harbour */
+  --color-sea: #137c93;
+  --color-stone: #f4e4c8;
+  --color-terracotta: #b34830;
+  --color-panel: #fff4dd;
+  --color-panel-text: #122d37;
+  --color-button-dark: #0a4254;
+  --color-button-dark-text: #ffffff;
+  /* Rewarded video buttons are blue (BRIEF §12). */
+  --color-video: #245dbb;
+  --color-video-text: #ffffff;
+  --color-focus: #f2ce3c;
+  --color-danger: #b3324a;
+  /* Translucent layer under the game elements, so they keep contrast over a detailed backdrop. */
+  --color-scrim: rgb(255 244 221 / 72%);
+
+  /* Car colours in campaign order: patch background and symbol colour (contrast at least 4.9:1). */
+  --car-r: #b3324a;
+  --car-r-symbol: #ffffff;
+  --car-b: #245dbb;
+  --car-b-symbol: #ffffff;
+  --car-y: #f2ce3c;
+  --car-y-symbol: #101923;
+  --car-g: #2f803b;
+  --car-g-symbol: #ffffff;
+  --car-o: #f0802b;
+  --car-o-symbol: #101923;
+  --car-v: #653b9b;
+  --car-v-symbol: #ffffff;
+  --car-p: #e878af;
+  --car-p-symbol: #101923;
+  --car-t: #1ab5b0;
+  --car-t-symbol: #101923;
+  --car-w: #fafaf5;
+  --car-w-symbol: #101923;
+  --car-k: #25272e;
+  --car-k-symbol: #ffffff;
+  /* Every patch has a double light and dark edge, so white and charcoal read like the rest. */
+  --car-edge-light: #ffffff;
+  --car-edge-dark: #101923;
+
+  /* Mechanics */
+  --tarp: #8a8f98;
+  --tarp-outline: #3a3f47;
+  --tarp-symbol: #ffffff;
+  --ice: rgb(191 230 245 / 80%);
+  --ice-number: #0a4254;
+  --oneway-lane: #3a4048;
+  --oneway-arrow: #ffffff;
+
+  /* Type */
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-logo: Georgia, 'Times New Roman', serif;
+  --font-size-action: 20px;
+  --font-size-body: 16px;
+  --font-size-small: 14px;
+  --font-size-logo: clamp(36px, 10vw, 64px);
+  --font-weight-bold: 700;
+  /* Ice number and colour symbols stay at least this big on the smallest phone. */
+  --size-symbol-min: 14px;
+
+  /* Space and shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --target-min: 44px;
+  --grid-gap: 4px;
+  --radius-card: 12px;
+  --radius-button: 12px;
+  --border-strong: 2px;
+  --shadow-card: 0 2px 0 rgb(18 45 55 / 25%), 0 6px 16px rgb(18 45 55 / 18%);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Motion (BRIEF §8) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-exit: 260ms;
+  --motion-board: 180ms;
+  --motion-ferry: 420ms;
+  /* A whole cascade after one tap; parts after the second departure speed up to fit. */
+  --motion-cascade-max: 1800ms;
+  --motion-wrong-tap: 140ms;
+  --motion-full-queue: 240ms;
+  --motion-stars: 500ms;
+  --motion-map-trip: 1200ms;
+  --motion-upgrade: 300ms;
+  --motion-streak-up: 320ms;
+  --motion-streak-lost: 400ms;
+  --motion-chest-lid: 600ms;
+  --motion-coins-fly: 700ms;
+  --motion-coins-count: 800ms;
+  --motion-stamp: 450ms;
+  --motion-unlock-spin: 500ms;
+  --motion-tide: 500ms;
+  --motion-tarp: 240ms;
+  --motion-ice: 300ms;
+  --motion-fade: 200ms;
+}
+
+/* Reduced motion: no movement or blinking, an immediate change or a muted fade of at most 100 ms. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-exit: 0ms;
+    --motion-board: 0ms;
+    --motion-ferry: 0ms;
+    --motion-cascade-max: 0ms;
+    --motion-wrong-tap: 100ms;
+    --motion-full-queue: 100ms;
+    --motion-stars: 0ms;
+    --motion-map-trip: 0ms;
+    --motion-upgrade: 100ms;
+    --motion-streak-up: 0ms;
+    --motion-streak-lost: 0ms;
+    --motion-chest-lid: 0ms;
+    --motion-coins-fly: 0ms;
+    --motion-coins-count: 0ms;
+    --motion-stamp: 0ms;
+    --motion-unlock-spin: 0ms;
+    --motion-tide: 100ms;
+    --motion-tarp: 100ms;
+    --motion-ice: 100ms;
+    --motion-fade: 100ms;
+  }
+}
