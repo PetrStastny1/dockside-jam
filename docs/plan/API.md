@@ -11,13 +11,14 @@ Kontrakty jsou v kódu, tady je jejich popis a vstupní body. Každý vlastník 
 | Funkce | Kde | Co dělá |
 |---|---|---|
 | `loadGameContent(): Content` | `src/content/index.ts` | V prohlížeči najde přístavy a úrovně přes `import.meta.glob`, ověří všechna data a vrátí `Content`. Při chybě vyhodí `ContentError` se seznamem `problems`. |
-| `loadContent(modules, { requireAllLevels })` | `src/content/load.ts` | Totéž nad předanými moduly (klíče jako z `import.meta.glob`, např. `./ports/rovinj/port.json`). Pro testy a fixtury (16. přístav). `requireAllLevels: true` vyžaduje u každého přístavu úroveň na každé pozici rytmu; zapne ho WP04 v `index.ts`. |
+| `loadContent(modules, { requireAllLevels })` | `src/content/load.ts` | Totéž nad předanými moduly (klíče jako z `import.meta.glob`, např. `./ports/rovinj/port.json`). Pro testy a fixtury (25. přístav). `requireAllLevels: true` vyžaduje u každého přístavu úroveň na každé pozici rytmu; zapne ho WP04 v `index.ts`. |
 | `content.loadLevel(portId, n): Promise<Level>` | `Content` | Líně načte úroveň `n` (1-based v přístavu), ověří ji schématem i proti `port.json` (přesná paleta tieru, jen mechaniky přístavu). |
 | `levelKey(portId, n)` | `load.ts` | Klíč úrovně v profilu a v `sourceId`: `<portId>:<n>`. |
 | `campaignLevelNumber(content, portId, n)` | `load.ts` | Pořadové číslo v kampani `(index − 1) × levelsPerPort + n`. |
 | `tierAt(bands, port, n)` | `load.ts` | Tier pozice podle rytmu z `bands.json`; výuka v přístavu bez `newMechanic` je oddech (kromě pásma s vlastním rytmem, Rovinj). |
 | `validateLevel(level, label, { port }?)` | `src/content/validate.ts` | Schéma úrovně podle BRIEF §5, vrací seznam chyb. S kontextem i paleta a mechaniky. Pro generátor a `levels:verify`. |
 | `validatePort`, `validateEconomy`, `validateBands`, `validateFleet`, `validateCampaign` | `validate.ts` | Schémata ostatních souborů. |
+| `loadIntroBackdrop(): IntroBackdrop` | `src/content/index.ts` | Hrana nábřeží obrázků úvodu z `ui/intro.json` (`portrait`/`landscape`: `width`, `height`, `quayEdgeY` v px obrázku; 952/1536 a 563/1024). Při chybě `ContentError`. Validace `validateIntroBackdrop`. |
 
 **Pravidla dat**
 
@@ -26,6 +27,8 @@ Kontrakty jsou v kódu, tady je jejich popis a vstupní body. Každý vlastník 
 - `bands.json`: `rhythm` (tier každé pozice), `bands.<p1|early|mid|late>.tiers.<tier>` s rozsahy `k`, `p`, `cars` (včetně hranic, chybějící hranice je otevřená) a `minSolutions`, `mechanicKinds` (k pro výběr druhů mechanik) a `mechanicCounts` (počet prvků mechaniky podle tieru).
 - `fleet.json`: vzhledy trajektů mimo přístavy (výchozí, Kapitánský z přihlášení, skrytá Zlatá linka ze startovací nabídky). ID vzhledů jsou jedinečná napříč `fleet.json` a `ferrySkin` všech přístavů.
 - Barvy aut a jejich symboly: `COLOR_IDS` v `types.ts`, CSS proměnné `--car-<id>` a `--car-<id>-symbol` v `src/styles/tokens.css`, názvy v i18n `content.colors.<id>`. Typy vozidel: `economy.vehicles`, názvy `content.vehicles.<id>`.
+- Obrázky (WP09): kulisy `ports/<portId>/bg-portrait.webp` (1024 × 1536) a `bg-landscape.webp` (1536 × 1024), úvod `ui/intro-portrait.webp`, `ui/intro-landscape.webp`, mapa `ui/map-portrait.webp`, `ui/map-landscape.webp`, každý nejvýš 350 kB. Nejsou v `Content`; obrazovky je najdou přes `import.meta.glob` (`?url`). `placeholderBg` zůstává jako záloha pro přístav bez obrázku. Převod `node tools/art/convert.ts`, kontrola `tools/art/pictures.test.ts`.
+- `mapPos` je v % obrázku mapy dané orientace. Celá mapa je vidět (contain), body jsou na 320 × 480 i 568 × 300 aspoň 44 px od sebe a celé uvnitř mapy (test v `content.test.ts`).
 - Vylepšení mají `placeholder` v % kulisy jen v oblasti viditelné v obou orientacích: x 15–85 %, y 0–10 %, nebo x 15–50 %, y 88–100 %.
 
 ## Platforma (WP01 kontrakt, WP07 implementace)
