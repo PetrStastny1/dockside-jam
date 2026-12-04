@@ -14,7 +14,7 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 | WP08 integration | hotovo, mergnuto | blocker (Esc během reklamy) a major (Rozpis) opraveny |
 | WP04 levels | hotovo, mergnuto | 480/480 certifikováno, 405 ruční |
 | WP10 game-look | 2. kolo oprav (arbitr: nízká okna B, vzhledy trajektů b); nový běh manažera 4. 12. obnovil vývojáře a19195aa08ec59677 | Petrova revize grafiky, `.worktrees/wp10-game-look`, 43410 |
-| WP11 shell-flow | oprava 1 majoru (Domů z truhly); vývojář ad52a15ae5b90f13f obnoven | název, fronta oken, `.worktrees/wp11-shell-flow`, 43411 |
+| WP11 shell-flow | hotovo, mergnuto | major Domů z truhly opraven, re-review bez blocker/major |
 | Kontrola celku | čeká na WP10, WP11 | handoff + snímky 6 obrazovek × 5 rozlišení pro Petra,, reviewer opus, QA, Codex |
 
 ## GitHub
@@ -31,4 +31,5 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 - WP06: dvojí `close()`; `inert` bez `finally`; jazyk se nepřepne v rozehrané úrovni; `'unaffordable'`; `priorityReminded` po návštěvě; řetěz truhel na úvodu; `load-error` cesta bez e2e. Vizuálně: úvod na 568 × 320 a 320 přetéká a ořízne hlavní tlačítko; malý panel na desktopu; osy záhlaví (deník, mapa, Přístav); body mapy ~20 px; postup razítek; vysoký náhled Přístavu; řádek „+0“ mincí; vylepšení Přístavu kreslené u horizontu.
 - API.md: odstavec WP05 o dočasné routě je zastaralý.
 - WP04: křížové kontroly verify (otisky, vlna) bez testu; zastaralé odrážky v první sekci WP04 v LOG; `levels:solution` bez validace vstupu.
+- WP11: varování o neuloženém postupu se při navigaci z fronty oken (Domů z truhly) zahodí, ukáže se při dalším selhání uložení; `screen.pause()` pod oknem výsledku může zastavit animaci mincí (ověřit po WP10).
 - WP08: e2e Esc jen u průběžné reklamy a videa pokračování; `gameplayStart` před `init` SDK se nedošle (adaptér); chybí e2e obnovy audio contextu po návratu na stránku; počet vylepšení natvrdo v `added-port.spec.ts`.

@@ -190,3 +190,8 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 ## 4. 12. 2026 – WP08: rozšíření kontraktu herní obrazovky
 
 - Review WP08: otevřený Rozpis nevypínal `gameplayStop` (§12). Manažer pověřil WP08 aditivní změnou `ScreenEvents` (událost zavření Rozpisu) a úpravou sekce Herní obrazovka v `API.md`. Nic se neodebírá, ostatní volající beze změny. K potvrzení: ne.
+
+## 4. 12. 2026 – WP11 mergnut, název v dokumentech
+
+- WP11 po opravě majoru (Domů z okna truhly po výhře) prošel opakovanou kontrolou bez blocker/major a je v `release/dockside-jam-v1`. Úpravu `src/i18n/i18n.test.ts` mimo hranice balíčku manažer přijal: test jen ověřuje nový název ve jmenném prostoru `common` a jinak by padal. K potvrzení: ne.
+- Název „Přístav“ odstraněn z nadpisů dokumentů (BRIEF, koncept, prototyp, prompty, rozhodnutí o stacku) a obrazovka vylepšení je v BRIEF, PLAN a API „Můj přístav“. Ponechán jen v historických částech BRIEF a v citacích Petra. K potvrzení: ne.
