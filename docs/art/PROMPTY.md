@@ -1,4 +1,4 @@
-# Prompty pro obrázky – Dockside Jam / Přístav
+# Prompty pro obrázky – Dockside Jam
 
 Na začátku chatu v ChatGPT nahraj obrázek `docs/game/reference/pristav-uroven.png` a napiš: „Z tohoto obrázku vezmi jen styl kresby a barevnost, ne auta, trajekty, parkoviště, tlačítka ani text. Zatím nic nekresli.“ Pak vkládej prompty jeden po druhém. Obrázek ulož jako `<ID>.png` do `~/Documents/Projekty/hry/dockside-jam-obrazky/hotove/`. Po 10–15 obrázcích začni nový chat a referenci nahraj znovu.
 

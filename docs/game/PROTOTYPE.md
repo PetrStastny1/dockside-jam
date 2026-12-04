@@ -1,4 +1,4 @@
-# Papírový prototyp Přístavu · Dockside Jam
+# Papírový prototyp Dockside Jam
 
 Při zkoušce vystřihni auta podle dat a udělej pro každé molo sloupec kartiček lodí. Mřížka začíná v levém horním rohu, nakresli 5 čekacích míst a karty současných a příštích lodí. Používej algoritmus v §3 a schéma v §5 zadání. L/P značí levé a pravé molo, Kódy R/B/Y/G/O/V/P/T/W/K označují barvy z tabulky §9. Písmeno v hranaté závorce u lodi je kód páru, nikoli barva. Písmena A, B, C… v trasách jsou postupně ID 0, 1, 2… v poli aut. Zápis např. `C/Y` označuje žluté auto C, `Y 1/2 → B/1` žlutou loď s jedním ze dvou míst obsazených a příští modrou loď s kapacitou 1. [Herní zadání](BRIEF.md)
 

@@ -1,4 +1,4 @@
-# Dockside Jam · Přístav
+# Dockside Jam
 
 ## Zadání od Petra
 
@@ -405,7 +405,7 @@ Odemkne se první výhrou úrovně 10. Týden je ISO týden v UTC (od pondělí)
 
 ### Šest vylepšení každého přístavu
 
-Kupují se po řadě. Podmínka: cena v peněžence, předchozí vylepšení a předepsaný počet prvních výher v přístavu. Nekoupená vylepšení starších přístavů zůstávají dostupná. Potvrzená koupě promítne překryv ihned do obrazovky Přístav a do herní kulisy tohoto přístavu. Každý krok mění tvar nebo doplňky, nejen barvu. Vylepšení jsou kosmetická.
+Kupují se po řadě. Podmínka: cena v peněžence, předchozí vylepšení a předepsaný počet prvních výher v přístavu. Nekoupená vylepšení starších přístavů zůstávají dostupná. Potvrzená koupě promítne překryv ihned do obrazovky Můj přístav a do herní kulisy tohoto přístavu. Každý krok mění tvar nebo doplňky, nejen barvu. Vylepšení jsou kosmetická.
 
 | Krok | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -516,20 +516,20 @@ PORTRÉT · HRA                 LANDSCAPE · HRA
 
 ### Úvod
 
-Celostránková kulisa úvodu (`src/content/ui/intro-portrait.webp` / `intro-landscape.webp`, zástupně kreslená z `placeholderBg` Rovinje), logo **Dockside Jam** nebo **Přístav** na tmavém modrém štítu, krémová písmena a malý symbol rampy. Pod ním nebo vedle něho běží osmivteřinová smyčka s oběma aktuálními a příštími loděmi. Scéna začíná s levou červenou lodí obsazenou 1/2 a pravou žlutou 1/2. Příští loď vlevo je modrá se 2 místy, vpravo zelená se 2 místy. Ve frontě jsou 2 modrá auta. V čase 1 000 ms vyjede červené auto a dokončí první levou loď. V čase 2 000 ms připluje modrá loď, odbaví obě čekající auta a odpluje. V čase 3 600 ms vyjede z mřížky žluté auto a pravá loď odpluje v čase 4 200 ms. Scéna znovu začne po 8 000 ms. Prvky ukázky nejsou ovládací. Při omezeném pohybu ukaž statický snímek obou ramp s rezervou ve frontě.
+Celostránková kulisa úvodu (`src/content/ui/intro-portrait.webp` / `intro-landscape.webp`, zástupně kreslená z `placeholderBg` Rovinje), logo **Dockside Jam** (v obou jazycích, revize 4. 12. 2026) na tmavém modrém štítu, krémová písmena a malý symbol rampy. Pod ním nebo vedle něho běží osmivteřinová smyčka s oběma aktuálními a příštími loděmi. Scéna začíná s levou červenou lodí obsazenou 1/2 a pravou žlutou 1/2. Příští loď vlevo je modrá se 2 místy, vpravo zelená se 2 místy. Ve frontě jsou 2 modrá auta. V čase 1 000 ms vyjede červené auto a dokončí první levou loď. V čase 2 000 ms připluje modrá loď, odbaví obě čekající auta a odpluje. V čase 3 600 ms vyjede z mřížky žluté auto a pravá loď odpluje v čase 4 200 ms. Scéna znovu začne po 8 000 ms. Prvky ukázky nejsou ovládací. Při omezeném pohybu ukaž statický snímek obou ramp s rezervou ve frontě.
 
-Hlavní tlačítko při novém profilu „Hrát / Play“ spustí 1. úroveň. Po první výhře „Pokračovat / Continue“ otevře nejnižší nedohranou úroveň, po dokončení kampaně otevře mapu. Vedlejší tlačítka „Úrovně / Levels“, „Přístav / Harbor“ a „Nastavení / Settings“. Uložený postup ukazuje dokončené úrovně a hvězdy z celkového počtu podle `campaign.json` (300 a 900 při 15 přístavech), zůstatek mincí a ukazatel série. Vedlejší akce zpřístupní „Lodní deník / Ship Log“ (sbírky). Pod hlavním tlačítkem je řada tří odznaků: „Denní úkoly / Daily Tasks“ se stavem 0–3/3, „Týdenní výzva / Weekly“ s postupem a „Truhly / Chests“ s počtem nevyzvednutých (skrytý při 0). Odznak se zobrazí až po odemčení své funkce.
+Hlavní tlačítko při novém profilu „Hrát / Play“ spustí 1. úroveň. Po první výhře „Pokračovat / Continue“ otevře nejnižší nedohranou úroveň, po dokončení kampaně otevře mapu. Vedlejší tlačítka „Úrovně / Levels“, „Můj přístav / Harbor“ a „Nastavení / Settings“. Uložený postup ukazuje dokončené úrovně a hvězdy z celkového počtu podle `campaign.json` (300 a 900 při 15 přístavech), zůstatek mincí a ukazatel série. Vedlejší akce zpřístupní „Lodní deník / Ship Log“ (sbírky). Pod hlavním tlačítkem je řada tří odznaků: „Denní úkoly / Daily Tasks“ se stavem 0–3/3, „Týdenní výzva / Weekly“ s postupem a „Truhly / Chests“ s počtem nevyzvednutých (skrytý při 0). Odznak se zobrazí až po odemčení své funkce.
 
 ```text
 PORTRÉT · ÚVOD               LANDSCAPE · ÚVOD
 ┌─────────────────────┐      ┌────────────────────────────────┐
 │  Dockside Jam       │      │  Dockside Jam    │  Dvě rampy  │
 │  Dvě rampy          │      │  [Pokračovat]    │  Dvě další  │
-│  Dvě další lodě     │      │  [Úrovně][Přístav] Čekárna     │
+│  Dvě další lodě     │      │  [Úrovně][Můj přístav] Čekárna │
 │  Čekárna            │      │  [Deník][Nastav.] │  Parkoviště│
 │  Parkoviště         │      │  Hvězdy / postup / mince       │
 │  [Pokračovat]       │      └────────────────────────────────┘
-│  [Úrovně] [Přístav] │
+│ [Úrovně][Můj přístav]│
 │  [Nastavení]        │
 │ Hvězdy · série ⚓⚓⚓ │
 │ [Úkoly][Týden][Truhly]│
@@ -544,7 +544,7 @@ Každé okno hry, včetně vnořených, má viditelný křížek a samostatnou a
 |---|---|
 | Načítání | Logo a skutečný stav základních dat, po načtení úvod. Po neúspěchu načtení dat „Zkusit znovu“. Hlavní obrazovka hry nepotřebuje dostupnost reklamního SDK. |
 | Úrovně a mapa | Kulisa mapy (`src/content/ui/map-portrait.webp` / `map-landscape.webp`, zástupně stylizované moře se zjednodušeným pobřežím ze SVG cesty) a přístavy z `campaign.json` jako body na `mapPos` dané orientace, spojené trasou. Celá trasa je vidět najednou; bod přístavu má cíl 44 × 44 px, aktuální přístav pulzuje. Projeté úseky jsou plné, budoucí tečkované. Tlačítko přístavu otevře jeho 20 úrovní s hvězdami, zámkem nebo zvýrazněnou další úrovní. Volba odemčeného čísla spustí hru. |
-| Přístav a nákup | Aktuální odemčený přístav, přepínač odemčených přístavů, šest objektů v pořadí s náhledem, cenou a prahem výher. Nahoře počet provedených úprav z 6 a tlačítko Deník. Klepnutí na dostupný nákup otevře potvrzení. Změna proběhne po potvrzení a uložení. |
+| Můj přístav a nákup | Aktuální odemčený přístav, přepínač odemčených přístavů, šest objektů v pořadí s náhledem, cenou a prahem výher. Nahoře počet provedených úprav z 6 a tlačítko Deník. Klepnutí na dostupný nákup otevře potvrzení. Změna proběhne po potvrzení a uložení. |
 | Lodní deník (sbírky) | Tři záložky. Razítka: 15 stránek s razítkem, zlatým razítkem, výhrami a hvězdami; nahoře počet razítek a příští odemčení vozidla („Ještě 2 razítka do autobusu“). Flotila: výchozí, 15 přístavních vzhledů s jejich zlatými variantami (podmínka razítko přístavu a základní vzhled, cena 600 × F) a Kapitánský vzhled s náhledem, prahem, cenou, nákupem a vybavením (skrytá položka se nezobrazuje). Vozidla: 5 typů s náhledem, stavem odemčení a přepínačem pro odemčené nevýchozí typy. Křížek vrací na obrazovku, odkud se deník otevřel. |
 | Denní úkoly | Tři řádky s podmínkou, postupem, částkou a značkou automatického vyplacení, čas do půlnoci UTC. Křížek vrací na úvod. |
 | Týdenní výzva | Úkol týdne, postup, zbývající dny, náhled týdenní truhly. Křížek vrací na úvod. |

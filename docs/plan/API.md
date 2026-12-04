@@ -211,7 +211,7 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 | `setBoosters(counts)`, `setCoins(coins)` | Nové počty po nákupu nebo použití. |
 | `destroy()` | Zruší worker, posluchače a vyprázdní `root`. |
 
-**Kulisa pro obrazovku Přístav (WP06):** `src/game/render/backdrop.ts` – `backdropSvg(port, { orientation, upgrades, imageUrl })` vrací SVG kulisy v souřadnicích obrázku (1024 × 1536 / 1536 × 1024) se zástupnou kresbou z `placeholderBg` nebo dodaným obrázkem a s koupenými vylepšeními; `backdropPlacement(orientation, frame)` ji umístí podle pravidla zarovnání §9 (hra), obrazovka Přístav ji může ukázat celou (`contain`). Dodané obrázky `ports/<id>/bg-portrait.webp` a `bg-landscape.webp` najde `backdropImageUrl(portId, orientation)` v `backdropImages.ts`.
+**Kulisa pro obrazovku Můj přístav (WP06):** `src/game/render/backdrop.ts` – `backdropSvg(port, { orientation, upgrades, imageUrl })` vrací SVG kulisy v souřadnicích obrázku (1024 × 1536 / 1536 × 1024) se zástupnou kresbou z `placeholderBg` nebo dodaným obrázkem a s koupenými vylepšeními; `backdropPlacement(orientation, frame)` ji umístí podle pravidla zarovnání §9 (hra), obrazovka Přístav ji může ukázat celou (`contain`). Dodané obrázky `ports/<id>/bg-portrait.webp` a `bg-landscape.webp` najde `backdropImageUrl(portId, orientation)` v `backdropImages.ts`.
 
 **Spuštění:** obrazovku spouští jen shell (`src/app/play.ts`) přes mapu nebo úvod; dočasné routy `#/play` a `#/fixture` už neexistují. Fixtury `src/ui/game/fixtures.ts` zůstaly jen pro unit testy (`game.test.ts`); rozložení se v e2e ověřuje na skutečné poslední úrovni kampaně.
 
