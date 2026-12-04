@@ -10,7 +10,7 @@ import { loginOffer } from '../game/meta/login.ts'
 import { shouldRequestInterstitial } from '../game/meta/offers.ts'
 import { campaignPort } from '../game/meta/progress.ts'
 import { openMetaSession, type Committed } from '../game/meta/session.ts'
-import type { Clock, Settings } from '../game/meta/types.ts'
+import { PROFILE_KEY, type Clock, type Settings } from '../game/meta/types.ts'
 import { chooseLanguage, createTranslator, type Translate } from '../i18n/index.ts'
 import type { AnalyticsEvent, PlatformAdapter, RewardedPlacement } from '../platform/types.ts'
 import type { ScreenFeedback } from '../ui/game/screen.ts'
@@ -103,8 +103,21 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
 
   const activeTime = () => Math.round(activeMs + (activeSince === null ? 0 : performance.now() - activeSince))
 
+  const adOpen = () => adPlaying || pendingAds > 0
+  /** Where the focus was when an ad request locked the input; it comes back there afterwards. */
+  let focusBeforeAd: HTMLElement | null = null
+
   function syncInput() {
-    root.inert = adPlaying || pendingAds > 0
+    const locked = adOpen()
+    if (locked === root.inert) return
+    if (locked && document.activeElement instanceof HTMLElement) focusBeforeAd = document.activeElement
+    // A modal dialog is not made inert by an inert ancestor, so each open window is locked on its own.
+    root.inert = locked
+    for (const window of windows) window.dialog.inert = locked
+    if (!locked) {
+      if (focusBeforeAd?.isConnected) focusBeforeAd.focus()
+      focusBeforeAd = null
+    }
   }
 
   /** Locks the input while an ad request is open; the lock ends however the request ends. */
@@ -126,7 +139,6 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     // `inert` stops clicks, but Esc still reaches a modal dialog: while an ad is asked for or plays, the cross, Esc and
     // Home of every window do nothing, so the request ends on the screen that made it (BRIEF §12).
     const { onClose, onHome } = options
-    const adOpen = () => adPlaying || pendingAds > 0
     const guarded: WindowOptions = {
       ...options,
       onClose: () => {
@@ -147,6 +159,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
       },
     }
     windows.push(window)
+    window.dialog.inert = adOpen()
     syncGame()
     return window
   }
@@ -406,6 +419,13 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
       void startLevel(portId, levelNumber)
     },
   }
+
+  // Another tab of the game saved its progress: this one goes on from it instead of writing older progress over it.
+  addEventListener('storage', (event) => {
+    if (event.key !== PROFILE_KEY) return
+    session.reload()
+    if (home && !play && windows.length === 0) showHome()
+  })
 
   platform.onAdPlayback((playback) => {
     adPlaying = playback === 'started'

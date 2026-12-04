@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createPortalAdapter, type PortalSdk, type SdkAdHooks, type SdkAdOutcome, type SdkState } from './portalAdapter.ts'
+import { createPortalAdapter, DEFAULT_AD_TIMEOUT_MS, type PortalSdk, type SdkAdHooks, type SdkAdOutcome, type SdkState } from './portalAdapter.ts'
 import type { AdPlayback, KeyValueStore } from './types.ts'
 
 const store: KeyValueStore = { read: () => null, write: () => undefined }
@@ -120,6 +120,35 @@ test('an SDK that throws on the request ends it as error and frees the adapter',
   await adapter.init()
   assert.equal((await adapter.rewardedBreak(request('a'))).outcome, 'error')
   assert.equal((await adapter.rewardedBreak(request('b'))).outcome, 'error')
+})
+
+test('an ad without an end signal ends as error after the time limit, a late signal is dropped', async (t) => {
+  const { adapter, calls, hooks } = await ready()
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const playback: AdPlayback[] = []
+  adapter.onAdPlayback((value) => playback.push(value))
+  adapter.gameplayStart()
+  let settled = false
+  const result = adapter.rewardedBreak(request('a')).finally(() => {
+    settled = true
+  })
+  hooks().started()
+  t.mock.timers.tick(DEFAULT_AD_TIMEOUT_MS - 1)
+  await Promise.resolve()
+  assert.equal(settled, false, 'a long ad is not cut off')
+  adapter.gameplayStart()
+  t.mock.timers.tick(1)
+  assert.deepEqual(await result, { requestId: 'a', sourceId: 'attempt:1', outcome: 'error' })
+  assert.deepEqual(playback, ['started', 'ended'])
+  assert.deepEqual(calls, ['start', 'stop', 'rewarded', 'start'], 'the game goes on')
+
+  hooks().finished('completed')
+  hooks().started()
+  assert.deepEqual(playback, ['started', 'ended'], 'the late signal changes nothing')
+  const next = adapter.rewardedBreak(request('b'))
+  assert.equal(calls.filter((call) => call === 'rewarded').length, 2, 'the adapter takes the next request')
+  hooks().finished('completed')
+  assert.equal((await next).outcome, 'completed')
 })
 
 test('blocked ads: no video, no interstitial, buttons hidden', async () => {

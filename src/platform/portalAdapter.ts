@@ -49,9 +49,17 @@ export interface PortalAdapterOptions {
   sdk: PortalSdk
   /** The SDK may never answer (blocker, offline); the game goes on without ads after this. */
   initTimeoutMs?: number
+  /** An ad request without an end signal after this counts as `error`; see `DEFAULT_AD_TIMEOUT_MS`. */
+  adTimeoutMs?: number
 }
 
 export const DEFAULT_INIT_TIMEOUT_MS = 4000
+/**
+ * An SDK that never reports the end of an ad would keep the game locked for good. Portal videos last up to about
+ * 30 s, and loading, a slow network and the end card can double that, so 90 s cuts off no real ad (a cut-off video
+ * would cost the player the reward) and still frees a stuck game.
+ */
+export const DEFAULT_AD_TIMEOUT_MS = 90_000
 
 export function createPortalAdapter(options: PortalAdapterOptions): PlatformAdapter {
   const { sdk } = options
@@ -87,13 +95,14 @@ export function createPortalAdapter(options: PortalAdapterOptions): PlatformAdap
     for (const listener of mutedListeners) listener(muted)
   }
 
-  /** Runs one ad request; resolves once, with the first outcome the SDK reports. */
+  /** Runs one ad request; resolves once, with the first outcome the SDK reports or `error` after the time limit. */
   function runAd(kind: 'midgame' | 'rewarded'): Promise<SdkAdOutcome> {
     openRequest = true
     wantsGameplay = false
     syncGameplay()
     return new Promise((resolve) => {
       let settled = false
+      const timer = setTimeout(() => hooks.finished('error'), options.adTimeoutMs ?? DEFAULT_AD_TIMEOUT_MS)
       const hooks: SdkAdHooks = {
         started: () => {
           if (!settled) setPlayback('started')
@@ -101,6 +110,7 @@ export function createPortalAdapter(options: PortalAdapterOptions): PlatformAdap
         finished: (outcome) => {
           if (settled) return
           settled = true
+          clearTimeout(timer)
           setPlayback('ended')
           openRequest = false
           syncGameplay()
