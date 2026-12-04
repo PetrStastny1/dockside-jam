@@ -210,5 +210,9 @@
       "loadFailed": "Saved progress could not be read, so a new game has started."
     }
   },
-  "platform": {}
+  "platform": {
+    "ad": {
+      "label": "Ad"
+    }
+  }
 }
