@@ -15,7 +15,7 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 | WP04 levels | hotovo, mergnuto | 480/480 certifikováno, 405 ruční |
 | WP10 game-look | hotovo, mergnuto | 2 kola oprav, re-review bez blocker/major |
 | WP11 shell-flow | hotovo, mergnuto | major Domů z truhly opraven, re-review bez blocker/major |
-| Kontrola celku | běží (4. 12.) | snímky 30 v `docs/design/release/` hotové; reviewer opus: 1 major (Zamíchat za video po neúspěchu ztratí odměnu); QA bez blocker/major; vizuální: blocker na šířku zamítnut arbitrem (A), majory: tip „Napřed levá loď“ nad ztlumením, slabé ztlumení; Codex běží; release pushnut 71324ea, CI běží |
+| Kontrola celku | opravy | release-robust (video Zamíchat, úložiště, okna při reklamě, limit reklamy, dvě karty) mergnut po review bez blocker/major; release-visual (ztlumení, tip pod oknem, víčko truhly, okraje kulisy, titulek) + oprava CI (popisky pomůcek na Linuxu 320 × 568, 640 × 360) běží v `.worktrees/release-visual`; Pages z 71324ea doběhly |
 
 ## GitHub
 - Repozitář `PetrStastny1/dockside-jam`, `main` pushnul Petr (výchozí větev, Pages z `main` i `release/**`).
@@ -33,4 +33,5 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 - WP04: křížové kontroly verify (otisky, vlna) bez testu; zastaralé odrážky v první sekci WP04 v LOG; `levels:solution` bez validace vstupu.
 - WP11: varování o neuloženém postupu se při navigaci z fronty oken (Domů z truhly) zahodí, ukáže se při dalším selhání uložení; `screen.pause()` pod oknem výsledku může zastavit animaci mincí (ověřit po WP10).
 - WP10: větev sprite FERRY + překryv vzhledu bez testu v prohlížeči (arch FERRY chybí); odsazení tipu pod značky přednosti magickými čísly v `game.css`; na 568 × 320 malé moře, štítky přednosti a tip skoro zakryjí lodě; dvojitý prázdný řádek v `game.css`.
+- Release: po `session.reload()` (jiná karta) se překreslí jen úvod; `reload()` bez unit testu; dvě karty: druhá karta opustí rozehraný pokus první a ta přijde o sérii (předchozí stav).
 - WP08: e2e Esc jen u průběžné reklamy a videa pokračování; `gameplayStart` před `init` SDK se nedošle (adaptér); chybí e2e obnovy audio contextu po návratu na stránku; počet vylepšení natvrdo v `added-port.spec.ts`.

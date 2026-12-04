@@ -66,6 +66,8 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
   let boostersUsed = 0
   let giftsUsed = 0
   const videos: Record<BoosterId | 'total', number> = { total: 0, undo: 0, shuffle: 0, space: 0 }
+  /** Boosters a completed video paid for that did not apply (a failed shuffle): the next tap uses them without a video. */
+  const videoCredits = new Set<BoosterId>()
   let covered = false
   /** The screen's Schedule is open: an interruption like a window (BRIEF §12). */
   let scheduleOpen = false
@@ -155,6 +157,10 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
 
   async function applyBooster(id: BoosterId, payment: 'owned' | 'coins' | 'video') {
     const applied = id === 'undo' ? screen.undo() : id === 'space' ? screen.addSpace() : (await screen.shuffle()) === 'shuffled'
+    if (payment === 'video') {
+      if (applied) videoCredits.delete(id)
+      else videoCredits.add(id)
+    }
     if (applied) {
       const paidWith = payment === 'video' ? 'video' : shell.commit(session.useBooster(id, payment === 'coins'))
       if (paidWith === 'gift') giftsUsed++
@@ -166,6 +172,10 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
   }
 
   function requestBooster(id: BoosterId) {
+    if (videoCredits.has(id)) {
+      void applyBooster(id, 'video')
+      return
+    }
     const owned = counts()[id]
     if (owned.gift + owned.stock > 0) {
       void applyBooster(id, 'owned')

@@ -87,6 +87,23 @@ export function openMetaSession({ content, store, clock }: MetaSessionOptions) {
     },
     now: () => clock.now(),
 
+    /**
+     * Another tab saved the profile: continue from its version, so the next save here does not put older progress
+     * back. This tab's running attempt stays, and its result lands on the newer profile. A stored profile that cannot
+     * be read or used leaves the one in memory, which the next save writes back.
+     */
+    reload() {
+      let stored: string | null
+      try {
+        stored = store.read(PROFILE_KEY)
+      } catch {
+        return
+      }
+      if (stored === null) return
+      const loaded = readProfile(stored, content)
+      if (loaded.problem === null) profile = { ...loaded.profile, attempt: profile.attempt }
+    },
+
     startAttempt: (portId: string, levelNumber: number) =>
       commit((draft) => startAttempt(draft, content, portId, levelNumber)),
     /** Call on the first accepted exit of an attempt; later calls do not save again. */
