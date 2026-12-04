@@ -128,6 +128,208 @@
     }
   },
   "shell": {
+    "common": {
+      "close": "Close",
+      "home": "Home",
+      "continue": "Continue",
+      "coins": {
+        "one": "{count} coin",
+        "other": "{count} coins"
+      },
+      "wallet": {
+        "one": "You have {count} coin",
+        "other": "You have {count} coins"
+      },
+      "notEnough": "Not enough coins",
+      "progress": "{progress}/{target}",
+      "streak": {
+        "one": "Win streak: {count}",
+        "other": "Win streak: {count}"
+      },
+      "boosterCount": "{count} × {booster}",
+      "watchVideo": "Watch video",
+      "videoWaiting": "Waiting for the video…",
+      "videoFailed": "The video is not available right now. Nothing has changed."
+    },
+    "home": {
+      "play": "Play",
+      "continue": "Continue",
+      "levels": "Levels",
+      "harbour": "Harbour",
+      "logbook": "Ship log",
+      "settings": "Settings",
+      "levelsDone": "{done}/{total} levels",
+      "stars": "{stars}/{total} stars",
+      "daily": "Daily tasks {done}/{total}",
+      "weekly": "Weekly {progress}/{target}",
+      "chests": {
+        "one": "{count} chest",
+        "other": "{count} chests"
+      },
+      "scene": "Two ferries take cars on board at the harbour"
+    },
+    "map": {
+      "title": "Levels",
+      "port": "{name}, {wins} of {total} levels won",
+      "portLocked": "{name}, locked",
+      "portSummary": "{country} · {wins}/{total} levels · {stars}/{starsTotal} stars",
+      "level": {
+        "one": "Level {number}, {count} star",
+        "other": "Level {number}, {count} stars"
+      },
+      "levelNext": "Level {number}, next",
+      "levelLocked": "Level {number}, locked"
+    },
+    "harbour": {
+      "title": "Harbour",
+      "count": "Upgrades {count}/{total}",
+      "previous": "Previous port",
+      "next": "Next port",
+      "bought": "Built",
+      "build": "Build",
+      "later": "After the previous one",
+      "wins": "{wins}/{needed} wins here",
+      "confirmTitle": "Build upgrade",
+      "confirmText": "Build {name} for {price} coins?"
+    },
+    "logbook": {
+      "title": "Ship log",
+      "tabs": {
+        "stamps": "Stamps",
+        "fleet": "Fleet",
+        "vehicles": "Vehicles"
+      },
+      "stampCount": "{count}/{total} stamps",
+      "nextVehicle": {
+        "one": "{count} more stamp to the {vehicle}",
+        "other": "{count} more stamps to the {vehicle}"
+      },
+      "allVehicles": "All vehicles unlocked",
+      "wins": "{wins}/{total} wins",
+      "stars": "{stars}/{total}",
+      "stampEarned": "Stamp earned",
+      "stampMissing": "No stamp yet",
+      "goldStamp": "gold stamp",
+      "equip": "Equip",
+      "equipped": "Equipped",
+      "buy": "Buy",
+      "starsNeeded": "{stars}/{needed} stars",
+      "winFirst": "Win a level in {port} to buy",
+      "goldName": "{name} · gold",
+      "goldNeeds": "Needs the stamp and the ferry",
+      "fromLogin": "Daily reward, day 7",
+      "vehicleAfter": {
+        "one": "After {count} stamp",
+        "other": "After {count} stamps"
+      },
+      "vehicleDefault": "Always on",
+      "confirmTitle": "Buy ferry",
+      "confirmText": "Buy {name} for {price} coins?"
+    },
+    "daily": {
+      "title": "Daily tasks",
+      "paid": "Paid",
+      "autoPay": "Paid automatically",
+      "resets": "New tasks in {hours} h {minutes} min"
+    },
+    "weekly": {
+      "title": "Weekly challenge",
+      "daysLeft": {
+        "one": "{count} day left",
+        "other": "{count} days left"
+      },
+      "done": "Done this week"
+    },
+    "chest": {
+      "open": "Open the chest",
+      "tap": "Tap the chest to open it.",
+      "collect": "Collect",
+      "double": "Double (video)"
+    },
+    "login": {
+      "title": "Daily reward",
+      "day": "Day {day}",
+      "claimed": "collected",
+      "collect": "Collect",
+      "double": "Double (video)"
+    },
+    "unlock": {
+      "title": "New!",
+      "introTitle": "Good to know",
+      "vehicle": "New vehicle: {name}. It now drives in the game.",
+      "skin": "New ferry: {name}. Equip it in the Ship log.",
+      "stamp": "The {port} stamp is in your Ship log."
+    },
+    "voyage": {
+      "title": "Voyage",
+      "text": "Sailing from {from} to {to}",
+      "next": "Next port"
+    },
+    "win": {
+      "title": "Level complete",
+      "stars": {
+        "one": "{count} star",
+        "other": "{count} stars"
+      },
+      "coins": "+{count}",
+      "gift": "Gift for the next level",
+      "openChest": "Open: {chest}",
+      "chestCollected": "{chest} collected",
+      "task": "Done: {task} +{coins}",
+      "weekly": "Weekly challenge complete!",
+      "stamp": "{port} stamp earned",
+      "goldStamp": "Gold stamp +{count} coins",
+      "portOpen": "{port} is open",
+      "next": "Next level",
+      "sail": "Set sail",
+      "map": "Map",
+      "replay": "Replay"
+    },
+    "loss": {
+      "title": "No way out",
+      "reasons": {
+        "queueFull": "The waiting places are full.",
+        "noExit": "No car can leave any more."
+      },
+      "queue": "{used}/{capacity} waiting places taken",
+      "streakLost": "Streak {count} will be lost",
+      "retry": "Try again",
+      "video": "+1 space (video)",
+      "boosters": "Or save the level",
+      "owned": "{count} left"
+    },
+    "booster": {
+      "buy": "Use for {price}",
+      "about": {
+        "undo": "Takes back the last car.",
+        "shuffle": "Moves the parked cars to new places.",
+        "space": "Adds one waiting place for this level."
+      }
+    },
+    "pause": {
+      "title": "Paused",
+      "resume": "Continue",
+      "restart": "Restart"
+    },
+    "settings": {
+      "title": "Settings",
+      "language": "Language",
+      "sound": "Sounds",
+      "music": "Music",
+      "vibration": "Vibration"
+    },
+    "confirm": {
+      "leaveTitle": "Leave the level?",
+      "leaveText": "This attempt ends and a win streak is lost.",
+      "leave": "Leave to home",
+      "stay": "Stay",
+      "restartTitle": "Restart the level?",
+      "restartText": "This attempt ends and a win streak is lost.",
+      "restart": "Restart"
+    },
+    "notice": {
+      "title": "Progress"
+    },
     "meta": {
       "dailyTasks": {
         "winDistinctLevels": {
@@ -210,5 +412,9 @@
       "loadFailed": "Saved progress could not be read, so a new game has started."
     }
   },
-  "platform": {}
+  "platform": {
+    "ad": {
+      "label": "Ad"
+    }
+  }
 }

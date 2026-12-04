@@ -1,0 +1,135 @@
+// Title screen (BRIEF §10 "Úvod"): the harbour picture aligned to the quay edge, the logo, the scene, the main
+// action, the way to the other screens, the saved progress and the badges of the unlocked daily features.
+
+import type { Shell } from '../app/shell.ts'
+import { levelKey } from '../content/load.ts'
+import { loadIntroBackdrop } from '../content/index.ts'
+import type { VehicleTypeId } from '../content/types.ts'
+import type { Orientation } from '../game/render/backdrop.ts'
+import { coinSvg } from '../game/render/icons.ts'
+import { isLevelUnlocked, MAX_STARS, portWins, totalStars } from '../game/meta/progress.ts'
+import { dailyTasksView, weeklyView } from '../game/meta/tasks.ts'
+import { equippedLook } from './looks.ts'
+import { shellIcon } from './icons.ts'
+import { introPlacement, introSceneHtml, playIntroScene } from './introScene.ts'
+import { LANDSCAPE_PICTURE_QUERY, screenPictureUrl } from './pictures.ts'
+import { streakHtml } from './streak.ts'
+
+/** The lowest level the player has not won yet, or `null` when the whole campaign is won. */
+export function continueLevel(shell: Shell): { portId: string; levelNumber: number } | null {
+  const { content, session } = shell
+  for (const { port } of content.ports) {
+    for (let n = 1; n <= content.levelsPerPort; n++) {
+      if (!session.profile.levels[levelKey(port.id, n)] && isLevelUnlocked(session.profile, content, port.id, n)) {
+        return { portId: port.id, levelNumber: n }
+      }
+    }
+  }
+  return null
+}
+
+export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void } {
+  const { content, session, t } = shell
+  const profile = session.profile
+  const intro = loadIntroBackdrop()
+  const landscape = matchMedia(LANDSCAPE_PICTURE_QUERY)
+
+  const levelsTotal = content.ports.length * content.levelsPerPort
+  const levelsDone = content.ports.reduce((sum, { port }) => sum + portWins(profile, content, port.id), 0)
+  const started = levelsDone > 0
+  const vehicles = profile.vehicles
+    .filter((vehicle) => vehicle.enabled && content.economy.vehicles.find(({ id }) => id === vehicle.id)?.size === 1)
+    .map(({ id }) => id as VehicleTypeId)
+
+  const daily = dailyTasksView(profile, content, session.now())
+  const weekly = weeklyView(profile, content, session.now())
+  const chests = profile.chests.length
+  const badges = [
+    daily
+      ? `<button type="button" class="badge" data-action="daily">${shellIcon('tasks')}<span>${t('shell.home.daily', { done: daily.filter((task) => task.paid).length, total: daily.length })}</span></button>`
+      : '',
+    weekly
+      ? `<button type="button" class="badge" data-action="weekly">${shellIcon('weekly')}<span>${t('shell.home.weekly', { progress: weekly.progress, target: weekly.target })}</span></button>`
+      : '',
+    chests > 0
+      ? `<button type="button" class="badge" data-action="chests">${shellIcon('chest')}<span>${t('shell.home.chests', { count: chests })}</span></button>`
+      : '',
+  ].join('')
+
+  root.innerHTML = `
+    <main class="home" data-state="ready">
+      <img class="home-picture" alt="" decoding="async">
+      <div class="home-layout">
+        <h1 class="logo home-logo"><span>${t('common.gameTitle')}</span><svg class="logo-ramp" viewBox="0 0 24 12" aria-hidden="true"><path d="M6 7l6-4 6 4M6 11l6-4 6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></h1>
+        <div class="home-scene">${introSceneHtml({ look: equippedLook(shell).look, vehicles, label: t('shell.home.scene') })}</div>
+        <div class="home-actions">
+          <button type="button" class="button-primary home-main" data-action="main">${shellIcon('play')}<span>${t(started ? 'shell.home.continue' : 'shell.home.play')}</span></button>
+          <div class="home-more">
+            <button type="button" class="button-secondary" data-action="map">${shellIcon('map')}<span>${t('shell.home.levels')}</span></button>
+            <button type="button" class="button-secondary" data-action="harbour">${shellIcon('harbour')}<span>${t('shell.home.harbour')}</span></button>
+            <button type="button" class="button-secondary" data-action="logbook">${shellIcon('logbook')}<span>${t('shell.home.logbook')}</span></button>
+            <button type="button" class="button-secondary" data-action="settings">${shellIcon('settings')}<span>${t('shell.home.settings')}</span></button>
+          </div>
+          <div class="home-progress">
+            <p class="progress-item">${t('shell.home.levelsDone', { done: levelsDone, total: levelsTotal })}</p>
+            <p class="progress-item">${shellIcon('star')}<span>${t('shell.home.stars', { stars: totalStars(profile), total: levelsTotal * MAX_STARS })}</span></p>
+            <p class="progress-item wallet">${coinSvg()}<span>${t('shell.common.coins', { count: profile.coins })}</span></p>
+            ${streakHtml(shell, profile.streak)}
+          </div>
+          ${badges ? `<div class="home-badges">${badges}</div>` : ''}
+        </div>
+      </div>
+    </main>`
+
+  const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector) as T
+  const homeEl = find('.home')
+  const picture = find<HTMLImageElement>('.home-picture')
+  const sceneEl = find('.scene')
+  const ramps = find('.scene-ramps')
+
+  function place() {
+    const orientation: Orientation = landscape.matches ? 'landscape' : 'portrait'
+    const url = screenPictureUrl('intro', orientation)
+    if (url && picture.getAttribute('src') !== url) picture.src = url
+    const frame = homeEl.getBoundingClientRect()
+    const placement = introPlacement(intro[orientation], {
+      width: frame.width,
+      height: frame.height,
+      quayY: ramps.getBoundingClientRect().bottom - frame.top,
+    })
+    Object.assign(picture.style, {
+      left: `${placement.left}px`,
+      top: `${placement.top}px`,
+      width: `${placement.width}px`,
+      height: `${placement.height}px`,
+    })
+  }
+  const observer = new ResizeObserver(place)
+  observer.observe(homeEl)
+  observer.observe(sceneEl)
+  landscape.addEventListener('change', place)
+  const scene = playIntroScene(sceneEl, shell.reducedMotion())
+
+  homeEl.addEventListener('click', (event) => {
+    const action = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-action]')?.dataset.action : undefined
+    if (action === 'main') {
+      const next = continueLevel(shell)
+      if (next) shell.play(next.portId, next.levelNumber)
+      else shell.openMap()
+    } else if (action === 'map') shell.openMap()
+    else if (action === 'harbour') shell.openHarbour()
+    else if (action === 'logbook') shell.openLogbook()
+    else if (action === 'settings') shell.openSettings()
+    else if (action === 'daily') shell.openDailyTasks()
+    else if (action === 'weekly') shell.openWeekly()
+    else if (action === 'chests') shell.openChests(session.profile.chests.map(({ sourceId }) => sourceId))
+  })
+
+  return {
+    destroy() {
+      scene.stop()
+      observer.disconnect()
+      landscape.removeEventListener('change', place)
+    },
+  }
+}

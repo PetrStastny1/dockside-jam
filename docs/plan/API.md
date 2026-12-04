@@ -50,6 +50,34 @@ Kontrakty jsou v kódu, tady je jejich popis a vstupní body. Každý vlastník 
 
 Lokální úložiště: `createLocalStore(storage = localStorage)` v `src/platform/localStore.ts`.
 
+**Implementace (WP07)**
+
+| Soubor | Co dělá |
+|---|---|
+| `portalAdapter.ts` | `createPortalAdapter({ id, store, sdk, initTimeoutMs })`: společná logika všech adaptérů nad malým rozhraním `PortalSdk` (`init`, `loadingFinished`, `gameplayStart/Stop`, `requestAd(kind, { started, finished })`, volitelně `onPortalMutedChange`, `track`). Slučuje `gameplayStart/Stop`, SDK nevolá během žádosti o reklamu a před startem SDK, `rewardedBreak` vyřeší právě jednou (první výsledek SDK vyhrává, další signály zahodí), souběžná žádost `busy`, `init` se vyřeší vždy (odmítnutí nebo 4 s bez odpovědi = `adsBlocked`). `onAdPlayback` hlásí `started` až když SDK ohlásí začátek reklamy. |
+| `local.ts` | `createLocalAdapter({ store, mode, language })`. Normálně video nedostupné a průběžná reklama jen zaznamenaná. `?ads=test` simuluje reklamu 1 s překryvem „Reklama / Ad“ (`platform.ad.label`); `&adResult=completed` (výchozí) `\| skipped \| error \| duplicate` (dvojí signál dokončení) `\| unavailable` (video skryté) řídí odměňované video. `adapter.diagnostics`: `events` (posledních 500 `track`), `ads` (každý signál SDK), `sdkCalls`. |
+| `poki.ts` | Poki SDK v2 (`game-cdn.poki.com/scripts/v2/poki-sdk.js`): `init`, `gameLoadingFinished`, `gameplayStart/Stop`, `commercialBreak(beforeAd)`, `rewardedBreak(beforeAd)` (`true` = `completed`, `false` = `skipped`). Odmítnutý `init` = `adsBlocked`. Bez signálu ztlumení. |
+| `crazygames.ts` | CrazyGames SDK v3 (`sdk.crazygames.com/crazygames-sdk-v3.js`): `init`, `loadingStart/Stop`, `gameplayStart/Stop`, `ad.requestAd('midgame' \| 'rewarded', callbacks)`, `ad.hasAdblock()`, `game.settings.muteAudio` a posluchač změn. `environment: 'disabled'` = hra bez reklam. Chyby `adsDisabled`/`adblock` = `unavailable`, ostatní `error`. |
+| `index.ts` | `createPlatform({ language, search })` vybere adaptér podle `VITE_PLATFORM` při buildu; portálový build obsahuje jen svůj adaptér (ověřeno hledáním URL SDK v `dist`). |
+
+Poznámky: SDK se načítá až v `init()` vloženým `<script>` (`loadScript.ts`, 3 s). Volající (WP08) volá `init()` bez čekání, po zobrazení úvodu `loadingFinished()`, před reklamou `gameplayStop()` není nutné (žádost ho pošle sama) a po reklamě znovu `gameplayStart()` (adaptér ho obnoví, jen pokud ho hra mezitím chtěla). Úložiště je zatím `localStorage` ve všech adaptérech (datové moduly portálů jsou mimo v1).
+
+## Zvuk a hudba (WP07)
+
+**Vstupní bod:** `createFeedback({ platform, settings })` v `src/game/feedback/index.ts` (vzorek: `{ sound, music, vibration }` z `Profile.settings`). Sám se napojí na `platform.onAdPlayback`, `platform.onPortalMutedChange` a `visibilitychange`.
+
+| Metoda | Kdy ji volat |
+|---|---|
+| `game(event)` | Předat jako `events.feedback` v `mountGameScreen`. Zvuk a vibrace podle BRIEF §8 (`exit` začíná nový tah: nejvýš 2 lodní tóny a jedna vibrace odjezdu 18 ms za tah). |
+| `cue(cue)` | Meta chvíle mimo herní obrazovku: `portChange`, `chestOpen`, `stamp`, `unlock`, `upgrade`, `streakUp`, `streakLost`. Výhra a prohra úrovně přijdou jako `win`/`lose` z `game(event)`. |
+| `setSettings(settings)` | Při změně přepínačů Zvuky, Hudba, Vibrace (a po načtení profilu). |
+| `loadMusic()` | Jednou po zobrazení úvodu: stáhne obě smyčky (`public/music/`, bez blokování úvodu). Dekódování proběhne po prvním vstupu hráče. |
+| `playMusic('menu' \| 'gameplay' \| null)` | `menu`: úvod, mapa, přístav, deník, úkoly; `gameplay`: hra, pauza, výsledek. Prolnutí 1 000 ms; `null` hudbu vyprolne. Hraje až po prvním vstupu a po dekódování. |
+| `state()` | Snímek zvukového grafu pro testy: `unlocked`, `contextState`, `load` (`idle`/`fetching`/`fetched`/`decoded`/`failed` pro každou skladbu), `wantedTrack`, `playingTrack`, `trackGains`, `musicVolume` (0,28 nebo 0), `sfxVolume` (0,5 nebo 0), `muted` a `muteReasons` (`portal`, `ad`, `hidden`), `playedCues`. WP08 ho zpřístupní v e2e (např. přes `window`). |
+| `destroy()` | Odpojí posluchače a zavře kontext. |
+
+Pravidla: efekty jsou Web Audio syntéza (`synth.ts`), hudba `decodeAudioData` + `AudioBufferSourceNode` s `loop = true`. Ztlumení portálem, běžící reklamou nebo skrytou stránkou má přednost před přepínači. Vibrace jen když `navigator.vibrate` existuje a je zapnutá `vibration`. Dočasná testovací stránka: `#/lab/platform` (jen vývojový server, `src/game/feedback/lab.ts`), WP08 ji nahradí napojením skutečných obrazovek. E2E: `e2e/platform-audio.spec.ts`.
+
 ## Texty (WP01)
 
 `src/i18n/en.json` a `cs.json` se jmennými prostory `common`, `content` (WP01), `game` (WP02, WP05), `shell` (WP03, WP06), `platform` (WP07). Oba soubory mají stejné klíče (test). API v `src/i18n/index.ts`: `chooseLanguage(chosen, navigator.language)` (`cs*` → čeština, jinak angličtina, uložená volba má přednost), `createTranslator(language)` vrací `t(key, params)` s typovanými klíči (`common.gameTitle`), `{name}` se doplní z parametrů a zpráva tvaru `{ "one", "few", "many", "other" }` se skloňuje podle `params.count`. Názvy přístavů, vylepšení a vzhledů jsou v datech, čte je `localize(text, language)`.
@@ -187,3 +215,22 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 **Dočasná routa (do WP06):** `#/play/<portId>/<n>` v `src/main.ts` spustí obrazovku nad úrovní z obsahu s výchozím vzhledem, zásobou nového profilu a výukou podle čísla úrovně; Esc pozastaví, další klávesa nebo klepnutí obnoví. Ve vývojovém serveru navíc `#/fixture/<name>` z `src/ui/game/fixtures.ts` (všech 10 barev a mechanik); do produkčního buildu se nedostane.
 
 **Ovládání a přístupnost:** auta jsou tlačítka s popiskem (vozidlo, barva, směr, ×2, směrovka, led, „může vyjet“/„zablokované“, u plachty „Zakryté auto“). Mřížka je jedna zastávka Tabu (roving tabindex), šipky vybírají nejbližší auto v daném směru (shoda → nižší ID), Enter/mezerník vyjede, při zaměření se zvýrazní rampa, která by auto přijala. Stav pro testy: `section.game[data-phase="playing|won|lost"]`, `[data-busy]` během animace, `[data-paused]`.
+
+## Shell (WP06)
+
+**Vstupní bod:** `startApp(root, { content, platform, clock, browserLanguage, hooks }): Shell` v `src/app/app.ts`, volá ho `src/main.ts` po načtení obsahu (`loadGameContent`) a obrázku úvodu. Shell otevře `openMetaSession`, ukáže úvod a po něm okna příchodu (oznámení o nečitelném profilu, přihlašovací odměna, truhly, novinky), pak zavolá `platform.loadingFinished()`. Všechny obrazovky jsou `<dialog>` v zásobníku nad základem (úvod nebo úroveň): křížek i Esc zavřou okno, Domů vede na úvod, fokus se vrací na prvek, který okno otevřel. Okno nad úrovní ji pozastaví a zamkne vstup; `gameplayStart`/`gameplayStop` volá shell podle toho, jestli se úroveň opravdu hraje.
+
+**Platforma:** `src/app/offlinePlatform.ts` je dočasný lokální adaptér (úložiště `createLocalStore`, bez reklam, video `unavailable`). WP08 ho v `src/main.ts` nahradí `createPlatform` z WP07, nic jiného se nemění.
+
+**Kam připojit reklamy (WP08):**
+- Průběžná reklama: `shell.leaveResult(go)` v `src/app/app.ts`. Každý odchod z okna výhry nebo prohry (další úroveň, znovu, úrovně, úvod, křížek) jde tudy; WP08 tam doplní `shouldRequestInterstitial`, `session.interstitialRequested` a `platform.commercialBreak()` se zamčeným vstupem a pak zavolá `go()`.
+- Video: `shell.requestVideo(placement, sourceId)` vrací `true` jen při `completed`; během žádosti je `root.inert`, chyba ukáže oznámení. Tlačítka videa se ukážou jen při `shell.videoAvailable()` (`rewardedAvailable() && !adsBlocked()`), takže s lokálním adaptérem nejsou vidět. Umístění: `continue` a `booster` (`src/app/play.ts`), `chest` a `login` (zdvojení odměny, `src/ui/rewards.ts`).
+- `onAdPlayback`: shell při `started` zamkne vstup (`inert`), pozastaví úroveň a hlásí `gameplayStop`.
+
+**Kam připojit zvuk (WP07/WP08):** `hooks` z `AppHooks` – `feedback(event)` dostává všechny události herní obrazovky (`ScreenFeedback`), `settingsChanged(settings)` při startu a po každé změně zvuku, hudby nebo vibrací v Nastavení, `sceneChanged('menu' | 'game')` pro hudbu menu a hry.
+
+**Hodiny:** `appClock` v `src/app/clock.ts`. Ve vývojovém serveru a v testech (`import.meta.env.DEV` nebo `MODE === 'test'`) parametr `?now=<ISO čas>` zastaví hodiny na daném okamžiku; v produkčním buildu se ignoruje a platí systémový čas.
+
+**Testovací profil:** před načtením stránky zapsat JSON profilu (`Profile` z `src/game/meta/types.ts`) do `localStorage` pod klíč `dockside-jam.profile.v1` a otevřít `/?now=<ISO čas>`. Hotové profily a navigace jsou v `e2e/shell-helpers.ts`: `newTestProfile()`, `playerProfile(won, changes)` (vyhrané úrovně 1–`won` prvního přístavu, všechna představení viděná, dnešní přihlašovací odměna vybraná), `wins(portId, from, to, stars)`, `openWith(page, profile)`, `openLevel(page, portId, n)`, `serveLevel(page, n, level)` (podstrčí úroveň, např. prohratelnou `LOSABLE_LEVEL`).
+
+**Stav pro testy:** `main.home[data-state="ready"]`, okna `dialog.window[data-window="<název>"]` (`map`, `levels`, `harbour`, `logbook`, `daily`, `weekly`, `chest`, `login`, `unlock`, `voyage`, `win`, `loss`, `booster`, `pause`, `settings`, `notice`, `load-error`, `confirm-upgrade`, `confirm-skin`, `confirm-leave`, `confirm-restart`), křížek `.window-close`, Domů `.window-home`. Dočasná routa `#/play` už neexistuje; `#/fixture/<name>` zůstává jen ve vývojovém serveru.

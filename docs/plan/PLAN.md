@@ -62,6 +62,17 @@ WP05 kreslí herní obrazovku včetně tlačítek Zpět, Zamíchat, +1 místo, R
 
 Souběžně nejvýš 2 vývojáři: v každé vlně jsou dva velké, opravdu nezávislé balíčky (jiné adresáře, hotové kontrakty). Celkem 8 vývojářů. Víc souběžných by zvýšilo konflikty v UI a v obsahu bez úspory času na kritické cestě (WP01 → WP02 → WP04/WP05 → WP06 → WP08).
 
+### Změna rozsahu 4. 12. 2026 (24 přístavů)
+
+Petr rozšířil kampaň na 24 přístavů (480 úrovní) a dodal hotové kulisy (`LOG.md` 4. 12.). Kde výše stojí 15 přístavů, 300 úrovní a 16. přístav, platí 24, 480 a 25. přístav.
+
+| WP | Oblast | Závisí na | Model | Poznámka |
+|---|---|---|---|---|
+| WP09 content-24 | `campaign.json`, 24× `port.json`, převod 52 obrázků na WebP, `mapPos`, kulisa úvodu (`IntroBackdrop`), testy obsahu a meta na 24 přístavů | WP01, WP03 | opus | souběžně s WP04 (pilot) a WP05 |
+| WP04 (pokračování) | přegenerování všech 480 úrovní, jednosměrky v Barceloně, pevná 401 a 405 | WP09 | opus | |
+
+Krátce běželi souběžně 3 vývojáři (WP04 generování, WP05 opravy, WP09 obsah): jiné adresáře, WP04 v té době jen počítal úrovně a WP05 opravoval vlastní soubory, takže riziko konfliktů bylo malé a WP09 ležel na kritické cestě k WP04 a WP06.
+
 ## Prostředí balíčků
 
 Každý balíček: worktree `.worktrees/<wp>` na větvi `wp/<wp>` z `release/dockside-jam-v1`, vlastní `E2E_PORT` (WP01 43401, WP02 43402 … WP08 43408, opravy `wp/release-*` 43420+). Databáze není.

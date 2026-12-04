@@ -168,3 +168,15 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 - **Ústupek 5 „o 1 jednosměrku méně“ vyzkoušen, nepomohl, vrácen** (rozhodnutí arbitra, 3. kolo k úrovni 405). Meze počtu jednosměrek o 1 nižší (těžká 2–3), po ústupcích 1, 3, 3, 4: z 50 000 kandidátů 6 972 postavených, 6 407 bez řešení, 2 nad limitem stavů, 543 mimo pásmo, 20 v pásmu a všech 20 s nepůsobící jednosměrkou (se 3 druhy 7 138 / 6 557 / 1 / 555 / 25, také všech 25 s nepůsobící jednosměrkou). Kód (commit `1cd91e0`) vrácen, kontrakt `Concession` zůstává 1–4.
 - **405 je pevná ručně upravená úroveň** (náhradní postup arbitra d2; k potvrzení Petrem: ano). Vyšla z kandidáta generátoru 46 úrovně 405 (3 druhy): lokálním hledáním se přesouvaly a otáčely jednosměrky, měnila mola směrovek a šipky aut se směrovkou, dokud řešič nepotvrdil pásmo a působení každého prvku. Zapisuje ji `npm run levels:fixed` (`tools/generator/fixed.ts`), bez `seed`. 16 aut, 10 barev, 4 jednosměrky, 3 směrovky, 5 plachet; P 0,00206, K 4, 1 429 436 řešení, cílová obsazenost 3; bez ústupků (pásmo těžké late P 0,001–0,12, K ≥ 4). Ostatní pevné úrovně zapsal `levels:fixed` znovu bajt po bajtu stejně.
 - **Barcelona 6 a 7** vygenerovány po 405: 406 (oddech) kandidát 43 162, ústupky 1, 2, 3, 3, P 0,1663, K 1; 407 (oddech) kandidát 33 463, ústupek 1, P 0,3088, K 1. Barcelona má ústupek 3 nebo 4 u úrovní 2, 6 a 10, tedy právě 3.
+
+## 4. 12. 2026 – Push `main` vyřešen (Petr)
+
+- Petr pushnul `main` (`cb15c82`), nastavil ho jako výchozí větev a prostředí `github-pages` povoluje nasazení z `main`. Bod „k potvrzení“ ze záznamu „GitHub repozitář a push `main`“ je tím vyřešený. PR z `release/dockside-jam-v1` do `main` otevírá manažer, merguje ředitel po kontrole proti Petrovu zadání.
+- Zbývá jen doporučení: ochrana `main` s povinnými kontrolami CI (nastavení repozitáře dělá Petr).
+
+## 4. 12. 2026 – Úroveň 405 (arbitr, 3. kolo)
+
+- **Otázka.** Po cíleném umístění jednosměrek prošlo 477 z 480 úrovní. Barcelona 405 (těžká, late) nemá kandidáta, v němž by působila každá z 3–4 jednosměrek; 406–407 chybí jen kvůli vlně.
+- **Rozhodnutí.** (b2) nový ústupek 5 „o 1 jednosměrku méně“ jen pro 405; když nepomůže, (d2) ruční úroveň ověřená řešičem. Plošné snížení počtů (b1) ani kritérium po druzích (c) ne.
+- **Výsledek (b2).** Ani s 2–3 jednosměrkami žádný z 20–25 kandidátů v pásmu nemá působící všechny prvky. Ústupek 5 manažer vrátil (nic neřešil a měnil kontrakt), platí náhradní postup (d2): 405 je pevná ručně navržená úroveň certifikovaná jako těžká (řešitelná, P a K v pásmu, každý prvek působí), stejným mechanismem jako výuky.
+- **K potvrzení Petrem.** Ano: Barcelona 405 je ručně navržená, ne generovaná.
