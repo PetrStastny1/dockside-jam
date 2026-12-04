@@ -203,3 +203,10 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 - **Otázka 2.** Arch `FERRY` má lodě v barvě lodi, hráč si ale vybírá vzhled trajektu (`ferrySkin`, `fleet.json`).
 - **Rozhodnutí 2 (b).** S archem `FERRY` se kreslí vždy sprite v barvě lodi a vzhled se projeví jen překryvem (ornament, vlajka a pruh, zlatý lem) ukotveným ke spritu, z dat, bez názvů vzhledů v kódu a bez zakrytí symbolu barvy. Do dodání archu zůstává zástupné SVG s dosavadními vzhledy.
 - **K potvrzení Petrem.** Ano, obě rozhodnutí.
+
+## 4. 12. 2026 – Kontrola celku: rozložení na šířku (spor s vizuálním reviewerem)
+
+- **Otázka.** Vizuální reviewer označil jako blocker, že na šířku stojí mřížka jako sloupec vpravo, ne ve svislé kompozici jako předloha `pristav-uroven.png`.
+- **Rozhodnutí arbitra: A.** Rozložení na šířku zůstává podle zón kulis na šířku v `docs/art/PROMPTY.md` (parkoviště x 52–97 %, y 8–95 %), beze změny kódu. Předloha je na výšku, Petr zadal i kulisy na šířku s vlastními zónami; dřívější rozhodnutí WP10 (na šířku se nepřepíná na kulisu na výšku) platí. Nález je vyřízený, ne otevřený blocker.
+- **Výtvarný bod.** Část vygenerovaných kulis na šířku (např. Benátky) má v zóně parkoviště zdi a květiny, i když tam má být prázdná dlažba. Návrh: přegenerovat je podle PROMPTY.
+- **K potvrzení Petrem.** Ano: sloupec mřížky vpravo na šířku a případné přegenerování kulis na šířku.
