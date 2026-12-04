@@ -1,15 +1,18 @@
 // The application shell (BRIEF §10): the home screen or a level as the base, a stack of windows over it, the meta
-// session behind every screen and the navigation between them. Sound, music and ads join through `AppHooks`,
-// `leaveResult` and the platform adapter (WP08), see docs/plan/API.md "Shell (WP06)".
+// session behind every screen and the navigation between them. Sound and music join through `AppHooks`, ads through
+// `leaveResult`, `requestVideo` and the platform adapter, see docs/plan/API.md "Shell (WP06)" and "Integrace (WP08)".
 
 import '../ui/shell.css'
+import { levelKey } from '../content/load.ts'
 import type { Content, Language } from '../content/types.ts'
+import type { MetaCue } from '../game/feedback/cues.ts'
 import { loginOffer } from '../game/meta/login.ts'
+import { shouldRequestInterstitial } from '../game/meta/offers.ts'
 import { campaignPort } from '../game/meta/progress.ts'
 import { openMetaSession, type Committed } from '../game/meta/session.ts'
 import type { Clock, Settings } from '../game/meta/types.ts'
 import { chooseLanguage, createTranslator, type Translate } from '../i18n/index.ts'
-import type { PlatformAdapter, RewardedPlacement } from '../platform/types.ts'
+import type { AnalyticsEvent, PlatformAdapter, RewardedPlacement } from '../platform/types.ts'
 import type { ScreenFeedback } from '../ui/game/screen.ts'
 import { openHarbourPage } from '../ui/harbour.ts'
 import { renderHome } from '../ui/home.ts'
@@ -23,10 +26,12 @@ import { openWindow, type ShellWindow, type WindowOptions } from '../ui/windows.
 import { startLevelPlay, type LevelPlay } from './play.ts'
 import type { Shell, Unlock, WindowStep } from './shell.ts'
 
-/** Where sound, music and other reactions join the shell (WP07 feedback, wired by WP08). */
+/** Where sound, music and other reactions join the shell (WP07 feedback, wired in src/main.ts). */
 export interface AppHooks {
   /** Every game event as its animation starts, and refused taps. */
   feedback?(event: ScreenFeedback): void
+  /** Meta moments outside the game screen: chest, stamp, unlock, upgrade, streak, a new port. */
+  cue?(cue: MetaCue): void
   /** At start and whenever sound, music or vibration change. */
   settingsChanged?(settings: Readonly<Settings>): void
   /** The menu screens or a level are shown: menu or gameplay music (BRIEF §11). */
@@ -60,8 +65,14 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
   let saveWarned = false
   let loadNoticeShown = false
   let videoRequests = 0
+  /** Ad requests not settled yet: input stays locked until each one ends (BRIEF §12). */
+  let pendingAds = 0
   let gameplay = false
   let adPlaying = false
+  /** Active play time of the level on screen: closed stretches and the start of the open one (BRIEF §13). */
+  let activeMs = 0
+  let activeSince: number | null = null
+  let lastLevel: string | null = null
 
   function applyLanguage() {
     document.documentElement.lang = language
@@ -74,9 +85,36 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     const active = !adPlaying && (play?.active ?? false)
     if (active === gameplay) return
     gameplay = active
-    if (active) platform.gameplayStart()
-    else platform.gameplayStop()
+    if (active) {
+      activeSince = performance.now()
+      platform.gameplayStart()
+    } else {
+      activeMs += activeSince === null ? 0 : performance.now() - activeSince
+      activeSince = null
+      platform.gameplayStop()
+    }
   }
+
+  const activeTime = () => Math.round(activeMs + (activeSince === null ? 0 : performance.now() - activeSince))
+
+  function syncInput() {
+    root.inert = adPlaying || pendingAds > 0
+  }
+
+  /** Locks the input while an ad request is open; the lock ends however the request ends. */
+  async function withAdRequest<T>(request: () => Promise<T>): Promise<T> {
+    pendingAds += 1
+    syncInput()
+    try {
+      return await request()
+    } finally {
+      pendingAds -= 1
+      syncInput()
+    }
+  }
+
+  /** The level on screen as a measurement field. */
+  const levelField = (): AnalyticsEvent['fields'] => (play ? { level: levelKey(play.portId, play.levelNumber) } : {})
 
   function open(options: WindowOptions): ShellWindow {
     const opened = openWindow(root, () => ({ close: t('shell.common.close'), home: t('shell.common.home') }), options)
@@ -178,7 +216,11 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     home = null
     if (play) endPlay()
     attempts += 1
-    play = startLevelPlay(shell, base, { port, level, levelNumber, attempt: attempts, feedback: hooks.feedback })
+    const key = levelKey(portId, levelNumber)
+    if (lastLevel === key) shell.track('level_retry', { level: key, attempt: attempts })
+    lastLevel = key
+    activeMs = 0
+    play = startLevelPlay(shell, base, { port, level, levelNumber, attempt: attempts, activeTime, feedback: hooks.feedback })
     hooks.sceneChanged?.('game')
     syncGame()
   }
@@ -225,13 +267,18 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     async requestVideo(placement: RewardedPlacement, sourceId: string) {
       if (!shell.videoAvailable()) return false
       videoRequests += 1
+      const fields = { kind: 'rewarded', placement, ...levelField() }
+      shell.track('ad_request', fields)
       // Input waits for the final result of the request (BRIEF §10 "Video a nedostupnost").
-      root.inert = true
-      const result = await platform.rewardedBreak({ requestId: `video-${videoRequests}`, sourceId, placement })
-      root.inert = false
+      const result = await withAdRequest(() => platform.rewardedBreak({ requestId: `video-${videoRequests}`, sourceId, placement }))
+      shell.track('ad_outcome', { ...fields, outcome: result.outcome })
       if (result.outcome === 'error') notice(t('shell.common.videoFailed'), () => {})
-      return result.outcome === 'completed'
+      if (result.outcome !== 'completed') return false
+      shell.track('ad_reward', fields)
+      return true
     },
+    cue: (cue) => hooks.cue?.(cue),
+    track: (name, fields = {}) => platform.track({ name, fields }),
 
     setLanguage(next) {
       shell.commit(session.updateSettings({ language: next }))
@@ -243,9 +290,19 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     },
     settingsChanged: () => hooks.settingsChanged?.(session.profile.settings),
 
-    leaveResult(go) {
-      // WP08 asks for the interstitial here before `go`: shouldRequestInterstitial, session.interstitialRequested and
-      // platform.commercialBreak, with input locked until the break resolves.
+    async leaveResult(go) {
+      // The meta layer knows the rules (never with noAds, not before the first win of level 3); the portal decides
+      // whether an ad plays. The result stays on screen, locked, until the break is over (BRIEF §12).
+      if (!shouldRequestInterstitial(session.profile, content)) return go()
+      shell.commit(session.interstitialRequested())
+      const fields = { kind: 'interstitial', placement: 'between', ...levelField() }
+      shell.track('ad_request', fields)
+      let played = false
+      const stopListening = platform.onAdPlayback((playback) => {
+        if (playback === 'started') played = true
+      })
+      await withAdRequest(() => platform.commercialBreak()).finally(stopListening)
+      shell.track('ad_outcome', { ...fields, outcome: played ? 'shown' : 'none' })
       go()
     },
 
@@ -286,13 +343,23 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
 
   platform.onAdPlayback((playback) => {
     adPlaying = playback === 'started'
-    root.inert = adPlaying
+    syncInput()
     syncGame()
   })
 
   applyLanguage()
   hooks.settingsChanged?.(session.profile.settings)
   shell.goHome()
-  platform.loadingFinished()
+  // The title screen never waits for the SDK. Once it answers, the portal hears that loading is over and the windows
+  // already open (login reward, chest) show the video buttons it allows (BRIEF §12).
+  void platform.init().then(() => {
+    platform.loadingFinished()
+    if (!shell.videoAvailable()) return
+    for (const window of windows) {
+      const focused = window.body.contains(document.activeElement)
+      window.refresh()
+      if (focused) window.body.querySelector<HTMLElement>('[data-autofocus], button:not(:disabled)')?.focus()
+    }
+  })
   return shell
 }

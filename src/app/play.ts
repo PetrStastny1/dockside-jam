@@ -8,7 +8,7 @@ import { canAddSpace, canShuffle, canUndo, leftHasPriority, queueOccupancy } fro
 import type { Game } from '../game/logic/types.ts'
 import { vehicleTypeFor } from '../game/meta/collections.ts'
 import { dailyTasksView } from '../game/meta/tasks.ts'
-import type { IntroId } from '../game/meta/types.ts'
+import type { IntroId, WinSummary } from '../game/meta/types.ts'
 import { upgradeView } from '../game/meta/upgrades.ts'
 import { mountGameScreen, type BoosterCounts, type Lesson, type ScreenFeedback } from '../ui/game/screen.ts'
 import { openConfirm } from '../ui/confirm.ts'
@@ -50,10 +50,12 @@ export interface LevelPlayOptions {
   levelNumber: number
   /** Number of this attempt in the visit, part of the `sourceId` of a rewarded video. */
   attempt: number
+  /** Milliseconds of active play in this attempt so far (BRIEF §13). */
+  activeTime(): number
   feedback?(event: ScreenFeedback): void
 }
 
-export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, levelNumber, attempt, feedback }: LevelPlayOptions): LevelPlay {
+export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, levelNumber, attempt, activeTime, feedback }: LevelPlayOptions): LevelPlay {
   const { content, session } = shell
   const { economy } = content
   const campaignNumber = campaignLevelNumber(content, port.id, levelNumber)
@@ -63,8 +65,24 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
   let giftsUsed = 0
   const videos: Record<BoosterId | 'total', number> = { total: 0, undo: 0, shuffle: 0, space: 0 }
   let covered = false
+  const key = levelKey(port.id, levelNumber)
+  const lesson = lessonFor(content, port, levelNumber)
 
-  shell.commit(session.startAttempt(port.id, levelNumber))
+  /** Runs a meta action and reports a changed streak with its sound (BRIEF §8, §13). */
+  function withStreak<T>(action: () => T): T {
+    const before = session.profile.streak
+    const result = action()
+    const after = session.profile.streak
+    if (after !== before) {
+      shell.track('streak_changed', { level: key, streak: after })
+      shell.cue(after > before ? 'streakUp' : 'streakLost')
+    }
+    return result
+  }
+
+  withStreak(() => shell.commit(session.startAttempt(port.id, levelNumber)))
+  shell.track('level_start', { level: key, attempt })
+  if (lesson) shell.track('tutorial_hint', { level: key, hint: lesson })
 
   const counts = (): BoosterCounts => {
     const { profile } = session
@@ -86,15 +104,19 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
       boosters: counts(),
       coins: profile.coins,
       reducedMotion: false,
-      lesson: lessonFor(content, port, levelNumber),
+      lesson,
       remindPriority,
     },
     {
       exitAccepted(game) {
         if (!session.profile.attempt?.played) shell.commit(session.markAttemptPlayed())
-        if (remindPriority && leftHasPriority(game)) priorityReminded = true
+        if (remindPriority && !priorityReminded && leftHasPriority(game)) {
+          priorityReminded = true
+          shell.track('tutorial_hint', { level: key, hint: 'priority' })
+        }
       },
       boosterRequested: (id) => requestBooster(id),
+      scheduleOpened: () => shell.track('schedule_open', { level: key }),
       pauseRequested() {
         if (!covered) openPauseWindow(shell, { resume() {}, restart: requestRestart, home: requestLeave })
       },
@@ -122,9 +144,10 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
   async function applyBooster(id: BoosterId, payment: 'owned' | 'coins' | 'video') {
     const applied = id === 'undo' ? screen.undo() : id === 'space' ? screen.addSpace() : (await screen.shuffle()) === 'shuffled'
     if (applied) {
-      if (payment === 'video') boostersUsed++
-      else if (shell.commit(session.useBooster(id, payment === 'coins')) === 'gift') giftsUsed++
+      const paidWith = payment === 'video' ? 'video' : shell.commit(session.useBooster(id, payment === 'coins'))
+      if (paidWith === 'gift') giftsUsed++
       else boostersUsed++
+      shell.track('booster_used', { level: key, booster: id, payment: paidWith })
       sync()
     }
     showLoss(screen.game)
@@ -175,7 +198,8 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
   }
 
   function leave() {
-    shell.commit(session.abandonAttempt())
+    shell.track('level_exit', { level: key, attempt, activeMs: activeTime() })
+    withStreak(() => shell.commit(session.abandonAttempt()))
     shell.goHome()
   }
 
@@ -209,12 +233,15 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
   })
 
   function showWin(game: Game) {
-    const summary = shell.commit(session.finishAttempt(resultOf(game, true)))
+    const weeklyBefore = session.profile.weekly.progress
+    const summary = withStreak(() => shell.commit(session.finishAttempt(resultOf(game, true))))
     if (summary === 'rejected' || summary === null) {
       // The result was not accepted (no attempt of this level was running), so there is nothing new to show.
       shell.openMap(port.id)
       return
     }
+    trackWin(game, summary, weeklyBefore)
+    if (summary.stamp) shell.cue('stamp')
     const unlocks: Unlock[] = [
       ...(summary.stamp ? [{ kind: 'stamp', portId: port.id } as const] : []),
       ...summary.vehiclesUnlocked.map((id) => ({ kind: 'vehicle', id }) as const),
@@ -252,6 +279,21 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
     shell.runSteps(intros.map((id) => (next) => openUnlockWindow(shell, { kind: 'intro', id }, next)))
   }
 
+  function trackWin(game: Game, summary: WinSummary, weeklyBefore: number) {
+    const { track } = shell
+    track('level_win', { level: key, attempt, activeMs: activeTime(), queuePeak: game.peakOccupancy, boosters: boostersUsed + giftsUsed, stars: summary.stars })
+    for (const chest of summary.chests) track('chest_created', { chest: chest.sourceId, kind: chest.kind })
+    for (const task of summary.tasksCompleted) track('daily_reward', { task: task.task, coins: task.coins })
+    const weekly = session.profile.weekly
+    if (weekly.progress !== weeklyBefore) track('weekly_progress', { progress: weekly.progress })
+    if (summary.weeklyCompleted) track('weekly_done', { challenge: summary.weeklyCompleted })
+    if (summary.stamp) track('stamp_earned', { port: port.id, gold: false })
+    if (summary.goldStampCoins !== null) track('stamp_earned', { port: port.id, gold: true, coins: summary.goldStampCoins })
+    for (const vehicle of summary.vehiclesUnlocked) track('vehicle_unlocked', { vehicle })
+    for (const skin of summary.skinsUnlocked) track('skin_unlocked', { skin })
+    if (summary.portUnlocked) track('port_unlocked', { port: summary.portUnlocked })
+  }
+
   function lossView(game: Game, reason: LossView['reason']): LossView {
     const owned = counts()
     const { used, capacity } = queueOccupancy(game)
@@ -272,7 +314,15 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
     if (status.phase !== 'lost' || lossWindow?.dialog.isConnected) return
     const closeWith = (go: () => void) => {
       // The loss counts only now that the player chose how to go on (BRIEF §7 "Série výher").
-      shell.commit(session.finishAttempt(resultOf(screen.game, false)))
+      shell.track('level_loss', {
+        level: key,
+        attempt,
+        activeMs: activeTime(),
+        queuePeak: screen.game.peakOccupancy,
+        boosters: boostersUsed + giftsUsed,
+        reason: status.reason,
+      })
+      withStreak(() => shell.commit(session.finishAttempt(resultOf(screen.game, false))))
       shell.leaveResult(go)
     }
     lossWindow = openLossWindow(shell, lossView(game, status.reason), {

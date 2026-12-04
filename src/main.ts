@@ -1,17 +1,30 @@
 import { appClock } from './app/clock.ts'
 import { startApp } from './app/app.ts'
-import { createOfflinePlatform } from './app/offlinePlatform.ts'
 import { loadGameContent, loadIntroBackdrop } from './content/index.ts'
+import { createFeedback, type AudioState, type Feedback } from './game/feedback/index.ts'
+import { newProfile } from './game/meta/profile.ts'
 import { chooseLanguage, createTranslator } from './i18n/index.ts'
+import { createPlatform } from './platform/index.ts'
+import type { LocalDiagnostics } from './platform/local.ts'
 
-// Entry point: the loading screen with the real state of the basic data, then the shell (src/app/app.ts).
+// Entry point: the loading screen with the real state of the basic data, then the portal adapter of this build, the
+// sound and the shell (src/app/app.ts), see docs/plan/API.md "Integrace (WP08)".
+
+declare global {
+  interface Window {
+    /** Development server and test builds only: the audio graph and the local adapter's log for e2e (BRIEF §15). */
+    docksideDiagnostics?: { audio(): AudioState; platform: LocalDiagnostics | null }
+  }
+}
 
 const appElement = document.querySelector<HTMLElement>('#app')
 if (!appElement) throw new Error('index.html has no #app element')
 const app: HTMLElement = appElement
+const testable = import.meta.env.DEV || import.meta.env.MODE === 'test'
 
 // The profile is not read yet, so loading speaks the browser language.
-const t = createTranslator(chooseLanguage(null, navigator.language))
+const browserLanguage = chooseLanguage(null, navigator.language)
+const t = createTranslator(browserLanguage)
 document.title = t('common.gameTitle')
 const logo = app.querySelector('.logo')
 const status = app.querySelector('.boot-status')
@@ -34,29 +47,42 @@ function showLoadError(): void {
   retry.focus()
 }
 
+/** Music is fetched once the title screen and its pictures are loaded, and only while the player wants it (BRIEF §11, §14). */
+function loadMusicLater(feedback: Feedback): void {
+  if (document.readyState === 'complete') void feedback.loadMusic()
+  else addEventListener('load', () => void feedback.loadMusic(), { once: true })
+}
+
 async function start(): Promise<void> {
   const content = loadGameContent()
   loadIntroBackdrop()
-  const fixtureRoute = /^#\/fixture\/(\w+)$/.exec(location.hash)
-  if (import.meta.env.DEV && location.hash === '#/lab/platform') {
-    // Temporary page for the platform and audio e2e until WP08 wires the real screens.
-    const { mountPlatformLab } = await import('./game/feedback/lab.ts')
-    await mountPlatformLab(app, chooseLanguage(null, navigator.language))
-    return
-  }
-  if (import.meta.env.DEV && fixtureRoute) {
-    const { showFixture } = await import('./app/fixture.ts')
-    showFixture(app, content, fixtureRoute[1])
-    return
-  }
-  const platform = createOfflinePlatform()
-  void platform.init()
+  const platform = await createPlatform({ language: browserLanguage, search: location.search })
+  // A new player's settings until the shell reports the saved ones, which it does before anything can sound.
+  const feedback = createFeedback({ platform, settings: newProfile(content).settings })
+  let started = false
   startApp(app, {
     content,
     platform,
-    clock: appClock({ search: location.search, allowOverride: import.meta.env.DEV || import.meta.env.MODE === 'test', systemNow: Date.now }),
+    clock: appClock({ search: location.search, allowOverride: testable, systemNow: Date.now }),
     browserLanguage: navigator.language,
+    hooks: {
+      settingsChanged(settings) {
+        feedback.setSettings(settings)
+        if (started && settings.music) loadMusicLater(feedback)
+      },
+      feedback: (event) => feedback.game(event),
+      cue: (cue) => feedback.cue(cue),
+      sceneChanged: (scene) => feedback.playMusic(scene === 'game' ? 'gameplay' : 'menu'),
+    },
   })
+  started = true
+  if (feedback.state().settings.music) loadMusicLater(feedback)
+  if (testable) {
+    window.docksideDiagnostics = {
+      audio: () => feedback.state(),
+      platform: 'diagnostics' in platform ? (platform.diagnostics as LocalDiagnostics) : null,
+    }
+  }
 }
 
 // Invalid content shows the retry screen; the error still reaches the console.
