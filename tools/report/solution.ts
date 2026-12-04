@@ -1,5 +1,5 @@
 // `npm run levels:solution -- <campaign number>` or `-- <portId> <n>`: prints the winning order of car IDs of a
-// stored level as JSON (the lexicographically first one), for example for the e2e run that plays level 300.
+// stored level as JSON (the lexicographically first one), for example for the e2e run that plays the last level.
 
 import { loadContent } from '../../src/content/load.ts'
 import { diskContentModules } from '../economy/diskContent.ts'

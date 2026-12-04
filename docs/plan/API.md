@@ -132,13 +132,13 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 
 ## Úrovně (WP04)
 
-Úrovně jsou soubory `src/content/ports/<portId>/levels/NN.json` (schéma `Level` z `src/content/types.ts`) s `tier`, `metrics`, u generovaných `seed` a případně `concessions`. Hra je načítá jen přes `Content.loadLevel(portId, n)`; `loadGameContent()` vyžaduje všech 300 úrovní (`requireAllLevels: true`). Nástroje jsou v `tools/` a do buildu nepatří.
+Úrovně jsou soubory `src/content/ports/<portId>/levels/NN.json` (schéma `Level` z `src/content/types.ts`) s `tier`, `metrics`, u generovaných `seed` a případně `concessions`. Hra je načítá jen přes `Content.loadLevel(portId, n)`; `loadGameContent()` vyžaduje všechny úrovně kampaně, 24 × 20 = 480 (`requireAllLevels: true`). Nástroje jsou v `tools/` a do buildu nepatří.
 
 | Vstupní bod | Co dělá |
 |---|---|
-| `npm run levels:fixed` | Zapíše pevné úrovně 1–10, 21, 41, 61, 81 z `PROTOTYPE.md` s `tier` a `metrics`, bez `seed` (generátor je nepřepisuje). |
-| `npm run levels:generate -- --port <portId> [--level 3,5]` | Deterministicky vygeneruje úrovně přístavu podle BRIEF §5 (seed `(20261126 + číslo v kampani × 65537 + index kandidáta) >>> 0`, ústupky 1–4) a každou hned zapíše. |
-| `npm run levels:verify` | Certifikace všech 300 úrovní (řešič, metriky, pásmo, působení mechanik, jedinečný otisk, vlna P); zapíše `tools/report/levels.md`, při chybě skončí kódem 1. Krok CI. |
+| `npm run levels:fixed` | Zapíše pevné úrovně 1–10, 21, 41, 61, 81 z `PROTOTYPE.md` a ručně navrženou výuku jednosměrky 401 (`tools/generator/fixed.ts`) s `tier` a `metrics`, bez `seed` (generátor je nepřepisuje). |
+| `npm run levels:generate -- --port <portId> [--level 3,5]` | Deterministicky vygeneruje úrovně přístavu podle BRIEF §5 (seed `(20261126 + číslo v kampani × 65537 + index kandidáta) >>> 0`, ústupky 1–4) a každou hned zapíše. Jednosměrky klade jen na cestu auta se směrovkou (rozhodnutí 4. 12. 2026). |
+| `npm run levels:verify` | Certifikace všech úrovní kampaně (řešič, metriky, pásmo, působení mechanik, jedinečný otisk, vlna P); zapíše `tools/report/levels.md`, při chybě skončí kódem 1. Krok CI. |
 | `npm run levels:solution -- <číslo v kampani>` nebo `-- <portId> <n>` | Vypíše JSON pole ID aut: výherní pořadí bez pomůcek (první v lexikografickém pořadí ID). |
 
 **Výherní pořadí pro e2e:** `exploreLevel(level)` a `sampleOrder(exploration.root)` z `tools/solver/explore.ts` (Node, mimo bundle) dají totéž pořadí jako `levels:solution`; `null` znamená úroveň nad limitem stavů nebo bez řešení. V prohlížeči stačí `solve(rules, board, maxStates)` z `src/game/logic/solver.ts` (WP02), které vrací stejné první výherní pořadí. Ťukání na auta v tomto pořadí úroveň vyhraje bez pomůcek.
