@@ -68,6 +68,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
   /** Bumped by navigation, so a step left behind by it cannot start the next one. */
   let stepsRound = 0
   let saveWarned = false
+  let saveNoticeWaiting = false
   let loadNoticeShown = false
   let videoRequests = 0
   /** Ad requests not settled yet: input stays locked until each one ends (BRIEF §12). */
@@ -153,15 +154,28 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
   /** Navigation: the open windows go and the waiting ones are dropped (waiting chests and news wait in the profile). */
   function closeWindows() {
     pendingSteps = []
+    saveNoticeWaiting = false
     stepRunning = false
     stepsRound += 1
     while (windows.length > 0) windows[windows.length - 1].close()
   }
 
-  /** A warning about saving waits until the window open now is done, ahead of the windows waiting after it. */
+  /**
+   * The warning about saving comes right after the window the failed action opens (a result first), ahead of the
+   * windows waiting after it, so the action finishes before it is queued.
+   */
   function saveNotice() {
-    pendingSteps.unshift((next) => notice(t('shell.meta.saveFailed'), next))
-    nextStep()
+    if (saveNoticeWaiting) return
+    saveNoticeWaiting = true
+    queueMicrotask(() => {
+      if (!saveNoticeWaiting) return
+      pendingSteps.unshift((next) => {
+        saveNoticeWaiting = false
+        saveWarned = true
+        notice(t('shell.meta.saveFailed'), next)
+      })
+      nextStep()
+    })
   }
 
   function notice(text: string, done: () => void) {
@@ -302,10 +316,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
 
     commit<T>(committed: Committed<T>): T {
       if (committed.saved) saveWarned = false
-      else if (!saveWarned) {
-        saveWarned = true
-        saveNotice()
-      }
+      else if (!saveWarned) saveNotice()
       return committed.result
     },
     open,
@@ -347,6 +358,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
       // The meta layer knows the rules (never with noAds, not before the first win of level 3); the portal decides
       // whether an ad plays. The result stays on screen, locked, until the break is over (BRIEF §12).
       if (!shouldRequestInterstitial(session.profile, content)) return go()
+      const round = stepsRound
       shell.commit(session.interstitialRequested())
       const fields = { kind: 'interstitial', placement: 'between', ...levelField() }
       shell.track('ad_request', fields)
@@ -356,7 +368,8 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
       })
       await withAdRequest(() => platform.commercialBreak()).finally(stopListening)
       shell.track('ad_outcome', { ...fields, outcome: played ? 'shown' : 'none' })
-      go()
+      // The player went elsewhere meanwhile, so the way chosen on the result no longer applies.
+      if (round === stepsRound) go()
     },
 
     goHome() {
