@@ -88,6 +88,8 @@ export interface GameScreenEvents {
   /** Pause button or Esc. The caller shows its menu and calls `pause()`. */
   pauseRequested?(): void
   scheduleOpened?(): void
+  /** The Schedule was closed (cross, Esc); the game runs again unless the caller paused it. */
+  scheduleClosed?(): void
   /** An exit was accepted; called before its animation. */
   exitAccepted?(game: Game): void
   /** Win or loss, after the move animation. After a loss Undo, +1 space or Shuffle can still bring back play. */
@@ -1075,6 +1077,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   dialog.addEventListener('close', () => {
     if (!externalPause) motion.resume()
     scheduleButton.focus()
+    events.scheduleClosed?.()
   })
 
   // -------------------------------------------------------------------------------------------------------------

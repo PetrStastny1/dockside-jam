@@ -117,6 +117,10 @@ export function openHarbourPage(shell: Shell): void {
       onConfirm(confirm) {
         const outcome = shell.commit(session.buyUpgrade(port.id))
         justBought = outcome === 'bought' ? upgrade.id : null
+        if (justBought) {
+          shell.track('upgrade_bought', { port: port.id, upgrade: justBought })
+          shell.cue('upgrade')
+        }
         confirm.close()
         win.refresh()
         const focusTarget = win.body.querySelector<HTMLElement>('[data-action="buy"]:not(:disabled)') ?? win.dialog.querySelector<HTMLElement>('.window-close')

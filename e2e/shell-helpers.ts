@@ -7,11 +7,16 @@ import bands from '../src/content/bands.json' with { type: 'json' }
 import campaign from '../src/content/campaign.json' with { type: 'json' }
 import economy from '../src/content/economy.json' with { type: 'json' }
 import type { Level } from '../src/content/types.ts'
+import type { AudioState } from '../src/game/feedback/index.ts'
 import { PROFILE_KEY, type Profile } from '../src/game/meta/types.ts'
+import type { LocalDiagnostics } from '../src/platform/local.ts'
 
 export const LEVELS_PER_PORT = bands.rhythm.length
 export const FIRST_PORT = campaign[0]
 export const SECOND_PORT = campaign[1]
+export const LAST_PORT = campaign[campaign.length - 1]
+/** Campaign number of the last level, from the campaign and the rhythm. */
+export const LAST_LEVEL = campaign.length * LEVELS_PER_PORT
 /** Level 1 of the first port is won by these car IDs in this order (docs/game/PROTOTYPE.md: B, A, C, D, E, F). */
 export const LEVEL_1_WIN = [1, 0, 2, 3, 4, 5]
 
@@ -49,6 +54,16 @@ export function newTestProfile(): Profile {
 export function wins(portId: string, from: number, to: number, stars: 1 | 2 | 3 = 1): Profile['levels'] {
   const levels: Profile['levels'] = {}
   for (let n = from; n <= to; n++) levels[`${portId}:${n}`] = { stars }
+  return levels
+}
+
+/** Every campaign level before campaign level `next` won, port after port in campaign order. */
+export function campaignWins(next: number, stars: 1 | 2 | 3 = 1): Profile['levels'] {
+  const levels: Profile['levels'] = {}
+  for (let number = 1; number < next; number++) {
+    const portIndex = Math.ceil(number / LEVELS_PER_PORT) - 1
+    levels[`${campaign[portIndex]}:${number - portIndex * LEVELS_PER_PORT}`] = { stars }
+  }
   return levels
 }
 
@@ -148,3 +163,16 @@ export async function serveLevel(page: Page, levelNumber: number, level: Level) 
     route.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify(level)}` }),
   )
 }
+
+interface Diagnostics {
+  audio(): AudioState
+  platform: LocalDiagnostics
+}
+
+/** The audio graph (src/game/feedback) as the game sees it, exposed by src/main.ts in the development server. */
+export const audioState = (page: Page) =>
+  page.evaluate(() => (window as unknown as { docksideDiagnostics: Diagnostics }).docksideDiagnostics.audio())
+
+/** What the local adapter received: measurement events, ad signals and SDK calls. */
+export const platformLog = (page: Page) =>
+  page.evaluate(() => (window as unknown as { docksideDiagnostics: Diagnostics }).docksideDiagnostics.platform)

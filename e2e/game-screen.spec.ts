@@ -1,26 +1,21 @@
 import { devices, expect, test, type Locator, type Page } from '@playwright/test'
-import { dialog, LEVEL_1_WIN, openLevel, openWith, playerProfile, savedProfile } from './shell-helpers.ts'
+import campaign from '../src/content/campaign.json' with { type: 'json' }
+import { campaignWins, dialog, LAST_PORT, LEVEL_1_WIN, LEVELS_PER_PORT, openLevel, openWith, playerProfile, savedProfile } from './shell-helpers.ts'
 
 // Game screen (WP05), opened through the shell: home → Levels → port → level. `<portId>/<n>` opens level n with the
-// levels before it won and boosters in stock; other routes are dev fixtures. Level 1 is won by the order from
-// docs/game/PROTOTYPE.md: B, A, C, D, E, F are the car IDs 1, 0, 2, 3, 4, 5.
+// campaign levels before it won and boosters in stock. Level 1 is won by the order from docs/game/PROTOTYPE.md:
+// B, A, C, D, E, F are the car IDs 1, 0, 2, 3, 4, 5. The last level of the campaign has all ten colours.
 
 const screen = (page: Page) => page.locator('section.game')
 const car = (page: Page, carId: number) => page.locator(`.board .car[data-car="${carId}"]`)
 const idle = (page: Page) => expect(screen(page)).toHaveAttribute('data-busy', 'false')
 
 async function open(page: Page, route: string) {
-  const level = /^(\w+)\/(\d+)$/.exec(route)
-  if (!level) {
-    const errors: string[] = []
-    page.on('pageerror', (error) => errors.push(error.message))
-    await page.goto(route)
-    await expect(screen(page)).toBeVisible()
-    return errors
-  }
-  const levelNumber = Number(level[2])
-  const errors = await openWith(page, playerProfile(levelNumber - 1, { boosters: { undo: 3, shuffle: 3, space: 3 } }))
-  await openLevel(page, level[1], levelNumber)
+  const [portId, level] = route.split('/')
+  const levelNumber = Number(level)
+  const campaignNumber = campaign.indexOf(portId) * LEVELS_PER_PORT + levelNumber
+  const errors = await openWith(page, playerProfile(0, { levels: campaignWins(campaignNumber), boosters: { undo: 3, shuffle: 3, space: 3 } }))
+  await openLevel(page, portId, levelNumber)
   return errors
 }
 
@@ -221,7 +216,7 @@ const VIEWPORTS = [
 ]
 
 for (const viewport of VIEWPORTS) {
-  for (const route of ['rovinj/2', '/#/fixture/mechanics']) {
+  for (const route of ['rovinj/2', `${LAST_PORT}/${LEVELS_PER_PORT}`]) {
     test(`${viewport.width} × ${viewport.height} ${route}: the ferries in view, nothing overlaps, targets of 44 px`, async ({ page }) => {
       await page.setViewportSize(viewport)
       await open(page, route)
