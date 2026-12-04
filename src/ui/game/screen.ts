@@ -203,11 +203,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           <p class="queue-free"></p>
           <div class="queue-slots"></div>
         </section>
+        <p class="tip" role="status" hidden></p>
         <div class="board-area">
-          <div class="board-wrap">
-            <div class="board" role="group" aria-label="${t('game.screen.parking')}"></div>
-            <p class="tip" role="status" hidden></p>
-          </div>
+          <div class="board" role="group" aria-label="${t('game.screen.parking')}"></div>
         </div>
         <nav class="tools">${[...BOOSTERS, 'schedule' as const].map(toolHtml).join('')}</nav>
       </div>
@@ -1034,6 +1032,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const resizeObserver = new ResizeObserver(layoutBackdrop)
   resizeObserver.observe(gameEl)
   resizeObserver.observe(berthsEl)
+  resizeObserver.observe(toolsEl)
 
   function applyMotionPreference() {
     motion.setReduced(options.reducedMotion)

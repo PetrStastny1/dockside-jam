@@ -174,6 +174,7 @@ const VIEWPORTS = [
   { width: 640, height: 360 },
   { width: 836, height: 470 },
   { width: 1031, height: 580 },
+  { width: 1440, height: 900 },
 ]
 
 for (const viewport of VIEWPORTS) {
@@ -181,13 +182,14 @@ for (const viewport of VIEWPORTS) {
     test(`${viewport.width} × ${viewport.height} ${route}: both schedules, nothing overlaps, targets of 44 px`, async ({ page }) => {
       await page.setViewportSize(viewport)
       await open(page, route)
+      if (route === '/#/play/rovinj/2') await expect(page.locator('.tip'), 'the tip is checked for overlaps').toBeVisible()
       for (const berth of [0, 1]) {
         for (const part of ['.berth-label', '.next-card', '.ferry-info', '.ramp']) {
           await expect(page.locator(`.berth[data-berth="${berth}"] ${part}`)).toBeInViewport({ ratio: 1 })
         }
       }
       const boxes = await page.evaluate(() =>
-        ['.topbar', '.berths', '.queue', '.board', '.tools'].map((selector) => {
+        ['.topbar', '.berths', '.queue', '.tip:not([hidden])', '.board', '.tools'].map((selector) => {
           const rect = document.querySelector(selector)?.getBoundingClientRect()
           return { selector, top: rect?.top ?? 0, bottom: rect?.bottom ?? 0, left: rect?.left ?? 0, right: rect?.right ?? 0 }
         }),
@@ -229,11 +231,13 @@ for (const viewport of [
       const badge = await page.locator(`.berth[data-berth="${berth}"] .ferry-badge`).boundingBox()
       expect(badge, 'the priority mark is shown').not.toBeNull()
       for (const other of [0, 1]) {
-        const ship = await page.locator(`.berth[data-berth="${other}"] .ship-wrap`).boundingBox()
-        if (!badge || !ship) throw new Error('missing box')
-        const overlap =
-          badge.x < ship.x + ship.width && ship.x < badge.x + badge.width && badge.y < ship.y + ship.height && ship.y < badge.y + badge.height
-        expect(overlap, `mark of berth ${berth} overlaps ferry ${other}`).toBe(false)
+        for (const part of ['.ship-wrap', '.berth-cards', '.ramp']) {
+          const box = await page.locator(`.berth[data-berth="${other}"] ${part}`).boundingBox()
+          if (!badge || !box) throw new Error('missing box')
+          const overlap =
+            badge.x < box.x + box.width && box.x < badge.x + badge.width && badge.y < box.y + box.height && box.y < badge.y + badge.height
+          expect(overlap, `mark of berth ${berth} overlaps ${part} of berth ${other}`).toBe(false)
+        }
       }
     }
     const labelsFit = await page.evaluate(() =>
@@ -248,3 +252,26 @@ for (const viewport of [
     expect(labelsFit, 'every booster label is one line inside its button').toBe(true)
   })
 }
+
+test('1440 × 900: the game is one block centred in the window, the backdrop quay on the border of its columns', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, '/#/play/rovinj/2')
+  const rect = (selector: string) => page.locator(selector).evaluate((element) => element.getBoundingClientRect().toJSON() as DOMRect)
+  const block = await rect('.game-layout')
+  expect(Math.abs(block.left - (1440 - block.right)), 'centred horizontally').toBeLessThanOrEqual(1)
+  expect(Math.abs(block.top - (900 - block.bottom)), 'centred vertically').toBeLessThanOrEqual(1)
+  expect(block.width).toBeLessThan(1440)
+  const topbar = await rect('.topbar')
+  const board = await rect('.board-area')
+  const berths = await rect('.berths')
+  expect(topbar.left).toBeGreaterThanOrEqual(block.left)
+  expect(topbar.right).toBeLessThanOrEqual(block.right)
+  // The stand-in backdrop draws the quay corner at x 50 % and y 52 % of the picture (BRIEF §9).
+  const backdrop = await rect('.backdrop')
+  expect(backdrop.left + backdrop.width * 0.5).toBeCloseTo((berths.right + board.left) / 2, 0)
+  expect(backdrop.top + backdrop.height * 0.52).toBeCloseTo(berths.bottom, 0)
+  expect(backdrop.left).toBeLessThanOrEqual(0)
+  expect(backdrop.top).toBeLessThanOrEqual(0)
+  expect(backdrop.right).toBeGreaterThanOrEqual(1440)
+  expect(backdrop.bottom).toBeGreaterThanOrEqual(900)
+})

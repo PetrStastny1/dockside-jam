@@ -8,23 +8,21 @@
   --board-min-height: calc(var(--rows) * var(--target-min) + (var(--rows) - 1) * var(--grid-gap) + 2 * var(--space-2));
   --board-min-width: calc(var(--cols) * var(--target-min) + (var(--cols) - 1) * var(--grid-gap) + 2 * var(--space-2));
   --board-max-width: calc(var(--cols) * var(--cell-max) + (var(--cols) - 1) * var(--grid-gap) + 2 * var(--space-2));
-  /* Portrait: the cell the layout width allows, and the board height with room for a tip above it. */
+  /* Portrait: the cell the layout width allows, and the board height it gives. */
   --layout-inner: calc(min(100vw, 560px) - 2 * var(--space-2) - var(--safe-left) - var(--safe-right));
   --cell-fit: clamp(
     var(--target-min),
     calc((var(--layout-inner) - 2 * var(--space-2) - (var(--cols) - 1) * var(--grid-gap)) / var(--cols)),
     var(--cell-max)
   );
-  --tip-room: 40px;
-  --board-fit-height: calc(
-    var(--rows) * var(--cell-fit) + (var(--rows) - 1) * var(--grid-gap) + 2 * var(--space-2) + var(--tip-room)
-  );
+  --board-fit-height: calc(var(--rows) * var(--cell-fit) + (var(--rows) - 1) * var(--grid-gap) + 2 * var(--space-2));
   /* Ferry cards stand beside the ship; the ship takes the rest of the berth up to this width. */
   --cards-w: 56px;
   --ship-max: clamp(64px, 22dvh, 150px);
 
   position: relative;
-  overflow: hidden;
+  /* Clips the backdrop without becoming a scroll container, so the sticky grid follows the page scroll. */
+  overflow: clip;
   min-height: 100dvh;
   background: var(--color-sea);
   color: var(--color-panel-text);
@@ -69,8 +67,8 @@
   min-height: min-content;
   margin-inline: auto;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto minmax(var(--board-min-height), var(--board-fit-height)) auto;
-  grid-template-areas: 'top' 'berths' 'queue' 'board' 'tools';
+  grid-template-rows: auto 1fr auto auto minmax(var(--board-min-height), var(--board-fit-height)) auto;
+  grid-template-areas: 'top' 'berths' 'queue' 'tip' 'board' 'tools';
   gap: var(--space-2);
   padding: calc(var(--space-2) + var(--safe-top)) calc(var(--space-2) + var(--safe-right))
     calc(var(--space-2) + var(--safe-bottom)) calc(var(--space-2) + var(--safe-left));
@@ -874,16 +872,13 @@
   animation: none;
 }
 
-.board-wrap {
-  position: relative;
-}
-
+/* The tip has its own row under the waiting row, kept while it is hidden, so it never covers the game and the layout
+ * does not move when it appears. */
 .tip {
-  position: absolute;
-  bottom: calc(100% + var(--space-2));
-  left: 50%;
-  z-index: 5;
-  max-width: 90vw;
+  grid-area: tip;
+  justify-self: center;
+  max-width: 100%;
+  min-height: calc(1lh + 2 * var(--space-1) + 2 * var(--border-strong));
   margin: 0;
   padding: var(--space-1) var(--space-3);
   border: var(--border-strong) solid var(--color-stone);
@@ -893,13 +888,14 @@
   color: var(--color-button-dark-text);
   font-weight: var(--font-weight-bold);
   text-align: center;
-  pointer-events: none;
-  transform: translateX(-50%);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .tip[hidden] {
-  display: none;
+  display: block;
+  visibility: hidden;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
@@ -1081,23 +1077,35 @@
     --ship-max: clamp(56px, 20dvh, 160px);
   }
 
-  /* One centred block: top bar over both columns, the left column and the grid centred together below it. */
+  /* The window centres the game block vertically; the backdrop is aligned to the block, not to the window. */
+  .game {
+    display: grid;
+    align-content: center;
+  }
+
+  /* One block no wider than its two columns, centred in the window: the top bar over both columns, the left column
+   * (ferries, waiting row, tip, boosters) centred against the grid. */
   .game-layout {
-    width: 100%;
+    width: fit-content;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
     grid-template-columns: minmax(250px, 520px) minmax(var(--board-min-width), var(--board-max-width));
-    grid-template-rows: auto 1fr auto auto auto 1fr;
-    grid-template-areas: 'top top' '. board' 'berths board' 'queue board' 'tools board' '. board';
-    justify-content: center;
+    grid-template-rows: auto 1fr auto auto auto auto 1fr;
+    grid-template-areas: 'top top' '. board' 'berths board' 'queue board' 'tip board' 'tools board' '. board';
     column-gap: var(--space-4);
   }
 
-  /* When the left column is taller than the window, it scrolls and the grid stays in view below the top bar. */
+  /* The grid keeps its proportions up to the window height under the top bar and stands centred against the left
+   * column; when the column is taller than the window, it scrolls and the grid stays in view. */
   .board-area {
     position: sticky;
     top: calc(var(--space-2) + var(--safe-top));
-    align-self: start;
+    bottom: calc(var(--space-2) + var(--safe-bottom));
+    align-self: center;
     place-items: center;
-    max-height: none;
-    height: min(100%, calc(100dvh - 3 * var(--space-2) - var(--target-min) - var(--safe-top) - var(--safe-bottom)));
+    width: 100%;
+    aspect-ratio: var(--cols) / var(--rows);
+    max-height: calc(100dvh - 3 * var(--space-2) - var(--target-min) - var(--safe-top) - var(--safe-bottom));
   }
 }
