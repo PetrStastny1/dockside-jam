@@ -73,6 +73,13 @@ Petr rozšířil kampaň na 24 přístavů (480 úrovní) a dodal hotové kulisy
 
 Krátce běželi souběžně 3 vývojáři (WP04 generování, WP05 opravy, WP09 obsah): jiné adresáře, WP04 v té době jen počítal úrovně a WP05 opravoval vlastní soubory, takže riziko konfliktů bylo malé a WP09 ležel na kritické cestě k WP04 a WP06.
 
+### Revize grafiky 4. 12. 2026 (Petr)
+
+| WP | Oblast | Závisí na | Model | Poznámka |
+|---|---|---|---|---|
+| WP10 game-look | `src/game/render/`, `src/ui/game/`, `tools/art/` sprity, mince v liště | WP08 | opus | souběžně s WP11, jiné adresáře |
+| WP11 shell-flow | název hry, fronta oken po úrovni, ztlumení pod oknem (`src/app/`, `src/ui/` mimo `game/`) | WP08 | opus | jediný sdílený soubor `src/app/play.ts` (3 řádky WP10) |
+
 ## Prostředí balíčků
 
 Každý balíček: worktree `.worktrees/<wp>` na větvi `wp/<wp>` z `release/dockside-jam-v1`, vlastní `E2E_PORT` (WP01 43401, WP02 43402 … WP08 43408, opravy `wp/release-*` 43420+). Databáze není.
