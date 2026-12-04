@@ -21,7 +21,7 @@ export function loadGameContent(): Content {
       bands,
       fleet,
     },
-    { requireAllLevels: false },
+    { requireAllLevels: true },
   )
 }
 

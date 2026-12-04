@@ -105,6 +105,25 @@ Má přednost před vším výše i níže. Kde zbytek zadání uvádí 15 pří
 - **Kulisy.** Všech 24 přístavů, úvod i mapa mají hotové obrázky převedené na WebP (nejvýš 350 kB) v `src/content/ports/<id>/bg-portrait.webp`, `bg-landscape.webp` a `src/content/ui/`. Zástupná kresba z `placeholderBg` zůstává jen jako záloha pro budoucí přístav bez obrázku. Úvod zarovnává scénu na hranu nábřeží v y 952/1536 px (na výšku) a 563/1024 px (na šířku). `mapPos` se odečte z obrázků mapy. Obrázky vylepšení zůstávají kreslené tvary (§16).
 - **Pořadí mechanik.** Nové mechaniky se zavádějí ve stejných pořadových číslech přístavů 2–5 jako dřív (dodávka, závory, směrovky, dvojice), takže pevné výuky 21, 41, 61, 81 zůstávají platné. Plachta zůstává v Kodani, led v Tallinnu, příliv v Amsterdamu, jednosměrky v Barceloně. Výuka jednosměrky (401) je pevná ručně navržená úroveň ověřená řešičem; generátor umisťuje jednosměrky cíleně na cesty aut se směrovkou (rozhodnutí arbitra, LOG 4. 12. 2026).
 
+### Revize grafiky a chování hry s předností (Petr, 4. 12. 2026)
+
+Má přednost před vším výše i níže (včetně §9 a §10). Závazná předloha herní obrazovky: [reference/pristav-uroven.png](reference/pristav-uroven.png).
+
+> Název: logo a titulek všude „Dockside Jam“, i v češtině. Název „Přístav“ nikde nepoužívej, ani v titulku záložky prohlížeče.
+> Sprity: auta (osobní, karavan, dodávka, autobus, kamion), trajekty, rampy a čekací místa budou kreslené obrázky ve stylu předlohy, ne jednoduché tvary. Dodám je jako PNG s průhledným pozadím do ~/Documents/Projekty/hry/dockside-jam-obrazky/sprity/. Každý arch má 10 barev v mřížce 5 × 2 v pořadí R, B, Y, G, O, V, P, T, W, K podle §9, vozidla směřují přední částí nahoru. Rozřež je podle průhlednosti, převeď na WebP a vozidlo otáčej podle směru. Šipku, symbol barvy, ×2, plachtu, led a další značky kresli přes sprite. Do dodání nech současné tvary jako zástupné.
+> Velikost: mřížka parkoviště musí vyplnit celou zónu parkoviště v kulise, čekací řada celou šířku nábřeží a trajekty zónu moře, jako v předloze. Herní prvky se mají škálovat spolu s kulisou, ne mít pevnou velikost v pixelech.
+> Ořez kulisy: na širokém monitoru (16:9, např. 2560 × 1440) se kulisa 3:2 ořízne nahoře i dole a památky zmizí. Kulisa musí být vždy vidět celá na výšku, horní pás s památkami se nikdy neořezává. Když je okno širší než obrázek, vyplň okraje vlevo a vpravo rozmazaným nebo zrcadleným pokračováním kulisy, ne ořezem.
+> Popisky: odstraň textové štítky „1 · Levé“, „2 · Pravé“ a karty „Příští / Žádná další loď“ na moři. Další loď ukazuj malou ikonou trajektu v její barvě za aktuálním trajektem, jako v žánru. Když další loď není, nic nezobrazuj. Úroveň a mince patří do horní lišty jako v předloze.
+> Okna po konci úrovně: nikdy se neotevřou dvě přes sebe. Teď se „Dobré vědět“ otevře přes „Úroveň dokončena“. Nejdřív se ukáže jen okno výsledku. Další okna (truhla, odemčení, představení funkce) přijdou až po jeho zavření, jedno po druhém. Pod otevřeným oknem je hrací plocha jen tlumená, bez prvků, které by přes okno přečnívaly.
+> Počítadlo mincí: mince se připíšou správně, ale lišta je ukáže až po zavření okna výsledku. Počítadlo se má aktualizovat hned při zobrazení výsledku, s animací přičtení.
+
+- **Název.** Hra se jmenuje Dockside Jam v obou jazycích (logo, načítání, `<title>`, texty). Obrazovka vylepšení se v češtině jmenuje „Můj přístav“, aby se nepletla s dřívějším názvem hry (rozhodnutí manažera, k potvrzení). Obecné slovo přístav v textech (např. „další přístav“) zůstává.
+- **Sprity.** Archy z `dockside-jam-obrazky/sprity/` (název souboru = druh: `CAR`, `VAN`, `CARAVAN`, `BUS`, `TRUCK`, `FERRY`, `RAMP`, `SLOT`) rozřeže skript v `tools/art/` podle průhlednosti na 10 barev a uloží jako WebP do projektu. Hra si sprity načte podle názvů souborů; chybějící druh nebo barvu kreslí dosavadním tvarem. Dodání dalšího archu = spuštění skriptu, beze změny kódu. Vozidla se otáčejí podle směru výjezdu, značky (šipka, symbol barvy, ×2, plachta, led, směrovka, dvojice) se kreslí přes sprite. Barvu prvku pořád nese i symbol (§9, rozlišení bez barev).
+- **Rozložení.** Zóny herní obrazovky se odvozují z kulisy: moře nad hranou nábřeží (trajekty a rampy), nábřeží (čekací řada přes celou šířku), parkoviště pod ní (mřížka přes celou zónu), dole ovládání. Velikost prvků je poměr velikosti kulisy, ne pevné px; cíle dotyku zůstávají nejméně 44 × 44 CSS px.
+- **Kulisa.** Vždy celá na výšku (nikdy ořez nahoře ani dole). Je-li okno širší než kulisa, okraje vyplní rozmazané pokračování kulisy; je-li užší, kulisa se ořízne jen po stranách.
+- **Popisky a horní lišta.** Bez štítků mol a karet „Příští“; další loď jako malá ikona trajektu v její barvě za aktuálním trajektem (bez další lodi nic). Pořadí lodí dál ukazuje Rozpis a čtečky obrazovky dostanou popis z `aria-label`. Horní lišta: název hry a úroveň vlevo, mince vpravo, jako v předloze.
+- **Okna po úrovni.** Vždy jen jedno okno: nejdřív výsledek, po jeho zavření ve frontě truhla, odemčení, představení funkce a ostatní. Pod oknem je hrací plocha ztlumená a nic z ní nepřečnívá přes okno. Počítadlo mincí v liště se při zobrazení výsledku hned animovaně přičte.
+
 ## 1. Shrnutí
 
 **Pitch.** Uvolňuj barevná auta po šipkách a plánuj dva trajektové jízdní řády, aby se ti mezi odjezdy nezaplnilo pět čekacích míst, a pluj jimi přes 15 evropských přístavů.
@@ -228,7 +247,7 @@ src/content/
 | `tide` | `{ "period": 2 nebo 3 }`. Jen s ním smí lodě v `berths` mít 4. prvek `lowCapacity` (`[color, capacity, pair nebo null, lowCapacity]`), 1 ≤ lowCapacity < capacity, rozdíl 1–2. Pro každou barvu musí součet velikostí aut ležet mezi součtem nejmenších a největších možných kapacit jejích lodí; přesnou shodu na výherní cestě ověří řešič. |
 | `oneway` | Pole `[x,y,dir]`, nejvýš 4. Pole je prázdné, bez závory a jedinečné. |
 
-Prvních 10 pevných úrovní a výuky 21, 41, 61 a 81 jsou v [PROTOTYPE.md](PROTOTYPE.md#data-úrovní). Ostatní úrovně vzniknou generátorem. Barvy se přidávají v pořadí tabulky v §9. Každá úroveň obsahuje přesně předepsaný počet různých barev na autech i v souhrnu obou rozpisů.
+Prvních 10 pevných úrovní a výuky 21, 41, 61 a 81 jsou v [PROTOTYPE.md](PROTOTYPE.md#data-úrovní). Ostatní úrovně vzniknou generátorem. Pevná je i těžká úroveň 405 (Barcelona 5): žádný kandidát generátoru nesplnil pásmo těžké úrovně s působením všech jednosměrek, proto je ručně upravená v `tools/generator/fixed.ts` a certifikuje se jako každá těžká úroveň (pásmo, 3–4 jednosměrky, působení každého prvku). Barvy se přidávají v pořadí tabulky v §9. Každá úroveň obsahuje přesně předepsaný počet různých barev na autech i v souhrnu obou rozpisů.
 
 ### 24 přístavů
 

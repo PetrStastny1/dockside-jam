@@ -12,7 +12,11 @@
     "lint": "oxlint --deny-warnings src tools e2e",
     "typecheck": "tsc && tsc -p tsconfig.node.json",
     "test": "node --test \"src/**/*.test.ts\" \"tools/**/*.test.ts\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "levels:fixed": "node tools/generator/fixed.ts",
+    "levels:generate": "node tools/generator/cli.ts",
+    "levels:verify": "node tools/report/verify.ts",
+    "levels:solution": "node tools/report/solution.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
