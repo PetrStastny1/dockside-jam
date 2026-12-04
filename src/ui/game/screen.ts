@@ -1123,7 +1123,6 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       },
     )
     const { orientation, stage, zones } = layout
-    gameEl.toggleAttribute('data-low', layout.low)
     if (gameEl.dataset.orientation !== orientation) {
       gameEl.dataset.orientation = orientation
       backdropEl.innerHTML = backdropSvg(port, { orientation, upgrades: options.upgrades, imageUrl: backdropImageUrl(port.id, orientation) })
