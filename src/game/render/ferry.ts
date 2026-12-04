@@ -42,3 +42,18 @@ export function ferrySvg({ look, gold }: FerryLook): string {
 /** The next ferry as a small ship in its colour (`--patch`), bow up; the screen puts the colour symbol on its deck. */
 export const miniFerrySvg = (): string =>
   '<svg class="next-ship" viewBox="0 0 100 140" aria-hidden="true"><path d="M50 4C78 10 94 28 94 52v76q0 8-8 8H14q-8 0-8-8V52C6 28 22 10 50 4z" fill="var(--patch)" stroke="var(--car-edge-light)" stroke-width="6"/><rect x="28" y="20" width="44" height="18" rx="5" fill="var(--car-edge-light)"/></svg>'
+
+/**
+ * The skin over a ferry sprite in its colour (docs/decisions/LOG.md, 4 Dec 2026): a pennant on a mast at the bow with
+ * the ornament, in the cabin and stripe colours, gold-trimmed for the gold variant. It stays in the top sixth of the
+ * 100 × 140 box, above the deck where the cars and their colour symbols stand.
+ */
+export function ferrySkinOverlaySvg({ look, gold }: FerryLook): string {
+  const edge = gold ? gold.trim : look.stripe
+  const field = gold ? gold.flag : look.cabin
+  return `<svg class="ferry-skin" viewBox="0 0 100 140" aria-hidden="true">
+  <path d="M50 22V2" stroke="${edge}" stroke-width="2.5"/>
+  <path d="M51 2h22l-5 8 5 8H51z" fill="${field}" stroke="${edge}" stroke-width="${gold ? 2.5 : 1.5}"/>
+  <g transform="translate(61 10) scale(0.6)" fill="${edge}" stroke="${edge}">${ORNAMENTS[look.ornament]}</g>
+</svg>`
+}

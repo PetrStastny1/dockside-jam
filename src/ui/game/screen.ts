@@ -26,7 +26,7 @@ import type { Berth, Cell, ExitRejection, FerryRules, Game, GameEvent, GameStatu
 import { backdropSvg } from '../../game/render/backdrop.ts'
 import { backdropImageUrl } from '../../game/render/backdropImages.ts'
 import { cascadeDurations, type Step } from '../../game/render/cascade.ts'
-import { ferrySvg, miniFerrySvg, type FerryLook } from '../../game/render/ferry.ts'
+import { ferrySkinOverlaySvg, ferrySvg, miniFerrySvg, type FerryLook } from '../../game/render/ferry.ts'
 import { arrowSvg, coinSvg, iconSvg, parkingSvg, rampSvg } from '../../game/render/icons.ts'
 import { gameLayout, type Box } from '../../game/render/layout.ts'
 import { spriteUrl } from '../../game/render/spriteImages.ts'
@@ -188,22 +188,18 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const berthName = (berth: Berth) => t(berth === 0 ? 'game.berth.left' : 'game.berth.right')
   const berthHtml = (berth: Berth) => `
     <section class="berth" data-berth="${berth}" aria-label="${berthName(berth)}" style="--berth-mark: ${berthMark(berth)}">
-      <p class="ferry-badge" data-kind="${berth === 0 ? 'priority' : 'then'}" hidden>${t(berth === 0 ? 'game.berth.priority' : 'game.berth.then')}<small>${t('game.berth.ifFits')}</small></p>
       <div class="dock">
-        <div class="next-ferry" role="img" hidden></div>
         <div class="ship-wrap">
           <div class="ship"><div class="ship-picture"></div><div class="deck"></div></div>
           <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
         </div>
         <div class="ramp"></div>
         <div class="ferry-info"></div>
+        <div class="next-ferry" role="img" hidden></div>
+        <p class="ferry-badge" data-kind="${berth === 0 ? 'priority' : 'then'}" hidden>${t(berth === 0 ? 'game.berth.priority' : 'game.berth.then')}<small>${t('game.berth.ifFits')}</small></p>
       </div>
     </section>`
 
-  // The priority marks only appear when both active ferries have the same colour; a level where that can happen keeps
-  // a row for them, so the ferries do not change size while playing.
-  const [leftSchedule, rightSchedule] = game.rules.schedules
-  const priorityPossible = leftSchedule.some((left) => rightSchedule.some((right) => right.color === left.color))
   root.innerHTML = `
     <section class="game" aria-label="${t('game.screen.label')}" data-phase="playing" data-busy="false" style="--cols: ${width}; --rows: ${height}">
       <div class="backdrop-fill" aria-hidden="true"></div>
@@ -217,9 +213,11 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
         <p class="coins">${coinSvg()}<span class="coin-count" aria-hidden="true"></span><span class="visually-hidden"></span></p>
         <button type="button" class="icon-button pause-button" aria-label="${t('game.screen.pause')}">${iconSvg('pause')}</button>
       </header>
-      <div class="berths zone"${priorityPossible ? ' data-priority-row' : ''}>
-        <p class="tip" role="status" hidden></p>
-        <p class="sea" data-mechanic="tide" hidden></p>
+      <div class="berths zone">
+        <div class="sea-notes">
+          <p class="tip" role="status" hidden></p>
+          <p class="sea" data-mechanic="tide" hidden></p>
+        </div>
         ${BERTHS.map(berthHtml).join('')}
       </div>
       <section class="queue zone" aria-label="${t('game.queue.label')}">
@@ -436,7 +434,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
 
   const shipPicture = (color: ColorId | null) => {
     const sprite = color === null ? null : spriteUrl('FERRY', color)
-    return sprite ? spriteImg(sprite, 'ship-sprite') : ferrySvg(options.skin)
+    return sprite ? `${spriteImg(sprite, 'ship-sprite')}${ferrySkinOverlaySvg(options.skin)}` : ferrySvg(options.skin)
   }
   const deckUnit = (color: ColorId) => {
     const sprite = spriteUrl('CAR', color)
@@ -460,6 +458,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
 
   function renderBerth(berth: Berth, ferry: FerryRules | null, capacity: number, used: number, next: FerryRules | null) {
     part(berth, '.ferry-info').innerHTML = ferryInfoHtml(t, ferry, capacity, used)
+    berthEls[berth].setAttribute('aria-label', ferry ? berthName(berth) : `${berthName(berth)}, ${t('game.berth.none')}`)
     renderNextFerry(berth, next)
     const picture = part(berth, '.ship-picture')
     const color = ferry?.color ?? ''
@@ -1107,22 +1106,24 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const toolRowGap = Number.parseFloat(getComputedStyle(toolsEl).rowGap)
     const toolRows = (zoneWidth: number) => (zoneWidth >= TOOLS_ONE_ROW_WIDTH * uiScale ? 1 : 2)
     const gridSize = (cells: number) => cells * target + (cells - 1) * gap + 2 * margin
-    const badge = find('.ferry-badge', berthsEl)
     const screenWidth = gameEl.clientWidth
     const layout = gameLayout(
       {
         width: screenWidth,
         height: screenHeight,
-        inset: { top: topbarEl.offsetTop + topbarEl.offsetHeight + margin, right: safe.right + margin, bottom: safe.bottom + margin, left: safe.left + margin },
+        inset: { top: safe.top + margin, right: safe.right + margin, bottom: safe.bottom + margin, left: safe.left + margin },
+        topBar: topbarEl.offsetHeight + margin,
+        gap: margin,
       },
       {
         board: { width: gridSize(width), height: gridSize(height) },
-        sea: tipEl.offsetHeight + seaEl.offsetHeight + (priorityPossible ? badge.offsetHeight : 0) + FERRY_MIN_TARGETS * target,
+        sea: FERRY_MIN_TARGETS * target,
         queue: target,
         tools: (zoneWidth) => toolRows(zoneWidth) * toolHeight + (toolRows(zoneWidth) - 1) * toolRowGap + TOOL_BADGE_OVERHANG,
       },
     )
     const { orientation, stage, zones } = layout
+    gameEl.toggleAttribute('data-low', layout.low)
     if (gameEl.dataset.orientation !== orientation) {
       gameEl.dataset.orientation = orientation
       backdropEl.innerHTML = backdropSvg(port, { orientation, upgrades: options.upgrades, imageUrl: backdropImageUrl(port.id, orientation) })
@@ -1132,9 +1133,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     gameEl.style.height = `${stage.height}px`
     boxStyle(backdropEl, stage)
     backdropFill.hidden = stage.width >= screenWidth
-    // The top bar spans the visible part of the picture.
-    topbarEl.style.left = `${Math.max(stage.left, 0) + safe.left + margin}px`
-    topbarEl.style.right = `${Math.max(screenWidth - stage.left - stage.width, 0) + safe.right + margin}px`
+    topbarEl.style.left = `${layout.topBar.left}px`
+    topbarEl.style.right = `${layout.topBar.right}px`
     for (const [name, element] of Object.entries(zoneEls)) boxStyle(element, zones[name as keyof typeof zoneEls])
     toolsEl.dataset.rows = String(toolRows(zones.tools.width))
 

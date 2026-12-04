@@ -183,20 +183,36 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Sea zone: tip, tide, and the two berths. Each ferry fills its half above the quay edge, its ramp touches the edge,
- * the next ferry waits small behind it on the outer side. */
+ * Sea zone: the two berths over its whole height. Each ferry is about 40 % of the zone wide, towards the middle, its
+ * ramp touching the quay edge; the next ferry waits small right beside it on the outer side. The tip, the tide and
+ * the priority marks lie over the ferries. */
 
 .berths {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-2);
+}
+
+.sea-notes {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  width: max-content;
+  max-width: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Shown priority marks keep the top of the sea; the tip and the tide then stand just below them. */
+.berths:has(.ferry-badge:not([hidden])) .sea-notes {
+  top: calc((2 * 1.2 * var(--font-size-small) + 4px + 2 * var(--border-strong)) * var(--ui-scale) + var(--space-1));
 }
 
 .sea {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  justify-self: center;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -221,29 +237,33 @@
 }
 
 .berth {
-  grid-row: 3;
+  position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--space-1);
   min-width: 0;
   min-height: 0;
 }
 
-/* The ramp is a share of the berth height, the ship the rest at its own proportions, at most 62 % of the half. */
+/* The ramp is a share of the berth height, the ship the rest at its own proportions, at most 80 % of the half. */
 .dock {
   --ramp-h: clamp(16px, 14cqh, 96px);
-  --ship-h: min(100cqh - var(--ramp-h), 62cqw * 1.4);
+  --ship-h: min(100cqh - var(--ramp-h), 80cqw * 1.4);
   --ship-w: calc(var(--ship-h) / 1.4);
+  --ship-x: calc(98cqw - var(--ship-w));
+  --next-w: clamp(22px, 16cqw, 72px);
 
   position: relative;
   container-type: size;
   min-height: 0;
 }
 
+.berth[data-berth='1'] .dock {
+  --ship-x: 2cqw;
+}
+
 .ship-wrap {
   position: absolute;
   bottom: var(--ramp-h);
-  left: calc(50% - var(--ship-w) / 2);
+  left: var(--ship-x);
   width: var(--ship-w);
   height: var(--ship-h);
 }
@@ -277,7 +297,8 @@
 
 .ship-picture,
 .ferry-ship,
-.ship-sprite {
+.ship-sprite,
+.ferry-skin {
   display: block;
   width: 100%;
   height: 100%;
@@ -285,6 +306,15 @@
 
 .ship-picture {
   filter: drop-shadow(var(--ship-shadow));
+}
+
+.ship-picture:has(.ship-sprite) {
+  display: grid;
+}
+
+.ship-sprite,
+.ferry-skin {
+  grid-area: 1 / 1;
 }
 
 .ship-sprite {
@@ -354,21 +384,21 @@
   background: var(--patch);
 }
 
-/* The next ferry: a small ship in its colour with the symbol, behind the active one on the outer side. */
+/* The next ferry: a small ship in its colour with the symbol, right beside the stern of the active one on the outer
+ * side, clear of the priority mark over the bow. */
 .next-ferry {
   position: absolute;
-  top: 0;
-  left: 0;
+  bottom: var(--ramp-h);
+  left: calc(var(--ship-x) - var(--next-w) - 1cqw);
   display: grid;
   place-items: center;
-  width: clamp(22px, 17cqw, 72px);
+  width: var(--next-w);
   aspect-ratio: 100 / 140;
   color: var(--patch-symbol);
 }
 
 .berth[data-berth='1'] .next-ferry {
-  right: 0;
-  left: auto;
+  left: calc(var(--ship-x) + var(--ship-w) + 1cqw);
 }
 
 .next-ferry[hidden] {
@@ -412,9 +442,14 @@
 }
 
 .ferry-badge {
-  justify-self: center;
-  max-width: 100%;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100cqw / var(--ui-scale));
   padding-inline: var(--space-1);
+  transform: translateX(-50%);
 }
 
 .ferry-badge[data-kind='then'] {
@@ -438,11 +473,6 @@
   font-size: calc(var(--font-size-small) * var(--ui-scale));
 }
 
-/* A level that can show the priority marks keeps their row while they are hidden. */
-.berths[data-priority-row] .ferry-badge[hidden] {
-  display: grid;
-  visibility: hidden;
-}
 
 .ferry-badge[hidden],
 .ferry-waiting[hidden],
@@ -454,7 +484,7 @@
 .ramp {
   position: absolute;
   bottom: 0;
-  left: calc(50% - var(--ship-w) * 0.28);
+  left: calc(var(--ship-x) + var(--ship-w) * 0.22);
   display: grid;
   place-items: center;
   width: calc(var(--ship-w) * 0.56);
@@ -497,7 +527,7 @@
 .ferry-info {
   position: absolute;
   bottom: calc(var(--ramp-h) / 2);
-  left: 50%;
+  left: calc(var(--ship-x) + var(--ship-w) / 2);
   z-index: 1;
   display: flex;
   align-items: center;
@@ -669,8 +699,8 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Parking grid: fills the parking zone. Cells may be oblong up to 1.4 : 1 like the painted bays of the reference;
- * a grid of another shape stands centred. Never below 44 px (screen.ts makes the picture taller instead). */
+ * Parking grid: fills the parking zone, so cells may be oblong; each vehicle stands in a square from the shorter side
+ * of its cell. Never below 44 px (layout.ts gives the grid more room instead). */
 
 .board-area {
   container-type: size;
@@ -681,8 +711,8 @@
 .board {
   --cell-w-fit: calc((100cqw - 2 * var(--space-2) - (var(--cols) - 1) * var(--grid-gap)) / var(--cols));
   --cell-h-fit: calc((100cqh - 2 * var(--space-2) - (var(--rows) - 1) * var(--grid-gap)) / var(--rows));
-  --cell-w: max(var(--target-min), min(var(--cell-w-fit), var(--cell-h-fit) * 1.4));
-  --cell-h: max(var(--target-min), min(var(--cell-h-fit), var(--cell-w-fit) * 1.4));
+  --cell-w: max(var(--target-min), var(--cell-w-fit));
+  --cell-h: max(var(--target-min), var(--cell-h-fit));
   --cell: min(var(--cell-w), var(--cell-h));
 
   display: grid;
@@ -872,7 +902,7 @@
 
 .arrow-shape {
   position: absolute;
-  top: -2px;
+  top: 0;
   left: 50%;
   width: calc(var(--cell) * 0.3);
   height: calc(var(--cell) * 0.3);
@@ -1029,14 +1059,9 @@
   animation: none;
 }
 
-/* The tip has its own row at the top of the sea, kept while it is hidden, so it never covers the game and the ferries
- * do not move when it appears. */
+/* The tip lies over the top of the sea, so it never moves the ferries. */
 .tip {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  justify-self: center;
   max-width: 100%;
-  min-height: calc(1lh + 2 * var(--space-1) + 2 * var(--border-strong));
   margin: 0;
   padding: var(--space-1) var(--space-3);
   border: var(--border-strong) solid var(--color-stone);
@@ -1052,8 +1077,7 @@
 }
 
 .tip[hidden] {
-  display: block;
-  visibility: hidden;
+  display: none;
 }
 
 /* ---------------------------------------------------------------------------------------------------------------

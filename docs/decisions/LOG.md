@@ -190,3 +190,11 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 ## 4. 12. 2026 – WP08: rozšíření kontraktu herní obrazovky
 
 - Review WP08: otevřený Rozpis nevypínal `gameplayStop` (§12). Manažer pověřil WP08 aditivní změnou `ScreenEvents` (událost zavření Rozpisu) a úpravou sekce Herní obrazovka v `API.md`. Nic se neodebírá, ostatní volající beze změny. K potvrzení: ne.
+
+## 4. 12. 2026 – WP10: nízká okna na šířku a vzhledy trajektů se sprity (arbitr)
+
+- **Otázka 1.** Na nízkém okně na šířku (568 × 320 až 844 × 390) se mřížka s buňkami 44 px nevejde do zóny parkoviště kulisy. První verze přepínala na kulisu na výšku a stránku posouvala.
+- **Rozhodnutí 1 (B).** Na šířku se nikdy nepřepíná na kulisu na výšku ani neposouvá. Práh „nízké okno“: zóna parkoviště při velikosti kulisy nedá buňce mřížky úrovně aspoň 44 px (počítá se z mřížky a okna). Nad prahem platí zóny z `docs/art/PROMPTY.md` beze změny. Pod prahem smí mřížka přesáhnout zónu do rozmazaných okrajů a přes horní pás, ovládání a lišta jdou do bočních okrajů, trajekty se zmenší, tip a štítky přednosti jsou překryv; mřížka, trajekty a tlačítka se nepřekrývají. Práh a pravidla jsou na jednom místě (`src/game/render/layout.ts`). Vývojář práh rozšířil i na případ, kdy se do svých zón nevejdou tlačítka nebo čekací řada (jinak by se ovládání na 844 × 390 ořízlo).
+- **Otázka 2.** Arch `FERRY` má lodě v barvě lodi, hráč si ale vybírá vzhled trajektu (`ferrySkin`, `fleet.json`).
+- **Rozhodnutí 2 (b).** S archem `FERRY` se kreslí vždy sprite v barvě lodi a vzhled se projeví jen překryvem (ornament, vlajka a pruh, zlatý lem) ukotveným ke spritu, z dat, bez názvů vzhledů v kódu a bez zakrytí symbolu barvy. Do dodání archu zůstává zástupné SVG s dosavadními vzhledy.
+- **K potvrzení Petrem.** Ano, obě rozhodnutí.
