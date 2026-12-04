@@ -39,6 +39,8 @@ export interface LevelPlay {
   setCovered(covered: boolean): void
   /** The attempt is on screen and not finished: gameplay for the portal (BRIEF §12). */
   readonly active: boolean
+  /** Leaves the running attempt the way the pause Home does: a played attempt asks first, then it is abandoned. */
+  requestLeave(): void
   destroy(): void
 }
 
@@ -305,6 +307,7 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
       else screen.resume()
       screen.setInputLocked(next)
     },
+    requestLeave,
     destroy: () => screen.destroy(),
   }
 }

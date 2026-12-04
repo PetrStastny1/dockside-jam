@@ -253,6 +253,8 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     },
 
     goHome() {
+      // Every Home over a running attempt leads through the same confirmation and abandon (BRIEF §10 "Navigace").
+      if (play && session.profile.attempt) return play.requestLeave()
       closeWindows()
       if (play) endPlay()
       showHome()

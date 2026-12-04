@@ -327,6 +327,61 @@ test('pause: Esc opens it, the cross resumes, Settings return to it, Home asks b
   expect(saved.attempt).toBeNull()
 })
 
+test('Home of the settings over a played level asks before leaving and then ends the streak', async ({ page }) => {
+  await openWith(page, playerProfile(1, { streak: 1 }))
+  await openLevel(page, FIRST_PORT, 2)
+  await idle(page)
+  await page.locator('.board .car[data-car="0"]').click()
+  await idle(page)
+  await page.keyboard.press('Escape')
+  await dialog(page, 'pause').getByRole('button', { name: 'Settings' }).click()
+  const settings = dialog(page, 'settings')
+  await settings.locator('.window-home').click()
+  const leave = dialog(page, 'confirm-leave')
+  await expect(leave).toBeVisible()
+  await expect(gameScreen(page)).toBeVisible()
+  await leave.getByRole('button', { name: 'Stay' }).click()
+  await expect(settings).toBeVisible()
+  expect((await savedProfile(page)).streak).toBe(1)
+
+  await settings.locator('.window-home').click()
+  await leave.getByRole('button', { name: 'Leave to home' }).click()
+  await expect(home(page)).toBeVisible()
+  await expect(gameScreen(page)).toHaveCount(0)
+  const saved = await savedProfile(page)
+  expect(saved.streak).toBe(0)
+  expect(saved.attempt).toBeNull()
+})
+
+test('Home of a notice over a played level asks before leaving and then ends the streak', async ({ page }) => {
+  await page.addInitScript((key) => {
+    const write = Storage.prototype.setItem
+    Storage.prototype.setItem = function (name: string, value: string) {
+      if (name === key && sessionStorage.getItem('fail-saves')) throw new DOMException('full', 'QuotaExceededError')
+      write.call(this, name, value)
+    }
+  }, PROFILE_KEY)
+  await openWith(page, playerProfile(1, { streak: 1 }))
+  await openLevel(page, FIRST_PORT, 2)
+  await idle(page)
+  // The save of the accepted exit fails and opens the notice over the level; later saves work again.
+  await page.evaluate(() => sessionStorage.setItem('fail-saves', '1'))
+  await page.locator('.board .car[data-car="0"]').click()
+  const notice = dialog(page, 'notice')
+  await expect(notice).toBeVisible()
+  await page.evaluate(() => sessionStorage.removeItem('fail-saves'))
+  await notice.locator('.window-home').click()
+  const leave = dialog(page, 'confirm-leave')
+  await expect(leave).toBeVisible()
+  await expect(gameScreen(page)).toBeVisible()
+
+  await leave.getByRole('button', { name: 'Leave to home' }).click()
+  await expect(home(page)).toBeVisible()
+  const saved = await savedProfile(page)
+  expect(saved.streak).toBe(0)
+  expect(saved.attempt).toBeNull()
+})
+
 test('restart of a level not played yet needs no confirmation', async ({ page }) => {
   await openWith(page, playerProfile(1))
   await openLevel(page, FIRST_PORT, 2)
