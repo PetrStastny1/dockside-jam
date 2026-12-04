@@ -507,7 +507,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     refocusGrid = false
   }
 
-  /** `sync` with every car gliding from where it was: Undo, Shuffle and Restart. */
+  /** `sync` with every car gliding from where it was: Undo, +1 space and Shuffle. */
   function syncGliding(): Promise<unknown> {
     const before = new Map([...carEls].map(([carId, element]) => [carId, element.getBoundingClientRect()]))
     sync()
@@ -1018,6 +1018,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
   const resizeObserver = new ResizeObserver(layoutBackdrop)
   resizeObserver.observe(gameEl)
+  resizeObserver.observe(berthsEl)
 
   function applyMotionPreference() {
     motion.setReduced(options.reducedMotion)
