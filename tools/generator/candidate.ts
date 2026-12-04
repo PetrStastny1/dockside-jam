@@ -56,10 +56,12 @@ export interface LevelTarget {
   campaignNumber: number
 }
 
-/** Generator fallbacks that change the candidates themselves (BRIEF §5 steps 2 and 4). */
+/** Generator fallbacks that change the candidates themselves (BRIEF §5 steps 2, 4 and 5). */
 export interface CandidateOptions {
   fewerColors: boolean
   fewerKinds: boolean
+  /** Concession 5: both bounds of the one-way lane count 1 lower, so only a candidate with one-way lanes counts. */
+  fewerOneWays: boolean
 }
 
 /** Number of mechanic kinds (vans excluded) of the tier, capped by what the port has. */
@@ -101,10 +103,12 @@ export function buildCandidate(target: LevelTarget, candidateIndex: number, opti
   if (selected.includes('oneway') && !selected.includes('switches') && port.mechanics.includes('switches')) {
     selected.push('switches')
   }
+  if (options.fewerOneWays && !selected.includes('oneway')) return null
   const count = new Map<Mechanic, number>()
   for (const mechanic of [...(port.mechanics.includes('vans') ? (['vans'] as const) : []), ...selected]) {
     const range = bands.mechanicCounts[mechanic][tier]
-    count.set(mechanic, between(range.min, range.max))
+    const lower = mechanic === 'oneway' && options.fewerOneWays ? 1 : 0
+    count.set(mechanic, between(range.min - lower, range.max - lower))
   }
   const has = (mechanic: Mechanic) => count.get(mechanic) ?? 0
 

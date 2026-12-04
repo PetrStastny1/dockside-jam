@@ -191,9 +191,10 @@ export interface LevelMetrics {
 /**
  * Generator fallbacks used for the level (BRIEF §5), in the order they were applied:
  * 1 more candidates, 2 one colour fewer (relax and normal only), 3 P bounds widened by 0.05 (at most twice),
- * 4 one mechanic kind fewer (never in a lesson). Steps 2 and 3 change what `levels:verify` checks.
+ * 4 one mechanic kind fewer (never in a lesson), 5 both bounds of the one-way lane count 1 lower (only a level with
+ * one-way lanes whose lowered minimum stays at least 1). Steps 2, 3 and 5 change what `levels:verify` checks.
  */
-export type Concession = 1 | 2 | 3 | 4
+export type Concession = 1 | 2 | 3 | 4 | 5
 
 /** A level document (BRIEF §5 level table). The level key is `<portId>:<n>`, n from the file name `NN.json`. */
 export interface Level {

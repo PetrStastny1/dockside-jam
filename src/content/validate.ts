@@ -483,13 +483,13 @@ export function validateLevel(value: unknown, label: string, context?: LevelCont
     check.text(`${label} metrics.solutions`, metrics.solutions, /^[1-9][0-9]*$/)
     check.int(`${label} metrics.targetOccupancy`, metrics.targetOccupancy, 0, TARGET_OCCUPANCY_MAX)
   }
-  if (value.concessions !== undefined && check.array(`${label} concessions`, value.concessions, 1, 5)) {
+  if (value.concessions !== undefined && check.array(`${label} concessions`, value.concessions, 1, 6)) {
     const steps = value.concessions
-    if (steps.every((step, index) => check.oneOf(`${label} concessions[${index}]`, step, [1, 2, 3, 4]))) {
+    if (steps.every((step, index) => check.oneOf(`${label} concessions[${index}]`, step, [1, 2, 3, 4, 5]))) {
       if (steps.some((step, index) => index > 0 && (step as number) < (steps[index - 1] as number))) {
-        check.fail(`${label} concessions`, 'must be in the order they were applied (1, 2, 3, 4)')
+        check.fail(`${label} concessions`, 'must be in the order they were applied (1, 2, 3, 4, 5)')
       }
-      for (const step of [1, 2, 3, 4]) {
+      for (const step of [1, 2, 3, 4, 5]) {
         if (steps.filter((other) => other === step).length > (step === 3 ? 2 : 1)) {
           check.fail(`${label} concessions`, `step ${step} is used too often`)
         }
@@ -498,6 +498,9 @@ export function validateLevel(value: unknown, label: string, context?: LevelCont
         check.fail(`${label} concessions`, 'step 2 (one colour fewer) applies only to relax and normal levels')
       }
       if (steps.includes(4) && value.tier === 'teach') check.fail(`${label} concessions`, 'step 4 never applies to a lesson')
+      if (steps.includes(5) && value.oneway === undefined) {
+        check.fail(`${label} concessions`, 'step 5 (one one-way lane fewer) applies only to a level with one-way lanes')
+      }
     }
   }
 
