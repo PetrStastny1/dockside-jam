@@ -18,7 +18,7 @@ const target = (portId: string, levelNumber: number, bands: Bands = content.band
   const port = portOf(portId)
   return { port, bands, tier: tierAt(bands, port, levelNumber), campaignNumber: campaignLevelNumber(content, portId, levelNumber) }
 }
-const plain = { fewerColors: false, fewerKinds: false, fewerOneWays: false }
+const plain = { fewerColors: false, fewerKinds: false }
 const candidates = (levelTarget: LevelTarget, count: number, options = plain): Level[] =>
   Array.from({ length: count }, (_, index) => buildCandidate(levelTarget, index, options)).filter((level) => level !== null)
 
@@ -70,7 +70,7 @@ describe('candidates', () => {
       assert.equal(level.tarps, undefined)
     }
     for (const [portId, levelNumber] of [['barcelona', 3], ['barcelona', 5], ['marseille', 5], ['valletta', 20]] as const) {
-      for (const options of [plain, { ...plain, fewerKinds: true }]) {
+      for (const options of [plain, { fewerColors: false, fewerKinds: true }]) {
         for (const level of candidates(target(portId, levelNumber), 40, options)) {
           if (level.oneway) assert.ok(level.switches, `${portId} ${levelNumber} with one-way lanes and no switch`)
         }
@@ -129,25 +129,15 @@ describe('candidates', () => {
     // Switches drawn as the helper of one-way lanes come on top of the kinds.
     const expected = (level: Level, count: number) => (level.oneway && level.switches ? [count, count + 1] : [count])
     for (const level of candidates(target('valletta', 5), 40)) assert.ok(expected(level, 3).includes(kinds(level)))
-    for (const level of candidates(target('valletta', 5), 40, { ...plain, fewerKinds: true })) {
+    for (const level of candidates(target('valletta', 5), 40, { fewerColors: false, fewerKinds: true })) {
       assert.ok(expected(level, 2).includes(kinds(level)))
     }
   })
 
   test('concession 2 builds with one colour fewer', () => {
-    for (const level of candidates(target('rovinj', 13), 20, { ...plain, fewerColors: true })) {
+    for (const level of candidates(target('rovinj', 13), 20, { fewerColors: true, fewerKinds: false })) {
       assert.equal(new Set(level.cars.map(([, , , color]) => color)).size, 4)
     }
-  })
-
-  test('concession 5 builds a hard level with 2–3 one-way lanes instead of 3–4, and only with one-way lanes', () => {
-    const built = candidates(target('barcelona', 5), 200, { ...plain, fewerKinds: true, fewerOneWays: true })
-    assert.ok(built.length > 10, `${built.length} candidates`)
-    assert.deepEqual([...new Set(built.map((level) => level.oneway?.length))].sort(), [2, 3])
-    // Valletta draws 3 of its 7 kinds; under concession 5 a draw without one-way lanes gives no candidate.
-    const valletta = candidates(target('valletta', 5), 80, { ...plain, fewerOneWays: true })
-    assert.ok(valletta.length > 0 && valletta.length < candidates(target('valletta', 5), 80).length)
-    for (const level of valletta) assert.ok(level.oneway && level.oneway.length >= 2 && level.oneway.length <= 3)
   })
 })
 
@@ -178,6 +168,5 @@ describe('generateLevel', () => {
     assert.equal(candidatesTried(hard, [1], 12_000), 12_001)
     assert.equal(candidatesTried(hard, [1, 3], 7), 50_008)
     assert.equal(candidatesTried(normal, [1, 2, 3, 3, 4], 0), 4 * 50_000 + 1)
-    assert.equal(candidatesTried(target('barcelona', 5), [1, 3, 3, 4, 5], 9), 4 * 50_000 + 10)
   })
 })

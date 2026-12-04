@@ -1,5 +1,5 @@
 // Certification of one stored level (BRIEF §5 "Certifikace v CI"): the solver measures it again and the result
-// must equal its metadata and fit the band of its tier (with its one-way lane count) after the concessions written in it.
+// must equal its metadata and fit the band of its tier after the concessions written in it.
 
 import { tierAt } from '../../src/content/load.ts'
 import type { Bands, Level, Port } from '../../src/content/types.ts'
@@ -59,7 +59,7 @@ export function certifyLevel({ port, bands, levelNumber, level }: CertifyInput):
     }
   }
   const band = tierBand(bands, port, tier, level.concessions ?? [])
-  problems.push(...bandProblems({ ...measured, cars: level.cars.length, oneway: level.oneway?.length ?? 0, solutions: root.solutions }, band))
+  problems.push(...bandProblems({ ...measured, cars: level.cars.length, solutions: root.solutions }, band))
   if (root.solutions > 0n) {
     const idle = idleMechanics(level, exploration, tier)
     if (idle.length > 0) problems.push(`mechanics without effect: ${idle.join(', ')}`)

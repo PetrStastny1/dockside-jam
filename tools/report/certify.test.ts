@@ -38,16 +38,4 @@ describe('certifyLevel', () => {
     assert.ok(widened([3]).includes('P 0.3368055555555556, band 0.001–0.25'), widened([3]).join())
     assert.ok(widened([3, 3]).includes('P 0.3368055555555556, band 0.001–0.3'), widened([3, 3]).join())
   })
-
-  test('concession 5 lowers the one-way lane band of the tier by 1, and only when it is written', async () => {
-    const level = await content.loadLevel('rovinj', 5)
-    const lanes: Level['oneway'] = [[0, 0, 'N'], [1, 0, 'N']]
-    const oneWayProblems = (concessions: Level['concessions']) =>
-      certifyLevel({ port: rovinj, bands: content.bands, levelNumber: 5, level: { ...level, oneway: lanes, concessions } }).problems.filter(
-        (problem) => problem.includes('one-way'),
-      )
-    assert.deepEqual(oneWayProblems(undefined), ['2 one-way lanes, band 3–4'])
-    assert.deepEqual(oneWayProblems([1, 3, 3, 4, 5]), [])
-    assert.deepEqual(oneWayProblems([5]), [])
-  })
 })

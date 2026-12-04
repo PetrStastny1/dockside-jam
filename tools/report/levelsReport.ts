@@ -56,7 +56,7 @@ export function levelsReport(content: Content, levels: ReportedLevel[]): string 
   const lines: string[] = [
     '# Úrovně kampaně',
     '',
-    'Vytváří `npm run levels:verify` z uložených úrovní. P je přesná pravděpodobnost výhry při náhodné volbě legálních výjezdů, K nejmenší počet rizikových stavů na výherní cestě, cílová obsazenost nejmenší dosažitelné maximum fronty (práh třetí hvězdy). Ústupky podle BRIEF §5: 1 další kandidáti, 2 o barvu méně, 3 meze P širší o 0,05, 4 o druh mechaniky méně, 5 o jednosměrku méně (obě meze počtu o 1 nižší).',
+    'Vytváří `npm run levels:verify` z uložených úrovní. P je přesná pravděpodobnost výhry při náhodné volbě legálních výjezdů, K nejmenší počet rizikových stavů na výherní cestě, cílová obsazenost nejmenší dosažitelné maximum fronty (práh třetí hvězdy). Ústupky podle BRIEF §5: 1 další kandidáti, 2 o barvu méně, 3 meze P širší o 0,05, 4 o druh mechaniky méně.',
     '',
   ]
   const failed = levels.filter((entry) => entry.problems.length > 0)

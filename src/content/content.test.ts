@@ -483,17 +483,12 @@ describe('validateLevel', () => {
         'L metrics.k: must be at least 0',
         'L metrics.solutions: must match /^[1-9][0-9]*$/',
         'L metrics.targetOccupancy: must be 0–4',
-        'L concessions: must be in the order they were applied (1, 2, 3, 4, 5)',
+        'L concessions: must be in the order they were applied (1, 2, 3, 4)',
         'L concessions: step 4 is used too often',
       ],
     )
     assert.deepEqual(problems(LEVEL_LATE, (level) => (level.concessions = [2])), [
       'L concessions: step 2 (one colour fewer) applies only to relax and normal levels',
-    ])
-    assert.deepEqual(problems(LEVEL_LATE, (level) => (level.concessions = [1, 3, 3, 4, 5])), [])
-    assert.deepEqual(problems(LEVEL_LATE, (level) => (level.concessions = [5, 5])), ['L concessions: step 5 is used too often'])
-    assert.deepEqual(problems(LEVEL_1, (level) => (level.concessions = [5])), [
-      'L concessions: step 5 (one one-way lane fewer) applies only to a level with one-way lanes',
     ])
   })
 

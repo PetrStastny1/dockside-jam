@@ -1,5 +1,5 @@
 // Generation of one level (BRIEF §5 "Generátor"): the first candidate that fits the band of its tier, with the
-// concessions 1–5 applied in order when none does.
+// concessions 1–4 applied in order when none does.
 
 import type { Concession, Level, LevelMetrics } from '../../src/content/types.ts'
 import { compileRules, startBoard } from '../../src/game/logic/rules.ts'
@@ -7,7 +7,7 @@ import { solve } from '../../src/game/logic/solver.ts'
 import { exactP, exploreLevel, fractionValue, STATE_LIMIT } from '../solver/explore.ts'
 import { fingerprint } from '../solver/fingerprint.ts'
 import { idleMechanics } from '../solver/influence.ts'
-import { bandProblems, onewayConcessionApplies, tierBand, type MeasuredLevel } from './band.ts'
+import { bandProblems, tierBand, type MeasuredLevel } from './band.ts'
 import { buildCandidate, mechanicKinds, type CandidateOptions, type LevelTarget } from './candidate.ts'
 
 const FIRST_CANDIDATES = 10_000
@@ -34,7 +34,7 @@ interface Round {
 }
 
 function rounds(input: LevelTarget): Round[] {
-  const plain = { fewerColors: false, fewerKinds: false, fewerOneWays: false }
+  const plain = { fewerColors: false, fewerKinds: false }
   const list: Round[] = [
     { concession: null, from: 0, to: FIRST_CANDIDATES, options: plain },
     { concession: 1, from: FIRST_CANDIDATES, to: ALL_CANDIDATES, options: plain },
@@ -46,11 +46,7 @@ function rounds(input: LevelTarget): Round[] {
   }
   list.push({ concession: 3, from: 0, to: ALL_CANDIDATES, options }, { concession: 3, from: 0, to: ALL_CANDIDATES, options })
   if (input.tier !== 'teach' && mechanicKinds(input, false) > 1) {
-    options = { ...options, fewerKinds: true }
-    list.push({ concession: 4, from: 0, to: ALL_CANDIDATES, options })
-  }
-  if (input.port.mechanics.includes('oneway') && onewayConcessionApplies(input.bands, input.tier)) {
-    list.push({ concession: 5, from: 0, to: ALL_CANDIDATES, options: { ...options, fewerOneWays: true } })
+    list.push({ concession: 4, from: 0, to: ALL_CANDIDATES, options: { ...options, fewerKinds: true } })
   }
   return list
 }
@@ -78,7 +74,7 @@ function measure(input: GenerationInput, index: number, options: CandidateOption
   const exploration = exploreLevel(level)
   if (!exploration || exploration.root.solutions === 0n) return null
   const { root } = exploration
-  return { level, cars: level.cars.length, oneway: level.oneway?.length ?? 0, p: root.p, k: root.k, solutions: root.solutions, targetOccupancy: root.peak, rejected: false }
+  return { level, cars: level.cars.length, p: root.p, k: root.k, solutions: root.solutions, targetOccupancy: root.peak, rejected: false }
 }
 
 /** Throws with the level number when no candidate passes even after every concession. */
@@ -89,7 +85,7 @@ export function generateLevel(input: GenerationInput): Generated {
   for (const round of rounds(input)) {
     if (round.concession !== null) concessions.push(round.concession)
     const band = tierBand(input.bands, input.port, input.tier, concessions)
-    const optionsKey = `${round.options.fewerColors}:${round.options.fewerKinds}:${round.options.fewerOneWays}`
+    const optionsKey = `${round.options.fewerColors}:${round.options.fewerKinds}`
     const measured = cache.get(optionsKey) ?? new Map<number, Measured | null>()
     cache.set(optionsKey, measured)
     for (let index = round.from; index < round.to; index++) {
