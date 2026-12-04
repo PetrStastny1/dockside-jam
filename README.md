@@ -25,6 +25,8 @@ npx playwright install chromium
 E2E_PORT=43401 npm run test:e2e
 ```
 
+Snímky všech hlavních obrazovek pro kontrolu vzhledu (6 obrazovek × 5 rozlišení, česky, do `docs/design/release/`) pořídí `SCREENS=1 E2E_PORT=43401 npx playwright test e2e/release-screens.spec.ts`; bez `SCREENS` se spec přeskočí.
+
 Playwright si sám spustí dev server na `E2E_PORT`. Firefox smoke (`e2e/firefox-smoke.spec.ts`) se přidá proměnnou `E2E_FIREFOX=1`, kterou nastavuje CI: `npx playwright install firefox && E2E_FIREFOX=1 npm run test:e2e`. Na macOS 27 se Playwright Firefox lokálně nespustí („Could not find profile folder“); ověř ho v CI nebo v linuxovém kontejneru:
 
 ```bash

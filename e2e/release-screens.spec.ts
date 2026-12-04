@@ -1,0 +1,135 @@
+import { expect, test, type Page } from '@playwright/test'
+import { mkdirSync, readFileSync } from 'node:fs'
+import campaign from '../src/content/campaign.json' with { type: 'json' }
+import type { Level } from '../src/content/types.ts'
+import { applyExit, compileRules, queueUnits, startBoard } from '../src/game/logic/rules.ts'
+import { solve } from '../src/game/logic/solver.ts'
+import {
+  campaignWins,
+  dialog,
+  gameScreen,
+  idle,
+  LEVELS_PER_PORT,
+  openLevel,
+  openWith,
+  playerProfile,
+} from './shell-helpers.ts'
+
+// Release screenshots for the visual review of the whole game: 6 screens × 5 viewports in Czech, written to
+// docs/design/release/<screen>-<width>x<height>.jpg. Not part of the normal run:
+//   SCREENS=1 E2E_PORT=43412 npx playwright test e2e/release-screens.spec.ts
+
+test.skip(!process.env.SCREENS, 'Set SCREENS=1 to take the release screenshots.')
+test.use({ reducedMotion: 'reduce' })
+
+const OUTPUT = 'docs/design/release'
+const VIEWPORTS = [
+  { width: 1920, height: 1080 },
+  { width: 2560, height: 1440 },
+  { width: 1366, height: 768 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+]
+
+/** The player stands on level 10 of the fourth port: three ports won with stamps, coins in the purse. */
+const MIDDLE = 3 * LEVELS_PER_PORT + 10
+const STAMPED = campaign.slice(0, 3)
+/** Winning level 10 of a port brings its port chest. */
+const CHEST_PORT = campaign[1]
+const CHEST_LEVEL = 10
+
+/** The winning order of a level and how many leading moves leave a car waiting in the queue (0 if none does). */
+function plan(portId: string, levelNumber: number) {
+  const file = String(levelNumber).padStart(2, '0')
+  const level = JSON.parse(readFileSync(`src/content/ports/${portId}/levels/${file}.json`, 'utf8')) as Level
+  const rules = compileRules(level)
+  let board = startBoard(rules, level)
+  const solved = solve(rules, board, 2_000_000)
+  if (solved.result !== 'win') throw new Error(`level ${portId}:${levelNumber} is not solved: ${solved.result}`)
+  let queued = 0
+  for (const [index, carId] of solved.order.entries()) {
+    board = applyExit(rules, board, carId)
+    if (queued === 0 && index < solved.order.length - 1 && queueUnits(rules, board) > 0) queued = index + 1
+  }
+  return { order: solved.order, queued }
+}
+
+const exit = async (page: Page, carId: number) => {
+  await idle(page)
+  await page.locator(`.board .car[data-car="${carId}"]`).click()
+}
+
+const profile = (levels: ReturnType<typeof campaignWins>, introsSeen?: string[]) =>
+  playerProfile(0, {
+    levels,
+    stamps: STAMPED,
+    coins: 740,
+    streak: 4,
+    settings: { language: 'cs', sound: true, music: true, vibration: true },
+    ...(introsSeen ? { introsSeen } : {}),
+  })
+
+async function shoot(page: Page, name: string) {
+  const { width, height } = page.viewportSize()!
+  await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))))
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: `${OUTPUT}/${name}-${width}x${height}.jpg`, type: 'jpeg', quality: 80 })
+}
+
+test.beforeAll(() => mkdirSync(OUTPUT, { recursive: true }))
+
+for (const viewport of VIEWPORTS) {
+  test.describe(`${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport })
+
+    test('home, map, logbook and game', async ({ page }) => {
+      const errors = await openWith(page, profile(campaignWins(MIDDLE, 2)))
+      await expect(page.locator('main.home')).toContainText('Pokračovat')
+      await shoot(page, 'home')
+
+      await page.locator('main.home [data-action="map"]').click()
+      const map = dialog(page, 'map')
+      await expect(map).toBeVisible()
+      await shoot(page, 'map')
+      await map.locator('.window-home').click()
+      await expect(map).toBeHidden()
+
+      await page.locator('main.home [data-action="logbook"]').click()
+      const logbook = dialog(page, 'logbook')
+      await expect(logbook.locator('.log-page').first()).toBeVisible()
+      await shoot(page, 'logbook')
+      await logbook.locator('.window-close').click()
+      await expect(logbook).toBeHidden()
+
+      await openLevel(page, campaign[3], 10)
+      await idle(page)
+      // The first moves of the solution, up to the first car waiting in the queue (or four moves).
+      const { order, queued } = plan(campaign[3], 10)
+      for (const carId of order.slice(0, queued || 4)) await exit(page, carId)
+      await idle(page)
+      await expect(gameScreen(page)).toHaveAttribute('data-phase', 'playing')
+      await shoot(page, 'game')
+      expect(errors).toEqual([])
+    })
+
+    test('win and chest', async ({ page }) => {
+      const seen = profile({}).introsSeen.filter((id) => id !== 'chest')
+      const levels = campaignWins(LEVELS_PER_PORT + CHEST_LEVEL, 2)
+      const errors = await openWith(page, profile(levels, seen))
+      await openLevel(page, CHEST_PORT, CHEST_LEVEL)
+      for (const carId of plan(CHEST_PORT, CHEST_LEVEL).order) await exit(page, carId)
+      await expect(gameScreen(page)).toHaveAttribute('data-phase', 'won')
+      const win = dialog(page, 'win')
+      await expect(win).toBeVisible()
+      await shoot(page, 'win')
+
+      await win.locator('.window-close').click()
+      const chest = dialog(page, 'chest')
+      await chest.getByRole('button', { name: 'Otevřít truhlu' }).click()
+      await expect(chest.getByRole('button', { name: 'Vzít' })).toBeVisible()
+      await shoot(page, 'chest')
+      expect(errors).toEqual([])
+    })
+  })
+}
