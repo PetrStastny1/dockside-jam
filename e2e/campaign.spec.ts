@@ -53,7 +53,7 @@ for (const viewport of [
     await idle(page)
 
     for (const berth of [0, 1]) {
-      for (const part of ['.berth-label', '.ferry-info', '.next-card']) {
+      for (const part of ['.ship-wrap', '.ferry-info', '.next-ferry']) {
         await expect(page.locator(`.berth[data-berth="${berth}"] ${part}`)).toBeInViewport({ ratio: 1 })
       }
     }
