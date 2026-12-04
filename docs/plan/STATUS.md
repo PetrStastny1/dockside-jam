@@ -15,7 +15,7 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 | WP04 levels | hotovo, mergnuto | 480/480 certifikováno, 405 ruční |
 | WP10 game-look | hotovo, mergnuto | 2 kola oprav, re-review bez blocker/major |
 | WP11 shell-flow | hotovo, mergnuto | major Domů z truhly opraven, re-review bez blocker/major |
-| Kontrola celku | čeká na WP10, WP11 | handoff + snímky 6 obrazovek × 5 rozlišení pro Petra,, reviewer opus, QA, Codex |
+| Kontrola celku | běží (4. 12.) | snímky 30 v `docs/design/release/` hotové; reviewer opus: 1 major (Zamíchat za video po neúspěchu ztratí odměnu); QA bez blocker/major; vizuální: blocker na šířku zamítnut arbitrem (A), majory: tip „Napřed levá loď“ nad ztlumením, slabé ztlumení; Codex běží; release pushnut 71324ea, CI běží |
 
 ## GitHub
 - Repozitář `PetrStastny1/dockside-jam`, `main` pushnul Petr (výchozí větev, Pages z `main` i `release/**`).
