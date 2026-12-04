@@ -228,7 +228,7 @@ src/content/
 | `tide` | `{ "period": 2 nebo 3 }`. Jen s ním smí lodě v `berths` mít 4. prvek `lowCapacity` (`[color, capacity, pair nebo null, lowCapacity]`), 1 ≤ lowCapacity < capacity, rozdíl 1–2. Pro každou barvu musí součet velikostí aut ležet mezi součtem nejmenších a největších možných kapacit jejích lodí; přesnou shodu na výherní cestě ověří řešič. |
 | `oneway` | Pole `[x,y,dir]`, nejvýš 4. Pole je prázdné, bez závory a jedinečné. |
 
-Prvních 10 pevných úrovní a výuky 21, 41, 61 a 81 jsou v [PROTOTYPE.md](PROTOTYPE.md#data-úrovní). Ostatní úrovně vzniknou generátorem. Barvy se přidávají v pořadí tabulky v §9. Každá úroveň obsahuje přesně předepsaný počet různých barev na autech i v souhrnu obou rozpisů.
+Prvních 10 pevných úrovní a výuky 21, 41, 61 a 81 jsou v [PROTOTYPE.md](PROTOTYPE.md#data-úrovní). Ostatní úrovně vzniknou generátorem. Pevná je i těžká úroveň 405 (Barcelona 5): žádný kandidát generátoru nesplnil pásmo těžké úrovně s působením všech jednosměrek, proto je ručně upravená v `tools/generator/fixed.ts` a certifikuje se jako každá těžká úroveň (pásmo, 3–4 jednosměrky, působení každého prvku). Barvy se přidávají v pořadí tabulky v §9. Každá úroveň obsahuje přesně předepsaný počet různých barev na autech i v souhrnu obou rozpisů.
 
 ### 24 přístavů
 

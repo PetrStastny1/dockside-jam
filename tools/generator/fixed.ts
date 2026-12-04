@@ -1,5 +1,5 @@
 // `npm run levels:fixed`: writes the fixed levels of docs/game/PROTOTYPE.md (BRIEF §5: the first ten and the
-// lessons 21, 41, 61, 81) and the hand-designed one-way lesson 401 as level files with their tier and metrics. They
+// lessons 21, 41, 61, 81), the hand-designed one-way lesson 401 and hard level 405 as level files with their tier and metrics. They
 // get no `seed`, so the generator never overwrites them.
 
 import { readFileSync } from 'node:fs'
@@ -10,7 +10,7 @@ import { exactP, exploreLevel, fractionValue } from '../solver/explore.ts'
 import { writeLevel } from './levelFiles.ts'
 
 /** Campaign numbers of the fixed levels; 60, 80, 99 and 100 in PROTOTYPE.md are only candidates and get generated. */
-const FIXED_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 41, 61, 81, 401]
+const FIXED_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 41, 61, 81, 401, 405]
 
 const prototype = readFileSync(new URL('../../docs/game/PROTOTYPE.md', import.meta.url), 'utf8')
 const levels = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prototype)?.[1] ?? '') as Record<string, Level>
@@ -33,6 +33,27 @@ levels['401'] = {
   ],
   switches: { '10': 1 },
   oneway: [[1, 1, 'E']],
+}
+/**
+ * Hard level 5 of Barcelona (decision of 4 Dec 2026): no generated candidate fits the hard band with every one-way lane
+ * acting. Built from generator candidate 46 of level 405 with lanes, switch berths and car arrows moved by hand
+ * until the solver confirmed the band and the effect of every element; 4 lanes and 3 switches.
+ */
+levels['405'] = {
+  grid: [4, 5],
+  cars: [
+    [3, 4, 'S', 'G', 1], [0, 1, 'N', 'K', 1], [2, 4, 'S', 'R', 1], [0, 2, 'N', 'W', 1], [2, 1, 'W', 'Y', 1],
+    [0, 0, 'W', 'W', 1], [3, 0, 'S', 'V', 1], [1, 3, 'W', 'B', 1], [2, 2, 'S', 'O', 1], [3, 3, 'S', 'W', 1],
+    [2, 3, 'E', 'P', 1], [0, 3, 'S', 'V', 1], [2, 0, 'S', 'W', 1], [1, 0, 'N', 'B', 1], [0, 4, 'W', 'B', 1],
+    [3, 1, 'S', 'T', 1],
+  ],
+  berths: [
+    [['K', 1], ['O', 1], ['T', 1], ['W', 3], ['P', 1], ['Y', 1], ['V', 1]],
+    [['B', 1], ['V', 1], ['R', 1], ['G', 1], ['B', 1], ['W', 1], ['B', 1]],
+  ],
+  switches: { '0': 1, '8': 1, '13': 0 },
+  tarps: [4, 6, 8, 9, 11],
+  oneway: [[1, 4, 'S'], [1, 1, 'W'], [1, 2, 'S'], [3, 2, 'S']],
 }
 const content = diskContent()
 
