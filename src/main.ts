@@ -106,9 +106,14 @@ async function start(): Promise<void> {
   addEventListener('hashchange', () => location.reload())
   const playRoute = /^#\/play\/([a-z-]+)\/(\d+)$/.exec(location.hash)
   const fixtureRoute = /^#\/fixture\/(\w+)$/.exec(location.hash)
+  const labRoute = location.hash === '#/lab/platform'
   const defaultVehicles = (level: Level): VehicleTypeId[] => level.cars.map((car) => (car[4] === 2 ? 'van' : 'car'))
 
-  if (playRoute) {
+  if (import.meta.env.DEV && labRoute) {
+    // Temporary page for the platform and audio e2e until WP08 wires the real screens.
+    const { mountPlatformLab } = await import('./game/feedback/lab.ts')
+    await mountPlatformLab(app, language)
+  } else if (playRoute) {
     const [, portId, number] = playRoute
     const n = Number(number)
     const entry = content.ports.find((candidate) => candidate.port.id === portId)
