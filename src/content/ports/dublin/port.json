@@ -1,0 +1,170 @@
+{
+  "id": "dublin",
+  "name": {
+    "en": "Dublin",
+    "cs": "Dublin"
+  },
+  "country": {
+    "en": "Ireland",
+    "cs": "Irsko"
+  },
+  "colors": {
+    "relax": 9,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "tarp",
+    "ice",
+    "tide"
+  ],
+  "newMechanic": null,
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "street-lamps",
+      "name": {
+        "en": "Street lamps",
+        "cs": "Pouliční lampy"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2E8B57",
+          "#2E8B57"
+        ]
+      }
+    },
+    {
+      "id": "pub-terrace",
+      "name": {
+        "en": "Pub with a terrace",
+        "cs": "Hospoda s terasou"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2E8B57",
+          "#D8CDB8"
+        ]
+      }
+    },
+    {
+      "id": "flower-boxes",
+      "name": {
+        "en": "Flower boxes",
+        "cs": "Květinové truhlíky"
+      },
+      "placeholder": {
+        "shape": "planter",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2E8B57",
+          "#2E8B57"
+        ]
+      }
+    },
+    {
+      "id": "restored-quay",
+      "name": {
+        "en": "Restored quay",
+        "cs": "Opravené nábřeží"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2E8B57",
+          "#D8CDB8"
+        ]
+      }
+    },
+    {
+      "id": "fishing-trawler",
+      "name": {
+        "en": "Fishing trawler",
+        "cs": "Rybářský trawler"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2E8B57",
+          "#2E8B57"
+        ]
+      }
+    },
+    {
+      "id": "lit-bridge",
+      "name": {
+        "en": "Lit bridge",
+        "cs": "Osvětlený most"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2E8B57",
+          "#D8CDB8"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "dublin-ferry",
+    "name": {
+      "en": "Liffey Clover",
+      "cs": "Jetel z Liffey"
+    },
+    "hull": "#F6F3EA",
+    "stripe": "#2E8B57",
+    "cabin": "#E07B39",
+    "ornament": "leaf",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#2E8B57"
+    }
+  },
+  "stamp": {
+    "shape": "circle",
+    "ink": "#22683F",
+    "motif": "leaf"
+  },
+  "placeholderBg": {
+    "sea": "#2B6E84",
+    "stone": "#D8CDB8",
+    "accent": "#2E8B57",
+    "skyline": "bridge"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 10.9,
+      "y": 36
+    },
+    "landscape": {
+      "x": 13.9,
+      "y": 35
+    }
+  }
+}

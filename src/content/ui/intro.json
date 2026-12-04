@@ -1,0 +1,4 @@
+{
+  "portrait": { "width": 1024, "height": 1536, "quayEdgeY": 952 },
+  "landscape": { "width": 1536, "height": 1024, "quayEdgeY": 563 }
+}

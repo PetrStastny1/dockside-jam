@@ -9,16 +9,18 @@
     "cs": "Řecko"
   },
   "colors": {
-    "relax": 6,
-    "normal": 7,
-    "hard": 7
+    "relax": 8,
+    "normal": 9,
+    "hard": 10
   },
   "mechanics": [
     "vans",
-    "gates"
+    "gates",
+    "switches",
+    "pairs"
   ],
-  "newMechanic": "gates",
-  "bands": "early",
+  "newMechanic": "pairs",
+  "bands": "mid",
   "upgrades": [
     {
       "id": "planters-on-the-steps",
@@ -157,12 +159,12 @@
   },
   "mapPos": {
     "portrait": {
-      "x": 89,
-      "y": 87
+      "x": 79.3,
+      "y": 76.2
     },
     "landscape": {
-      "x": 90,
-      "y": 85
+      "x": 65.6,
+      "y": 87.5
     }
   }
 }

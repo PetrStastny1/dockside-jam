@@ -15,6 +15,7 @@
   },
   "mechanics": [
     "gates",
+    "switches",
     "tarp",
     "oneway"
   ],
@@ -158,12 +159,12 @@
   },
   "mapPos": {
     "portrait": {
-      "x": 34,
-      "y": 74
+      "x": 21.2,
+      "y": 66.5
     },
     "landscape": {
-      "x": 34,
-      "y": 74
+      "x": 20,
+      "y": 72.8
     }
   }
 }

@@ -404,6 +404,22 @@ export interface Fleet {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// ui/intro.json: the delivered title-screen pictures ui/intro-portrait.webp and ui/intro-landscape.webp
+
+/** Where the quay edge of a screen picture lies, in pixels of that picture. The scene is aligned to it. */
+export interface QuayEdgePicture {
+  width: number
+  height: number
+  /** Distance of the straight quay edge from the top of the picture. */
+  quayEdgeY: number
+}
+
+export interface IntroBackdrop {
+  portrait: QuayEdgePicture
+  landscape: QuayEdgePicture
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Loaded content
 
 export interface CampaignPort {
