@@ -144,6 +144,7 @@ export function openLogbookPage(shell: Shell): void {
       win.body.querySelector<HTMLElement>(`[data-vehicle="${id}"]`)?.focus()
     } else if (target.dataset.action === 'equip' && card?.dataset.skin) {
       shell.commit(session.equipSkin(card.dataset.skin, card.dataset.gold === 'true'))
+      shell.track('skin_equipped', { skin: card.dataset.skin, gold: card.dataset.gold === 'true' })
       win.refresh()
       win.body.querySelector<HTMLElement>('.tab-panel')?.focus()
     } else if (target.dataset.action === 'buy' && card?.dataset.skin) {
@@ -164,7 +165,10 @@ export function openLogbookPage(shell: Shell): void {
       price,
       confirmLabel: t('shell.logbook.buy'),
       onConfirm(confirm) {
-        shell.commit(gold ? session.buyGoldSkin(view.port.id) : session.buyPortSkin(view.port.id))
+        if (shell.commit(gold ? session.buyGoldSkin(view.port.id) : session.buyPortSkin(view.port.id)) === 'bought') {
+          shell.track('skin_unlocked', { skin: skinId, gold })
+          shell.cue('unlock')
+        }
         confirm.close()
         win.refresh()
         win.body.querySelector<HTMLElement>('.tab-panel')?.focus()

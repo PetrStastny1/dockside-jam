@@ -48,7 +48,7 @@ export function openChestWindows(shell: Shell, sourceIds: readonly string[], don
   let waiting = false
 
   const take = (double: boolean) => {
-    shell.commit(shell.session.collectChest(chest.sourceId, double))
+    if (shell.commit(shell.session.collectChest(chest.sourceId, double))) shell.track('chest_opened', { chest: chest.sourceId, kind: chest.kind, doubled: double })
     win.close()
     openChestWindows(shell, rest, done)
   }
@@ -77,6 +77,7 @@ export function openChestWindows(shell: Shell, sourceIds: readonly string[], don
     const action = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-action]')?.dataset.action : undefined
     if (action === 'open') {
       opened = true
+      shell.cue('chestOpen')
       win.refresh()
       win.body.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     } else if (action === 'collect') take(false)
@@ -112,7 +113,10 @@ export function openLoginWindow(shell: Shell, done: () => void): void {
   let waiting = false
 
   const claim = (double: boolean) => {
-    shell.commit(session.claimLogin(double))
+    if (shell.commit(session.claimLogin(double))) {
+      shell.track('login_reward', { day: offer.day, doubled: double })
+      shell.cue('chestOpen')
+    }
     win.close()
     done()
   }
@@ -181,6 +185,7 @@ function unlockText(shell: Shell, unlock: Unlock): string {
 export function openUnlockWindow(shell: Shell, unlock: Unlock, done: () => void): void {
   const { t } = shell
   if (unlock.kind === 'intro') shell.commit(shell.session.markIntroSeen(unlock.id))
+  else shell.cue('unlock')
   const finish = () => {
     win.close()
     done()

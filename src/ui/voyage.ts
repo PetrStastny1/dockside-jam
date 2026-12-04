@@ -44,6 +44,7 @@ export function openVoyagePage(shell: Shell, fromPortId: string, toPortId: strin
     dispose: () => clearTimeout(timer),
   })
 
+  shell.cue('portChange')
   const ship = win.body.querySelector<HTMLElement>('.voyage-ship')
   const trip = Number.parseFloat(getComputedStyle(win.dialog).getPropertyValue('--motion-map-trip')) || 0
   // The start position is laid out first, so the change to the end position runs as a transition.

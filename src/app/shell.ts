@@ -2,10 +2,11 @@
 // texts of the current language, the window stack and the navigation between screens (BRIEF §10).
 
 import type { Content, Language } from '../content/types.ts'
+import type { MetaCue } from '../game/feedback/cues.ts'
 import type { Committed, MetaSession } from '../game/meta/session.ts'
 import type { IntroId } from '../game/meta/types.ts'
 import type { Translate } from '../i18n/index.ts'
-import type { PlatformAdapter, RewardedPlacement } from '../platform/types.ts'
+import type { AnalyticsEvent, AnalyticsEventName, PlatformAdapter, RewardedPlacement } from '../platform/types.ts'
 import type { ShellWindow, WindowOptions } from '../ui/windows.ts'
 
 /** Something to show once in a "New" window on the home screen or over a result (BRIEF §10 "Odemčení"). */
@@ -40,6 +41,11 @@ export interface Shell {
   videoAvailable(): boolean
   /** Asks for a rewarded video after a tap; resolves `true` only when it was watched to the end. */
   requestVideo(placement: RewardedPlacement, sourceId: string): Promise<boolean>
+
+  /** Sound and vibration of a meta moment outside the game screen (BRIEF §8). */
+  cue(cue: MetaCue): void
+  /** A measurement event of BRIEF §13: game IDs, counts and flags only. */
+  track(name: AnalyticsEventName, fields?: AnalyticsEvent['fields']): void
 
   setLanguage(language: Language): void
   /** Sound, music or vibration changed in the settings. */

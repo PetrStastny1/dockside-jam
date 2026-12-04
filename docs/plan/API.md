@@ -76,7 +76,7 @@ Poznámky: SDK se načítá až v `init()` vloženým `<script>` (`loadScript.ts
 | `state()` | Snímek zvukového grafu pro testy: `unlocked`, `contextState`, `load` (`idle`/`fetching`/`fetched`/`decoded`/`failed` pro každou skladbu), `wantedTrack`, `playingTrack`, `trackGains`, `musicVolume` (0,28 nebo 0), `sfxVolume` (0,5 nebo 0), `muted` a `muteReasons` (`portal`, `ad`, `hidden`), `playedCues`. WP08 ho zpřístupní v e2e (např. přes `window`). |
 | `destroy()` | Odpojí posluchače a zavře kontext. |
 
-Pravidla: efekty jsou Web Audio syntéza (`synth.ts`), hudba `decodeAudioData` + `AudioBufferSourceNode` s `loop = true`. Ztlumení portálem, běžící reklamou nebo skrytou stránkou má přednost před přepínači. Vibrace jen když `navigator.vibrate` existuje a je zapnutá `vibration`. Dočasná testovací stránka: `#/lab/platform` (jen vývojový server, `src/game/feedback/lab.ts`), WP08 ji nahradí napojením skutečných obrazovek. E2E: `e2e/platform-audio.spec.ts`.
+Pravidla: efekty jsou Web Audio syntéza (`synth.ts`), hudba `decodeAudioData` + `AudioBufferSourceNode` s `loop = true`. Ztlumení portálem, běžící reklamou nebo skrytou stránkou má přednost před přepínači. Vibrace jen když `navigator.vibrate` existuje a je zapnutá `vibration`. Napojení na obrazovky a e2e (`e2e/audio.spec.ts`, `e2e/ads.spec.ts`) popisuje sekce „Integrace (WP08)“.
 
 ## Texty (WP01)
 
@@ -195,6 +195,7 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 | `boosterRequested(id)` | Klepnutí na Zpět, Zamíchat nebo +1 místo (`'undo' \| 'shuffle' \| 'space'`), jen když to logika dovolí (jinak je tlačítko zakázané) a nic se nepřehrává. Volající zaplatí nebo otevře okno a pak zavolá příkaz. |
 | `pauseRequested()` | Tlačítko pauzy nebo Esc (i během animace). Volající ukáže pauzové menu a zavolá `pause()`. |
 | `scheduleOpened()` | Otevření Rozpisu (kreslí ho obrazovka; během něj je animace pozastavená, Esc a křížek ho zavřou). |
+| `scheduleClosed()` | Zavření Rozpisu (křížek, Esc). Volající bere otevřený Rozpis jako přerušení hraní: mezi `scheduleOpened` a `scheduleClosed` posílá `gameplayStop` a nepočítá aktivní čas (doplněno ve WP08). |
 | `exitAccepted(game)` | Přijatý výjezd, před animací (`markAttemptPlayed` po prvním). |
 | `attemptEnded({ status, game })` | Výhra nebo prohra po doběhnutí animace. `game.peakOccupancy` a `game.acceptedExits` jsou pro `finishAttempt`. Po prohře může hra pokračovat přes `undo()`, `addSpace()` nebo `shuffle()`. |
 | `feedback(event)` | Každá `GameEvent` ve chvíli, kdy začne její animace, a `{ type: 'rejected', rejection }` při odmítnutém klepnutí. Pro zvuk a vibrace (WP07); limit 2 lodních tónů za tah hlídá WP07. |
@@ -212,7 +213,7 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 
 **Kulisa pro obrazovku Přístav (WP06):** `src/game/render/backdrop.ts` – `backdropSvg(port, { orientation, upgrades, imageUrl })` vrací SVG kulisy v souřadnicích obrázku (1024 × 1536 / 1536 × 1024) se zástupnou kresbou z `placeholderBg` nebo dodaným obrázkem a s koupenými vylepšeními; `backdropPlacement(orientation, frame)` ji umístí podle pravidla zarovnání §9 (hra), obrazovka Přístav ji může ukázat celou (`contain`). Dodané obrázky `ports/<id>/bg-portrait.webp` a `bg-landscape.webp` najde `backdropImageUrl(portId, orientation)` v `backdropImages.ts`.
 
-**Dočasná routa (do WP06):** `#/play/<portId>/<n>` v `src/main.ts` spustí obrazovku nad úrovní z obsahu s výchozím vzhledem, zásobou nového profilu a výukou podle čísla úrovně; Esc pozastaví, další klávesa nebo klepnutí obnoví. Ve vývojovém serveru navíc `#/fixture/<name>` z `src/ui/game/fixtures.ts` (všech 10 barev a mechanik); do produkčního buildu se nedostane.
+**Spuštění:** obrazovku spouští jen shell (`src/app/play.ts`) přes mapu nebo úvod; dočasné routy `#/play` a `#/fixture` už neexistují. Fixtury `src/ui/game/fixtures.ts` zůstaly jen pro unit testy (`game.test.ts`); rozložení se v e2e ověřuje na skutečné poslední úrovni kampaně.
 
 **Ovládání a přístupnost:** auta jsou tlačítka s popiskem (vozidlo, barva, směr, ×2, směrovka, led, „může vyjet“/„zablokované“, u plachty „Zakryté auto“). Mřížka je jedna zastávka Tabu (roving tabindex), šipky vybírají nejbližší auto v daném směru (shoda → nižší ID), Enter/mezerník vyjede, při zaměření se zvýrazní rampa, která by auto přijala. Stav pro testy: `section.game[data-phase="playing|won|lost"]`, `[data-busy]` během animace, `[data-paused]`.
 
@@ -220,7 +221,7 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 
 **Vstupní bod:** `startApp(root, { content, platform, clock, browserLanguage, hooks }): Shell` v `src/app/app.ts`, volá ho `src/main.ts` po načtení obsahu (`loadGameContent`) a obrázku úvodu. Shell otevře `openMetaSession`, ukáže úvod a po něm okna příchodu (oznámení o nečitelném profilu, přihlašovací odměna, truhly, novinky), pak zavolá `platform.loadingFinished()`. Všechny obrazovky jsou `<dialog>` v zásobníku nad základem (úvod nebo úroveň): křížek i Esc zavřou okno, Domů vede na úvod, fokus se vrací na prvek, který okno otevřel. Okno nad úrovní ji pozastaví a zamkne vstup; `gameplayStart`/`gameplayStop` volá shell podle toho, jestli se úroveň opravdu hraje.
 
-**Platforma:** `src/app/offlinePlatform.ts` je dočasný lokální adaptér (úložiště `createLocalStore`, bez reklam, video `unavailable`). WP08 ho v `src/main.ts` nahradí `createPlatform` z WP07, nic jiného se nemění.
+**Platforma:** `src/main.ts` předá adaptér z `createPlatform` (WP07), viz „Integrace (WP08)“.
 
 **Kam připojit reklamy (WP08):**
 - Průběžná reklama: `shell.leaveResult(go)` v `src/app/app.ts`. Každý odchod z okna výhry nebo prohry (další úroveň, znovu, úrovně, úvod, křížek) jde tudy; WP08 tam doplní `shouldRequestInterstitial`, `session.interstitialRequested` a `platform.commercialBreak()` se zamčeným vstupem a pak zavolá `go()`.
@@ -233,4 +234,47 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 
 **Testovací profil:** před načtením stránky zapsat JSON profilu (`Profile` z `src/game/meta/types.ts`) do `localStorage` pod klíč `dockside-jam.profile.v1` a otevřít `/?now=<ISO čas>`. Hotové profily a navigace jsou v `e2e/shell-helpers.ts`: `newTestProfile()`, `playerProfile(won, changes)` (vyhrané úrovně 1–`won` prvního přístavu, všechna představení viděná, dnešní přihlašovací odměna vybraná), `wins(portId, from, to, stars)`, `openWith(page, profile)`, `openLevel(page, portId, n)`, `serveLevel(page, n, level)` (podstrčí úroveň, např. prohratelnou `LOSABLE_LEVEL`).
 
-**Stav pro testy:** `main.home[data-state="ready"]`, okna `dialog.window[data-window="<název>"]` (`map`, `levels`, `harbour`, `logbook`, `daily`, `weekly`, `chest`, `login`, `unlock`, `voyage`, `win`, `loss`, `booster`, `pause`, `settings`, `notice`, `load-error`, `confirm-upgrade`, `confirm-skin`, `confirm-leave`, `confirm-restart`), křížek `.window-close`, Domů `.window-home`. Dočasná routa `#/play` už neexistuje; `#/fixture/<name>` zůstává jen ve vývojovém serveru.
+**Stav pro testy:** `main.home[data-state="ready"]`, okna `dialog.window[data-window="<název>"]` (`map`, `levels`, `harbour`, `logbook`, `daily`, `weekly`, `chest`, `login`, `unlock`, `voyage`, `win`, `loss`, `booster`, `pause`, `settings`, `notice`, `load-error`, `confirm-upgrade`, `confirm-skin`, `confirm-leave`, `confirm-restart`), křížek `.window-close`, Domů `.window-home`. Dočasné routy `#/play` a `#/fixture` už neexistují.
+
+## Integrace (WP08)
+
+**Start (`src/main.ts`):** načte obsah, `createPlatform({ language, search })` (adaptér podle `VITE_PLATFORM`), `createFeedback({ platform, settings })` a `startApp(...)` s háčky `settingsChanged` → `feedback.setSettings`, `feedback` → `feedback.game`, `cue` → `feedback.cue`, `sceneChanged('menu' | 'game')` → `playMusic('menu' | 'gameplay')`. Hudba se začne stahovat po zobrazení úvodu a události `load` (obrázky úvodu mají přednost) a jen když je zapnutá; po zapnutí v Nastavení se stáhne dodatečně.
+
+**Shell (`src/app/app.ts`):**
+- `startApp` volá `platform.init()` bez čekání; po jeho vyřešení `loadingFinished()` (dřív adaptér SDK nevolá, signál by se ztratil) a obnoví otevřená okna (přihlašovací odměna, truhla), aby ukázala tlačítko videa, pokud ho portál dovolí.
+- `leaveResult(go)`: `shouldRequestInterstitial(profile, content)` → `session.interstitialRequested()` → `platform.commercialBreak()` se zamčeným vstupem (`root.inert`), pak `go()`. Výsledek s odměnami je vidět před reklamou; s `noAds`, před první výhrou úrovně `ads.interstitialFromLevel` a v pokusu se nežádá.
+- Zámek vstupu: `root.inert` platí, dokud běží reklama (`onAdPlayback`) nebo je otevřená žádost o reklamu (průběžnou i odměňovanou). Protože Esc se k modálnímu oknu dostane i přes `inert`, `open()` po tu dobu ignoruje křížek, Esc i Domů všech oken.
+- Otevřený Rozpis herní obrazovky je přerušení jako okno: `gameplayStop` a aktivní čas stojí.
+- `gameplayStart`/`gameplayStop` podle toho, jestli se úroveň opravdu hraje (žádné okno, žádná reklama); duplicitní přechody slučuje shell i adaptér.
+- `Shell.cue(cue)` a `Shell.track(name, fields)` pro obrazovky mimo hru.
+
+**Odměňovaná videa:** `shell.requestVideo(placement, sourceId)` vrací `true` jen při `completed`. Pokračování a booster (`src/app/play.ts`) použijí pomůcku na obrazovce (meta se nevolá, BRIEF §3), truhla a přihlášení (`src/ui/rewards.ts`) `collectChest(sourceId, true)` / `claimLogin(true)` přes `applyGrant` s `sourceId` truhly nebo dne, takže druhé připsání nic nezmění. Přeskočení, chyba, `busy` a `unavailable` nic nepřipíšou; chyba ukáže okno `notice`.
+
+**Zvukové chvíle mimo hru (`cue`):** otevření truhly a vybrání přihlašovací odměny `chestOpen`, razítko z výhry `stamp`, okno Nové (vozidlo, vzhled, razítko) a koupený vzhled `unlock`, vylepšení `upgrade`, změna série `streakUp`/`streakLost`, přeplavba `portChange`. Výhra a prohra jdou z herní obrazovky.
+
+**Měření (`track`, BRIEF §13):**
+
+| Událost | Kde | Pole |
+|---|---|---|
+| `level_start`, `level_retry`, `level_win`, `level_loss`, `level_exit` | `play.ts`, `app.ts` | `level` (`<portId>:<n>`), `attempt` (pořadí v relaci), `activeMs` (čas aktivního hraní bez oken a reklam), `queuePeak`, `boosters`, `stars`, `reason` |
+| `schedule_open`, `tutorial_hint`, `booster_used` | `play.ts` | `level`, `hint`, `booster`, `payment` (`gift`/`stock`/`coins`/`video`) |
+| `ad_request`, `ad_outcome`, `ad_reward` | `app.ts` | `kind` (`interstitial`/`rewarded`), `placement` (`between`/`continue`/`booster`/`chest`/`login`), `level`, `outcome` |
+| `streak_changed`, `chest_created`, `daily_reward`, `weekly_progress`, `weekly_done`, `stamp_earned`, `vehicle_unlocked`, `skin_unlocked`, `port_unlocked` | `play.ts` (z `WinSummary`) | herní ID a množství |
+| `chest_opened`, `login_reward`, `upgrade_bought`, `skin_unlocked`, `skin_equipped` | `rewards.ts`, `harbour.ts`, `logbook.ts` | herní ID, `doubled` |
+
+`offer_granted` se v1 neposílá (nákupy jsou skryté, `applyOffer` nikdo nevolá).
+
+**Diagnostika pro e2e:** ve vývojovém serveru a testovacím buildu `window.docksideDiagnostics` = `{ audio(): AudioState, platform: LocalDiagnostics | null }`; čtou je `audioState(page)` a `platformLog(page)` v `e2e/shell-helpers.ts`. Produkční build ho nemá.
+
+**E2E podle BRIEF §15:** bod 3 `e2e/added-port.spec.ts` (kopie projektu s 25. přístavem jen jako složka a záznam v kampani, vlastní dev server na `E2E_PORT + 20`), bod 4 a 12 `e2e/campaign.spec.ts` (úroveň 480 na 320 × 568 a 568 × 320; dohrání podle `npm run levels:solution -- 480`), bod 4 rozložení také `e2e/game-screen.spec.ts`, bod 8 `e2e/ads.spec.ts`, bod 9 `e2e/audio.spec.ts`, bod 10 `e2e/navigation.spec.ts` (doplněk k `shell.spec.ts`). Přidaný přístav nese úrovně zkopírované z posledního přístavu, protože obsah vyžaduje všechny úrovně (`requireAllLevels`).
+
+**Velikost a start (BRIEF §14):** `node e2e/measure.ts` postaví build pro Pages, spustí `vite preview` na `E2E_PORT + 30` a třikrát změří studený start v Chromiu (10 Mb/s, RTT 150 ms, CPU 4×, bez cache) do chvíle, kdy jde stisknout hlavní tlačítko; pak postaví `poki` a `crazygames` a ověří, že každý obsahuje jen svůj adaptér. Naměřeno 4. 12. 2026 (macOS, všech 480 úrovní z WP04):
+
+| Měření | Výsledek | Limit |
+|---|---|---|
+| Úvod stažený do aktivního hlavního tlačítka, gzip, bez hudby a obrázků | 82,2 kB (4 soubory) | 750 kB |
+| Build bez hudby a obrázků | 547,1 kB (gzip 223,5 kB) | 3 MB |
+| Studený start do aktivního hlavního tlačítka (medián ze 3) | 0,99 s | 3 s |
+| Build `poki` / `crazygames` | jen vlastní SDK, bez cizího a bez lokálního adaptéru | jen vlastní |
+
+Měření běží na počítači s emulací sítě a CPU, ne na skutečném mobilu.

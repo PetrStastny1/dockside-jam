@@ -255,6 +255,42 @@
   }
 }
 
+/* Short landscape (568 × 320): the shield sits over the open sea above the scene, so the actions get the full height
+ * and the main button with the badges stays on screen. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 420px) {
+  .home-layout {
+    grid-template-rows: 1fr;
+    grid-template-areas: 'actions scene';
+  }
+
+  .home-logo {
+    grid-area: scene;
+    align-self: start;
+    z-index: 1;
+  }
+
+  /* Without the ramp mark the shield stays above the ferries. */
+  .home-logo .logo-ramp {
+    display: none;
+  }
+
+  .home-actions {
+    align-self: center;
+  }
+
+  .home-badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+
+  .home-badges .badge {
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-button);
+    line-height: 1.1;
+  }
+}
+
 .streak {
   display: inline-flex;
   gap: 2px;
