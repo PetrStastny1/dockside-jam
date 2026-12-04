@@ -268,6 +268,18 @@ for (const viewport of VIEWPORTS) {
   }
 }
 
+test('an open window leaves no tip or priority mark standing over the dimmed game', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, 'rovinj/2')
+  await expect(page.locator('.tip')).toBeVisible()
+  await page.locator('[data-tool="schedule"]').click()
+  await expect(page.locator('dialog.schedule')).toBeVisible()
+  await expect(page.locator('.tip')).toBeHidden()
+  await expect(page.locator('.ferry-badge').first()).toBeHidden()
+  const dim = await page.evaluate(() => getComputedStyle(document.querySelector('dialog.schedule')!, '::backdrop').backgroundColor)
+  expect(dim).toBe('rgba(8, 24, 31, 0.84)')
+})
+
 for (const viewport of [
   { width: 320, height: 568 },
   { width: 640, height: 360 },

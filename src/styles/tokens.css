@@ -84,9 +84,9 @@
   --backdrop-blur: 24px;
   --ship-shadow: 0 4px 3px rgb(18 45 55 / 35%);
   --vehicle-shadow: 0 2px 2px rgb(16 25 35 / 45%);
-  --title-shadow: 0 2px 0 #0a4254, 0 0 6px rgb(10 66 84 / 70%);
+  --title-shadow: 0 2px 0 #0a4254, 0 0 4px #0a4254, 0 0 10px rgb(10 66 84 / 90%);
   /* Shell screens (WP06): the dimmed game behind a window, disabled actions, empty slots and gauges. */
-  --color-dim: rgb(10 30 38 / 62%);
+  --color-dim: rgb(8 24 31 / 84%);
   --color-disabled: #d9cdb6;
   --color-disabled-text: #4a525b;
   --color-route: #b34830;
