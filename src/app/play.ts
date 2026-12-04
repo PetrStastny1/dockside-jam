@@ -221,6 +221,8 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
       ...summary.skinsUnlocked.map((id) => ({ kind: 'skin', id }) as const),
     ]
     shell.queueUnlocks(unlocks)
+    // The coins of the win count up in the top bar while the result window opens over it.
+    screen.countCoins(session.profile.coins)
 
     const next: WinNext = summary.portUnlocked ? 'sail' : levelNumber < content.levelsPerPort ? 'next' : 'map'
     const window = openWinWindow(shell, port, summary, next, {
@@ -235,6 +237,7 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
       home: () => shell.leaveResult(() => shell.goHome()),
       openChest: (chest) =>
         shell.openChests([chest], () => {
+          screen.countCoins(session.profile.coins)
           window.refresh()
           window.body.querySelector<HTMLElement>('[data-autofocus]')?.focus()
         }),

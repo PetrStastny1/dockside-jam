@@ -38,3 +38,7 @@ export function ferrySvg({ look, gold }: FerryLook): string {
   <rect x="18" y="40" width="64" height="92" rx="4" fill="var(--ferry-deck)"/>
 </svg>`
 }
+
+/** The next ferry as a small ship in its colour (`--patch`), bow up; the screen puts the colour symbol on its deck. */
+export const miniFerrySvg = (): string =>
+  '<svg class="next-ship" viewBox="0 0 100 140" aria-hidden="true"><path d="M50 4C78 10 94 28 94 52v76q0 8-8 8H14q-8 0-8-8V52C6 28 22 10 50 4z" fill="var(--patch)" stroke="var(--car-edge-light)" stroke-width="6"/><rect x="28" y="20" width="44" height="18" rx="5" fill="var(--car-edge-light)"/></svg>'

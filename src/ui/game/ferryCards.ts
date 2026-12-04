@@ -1,4 +1,4 @@
-// Text and marks of the ferry cards and the Schedule (BRIEF §3 "Levé a pravé molo", §10 "Rozpis"): colour patch with
+// Text and marks of the ferry label and the Schedule (BRIEF §3 "Levé a pravé molo", §10 "Rozpis"): colour patch with
 // symbol, capacity, pair code and, with tide, both capacities with the valid one highlighted.
 
 import type { ColorId } from '../../content/types.ts'
@@ -24,21 +24,11 @@ function tideHtml(t: Translate, ferry: FerryRules, valid: number | null): string
   return `<span class="tide-caps" data-mechanic="tide" role="img" aria-label="${label}">${iconSvg('tide')}${mark(ferry.capacity)}<i>/</i>${mark(ferry.lowCapacity)}</span>`
 }
 
-/** Card of the ferry at the berth: occupancy, colour, pair and tide. */
+/** Label on the ramp of the ferry at the berth: colour, occupancy, pair and tide; nothing at an empty berth. */
 export function ferryInfoHtml(t: Translate, ferry: FerryRules | null, capacity: number, used: number): string {
-  if (ferry === null) return `<span class="ferry-none">${t('game.berth.none')}</span>`
+  if (ferry === null) return ''
   const label = t('game.berth.ferry', { color: colorName(t, ferry.color), used, capacity })
   return `<span class="ferry-main" role="img" aria-label="${label}">${patchHtml(ferry.color)}<span class="occupancy" aria-hidden="true">${used}/${capacity}</span></span>${pairHtml(t, ferry)}${tideHtml(t, ferry, capacity)}`
-}
-
-/** Card of the next ferry of the berth. With tide the two capacities replace the single one. */
-export function nextCardHtml(t: Translate, ferry: FerryRules | null): string {
-  const title = `<span class="next-title">${t('game.berth.next')}</span>`
-  if (ferry === null) return `${title}<span class="ferry-none">${t('game.berth.none')}</span>`
-  const capacity = t('game.berth.places', { count: ferry.capacity })
-  const label = t('game.berth.nextFerry', { color: colorName(t, ferry.color), capacity })
-  const single = hasTide(ferry) ? '' : `<span class="occupancy" aria-hidden="true">${ferry.capacity}</span>`
-  return `${title}<span class="ferry-main" role="img" aria-label="${label}">${patchHtml(ferry.color)}${single}</span>${pairHtml(t, ferry)}${tideHtml(t, ferry, null)}`
 }
 
 /** The rest of one schedule from the active ferry, for the Schedule window. */

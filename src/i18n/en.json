@@ -54,7 +54,6 @@
       "left": "1 · Left",
       "right": "2 · Right",
       "ferry": "{color} ferry, {used} of {capacity} places taken",
-      "next": "Next",
       "nextFerry": "Next ferry: {color}, {capacity}",
       "none": "No more ferries",
       "priority": "Priority",

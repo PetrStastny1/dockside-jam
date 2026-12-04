@@ -24,3 +24,11 @@ export const coinSvg = (): string =>
 /** Direction arrow of a car, pointing north; the view rotates it. Outlined so it reads on every colour. */
 export const arrowSvg = (): string =>
   '<svg class="arrow-shape" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21 13h-5.5v8.5h-7V13H3z" fill="var(--arrow-fill)" stroke="var(--arrow-edge)" stroke-width="2" stroke-linejoin="round"/></svg>'
+
+/** Painted "P" of an empty waiting place, until the SLOT sprite is delivered. */
+export const parkingSvg = (): string =>
+  '<svg class="parking-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4h5.5a4.5 4.5 0 0 1 0 9H8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+/** Chevrons on a drawn ramp, pointing on board, until the RAMP sprite is delivered. */
+export const rampSvg = (): string =>
+  '<svg class="ramp-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'

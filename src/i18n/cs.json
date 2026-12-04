@@ -56,7 +56,6 @@
       "left": "1 · Levé",
       "right": "2 · Pravé",
       "ferry": "Loď barvy {color}, obsazeno {used} z {capacity}",
-      "next": "Příští",
       "nextFerry": "Příští loď: {color}, {capacity}",
       "none": "Žádná další loď",
       "priority": "Přednost",
