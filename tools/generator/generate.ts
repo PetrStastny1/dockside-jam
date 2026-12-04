@@ -2,7 +2,9 @@
 // concessions 1–4 applied in order when none does.
 
 import type { Concession, Level, LevelMetrics } from '../../src/content/types.ts'
-import { exactP, exploreLevel, fractionValue } from '../solver/explore.ts'
+import { compileRules, startBoard } from '../../src/game/logic/rules.ts'
+import { solve } from '../../src/game/logic/solver.ts'
+import { exactP, exploreLevel, fractionValue, STATE_LIMIT } from '../solver/explore.ts'
 import { fingerprint } from '../solver/fingerprint.ts'
 import { idleMechanics } from '../solver/influence.ts'
 import { bandProblems, tierBand, type MeasuredLevel } from './band.ts'
@@ -65,6 +67,10 @@ interface Measured extends MeasuredLevel {
 function measure(input: GenerationInput, index: number, options: CandidateOptions): Measured | null {
   const level = buildCandidate(input, index, options)
   if (!level) return null
+  // Most candidates have no winning order. The depth-first solver proves that hundreds of times faster than the
+  // whole graph, and the graph of such a level has no solution either, so the result is the same.
+  const rules = compileRules(level)
+  if (solve(rules, startBoard(rules, level), STATE_LIMIT).result === 'none') return null
   const exploration = exploreLevel(level)
   if (!exploration || exploration.root.solutions === 0n) return null
   const { root } = exploration
