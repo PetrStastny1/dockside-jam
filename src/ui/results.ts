@@ -1,5 +1,5 @@
-// Level results and the booster window (BRIEF §3, §7, §10): the win with stars, coins, streak and its gift, chests,
-// tasks and collection news; the loss with its reason, the waiting row, the streak at stake and the boosters that can
+// Level results and the booster window (BRIEF §3, §7, §10): the win with stars, coins, streak and its gift, the chests
+// that open after it, tasks and collection news; the loss with its reason, the waiting row, the streak at stake and the boosters that can
 // still save the attempt; the booster window with price, wallet and, where the adapter has one, a video.
 
 import type { Shell } from '../app/shell.ts'
@@ -25,14 +25,13 @@ export interface WinActions {
   /** The cross: the level list of the port. */
   levels(): void
   home(): void
-  openChest(sourceId: string): void
 }
 
 const actionOf = (event: Event) =>
   event.target instanceof Element ? event.target.closest<HTMLElement>('[data-action]') : null
 
 export function openWinWindow(shell: Shell, port: Port, summary: WinSummary, next: WinNext, actions: WinActions): ShellWindow {
-  const { content, session } = shell
+  const { content } = shell
   const win = shell.open({
     name: 'win',
     title: () => shell.t('shell.win.title'),
@@ -42,12 +41,10 @@ export function openWinWindow(shell: Shell, port: Port, summary: WinSummary, nex
         (_, index) => `<span class="result-star" data-full="${index < summary.stars}" style="--index: ${index}">${shellIcon('star')}</span>`,
       )
       const gift = grantItems(shell, grantOf({ boosters: streakGifts(content, summary.streak) }))
-      const chests = summary.chests.map((chest) => {
-        const waiting = session.profile.chests.some(({ sourceId }) => sourceId === chest.sourceId)
-        return waiting
-          ? `<li><button type="button" class="button-secondary chest-button" data-action="chest" data-chest="${chest.sourceId}">${shellIcon('chest')}<span>${shell.t('shell.win.openChest', { chest: shell.t(`shell.meta.chests.${chest.kind}`) })}</span></button></li>`
-          : `<li class="reward">${shellIcon('check')}<span>${shell.t('shell.win.chestCollected', { chest: shell.t(`shell.meta.chests.${chest.kind}`) })}</span></li>`
-      })
+      // The chests open in their own windows once this one is closed.
+      const chests = summary.chests.map(
+        (chest) => `<li class="reward">${shellIcon('chest')}<span>${shell.t('shell.win.chest', { chest: shell.t(`shell.meta.chests.${chest.kind}`) })}</span></li>`,
+      )
       const news: string[] = []
       for (const task of summary.tasksCompleted) {
         const target = content.economy.dailyTasks.slots.flatMap(({ tasks }) => tasks).find(({ id }) => id === task.task)?.target ?? 1
@@ -80,7 +77,6 @@ export function openWinWindow(shell: Shell, port: Port, summary: WinSummary, nex
     const target = actionOf(event)
     if (target?.dataset.action === 'next') actions.next()
     else if (target?.dataset.action === 'replay') actions.replay()
-    else if (target?.dataset.action === 'chest' && target.dataset.chest) actions.openChest(target.dataset.chest)
   })
   return win
 }

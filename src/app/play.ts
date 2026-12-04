@@ -17,7 +17,7 @@ import { openPauseWindow } from '../ui/pause.ts'
 import { openBoosterWindow, openLossWindow, openWinWindow, type LossView, type WinNext } from '../ui/results.ts'
 import { openUnlockWindow } from '../ui/rewards.ts'
 import type { ShellWindow } from '../ui/windows.ts'
-import type { Shell, Unlock } from './shell.ts'
+import type { Shell, Unlock, WindowStep } from './shell.ts'
 
 /** The tip "Left ferry first" is repeated once from this campaign level on (BRIEF §6). */
 const REMIND_PRIORITY_FROM = 3
@@ -254,30 +254,12 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
     }
     trackWin(game, summary, weeklyBefore)
     if (summary.stamp) shell.cue('stamp')
-    const unlocks: Unlock[] = [
-      ...(summary.stamp ? [{ kind: 'stamp', portId: port.id } as const] : []),
+    const stamp: Unlock[] = summary.stamp ? [{ kind: 'stamp', portId: port.id }] : []
+    const collection: Unlock[] = [
       ...summary.vehiclesUnlocked.map((id) => ({ kind: 'vehicle', id }) as const),
       ...summary.skinsUnlocked.map((id) => ({ kind: 'skin', id }) as const),
     ]
-    shell.queueUnlocks(unlocks)
-
-    const next: WinNext = summary.portUnlocked ? 'sail' : levelNumber < content.levelsPerPort ? 'next' : 'map'
-    const window = openWinWindow(shell, port, summary, next, {
-      next: () =>
-        shell.leaveResult(() => {
-          if (summary.portUnlocked) shell.openVoyage(port.id, summary.portUnlocked)
-          else if (next === 'next') shell.play(port.id, levelNumber + 1)
-          else shell.openMap(port.id)
-        }),
-      replay: () => shell.leaveResult(() => shell.play(port.id, levelNumber)),
-      levels: () => shell.leaveResult(() => shell.openMap(port.id)),
-      home: () => shell.leaveResult(() => shell.goHome()),
-      openChest: (chest) =>
-        shell.openChests([chest], () => {
-          window.refresh()
-          window.body.querySelector<HTMLElement>('[data-autofocus]')?.focus()
-        }),
-    })
+    shell.queueUnlocks([...collection, ...stamp])
 
     // The first look at a meta feature, at the moment it first appears (BRIEF §6).
     const { profile, now } = session
@@ -288,7 +270,40 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
       dailyTasks: dailyTasksView(profile, content, now()) !== null,
     }
     const intros = (Object.keys(appeared) as (keyof typeof appeared)[]).filter((id) => appeared[id] && !profile.introsSeen.includes(id))
-    shell.runSteps(intros.map((id) => (next) => openUnlockWindow(shell, { kind: 'intro', id }, next)))
+
+    // Only the result first; once it is closed, whichever way, the chests, news and introductions follow one by one,
+    // and then the way the player chose, through the interstitial (BRIEF revision 4. 12. 2026, §12).
+    const next: WinNext = summary.portUnlocked ? 'sail' : levelNumber < content.levelsPerPort ? 'next' : 'map'
+    let go: () => void
+    shell.runSteps([
+      (done) => {
+        const window = openWinWindow(shell, port, summary, next, {
+          next: () =>
+            choose(() => {
+              if (summary.portUnlocked) shell.openVoyage(port.id, summary.portUnlocked)
+              else if (next === 'next') shell.play(port.id, levelNumber + 1)
+              else shell.openMap(port.id)
+            }),
+          replay: () => choose(() => shell.play(port.id, levelNumber)),
+          levels: () => choose(() => shell.openMap(port.id)),
+          home: () => choose(() => shell.goHome()),
+        })
+        function choose(way: () => void) {
+          go = way
+          window.close()
+          done()
+        }
+      },
+      (done) => shell.openChests(summary.chests.map(({ sourceId }) => sourceId), done),
+      ...collection.map(shell.unlockStep),
+      ...intros.map((id): WindowStep => (done) => openUnlockWindow(shell, { kind: 'intro', id }, done)),
+      ...stamp.map(shell.unlockStep),
+      (done) =>
+        shell.leaveResult(() => {
+          go()
+          done()
+        }),
+    ])
   }
 
   function trackWin(game: Game, summary: WinSummary, weeklyBefore: number) {
@@ -321,9 +336,10 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
   }
 
   let lossWindow: ShellWindow | null = null
+  let lossWaiting = false
   function showLoss(game: Game) {
     const { status } = game
-    if (status.phase !== 'lost' || lossWindow?.dialog.isConnected) return
+    if (status.phase !== 'lost' || lossWaiting || lossWindow?.dialog.isConnected) return
     const closeWith = (go: () => void) => {
       // The loss counts only now that the player chose how to go on (BRIEF §7 "Série výher").
       shell.track('level_loss', {
@@ -337,24 +353,31 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
       withStreak(() => shell.commit(session.finishAttempt(resultOf(screen.game, false))))
       shell.leaveResult(go)
     }
-    lossWindow = openLossWindow(shell, lossView(game, status.reason), {
-      retry: () => closeWith(() => shell.play(port.id, levelNumber)),
-      levels: () => closeWith(() => shell.openMap(port.id)),
-      home: () => closeWith(() => shell.goHome()),
-      booster(id) {
-        lossWindow?.close()
-        requestBooster(id)
+    lossWaiting = true
+    shell.runSteps([
+      (done) => {
+        lossWaiting = false
+        lossWindow = openLossWindow(shell, lossView(game, status.reason), {
+          retry: () => closeWith(() => shell.play(port.id, levelNumber)),
+          levels: () => closeWith(() => shell.openMap(port.id)),
+          home: () => closeWith(() => shell.goHome()),
+          booster(id) {
+            lossWindow?.close()
+            requestBooster(id)
+          },
+          async continueWithVideo() {
+            if (!(await shell.requestVideo('continue', sourceId))) return
+            videos.total++
+            videos.space++
+            boostersUsed++
+            lossWindow?.close()
+            screen.addSpace()
+            showLoss(screen.game)
+          },
+        })
+        done()
       },
-      async continueWithVideo() {
-        if (!(await shell.requestVideo('continue', sourceId))) return
-        videos.total++
-        videos.space++
-        boostersUsed++
-        lossWindow?.close()
-        screen.addSpace()
-        showLoss(screen.game)
-      },
-    })
+    ])
   }
 
   return {
