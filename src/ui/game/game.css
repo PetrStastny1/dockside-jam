@@ -588,7 +588,7 @@
   padding: var(--space-1) 0;
 }
 
-/* The free places sit on the quay edge between the two ramps, clear of the cars in the row. */
+/* The free places sit on the quay edge between the two ramps. */
 .queue-free {
   position: absolute;
   top: 0;
@@ -602,7 +602,7 @@
   font-size: calc(var(--font-size-small) * var(--ui-scale));
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
-  transform: translate(-50%, -80%);
+  transform: translate(-50%, -50%);
 }
 
 /* The waiting row contains its own stacking; while a car drives in from the grid it is lifted above the grid. */
