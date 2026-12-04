@@ -171,6 +171,39 @@ test('a booster for a video is used at once and costs neither stock nor coins', 
   expect((await eventsNamed(page, 'booster_used')).map((event) => event.fields)).toEqual([{ level: `${FIRST_PORT}:2`, booster: 'undo', payment: 'video' }])
 })
 
+test('a shuffle paid by a video that fails is used by the next tap without another video', async ({ page }) => {
+  // The first shuffle worker finds no layout (as on a board the solver cannot rearrange); the next ones are real.
+  let workers = 0
+  await page.route('**/shuffle.worker.ts*', (route) => {
+    workers += 1
+    if (workers > 1) return route.fallback()
+    return route.fulfill({ contentType: 'text/javascript', body: `addEventListener('message', () => postMessage({ ok: false, reason: 'unsolvable' }))` })
+  })
+  await openWith(page, playerProfile(3, { boosters: NO_BOOSTERS, coins: 0 }), adSearch())
+  await openLevel(page, FIRST_PORT, 1)
+  await idle(page)
+  await gameScreen(page).locator('[data-tool="shuffle"]').click()
+  await dialog(page, 'booster').locator('.button-video').click()
+  await expect(overlay(page)).toBeVisible()
+  await expect.poll(() => workers).toBe(1)
+  await idle(page)
+  expect(await eventsNamed(page, 'booster_used')).toEqual([])
+
+  await gameScreen(page).locator('[data-tool="shuffle"]').click()
+  await expect.poll(async () => (await eventsNamed(page, 'booster_used')).map((event) => event.fields)).toEqual([{ level: `${FIRST_PORT}:1`, booster: 'shuffle', payment: 'video' }])
+  await expect(dialog(page, 'booster')).toHaveCount(0)
+  expect(workers).toBe(2)
+  expect(await ads(page), 'one video for one shuffle').toEqual([{ kind: 'rewarded', result: 'completed' }])
+  expect(await eventsNamed(page, 'ad_reward')).toHaveLength(1)
+  const saved = await savedProfile(page)
+  expect(saved.boosters).toEqual(NO_BOOSTERS)
+  expect(saved.coins).toBe(0)
+
+  await idle(page)
+  await gameScreen(page).locator('[data-tool="shuffle"]').click()
+  await expect(dialog(page, 'booster'), 'the credit is spent').toBeVisible()
+})
+
 const CHEST = {
   sourceId: 'chest:stars:1',
   kind: 'stars' as const,
@@ -204,6 +237,30 @@ test('a chest doubled by a video gives its content twice, once', async ({ browse
     expect(untouched.coins, result).toBe(0)
     expect(untouched.chests, result).toHaveLength(1)
   }
+})
+
+test('while a video is asked for, nothing in the open window can be clicked', async ({ page }) => {
+  await openWith(page, playerProfile(9, { coins: 0, boosters: NO_BOOSTERS, chests: [CHEST] }), adSearch('skipped'))
+  const chest = dialog(page, 'chest')
+  await chest.getByRole('button', { name: 'Open the chest' }).click()
+  const take = chest.locator('[data-action="collect"]')
+  const box = await take.boundingBox()
+  if (!box) throw new Error('the Collect button has no box')
+  await chest.locator('.button-video').click()
+  await expect(overlay(page)).toBeVisible()
+  expect(await chest.evaluate((window: HTMLDialogElement) => window.inert)).toBe(true)
+  // A real click where Collect is; Playwright's own click would wait for the button to take input.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await page.keyboard.press('Enter')
+  await expect(overlay(page)).toHaveCount(0)
+  await expect(take).toBeEnabled()
+  expect(await chest.evaluate((window: HTMLDialogElement) => window.inert)).toBe(false)
+  const saved = await savedProfile(page)
+  expect(saved.coins).toBe(0)
+  expect(saved.chests).toHaveLength(1)
+  await take.click()
+  await expect(chest).toBeHidden()
+  expect((await savedProfile(page)).coins).toBe(CHEST.grant.coins)
 })
 
 /** Takes today's login reward the given way; returns the saved profile. */

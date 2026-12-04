@@ -48,19 +48,19 @@ Kontrakty jsou v kódu, tady je jejich popis a vstupní body. Každý vlastník 
 | `purchase(offerId)` | Připraveno pro placené nabídky; v první verzi vždy `unavailable`. Po `completed` volající použije `applyGrant` se `sourceId` `offer:<id>:<transactionId>`. |
 | `track(event)` | Události měření z BRIEF §13 bez osobních údajů. |
 
-Lokální úložiště: `createLocalStore(storage = localStorage)` v `src/platform/localStore.ts`.
+Lokální úložiště: `createLocalStore(storage = () => localStorage)` v `src/platform/localStore.ts`. Na `localStorage` sahá až v `read`/`write`, protože už samotný přístup vyhodí `SecurityError` tam, kde je úložiště zablokované (iframe portálu); hra tak naběhne s profilem v paměti.
 
 **Implementace (WP07)**
 
 | Soubor | Co dělá |
 |---|---|
-| `portalAdapter.ts` | `createPortalAdapter({ id, store, sdk, initTimeoutMs })`: společná logika všech adaptérů nad malým rozhraním `PortalSdk` (`init`, `loadingFinished`, `gameplayStart/Stop`, `requestAd(kind, { started, finished })`, volitelně `onPortalMutedChange`, `track`). Slučuje `gameplayStart/Stop`, SDK nevolá během žádosti o reklamu a před startem SDK, `rewardedBreak` vyřeší právě jednou (první výsledek SDK vyhrává, další signály zahodí), souběžná žádost `busy`, `init` se vyřeší vždy (odmítnutí nebo 4 s bez odpovědi = `adsBlocked`). `onAdPlayback` hlásí `started` až když SDK ohlásí začátek reklamy. |
+| `portalAdapter.ts` | `createPortalAdapter({ id, store, sdk, initTimeoutMs })`: společná logika všech adaptérů nad malým rozhraním `PortalSdk` (`init`, `loadingFinished`, `gameplayStart/Stop`, `requestAd(kind, { started, finished })`, volitelně `onPortalMutedChange`, `track`). Slučuje `gameplayStart/Stop`, SDK nevolá během žádosti o reklamu a před startem SDK, `rewardedBreak` vyřeší právě jednou (první výsledek SDK vyhrává, další signály zahodí), souběžná žádost `busy`, žádost bez koncového signálu skončí po `DEFAULT_AD_TIMEOUT_MS` (90 s, volba `adTimeoutMs`) jako `error` a pozdní signál se zahodí, `init` se vyřeší vždy (odmítnutí nebo 4 s bez odpovědi = `adsBlocked`). `onAdPlayback` hlásí `started` až když SDK ohlásí začátek reklamy. |
 | `local.ts` | `createLocalAdapter({ store, mode, language })`. Normálně video nedostupné a průběžná reklama jen zaznamenaná. `?ads=test` simuluje reklamu 1 s překryvem „Reklama / Ad“ (`platform.ad.label`); `&adResult=completed` (výchozí) `\| skipped \| error \| duplicate` (dvojí signál dokončení) `\| unavailable` (video skryté) řídí odměňované video. `adapter.diagnostics`: `events` (posledních 500 `track`), `ads` (každý signál SDK), `sdkCalls`. |
 | `poki.ts` | Poki SDK v2 (`game-cdn.poki.com/scripts/v2/poki-sdk.js`): `init`, `gameLoadingFinished`, `gameplayStart/Stop`, `commercialBreak(beforeAd)`, `rewardedBreak(beforeAd)` (`true` = `completed`, `false` = `skipped`). Odmítnutý `init` = `adsBlocked`. Bez signálu ztlumení. |
 | `crazygames.ts` | CrazyGames SDK v3 (`sdk.crazygames.com/crazygames-sdk-v3.js`): `init`, `loadingStart/Stop`, `gameplayStart/Stop`, `ad.requestAd('midgame' \| 'rewarded', callbacks)`, `ad.hasAdblock()`, `game.settings.muteAudio` a posluchač změn. `environment: 'disabled'` = hra bez reklam. Chyby `adsDisabled`/`adblock` = `unavailable`, ostatní `error`. |
 | `index.ts` | `createPlatform({ language, search })` vybere adaptér podle `VITE_PLATFORM` při buildu; portálový build obsahuje jen svůj adaptér (ověřeno hledáním URL SDK v `dist`). |
 
-Poznámky: SDK se načítá až v `init()` vloženým `<script>` (`loadScript.ts`, 3 s). Volající (WP08) volá `init()` bez čekání, po zobrazení úvodu `loadingFinished()`, před reklamou `gameplayStop()` není nutné (žádost ho pošle sama) a po reklamě znovu `gameplayStart()` (adaptér ho obnoví, jen pokud ho hra mezitím chtěla). Úložiště je zatím `localStorage` ve všech adaptérech (datové moduly portálů jsou mimo v1).
+Poznámky: SDK se načítá až v `init()` vloženým `<script>` (`loadScript.ts`, 3 s). Volající (WP08) volá `init()` bez čekání, po zobrazení úvodu `loadingFinished()`, před reklamou `gameplayStop()` není nutné (žádost ho pošle sama a zapomene, že hra chtěla hrát). Adaptér `gameplayStart()` sám neobnoví: SDK ho dostane po konci žádosti jen tehdy, když ho hra zavolala během žádosti nebo po ní (shell ho volá při `onAdPlayback('ended')`, který přijde ještě před vyřešením žádosti). Úložiště je zatím `localStorage` ve všech adaptérech (datové moduly portálů jsou mimo v1).
 
 ## Zvuk a hudba (WP07)
 

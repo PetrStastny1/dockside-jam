@@ -8,21 +8,30 @@ const memoryStorage = () => {
 }
 
 test('a written value is read back, a missing key reads null', () => {
-  const store = createLocalStore(memoryStorage())
+  const storage = memoryStorage()
+  const store = createLocalStore(() => storage)
   assert.equal(store.read('dockside-jam.profile.v1'), null)
   store.write('dockside-jam.profile.v1', '{"version":1}')
   assert.equal(store.read('dockside-jam.profile.v1'), '{"version":1}')
 })
 
 test('a failing storage throws to the caller', () => {
-  const store = createLocalStore({
+  const store = createLocalStore(() => ({
     getItem: () => {
       throw new Error('SecurityError')
     },
     setItem: () => {
       throw new Error('QuotaExceededError')
     },
-  })
+  }))
   assert.throws(() => store.read('key'), /SecurityError/)
   assert.throws(() => store.write('key', 'value'), /QuotaExceededError/)
+})
+
+test('storage that cannot even be reached is touched only by read and write', () => {
+  const store = createLocalStore(() => {
+    throw new Error('SecurityError: access denied')
+  })
+  assert.throws(() => store.read('key'), /SecurityError/)
+  assert.throws(() => store.write('key', 'value'), /SecurityError/)
 })
