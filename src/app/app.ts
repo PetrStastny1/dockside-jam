@@ -117,7 +117,20 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
   const levelField = (): AnalyticsEvent['fields'] => (play ? { level: levelKey(play.portId, play.levelNumber) } : {})
 
   function open(options: WindowOptions): ShellWindow {
-    const opened = openWindow(root, () => ({ close: t('shell.common.close'), home: t('shell.common.home') }), options)
+    // `inert` stops clicks, but Esc still reaches a modal dialog: while an ad is asked for or plays, the cross, Esc and
+    // Home of every window do nothing, so the request ends on the screen that made it (BRIEF §12).
+    const { onClose, onHome } = options
+    const adOpen = () => adPlaying || pendingAds > 0
+    const guarded: WindowOptions = {
+      ...options,
+      onClose: () => {
+        if (!adOpen()) onClose()
+      },
+      onHome: onHome && (() => {
+        if (!adOpen()) onHome()
+      }),
+    }
+    const opened = openWindow(root, () => ({ close: t('shell.common.close'), home: t('shell.common.home') }), guarded)
     const window: ShellWindow = {
       ...opened,
       close() {
@@ -220,7 +233,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     if (lastLevel === key) shell.track('level_retry', { level: key, attempt: attempts })
     lastLevel = key
     activeMs = 0
-    play = startLevelPlay(shell, base, { port, level, levelNumber, attempt: attempts, activeTime, feedback: hooks.feedback })
+    play = startLevelPlay(shell, base, { port, level, levelNumber, attempt: attempts, activeTime, activeChanged: syncGame, feedback: hooks.feedback })
     hooks.sceneChanged?.('game')
     syncGame()
   }

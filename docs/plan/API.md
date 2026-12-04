@@ -182,6 +182,7 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 | `boosterRequested(id)` | Klepnutí na Zpět, Zamíchat nebo +1 místo (`'undo' \| 'shuffle' \| 'space'`), jen když to logika dovolí (jinak je tlačítko zakázané) a nic se nepřehrává. Volající zaplatí nebo otevře okno a pak zavolá příkaz. |
 | `pauseRequested()` | Tlačítko pauzy nebo Esc (i během animace). Volající ukáže pauzové menu a zavolá `pause()`. |
 | `scheduleOpened()` | Otevření Rozpisu (kreslí ho obrazovka; během něj je animace pozastavená, Esc a křížek ho zavřou). |
+| `scheduleClosed()` | Zavření Rozpisu (křížek, Esc). Volající bere otevřený Rozpis jako přerušení hraní: mezi `scheduleOpened` a `scheduleClosed` posílá `gameplayStop` a nepočítá aktivní čas (doplněno ve WP08). |
 | `exitAccepted(game)` | Přijatý výjezd, před animací (`markAttemptPlayed` po prvním). |
 | `attemptEnded({ status, game })` | Výhra nebo prohra po doběhnutí animace. `game.peakOccupancy` a `game.acceptedExits` jsou pro `finishAttempt`. Po prohře může hra pokračovat přes `undo()`, `addSpace()` nebo `shuffle()`. |
 | `feedback(event)` | Každá `GameEvent` ve chvíli, kdy začne její animace, a `{ type: 'rejected', rejection }` při odmítnutém klepnutí. Pro zvuk a vibrace (WP07); limit 2 lodních tónů za tah hlídá WP07. |
@@ -229,7 +230,8 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 **Shell (`src/app/app.ts`):**
 - `startApp` volá `platform.init()` bez čekání; po jeho vyřešení `loadingFinished()` (dřív adaptér SDK nevolá, signál by se ztratil) a obnoví otevřená okna (přihlašovací odměna, truhla), aby ukázala tlačítko videa, pokud ho portál dovolí.
 - `leaveResult(go)`: `shouldRequestInterstitial(profile, content)` → `session.interstitialRequested()` → `platform.commercialBreak()` se zamčeným vstupem (`root.inert`), pak `go()`. Výsledek s odměnami je vidět před reklamou; s `noAds`, před první výhrou úrovně `ads.interstitialFromLevel` a v pokusu se nežádá.
-- Zámek vstupu: `root.inert` platí, dokud běží reklama (`onAdPlayback`) nebo je otevřená žádost o reklamu (průběžnou i odměňovanou).
+- Zámek vstupu: `root.inert` platí, dokud běží reklama (`onAdPlayback`) nebo je otevřená žádost o reklamu (průběžnou i odměňovanou). Protože Esc se k modálnímu oknu dostane i přes `inert`, `open()` po tu dobu ignoruje křížek, Esc i Domů všech oken.
+- Otevřený Rozpis herní obrazovky je přerušení jako okno: `gameplayStop` a aktivní čas stojí.
 - `gameplayStart`/`gameplayStop` podle toho, jestli se úroveň opravdu hraje (žádné okno, žádná reklama); duplicitní přechody slučuje shell i adaptér.
 - `Shell.cue(cue)` a `Shell.track(name, fields)` pro obrazovky mimo hru.
 

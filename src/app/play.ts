@@ -52,10 +52,12 @@ export interface LevelPlayOptions {
   attempt: number
   /** Milliseconds of active play in this attempt so far (BRIEF §13). */
   activeTime(): number
+  /** The game was covered or uncovered by its own Schedule; the shell updates gameplay for the portal. */
+  activeChanged(): void
   feedback?(event: ScreenFeedback): void
 }
 
-export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, levelNumber, attempt, activeTime, feedback }: LevelPlayOptions): LevelPlay {
+export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, levelNumber, attempt, activeTime, activeChanged, feedback }: LevelPlayOptions): LevelPlay {
   const { content, session } = shell
   const { economy } = content
   const campaignNumber = campaignLevelNumber(content, port.id, levelNumber)
@@ -65,6 +67,8 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
   let giftsUsed = 0
   const videos: Record<BoosterId | 'total', number> = { total: 0, undo: 0, shuffle: 0, space: 0 }
   let covered = false
+  /** The screen's Schedule is open: an interruption like a window (BRIEF §12). */
+  let scheduleOpen = false
   const key = levelKey(port.id, levelNumber)
   const lesson = lessonFor(content, port, levelNumber)
 
@@ -116,7 +120,15 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
         }
       },
       boosterRequested: (id) => requestBooster(id),
-      scheduleOpened: () => shell.track('schedule_open', { level: key }),
+      scheduleOpened() {
+        scheduleOpen = true
+        shell.track('schedule_open', { level: key })
+        activeChanged()
+      },
+      scheduleClosed() {
+        scheduleOpen = false
+        activeChanged()
+      },
       pauseRequested() {
         if (!covered) openPauseWindow(shell, { resume() {}, restart: requestRestart, home: requestLeave })
       },
@@ -349,7 +361,7 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
     portId: port.id,
     levelNumber,
     get active() {
-      return !covered && screen.game.status.phase === 'playing'
+      return !covered && !scheduleOpen && screen.game.status.phase === 'playing'
     },
     setCovered(next) {
       covered = next
