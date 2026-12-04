@@ -133,8 +133,8 @@
   "ferrySkin": {
     "id": "helsinki-ferry",
     "name": {
-      "en": "Baltic Frost",
-      "cs": "Baltský mráz"
+      "en": "Nordic Ice",
+      "cs": "Severský led"
     },
     "hull": "#FFFFFF",
     "stripe": "#2B5F9E",
