@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { campaignLevelNumber, tierAt } from '../../src/content/load.ts'
-import type { Bands, Level, Port } from '../../src/content/types.ts'
+import { DIRECTIONS, type Bands, type Direction, type Level, type Port } from '../../src/content/types.ts'
 import { validateLevel } from '../../src/content/validate.ts'
 import { diskContent } from '../economy/diskContent.ts'
 import { fingerprint } from '../solver/fingerprint.ts'
@@ -76,6 +76,43 @@ describe('candidates', () => {
         }
       }
     }
+  })
+
+  test('each one-way lane blocks a switch car in one of its turns and never a car without a switch', () => {
+    const onPath = ([carX, carY]: Level['cars'][number], dir: Direction, [x, y]: readonly [number, number]) =>
+      (dir === 'N' && x === carX && y < carY) ||
+      (dir === 'S' && x === carX && y > carY) ||
+      (dir === 'W' && y === carY && x < carX) ||
+      (dir === 'E' && y === carY && x > carX)
+    const turnsOf = (level: Level, id: number) => {
+      const berth = level.berths[level.switches![String(id)]]
+      const start = DIRECTIONS.indexOf(level.cars[id][2])
+      return Array.from({ length: Math.min(4, berth.length + 1) }, (_, turn) => DIRECTIONS[(start + turn) % 4])
+    }
+    let lanes = 0
+    for (const [portId, levelNumber] of [['barcelona', 3], ['barcelona', 5], ['naples', 2], ['marseille', 20], ['valletta', 10]] as const) {
+      for (const level of candidates(target(portId, levelNumber), 60)) {
+        for (const [x, y, laneDir] of level.oneway ?? []) {
+          lanes++
+          const switchIds = Object.keys(level.switches ?? {}).map(Number)
+          const blocksSwitchCar = switchIds.some((id) =>
+            turnsOf(level, id).some((dir) => dir !== laneDir && onPath(level.cars[id], dir, [x, y])),
+          )
+          assert.ok(blocksSwitchCar, `${portId} ${levelNumber}: lane ${x},${y} blocks no switch car`)
+          level.cars.forEach((car, id) => {
+            if (switchIds.includes(id) || !onPath(car, car[2], [x, y])) return
+            assert.equal(laneDir, car[2], `${portId} ${levelNumber}: lane ${x},${y} against car ${id} without a switch`)
+          })
+        }
+        for (const id of Object.keys(level.switches ?? {}).map(Number)) {
+          const free = turnsOf(level, id).some(
+            (dir) => !(level.oneway ?? []).some(([x, y, laneDir]) => laneDir !== dir && onPath(level.cars[id], dir, [x, y])),
+          )
+          assert.ok(free, `${portId} ${levelNumber}: switch car ${id} blocked in every turn`)
+        }
+      }
+    }
+    assert.ok(lanes > 50, `${lanes} lanes`)
   })
 
   test('mechanic counts follow the tier table: a hard level of Valletta has three kinds besides vans and helper switches', () => {

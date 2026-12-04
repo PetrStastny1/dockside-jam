@@ -10,6 +10,7 @@ import {
   type FerryData,
   type GateData,
   type Level,
+  type Direction,
   type Mechanic,
   type OneWayData,
   type Port,
@@ -180,9 +181,6 @@ export function buildCandidate(target: LevelTarget, candidateIndex: number, opti
   const gates: GateData[] = cells
     .slice(fleet.length, fleet.length + has('gates'))
     .map(([x, y]) => [x, y, (next() % 2) as 0 | 1, (next() % 2) as 0 | 1])
-  const oneway: OneWayData[] = cells
-    .slice(fleet.length + has('gates'), needed)
-    .map(([x, y]) => [x, y, DIRECTIONS[next() % 4]])
 
   const carIds = cars.map((_, id) => id)
   const switchCars = choose(carIds, has('switches'))
@@ -192,6 +190,8 @@ export function buildCandidate(target: LevelTarget, candidateIndex: number, opti
   const ice = Object.fromEntries(iceCars.sort((a, b) => a - b).map((id) => [String(id), between(1, ICE_MAX)]))
 
   const berths: Level['berths'] = [ferries.slice(0, left).map(ferryData), ferries.slice(left).map(ferryData)]
+  const oneway = placeOneWays(cars, switches, berths, cells.slice(fleet.length + has('gates')), has('oneway'), next)
+  if (!oneway) return null
   const level: Level = { grid: [width, height], cars, berths }
   if (has('gates')) level.gates = gates
   if (has('switches')) level.switches = switches
@@ -211,6 +211,68 @@ export function buildCandidate(target: LevelTarget, candidateIndex: number, opti
   level.seed = seed
   const checked: Level = options.fewerColors ? { ...level, concessions: [2] } : level
   return validateLevel(checked, 'candidate', { port }).length === 0 ? level : null
+}
+
+type Cell = readonly [number, number]
+
+/** The direction from the car to the cell when the cell lies on one of the car's four straight paths. */
+function directionTo([carX, carY]: Cell, [x, y]: Cell): Direction | null {
+  if (x === carX && y !== carY) return y < carY ? 'N' : 'S'
+  if (y === carY && x !== carX) return x < carX ? 'W' : 'E'
+  return null
+}
+
+/**
+ * One-way lanes placed on purpose (decision of 4 Dec 2026, (a)): a car only drives along its arrow, so a lane acts
+ * only on a switch car. Each lane goes on the path of a drawn switch car, in one of the directions the car turns to,
+ * and points another way, so it blocks the car in that direction only. It never points against a car without a
+ * switch whose path crosses it, and no switch car ends up blocked in every direction it can turn to.
+ */
+function placeOneWays(
+  cars: readonly CarData[],
+  switches: Record<string, 0 | 1>,
+  berths: Level['berths'],
+  freeCells: readonly Cell[],
+  count: number,
+  next: () => number,
+): OneWayData[] | null {
+  const switchIds = Object.keys(switches).map(Number)
+  if (count > 0 && switchIds.length === 0) return null
+  // A switch car turns once per departure from its berth, so it can face at most 1 + that berth's ferries directions.
+  const turns = (id: number) =>
+    DIRECTIONS.slice(0, Math.min(DIRECTIONS.length, berths[switches[String(id)]].length + 1)).map(
+      (_, turn) => DIRECTIONS[(DIRECTIONS.indexOf(cars[id][2]) + turn) % DIRECTIONS.length],
+    )
+  // Directions in which a car without a switch crosses the cell: a lane there must point the same way.
+  const fixedDirections = (cell: Cell) =>
+    new Set(
+      cars
+        .filter((_, id) => switches[String(id)] === undefined)
+        .filter(([x, y, dir]) => directionTo([x, y], cell) === dir)
+        .map(([, , dir]) => dir),
+    )
+  const lanes: OneWayData[] = []
+  for (let lane = 0; lane < count; lane++) {
+    const carId = switchIds[next() % switchIds.length]
+    const [x, y] = cars[carId]
+    const options: OneWayData[] = []
+    for (const cell of freeCells) {
+      if (lanes.some(([laneX, laneY]) => laneX === cell[0] && laneY === cell[1])) continue
+      const towards = directionTo([x, y], cell)
+      if (towards === null || !turns(carId).includes(towards)) continue
+      const fixed = fixedDirections(cell)
+      if (fixed.size > 1) continue
+      for (const dir of fixed.size === 1 ? fixed : DIRECTIONS) {
+        if (dir !== towards) options.push([cell[0], cell[1], dir])
+      }
+    }
+    if (options.length === 0) return null
+    lanes.push(options[next() % options.length])
+  }
+  const blocked = (id: number, dir: Direction) =>
+    lanes.some(([laneX, laneY, laneDir]) => laneDir !== dir && directionTo([cars[id][0], cars[id][1]], [laneX, laneY]) === dir)
+  if (switchIds.some((id) => turns(id).every((dir) => blocked(id, dir)))) return null
+  return lanes
 }
 
 function ferryData(ferry: Ferry): FerryData {
