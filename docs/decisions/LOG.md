@@ -180,3 +180,13 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 - **Rozhodnutí.** (b2) nový ústupek 5 „o 1 jednosměrku méně“ jen pro 405; když nepomůže, (d2) ruční úroveň ověřená řešičem. Plošné snížení počtů (b1) ani kritérium po druzích (c) ne.
 - **Výsledek (b2).** Ani s 2–3 jednosměrkami žádný z 20–25 kandidátů v pásmu nemá působící všechny prvky. Ústupek 5 manažer vrátil (nic neřešil a měnil kontrakt), platí náhradní postup (d2): 405 je pevná ručně navržená úroveň certifikovaná jako těžká (řešitelná, P a K v pásmu, každý prvek působí), stejným mechanismem jako výuky.
 - **K potvrzení Petrem.** Ano: Barcelona 405 je ručně navržená, ne generovaná.
+
+## 4. 12. 2026 – Revize grafiky a chování hry podle předlohy (Petr)
+
+- **Zadání Petra** (přes ředitele, celé v BRIEF, sekce „Revize grafiky a chování hry s předností“): název Dockside Jam i v češtině, kreslené sprity podle předlohy `docs/game/reference/pristav-uroven.png`, prvky škálované s kulisou a vyplňující zóny, kulisa vždy celá na výšku s rozmazanými okraji, bez štítků mol a karet „Příští“, další loď jako ikona, úroveň a mince v horní liště, okna po úrovni jedno po druhém, počítadlo mincí hned s animací. Ověření snímky 6 obrazovek v 5 rozlišeních a vizuální kontrolou.
+- **Rozhodnutí manažera (bez arbitra, dílčí volby v rámci zadání).** Dva balíčky: WP10 game-look (herní obrazovka, sprity, kulisa, horní lišta, počítadlo mincí) a WP11 shell-flow (název, fronta oken po úrovni, ztlumená plocha pod oknem). Archy sprite mají jména souborů podle druhu (`CAR`, `VAN`, `CARAVAN`, `BUS`, `TRUCK`, `FERRY`, `RAMP`, `SLOT`); k 4. 12. dodány `CAR` a `VAN`, ostatní druhy zůstávají zástupné, dokud je Petr nedodá (pak jen spustit skript). Obrazovka vylepšení se v češtině přejmenuje z „Přístav“ na „Můj přístav“. Pořadí lodí dál dostupné v Rozpisu a přes `aria-label`.
+- **K potvrzení Petrem.** Ano: názvy souborů archů a „Můj přístav“.
+
+## 4. 12. 2026 – WP08: rozšíření kontraktu herní obrazovky
+
+- Review WP08: otevřený Rozpis nevypínal `gameplayStop` (§12). Manažer pověřil WP08 aditivní změnou `ScreenEvents` (událost zavření Rozpisu) a úpravou sekce Herní obrazovka v `API.md`. Nic se neodebírá, ostatní volající beze změny. K potvrzení: ne.
