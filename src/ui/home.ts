@@ -58,6 +58,7 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
 
   root.innerHTML = `
     <main class="home" data-state="ready">
+      <img class="home-fill" alt="" decoding="async">
       <img class="home-picture" alt="" decoding="async">
       <div class="home-layout">
         <h1 class="logo home-logo"><span>${t('common.gameTitle')}</span><svg class="logo-ramp" viewBox="0 0 24 12" aria-hidden="true"><path d="M6 7l6-4 6 4M6 11l6-4 6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></h1>
@@ -84,13 +85,14 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
   const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector) as T
   const homeEl = find('.home')
   const picture = find<HTMLImageElement>('.home-picture')
+  const fill = find<HTMLImageElement>('.home-fill')
   const sceneEl = find('.scene')
   const ramps = find('.scene-ramps')
 
   function place() {
     const orientation: Orientation = landscape.matches ? 'landscape' : 'portrait'
     const url = screenPictureUrl('intro', orientation)
-    if (url && picture.getAttribute('src') !== url) picture.src = url
+    if (url && picture.getAttribute('src') !== url) picture.src = fill.src = url
     const frame = homeEl.getBoundingClientRect()
     const placement = introPlacement(intro[orientation], {
       width: frame.width,

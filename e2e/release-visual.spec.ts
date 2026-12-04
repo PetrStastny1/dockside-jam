@@ -1,0 +1,96 @@
+import { expect, test, type Page } from '@playwright/test'
+import { dialog, gameScreen, openWith, playerProfile, winLevel1 } from './shell-helpers.ts'
+
+// Second round of the release visual fixes: the title picture whole in height, map targets, the result window on a
+// low screen and what lies under the dimming of an open window.
+
+const home = (page: Page) => page.locator('main.home')
+
+for (const viewport of [
+  { width: 1920, height: 1080 },
+  { width: 2560, height: 1440 },
+  { width: 1366, height: 768 },
+  { width: 844, height: 390 },
+  { width: 390, height: 844 },
+]) {
+  test(`the title picture is whole in height at ${viewport.width} × ${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await openWith(page, playerProfile(3))
+    const picture = home(page).locator('.home-picture')
+    await expect(picture).toHaveJSProperty('complete', true)
+    const box = (await picture.boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(-0.5)
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 0.5)
+    expect(box.height).toBeGreaterThan(viewport.height * 0.5)
+    // A wide window shows the blurred continuation, not a crop.
+    if (box.width < viewport.width) await expect(home(page).locator('.home-fill')).toBeVisible()
+  })
+}
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1366, height: 768 },
+]) {
+  test(`every map point is at least 44 × 44 at ${viewport.width} × ${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await openWith(page, playerProfile(3))
+    await home(page).getByRole('button', { name: 'Levels' }).click()
+    const points = dialog(page, 'map').locator('.map-point')
+    expect(await points.count()).toBeGreaterThan(1)
+    for (const point of await points.all()) {
+      const box = (await point.boundingBox())!
+      expect(box.width).toBeGreaterThanOrEqual(44)
+      expect(box.height).toBeGreaterThanOrEqual(44)
+    }
+  })
+}
+
+for (const viewport of [
+  { width: 844, height: 390 },
+  { width: 568, height: 320 },
+]) {
+  test(`the result window shows its stars unscrolled at ${viewport.width} × ${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await openWith(page, null)
+    await home(page).getByRole('button', { name: 'Play' }).click()
+    await winLevel1(page)
+    const win = dialog(page, 'win')
+    await expect(win.locator('.result-stars')).toBeInViewport({ ratio: 1 })
+    expect(await win.locator('.window-body').evaluate((body) => body.scrollTop)).toBe(0)
+  })
+}
+
+/** Mean red, green and blue of a PNG, decoded in the page. */
+const colourOf = (page: Page, png: Buffer) =>
+  page.evaluate(async (base64) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${base64}`
+    await image.decode()
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, image.width, image.height)
+    const sum = [0, 0, 0]
+    for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) sum[c] += data[i + c]
+    return sum.map((value) => Math.round(value / (data.length / 4)))
+  }, png.toString('base64'))
+
+test('the controls under an open result window lie under its dimming', async ({ page }) => {
+  await openWith(page, null)
+  await home(page).getByRole('button', { name: 'Play' }).click()
+  await expect(gameScreen(page)).toBeVisible()
+  const button = gameScreen(page).getByRole('button', { name: 'Schedule' })
+  const box = (await button.boundingBox())!
+  const clip = { x: box.x, y: box.y, width: box.width, height: box.height }
+  const before = await colourOf(page, await page.screenshot({ clip }))
+  await winLevel1(page)
+  await expect(dialog(page, 'win')).toBeVisible()
+  // The button may lie under the window itself: measure it only where the window does not cover it.
+  const covered = await dialog(page, 'win').locator('.window-frame').boundingBox()
+  expect(covered && covered.x < box.x + box.width && box.x < covered.x + covered.width && covered.y < box.y + box.height && box.y < covered.y + covered.height).toBe(false)
+  const after = await colourOf(page, await page.screenshot({ clip }))
+  test.info().annotations.push({ type: 'rgb', description: `${before} -> ${after}` })
+  // Under the dimming (84 % of rgb 8 24 31) every channel is darker; above it the button would keep its colour.
+  for (let c = 0; c < 3; c++) expect(after[c]).toBeLessThan(before[c])
+})
