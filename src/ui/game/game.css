@@ -6,7 +6,7 @@
 .game {
   --board-min-height: calc(var(--rows) * var(--target-min) + (var(--rows) - 1) * var(--grid-gap) + 2 * var(--space-2));
   --board-min-width: calc(var(--cols) * var(--target-min) + (var(--cols) - 1) * var(--grid-gap) + 2 * var(--space-2));
-  --ship-w: clamp(64px, 13dvh, 128px);
+  --ship-w: clamp(64px, 14dvh, 140px);
   --slot: clamp(var(--target-min), 10vw, 56px);
 
   position: relative;

@@ -92,6 +92,31 @@ test('a refused exit outlines the first obstacle and changes nothing', async ({ 
   await expect(page.locator('.board .car')).toHaveCount(8)
 })
 
+test('Undo, Shuffle and +1 space come back from the caller as commands', async ({ page }) => {
+  const errors = await open(page, '/#/play/rovinj/2')
+  const undoButton = page.getByRole('button', { name: /^Undo/ })
+  await expect(undoButton).toBeDisabled()
+  await car(page, 0).click()
+  await idle(page)
+  await expect(page.locator('.queue .car[data-car="0"]')).toHaveCount(1)
+  await undoButton.click()
+  await idle(page)
+  await expect(car(page, 0)).toHaveCSS('grid-column-start', '1')
+  await expect(page.locator('.queue-free')).toHaveText('5 free places')
+
+  const layout = () => page.locator('.board .car').evaluateAll((cars) => cars.map((element) => `${element.dataset.car}@${(element as HTMLElement).style.gridArea}`).sort())
+  const before = await layout()
+  await page.getByRole('button', { name: /^Shuffle/ }).click()
+  await expect.poll(layout).not.toEqual(before)
+  await idle(page)
+
+  await page.getByRole('button', { name: /^\+1 space/ }).click()
+  await idle(page)
+  await expect(page.locator('.queue-free')).toHaveText('6 free places')
+  await expect(page.getByRole('button', { name: /^\+1 space/ })).toBeDisabled()
+  expect(errors).toEqual([])
+})
+
 test('the Schedule lists both berths and closes back to the game', async ({ page }) => {
   await open(page, '/#/play/rovinj/2')
   await page.getByRole('button', { name: 'Schedule' }).click()
