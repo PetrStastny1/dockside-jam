@@ -20,8 +20,10 @@ export function tierBand(bands: Bands, port: Port, tier: Tier, concessions: read
   const band = bands.bands[port.bands].tiers[tier]
   const widen = concessions.filter((step) => step === 3).length * P_WIDENING
   const p: Range = {}
-  if (band.p.min !== undefined) p.min = Math.max(P_FLOOR, band.p.min - widen)
-  if (band.p.max !== undefined) p.max = Math.min(1, band.p.max + widen)
+  // Rounded, so that 0.2 + 0.05 + 0.05 is the bound 0.3 and not a binary neighbour of it.
+  const round = (bound: number) => Math.round(bound * 1e9) / 1e9
+  if (band.p.min !== undefined) p.min = Math.max(P_FLOOR, round(band.p.min - widen))
+  if (band.p.max !== undefined) p.max = Math.min(1, round(band.p.max + widen))
   return { k: band.k, p, cars: band.cars, minSolutions: band.minSolutions }
 }
 
