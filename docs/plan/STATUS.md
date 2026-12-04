@@ -11,13 +11,15 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 | WP05 game-screen | hotovo, mergnuto | vizuální majory opraveny |
 | WP07 platform-audio | hotovo, mergnuto | |
 | WP06 shell | hotovo, mergnuto | 1 major opraven, re-review bez blocker/major |
-| WP04 levels | 477/480 | 405 ručně navržená (arbitr d2), pak 406–407, `requireAllLevels`, verify 480; přinese CI krok `levels:verify` a `cooldown` dependabotu (semgrep); `.worktrees/wp04-levels`, 43404 |
-| WP08 integration | běží | `.worktrees/wp08-integration`, 43408 |
-| Kontrola celku | čeká na WP08 | handoff, reviewer opus, QA, Codex |
+| WP08 integration | hotovo, mergnuto | blocker (Esc během reklamy) a major (Rozpis) opraveny |
+| WP04 levels | hotovo, mergnuto | 480/480 certifikováno, 405 ruční |
+| WP10 game-look | 2. kolo oprav (arbitr: nízká okna B, vzhledy trajektů b) | Petrova revize grafiky, `.worktrees/wp10-game-look`, 43410 |
+| WP11 shell-flow | oprava 1 majoru (Domů z truhly) | název, fronta oken, `.worktrees/wp11-shell-flow`, 43411 |
+| Kontrola celku | čeká na WP10, WP11 | handoff + snímky 6 obrazovek × 5 rozlišení pro Petra,, reviewer opus, QA, Codex |
 
 ## GitHub
 - Repozitář `PetrStastny1/dockside-jam`, `main` pushnul Petr (výchozí větev, Pages z `main` i `release/**`).
-- CI na releasu červené kvůli semgrep (dependabot bez `cooldown`), opraví merge WP04.
+- PR #2 (draft) `release/dockside-jam-v1` → `main`.
 
 ## Otevřené body (minor z kontrol)
 - WP01: paleta úrovně v `loadLevel` jen s `tier` (hlídá `levels:verify`).
@@ -28,3 +30,5 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 - WP07: obaly SDK bez testů; načtení hudby bez opakování; překryv reklamy s inline styly.
 - WP06: dvojí `close()`; `inert` bez `finally`; jazyk se nepřepne v rozehrané úrovni; `'unaffordable'`; `priorityReminded` po návštěvě; řetěz truhel na úvodu; `load-error` cesta bez e2e. Vizuálně: úvod na 568 × 320 a 320 přetéká a ořízne hlavní tlačítko; malý panel na desktopu; osy záhlaví (deník, mapa, Přístav); body mapy ~20 px; postup razítek; vysoký náhled Přístavu; řádek „+0“ mincí; vylepšení Přístavu kreslené u horizontu.
 - API.md: odstavec WP05 o dočasné routě je zastaralý.
+- WP04: křížové kontroly verify (otisky, vlna) bez testu; zastaralé odrážky v první sekci WP04 v LOG; `levels:solution` bez validace vstupu.
+- WP08: e2e Esc jen u průběžné reklamy a videa pokračování; `gameplayStart` před `init` SDK se nedošle (adaptér); chybí e2e obnovy audio contextu po návratu na stránku; počet vylepšení natvrdo v `added-port.spec.ts`.

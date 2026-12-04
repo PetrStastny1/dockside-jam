@@ -128,7 +128,7 @@ Má přednost před vším výše i níže (včetně §9 a §10). Závazná pře
 
 **Pitch.** Uvolňuj barevná auta po šipkách a plánuj dva trajektové jízdní řády, aby se ti mezi odjezdy nezaplnilo pět čekacích míst, a pluj jimi přes 15 evropských přístavů.
 
-**Název.** Anglicky **Dockside Jam**, česky **Přístav**, slug `dockside-jam`. Zobrazovaný název je lokalizační hodnota (`en`: Dockside Jam, `cs`: Přístav). Klíč uloženého profilu je stabilní technický identifikátor `dockside-jam.profile.v1` nezávislý na názvu. Před vydáním ověř katalogy podle §17. [Kontrola názvu](RESEARCH.md#název-dockside-jam)
+**Název.** **Dockside Jam** v obou jazycích (revize 4. 12. 2026), slug `dockside-jam`. Klíč uloženého profilu je stabilní technický identifikátor `dockside-jam.profile.v1` nezávislý na názvu. Před vydáním ověř katalogy podle §17. [Kontrola názvu](RESEARCH.md#název-dockside-jam)
 
 **Žánr a odlišení.** Logické parkování a třídění pro hráče Bus Fever, Bus Jam a Parking Jam. Harbor Escape už spojuje barevné nakládání, čekací mola, obnovu města i lodní skiny. Ferry Jam sdílí prostředí a výjezdy po šipkách, Car Ferry Jam má více mol. Naše základní rozhodnutí vzniká mezi dvěma nezávislými jízdními řády se společnou frontou, v níž se může rozběhnout řetězový odjezd. Pozdější přístavy přidávají vazby mezi jízdním řádem a parkovištěm. Meta vrstva (série výher, truhly, denní a týdenní úkoly, sbírky) odpovídá žánrovému standardu, odlišení nese cesta 15 skutečnými přístavy a lodní deník. [Průzkum](RESEARCH.md) · [Koncept](CONCEPTS.md)
 

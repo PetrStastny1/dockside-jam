@@ -1,4 +1,4 @@
-# Dockside Jam · Přístav
+# Dockside Jam
 
 Obecná pravidla jsou v globálním `~/.claude/rules/agent-kit.md`. Tady je jen to, co platí pro tento projekt. Když se pravidla liší, platí tento soubor.
 

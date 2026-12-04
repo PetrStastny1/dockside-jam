@@ -2,7 +2,7 @@
 
 ## Cíl
 
-Postavit hratelnou webovou hru Dockside Jam / Přístav podle schváleného zadání `docs/game/BRIEF.md` (včetně přílivu/odlivu a jednosměrek): 15 přístavů, 300 úrovní ověřených řešičem, meta vrstva (série, truhly, přihlášení, úkoly, sbírky, vylepšení), adaptéry portálů s reklamami, hudba z `~/Documents/Projekty/hry/dockside-jam-hudba/`, zástupné kulisy. Repozitář `dockside-jam` na GitHubu, CI a nasazení na GitHub Pages jako Postcard Trail. Výsledek: PR `release/dockside-jam-v1` → `main` se zeleným CI a doběhnutým nasazením na Pages.
+Postavit hratelnou webovou hru Dockside Jam podle schváleného zadání `docs/game/BRIEF.md` (včetně přílivu/odlivu a jednosměrek): 15 přístavů, 300 úrovní ověřených řešičem, meta vrstva (série, truhly, přihlášení, úkoly, sbírky, vylepšení), adaptéry portálů s reklamami, hudba z `~/Documents/Projekty/hry/dockside-jam-hudba/`, zástupné kulisy. Repozitář `dockside-jam` na GitHubu, CI a nasazení na GitHub Pages jako Postcard Trail. Výsledek: PR `release/dockside-jam-v1` → `main` se zeleným CI a doběhnutým nasazením na Pages.
 
 ## Akceptační kritéria celku
 
