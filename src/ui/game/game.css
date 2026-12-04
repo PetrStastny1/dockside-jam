@@ -1,0 +1,1111 @@
+/*
+ * Game screen (BRIEF §9): ferries over the sea, the quay with the waiting row, the parking grid and the boosters.
+ * Portrait stacks the areas; landscape with enough width puts the grid on the right. Values come from tokens.css.
+ */
+
+.game {
+  --cell-max: 96px;
+  --board-min-height: calc(var(--rows) * var(--target-min) + (var(--rows) - 1) * var(--grid-gap) + 2 * var(--space-2));
+  --board-min-width: calc(var(--cols) * var(--target-min) + (var(--cols) - 1) * var(--grid-gap) + 2 * var(--space-2));
+  --board-max-width: calc(var(--cols) * var(--cell-max) + (var(--cols) - 1) * var(--grid-gap) + 2 * var(--space-2));
+  /* Portrait: the cell the layout width allows, and the board height it gives. */
+  --layout-inner: calc(min(100vw, 560px) - 2 * var(--space-2) - var(--safe-left) - var(--safe-right));
+  --cell-fit: clamp(
+    var(--target-min),
+    calc((var(--layout-inner) - 2 * var(--space-2) - (var(--cols) - 1) * var(--grid-gap)) / var(--cols)),
+    var(--cell-max)
+  );
+  --board-fit-height: calc(var(--rows) * var(--cell-fit) + (var(--rows) - 1) * var(--grid-gap) + 2 * var(--space-2));
+  /* Ferry cards stand beside the ship; the ship takes the rest of the berth up to this width. */
+  --cards-w: 56px;
+  --ship-max: clamp(64px, 22dvh, 150px);
+
+  position: relative;
+  /* Clips the backdrop without becoming a scroll container, so the sticky grid follows the page scroll. */
+  overflow: clip;
+  min-height: 100dvh;
+  background: var(--color-sea);
+  color: var(--color-panel-text);
+  font-family: var(--font-ui);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.backdrop {
+  position: absolute;
+  pointer-events: none;
+}
+
+.backdrop-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.motion-timer {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Portrait: one column. The grid gets the height its width allows (down to 44 px cells when the window is short);
+ * spare height widens the sea above the ferries, so the grid stays just above the boosters. */
+.game-layout {
+  position: relative;
+  display: grid;
+  width: min(100%, 560px);
+  /* The window height, or more when even the smallest grid does not fit; then the page scrolls. */
+  height: 100dvh;
+  min-height: min-content;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto minmax(var(--board-min-height), var(--board-fit-height)) auto;
+  grid-template-areas: 'top' 'berths' 'queue' 'tip' 'board' 'tools';
+  gap: var(--space-2);
+  padding: calc(var(--space-2) + var(--safe-top)) calc(var(--space-2) + var(--safe-right))
+    calc(var(--space-2) + var(--safe-bottom)) calc(var(--space-2) + var(--safe-left));
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Top bar and buttons */
+
+.topbar {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.level-pill,
+.coins {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-strong) solid var(--color-stone);
+  border-radius: 999px;
+  background: var(--color-panel);
+  box-shadow: var(--shadow-card);
+  font-weight: var(--font-weight-bold);
+}
+
+.coins {
+  margin-left: auto;
+}
+
+.coin {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0;
+  border: var(--border-strong) solid var(--color-stone);
+  border-radius: var(--radius-button);
+  background: var(--color-button-dark);
+  color: var(--color-button-dark-text);
+  cursor: pointer;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+}
+
+.icon-button:focus-visible,
+.tool:focus-visible,
+.car:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Berths: label, next ferry, ferry card, ship and ramp */
+
+.berths {
+  grid-area: berths;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: end;
+  align-items: end;
+  gap: var(--space-1) var(--space-2);
+}
+
+.sea {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  background: var(--color-panel);
+  font-size: var(--font-size-small);
+}
+
+.sea[hidden] {
+  display: none;
+}
+
+.sea-icon {
+  display: grid;
+  color: var(--color-sea);
+}
+
+.sea[data-phase='low'] .sea-icon {
+  color: var(--color-terracotta);
+}
+
+/* Left berth: cards outside, ship towards the middle; the right berth mirrors it. */
+.berth {
+  display: grid;
+  grid-template-columns: var(--cards-w) minmax(0, 1fr);
+  grid-template-areas: 'label label' 'badge badge' 'cards dock';
+  align-items: center;
+  gap: var(--space-1) 6px;
+  min-width: 0;
+}
+
+.berth[data-berth='1'] {
+  grid-template-columns: minmax(0, 1fr) var(--cards-w);
+  grid-template-areas: 'label label' 'badge badge' 'dock cards';
+}
+
+.berth-label {
+  grid-area: label;
+  justify-self: center;
+  margin: 0;
+  padding: 2px var(--space-3) 2px var(--space-2);
+  border-left: 6px solid var(--berth-mark);
+  border-radius: 999px;
+  background: var(--color-panel);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.berth-cards {
+  grid-area: cards;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.next-card,
+.ferry-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px var(--space-1);
+  padding: var(--space-1) 3px;
+  border: var(--border-strong) solid var(--color-stone);
+  border-radius: var(--radius-card);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-card);
+  font-size: var(--font-size-small);
+}
+
+.next-card {
+  background: var(--color-scrim);
+  box-shadow: none;
+}
+
+.next-title {
+  font-weight: var(--font-weight-bold);
+}
+
+.berth-cards .patch {
+  width: 24px;
+}
+
+.ferry-main {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.occupancy {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.ferry-none {
+  font-size: var(--font-size-small);
+  text-align: center;
+}
+
+.pair {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--color-panel-text);
+  color: var(--color-panel);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+
+.tide-caps {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--font-size-small);
+}
+
+.tide-caps .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-sea);
+}
+
+.tide-caps b {
+  padding: 0 3px;
+  border-radius: 4px;
+}
+
+.tide-caps b[data-valid] {
+  background: var(--color-button-dark);
+  color: var(--color-button-dark-text);
+}
+
+.tide-caps i {
+  font-style: normal;
+}
+
+.dock {
+  grid-area: dock;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  width: min(100%, var(--ship-max));
+}
+
+.ship-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 100 / 140;
+}
+
+.ship,
+.ship-ghost {
+  position: absolute;
+  inset: 0;
+}
+
+.ship[data-away],
+.ship[data-empty] {
+  visibility: hidden;
+}
+
+.ship-ghost {
+  pointer-events: none;
+}
+
+/* Foam behind a leaving ferry. */
+.ship-ghost::after {
+  position: absolute;
+  right: 15%;
+  bottom: -6%;
+  left: 15%;
+  height: 10%;
+  border-radius: 50%;
+  background: var(--backdrop-light);
+  content: '';
+}
+
+.ferry-ship {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 2px rgb(18 45 55 / 35%));
+}
+
+.deck {
+  position: absolute;
+  top: 31%;
+  right: 20%;
+  bottom: 8%;
+  left: 20%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 3px;
+  padding: 3px;
+}
+
+.deck[data-units='1'] {
+  grid-template-columns: 1fr;
+}
+
+.deck-unit {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border: var(--border-strong) dashed var(--asphalt-line);
+  border-radius: 4px;
+}
+
+.deck-unit[data-filled] {
+  border: var(--border-strong) solid var(--car-edge-light);
+  background: var(--patch);
+  box-shadow: 0 0 0 1px var(--car-edge-dark);
+  color: var(--patch-symbol);
+}
+
+.deck-unit .symbol {
+  width: min(80%, 22px);
+  min-width: 12px;
+  max-height: 90%;
+}
+
+.ferry-badge,
+.ferry-waiting {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 2px var(--space-2);
+  border: var(--border-strong) solid var(--color-stone);
+  border-radius: var(--radius-card);
+  background: var(--color-button-dark);
+  color: var(--color-button-dark-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.ferry-badge {
+  grid-area: badge;
+  justify-self: center;
+  max-width: 100%;
+  padding-inline: var(--space-1);
+}
+
+.ferry-badge[data-kind='then'] {
+  background: var(--color-panel);
+  color: var(--color-panel-text);
+}
+
+.ferry-badge small {
+  font-size: var(--font-size-small);
+  font-weight: normal;
+}
+
+.ferry-waiting {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 140px;
+}
+
+/* A level that can show the priority marks keeps their row while they are hidden. */
+.berths[data-priority-row] .ferry-badge[hidden] {
+  display: grid;
+  visibility: hidden;
+}
+
+.ferry-badge[hidden],
+.ferry-waiting[hidden],
+.tool-gift[hidden] {
+  display: none;
+}
+
+/* The ramp takes the colour of the ferry at the berth and is as tall as a tap target, so its highlight reads clearly. */
+.ramp {
+  display: grid;
+  place-items: center;
+  width: 80%;
+  min-height: var(--target-min);
+  border: var(--border-strong) solid var(--car-edge-dark);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--patch, var(--ramp-idle));
+  color: var(--patch-symbol, var(--car-edge-light));
+}
+
+.ramp svg {
+  width: 32px;
+  height: 16px;
+}
+
+.ramp[data-ready] {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 12px 4px var(--color-focus);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Waiting row */
+
+.queue {
+  grid-area: queue;
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--color-scrim);
+}
+
+.queue-free {
+  margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The waiting row contains its own stacking; while a car drives in from the grid it is lifted above the grid. */
+.game[data-busy='true'] .queue {
+  z-index: 6;
+}
+
+.queue[data-last-free] .queue-free {
+  color: var(--color-danger);
+}
+
+.queue-slots {
+  /* Six places (with +1 space) always fit the row. */
+  --slot: clamp(var(--target-min), calc((100cqw - 5 * var(--grid-gap)) / 6), 56px);
+
+  display: grid;
+  grid-template-columns: repeat(var(--capacity), var(--slot));
+  grid-template-rows: var(--slot);
+  gap: var(--grid-gap);
+}
+
+.slot {
+  border: var(--border-strong) dashed var(--slot-line);
+  border-radius: 8px;
+  background: var(--slot-fill);
+}
+
+.slot[data-taken] {
+  border-style: solid;
+}
+
+/* The last free place changes its outline shape (BRIEF §6, lesson 3). */
+.slot[data-last] {
+  border: 3px solid var(--color-danger);
+  border-radius: 50%;
+}
+
+.queue[data-obstacle] {
+  box-shadow: 0 0 0 3px var(--color-danger);
+}
+
+.queue[data-obstacle] .queue-free::before {
+  margin-right: var(--space-1);
+  color: var(--color-danger);
+  content: '!';
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Parking grid */
+
+.board-area {
+  grid-area: board;
+  position: relative;
+  display: grid;
+  place-items: end center;
+  min-height: var(--board-min-height);
+  container-type: size;
+}
+
+.board {
+  --cell: clamp(
+    var(--target-min),
+    min(
+      calc((100cqw - (var(--cols) - 1) * var(--grid-gap) - 2 * var(--space-2)) / var(--cols)),
+      calc((100cqh - (var(--rows) - 1) * var(--grid-gap) - 2 * var(--space-2)) / var(--rows))
+    ),
+    var(--cell-max)
+  );
+
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-rows: repeat(var(--rows), var(--cell));
+  gap: var(--grid-gap);
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--asphalt);
+  box-shadow: 0 0 0 4px var(--color-scrim), var(--shadow-card);
+}
+
+.lot {
+  border: var(--border-strong) solid var(--asphalt-line);
+  border-radius: 6px;
+  opacity: 0.5;
+}
+
+.path-dot {
+  place-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--path-dot);
+  box-shadow: 0 0 0 2px var(--color-button-dark);
+}
+
+.gate,
+.oneway {
+  position: relative;
+  border-radius: 6px;
+}
+
+.oneway {
+  display: grid;
+  place-items: center;
+  border: var(--border-strong) dashed var(--asphalt-line);
+  background: var(--oneway-lane);
+}
+
+.oneway svg {
+  width: 70%;
+  height: 70%;
+  transform: rotate(var(--turn));
+}
+
+.gate-post {
+  position: absolute;
+  top: 38%;
+  left: 6%;
+  width: 14%;
+  height: 24%;
+  border-radius: 3px;
+  background: var(--color-panel-text);
+}
+
+.gate-arm {
+  position: absolute;
+  top: 45%;
+  left: 13%;
+  width: 82%;
+  height: 10%;
+  border: 1px solid var(--color-panel-text);
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--gate-arm) 0 6px, var(--gate-closed) 6px 12px);
+  transform-origin: 0 50%;
+  transition: transform var(--motion-fade) var(--ease-in-out);
+}
+
+.gate[data-open='true'] .gate-arm {
+  transform: rotate(-80deg);
+}
+
+.gate-light {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  width: 26%;
+  aspect-ratio: 1;
+  border: var(--border-strong) solid var(--car-edge-light);
+  border-radius: 50%;
+  background: var(--gate-closed);
+}
+
+.gate[data-open='true'] .gate-light {
+  background: var(--gate-open);
+}
+
+.gate-berth {
+  position: absolute;
+  bottom: 6%;
+  left: 6%;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--berth-mark);
+  color: var(--car-edge-light);
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Cars: body turned by the arrow, and separate fields for arrow, colour symbol, ×2, switch and ice */
+
+.car {
+  position: relative;
+  z-index: 1;
+  width: var(--cell);
+  height: var(--cell);
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.car[data-moving] {
+  z-index: 10;
+}
+
+.queue .car {
+  --cell: var(--slot);
+
+  justify-self: center;
+  cursor: default;
+}
+
+/* Waiting cars face the ferries; their arrow no longer matters. */
+.queue .car-body {
+  transform: none;
+}
+
+.queue .car-arrow {
+  display: none;
+}
+
+.car-body,
+.car-arrow,
+.car-cover {
+  position: absolute;
+  pointer-events: none;
+}
+
+.car-body {
+  inset: 3%;
+  transform: rotate(var(--turn));
+  transition: transform var(--motion-fade) var(--ease-in-out);
+}
+
+.vehicle-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.car-cover {
+  inset: 12%;
+  border: var(--border-strong) solid var(--tarp-outline);
+  border-radius: 30%;
+  background: var(--tarp);
+}
+
+.car-arrow {
+  inset: 0;
+  z-index: 3;
+  transform: rotate(var(--turn));
+  transition: transform var(--motion-fade) var(--ease-in-out);
+}
+
+.arrow-shape {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: calc(var(--cell) * 0.34);
+  height: calc(var(--cell) * 0.34);
+  transform: translateX(-50%);
+}
+
+.patch {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  aspect-ratio: 1;
+  flex: none;
+  border: var(--border-strong) solid var(--car-edge-light);
+  border-radius: 8px;
+  background: var(--patch);
+  box-shadow: 0 0 0 2px var(--car-edge-dark);
+  color: var(--patch-symbol);
+}
+
+.patch .symbol {
+  width: 70%;
+  min-width: var(--size-symbol-min);
+  height: auto;
+}
+
+.car .patch {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: max(20px, calc(var(--cell) * 0.44));
+  transform: translate(-50%, -50%);
+}
+
+.patch-tarp {
+  --patch: var(--tarp);
+  --patch-symbol: var(--tarp-symbol);
+
+  box-shadow: 0 0 0 2px var(--tarp-outline);
+}
+
+.car-double,
+.car-switch,
+.ice-number {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  min-width: 15px;
+  height: max(15px, calc(var(--cell) * 0.26));
+  padding: 0 2px;
+  border-radius: 5px;
+  font-size: max(11px, calc(var(--cell) * 0.2));
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.car-double {
+  top: 0;
+  left: 0;
+  background: var(--color-panel-text);
+  color: var(--color-panel);
+}
+
+.car-switch {
+  bottom: 0;
+  left: 0;
+  gap: 1px;
+  background: var(--berth-mark);
+  color: var(--car-edge-light);
+}
+
+.car-switch .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.car-ice {
+  position: absolute;
+  inset: 4%;
+  z-index: 2;
+  border: var(--border-strong) solid var(--ice-number);
+  border-radius: 10px;
+  background: var(--ice);
+}
+
+.ice-number {
+  right: -2px;
+  bottom: -2px;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  background: var(--car-edge-light);
+  color: var(--ice-number);
+  font-size: var(--size-symbol-min);
+}
+
+.ice-shard {
+  position: absolute;
+  top: 35%;
+  left: 35%;
+  width: 30%;
+  height: 30%;
+  background: var(--ice);
+  clip-path: polygon(50% 0, 100% 60%, 30% 100%);
+}
+
+/* Cause of a refused tap (BRIEF §3 edge cases): a short red outline. */
+.car[data-obstacle],
+.gate[data-obstacle],
+.oneway[data-obstacle] {
+  box-shadow: 0 0 0 3px var(--color-danger), 0 0 0 6px var(--car-edge-light);
+}
+
+.car-ice[data-obstacle] {
+  box-shadow: 0 0 0 3px var(--color-danger);
+  animation: ice-shake var(--motion-wrong-tap) linear;
+}
+
+@keyframes ice-shake {
+  25% {
+    transform: translateX(-3px);
+  }
+
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Lessons: pulse marks and the tip line */
+
+[data-pulse] {
+  animation: lesson-pulse var(--motion-pulse) var(--ease-in-out) infinite;
+}
+
+@keyframes lesson-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--color-focus);
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px var(--color-focus);
+  }
+}
+
+.game[data-motion='reduced'] [data-pulse] {
+  animation: none;
+  box-shadow: 0 0 0 4px var(--color-focus);
+}
+
+.game[data-motion='reduced'] .car-ice[data-obstacle] {
+  animation: none;
+}
+
+/* The tip has its own row under the waiting row, kept while it is hidden, so it never covers the game and the layout
+ * does not move when it appears. */
+.tip {
+  grid-area: tip;
+  justify-self: center;
+  max-width: 100%;
+  min-height: calc(1lh + 2 * var(--space-1) + 2 * var(--border-strong));
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-strong) solid var(--color-stone);
+  border-radius: 999px;
+  background: var(--color-button-dark);
+  box-shadow: var(--shadow-card);
+  color: var(--color-button-dark-text);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tip[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Boosters */
+
+.tools {
+  grid-area: tools;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-2);
+  padding-top: 2px;
+}
+
+.tool {
+  /* Four buttons in a row while each gets about 70 px, otherwise two rows of two. */
+  flex: 1 1 clamp(calc(25% - var(--space-2)), (296px - 100%) * 999, calc(50% - var(--space-2)));
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--space-1) 2px;
+  border: var(--border-strong) solid var(--color-stone);
+  border-radius: var(--radius-button);
+  background: var(--color-button-dark);
+  color: var(--color-button-dark-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tool:disabled {
+  background: var(--ramp-idle);
+  cursor: default;
+}
+
+.tool .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.tool-stock,
+.tool-gift {
+  position: absolute;
+  top: -8px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: var(--border-strong) solid var(--color-button-dark);
+  border-radius: 11px;
+  font-size: 13px;
+}
+
+.tool-stock {
+  right: -4px;
+  justify-content: center;
+  background: var(--color-panel);
+  color: var(--color-panel-text);
+}
+
+.tool:disabled .tool-stock {
+  border-color: var(--ramp-idle);
+  background: var(--ramp-idle);
+  color: var(--color-button-dark-text);
+}
+
+.tool-gift {
+  left: -4px;
+  background: var(--color-terracotta);
+  color: var(--color-button-dark-text);
+}
+
+.tool-gift .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Schedule window */
+
+.schedule {
+  width: min(92vw, 520px);
+  max-height: min(88dvh, 640px);
+  padding: 0;
+  border: var(--border-strong) solid var(--color-stone);
+  border-radius: var(--radius-card);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-card);
+  color: var(--color-panel-text);
+}
+
+.schedule[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.schedule::backdrop {
+  background: rgb(18 45 55 / 55%);
+}
+
+.schedule-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+
+.schedule-head h2 {
+  margin: 0;
+  font-size: var(--font-size-action);
+}
+
+.schedule-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--space-2);
+  overflow-y: auto;
+  padding: 0 var(--space-2) var(--space-3);
+}
+
+.schedule-body h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 4px solid var(--berth-mark);
+  background: var(--color-panel);
+  font-size: var(--font-size-body);
+}
+
+.schedule-body ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule-body li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2);
+  border: var(--border-strong) solid var(--color-stone);
+  border-radius: 8px;
+  font-size: var(--font-size-small);
+}
+
+.schedule-body li[data-active] {
+  border-color: var(--color-button-dark);
+}
+
+.schedule-color {
+  font-weight: var(--font-weight-bold);
+}
+
+.schedule-now {
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--color-button-dark);
+  color: var(--color-button-dark-text);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Landscape with room for two columns: ferries and waiting row left, grid right. Same query as LANDSCAPE_QUERY. */
+
+@media (min-aspect-ratio: 1/1) and (min-width: 600px) {
+  .game {
+    --ship-max: clamp(56px, 20dvh, 160px);
+  }
+
+  /* The window centres the game block vertically; the backdrop is aligned to the block, not to the window. */
+  .game {
+    display: grid;
+    align-content: center;
+  }
+
+  /* One block no wider than its two columns, centred in the window: the top bar over both columns, the left column
+   * (ferries, waiting row, tip, boosters) centred against the grid. */
+  .game-layout {
+    width: fit-content;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(250px, 520px) minmax(var(--board-min-width), var(--board-max-width));
+    grid-template-rows: auto 1fr auto auto auto auto 1fr;
+    grid-template-areas: 'top top' '. board' 'berths board' 'queue board' 'tip board' 'tools board' '. board';
+    column-gap: var(--space-4);
+  }
+
+  /* The grid keeps its proportions up to the window height under the top bar and stands centred against the left
+   * column; when the column is taller than the window, it scrolls and the grid stays in view. */
+  .board-area {
+    position: sticky;
+    top: calc(var(--space-2) + var(--safe-top));
+    bottom: calc(var(--space-2) + var(--safe-bottom));
+    align-self: center;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: var(--cols) / var(--rows);
+    max-height: calc(100dvh - 3 * var(--space-2) - var(--target-min) - var(--safe-top) - var(--safe-bottom));
+  }
+}
