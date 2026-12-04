@@ -1,18 +1,26 @@
 import { devices, expect, test, type Locator, type Page } from '@playwright/test'
+import { LEVEL_1_WIN, openLevel, openWith, playerProfile } from './shell-helpers.ts'
 
-// Game screen (WP05) through the temporary route #/play/<portId>/<n>. Level 1 is won by the order from
+// Game screen (WP05), opened through the shell: home → Levels → port → level. `<portId>/<n>` opens level n with the
+// levels before it won and boosters in stock; other routes are dev fixtures. Level 1 is won by the order from
 // docs/game/PROTOTYPE.md: B, A, C, D, E, F are the car IDs 1, 0, 2, 3, 4, 5.
-const LEVEL_1_WIN = [1, 0, 2, 3, 4, 5]
 
 const screen = (page: Page) => page.locator('section.game')
 const car = (page: Page, carId: number) => page.locator(`.board .car[data-car="${carId}"]`)
 const idle = (page: Page) => expect(screen(page)).toHaveAttribute('data-busy', 'false')
 
 async function open(page: Page, route: string) {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto(route)
-  await expect(screen(page)).toBeVisible()
+  const level = /^(\w+)\/(\d+)$/.exec(route)
+  if (!level) {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto(route)
+    await expect(screen(page)).toBeVisible()
+    return errors
+  }
+  const levelNumber = Number(level[2])
+  const errors = await openWith(page, playerProfile(levelNumber - 1, { boosters: { undo: 3, shuffle: 3, space: 3 } }))
+  await openLevel(page, level[1], levelNumber)
   return errors
 }
 
@@ -26,7 +34,7 @@ async function winLevel1(page: Page, press: (target: Locator) => Promise<void>) 
 }
 
 test('level 1 is won with the mouse on desktop', async ({ page }) => {
-  const errors = await open(page, '/#/play/rovinj/1')
+  const errors = await open(page, 'rovinj/1')
   await expect(car(page, 1)).toHaveAttribute('aria-label', 'Car, Blue, arrow up, can leave')
   await expect(car(page, 0)).toHaveAttribute('aria-label', 'Car, Blue, arrow left, blocked')
   await winLevel1(page, (target) => target.click())
@@ -34,7 +42,7 @@ test('level 1 is won with the mouse on desktop', async ({ page }) => {
 })
 
 test('lesson 1 marks a free car for the ferry and dots its way to the edge', async ({ page }) => {
-  await open(page, '/#/play/rovinj/1')
+  await open(page, 'rovinj/1')
   await expect(car(page, 1)).toHaveAttribute('data-pulse', '')
   await car(page, 1).click()
   await idle(page)
@@ -49,13 +57,13 @@ test.describe('on a phone', () => {
   test.use({ viewport, deviceScaleFactor, isMobile, hasTouch, userAgent })
 
   test('level 1 is won by touch', async ({ page }) => {
-    await open(page, '/#/play/rovinj/1')
+    await open(page, 'rovinj/1')
     await winLevel1(page, (target) => target.tap())
   })
 })
 
 test('level 1 is won with the keyboard', async ({ page }) => {
-  await open(page, '/#/play/rovinj/1')
+  await open(page, 'rovinj/1')
   await page.keyboard.press('Tab')
   await expect(page.locator('.pause-button')).toBeFocused()
   await page.keyboard.press('Tab')
@@ -73,7 +81,7 @@ test('level 1 is won with the keyboard', async ({ page }) => {
 })
 
 test('level 2 marks the left ferry as first when both are blue', async ({ page }) => {
-  await open(page, '/#/play/rovinj/2')
+  await open(page, 'rovinj/2')
   const left = page.locator('.berth[data-berth="0"]')
   const right = page.locator('.berth[data-berth="1"]')
   await expect(left.locator('.ferry-badge')).toHaveText('Priorityif the car fits')
@@ -84,7 +92,7 @@ test('level 2 marks the left ferry as first when both are blue', async ({ page }
 })
 
 test('a refused exit outlines the first obstacle and changes nothing', async ({ page }) => {
-  await open(page, '/#/play/rovinj/2')
+  await open(page, 'rovinj/2')
   // Car 1 points left and car 0 stands in its way.
   await page.evaluate(() => {
     const seen: string[] = []
@@ -104,7 +112,7 @@ test('a refused exit outlines the first obstacle and changes nothing', async ({ 
 })
 
 test('Undo, Shuffle and +1 space come back from the caller as commands', async ({ page }) => {
-  const errors = await open(page, '/#/play/rovinj/2')
+  const errors = await open(page, 'rovinj/2')
   const undoButton = page.getByRole('button', { name: /^Undo/ })
   await expect(undoButton).toBeDisabled()
   await car(page, 0).click()
@@ -129,7 +137,7 @@ test('Undo, Shuffle and +1 space come back from the caller as commands', async (
 })
 
 test('the Schedule lists both berths and closes back to the game', async ({ page }) => {
-  await open(page, '/#/play/rovinj/2')
+  await open(page, 'rovinj/2')
   await page.getByRole('button', { name: 'Schedule' }).click()
   const dialog = page.getByRole('dialog', { name: 'Schedule' })
   await expect(dialog).toBeVisible()
@@ -144,7 +152,7 @@ test('the Schedule lists both berths and closes back to the game', async ({ page
 })
 
 test('pausing stops a move half way and resuming finishes it', async ({ page }) => {
-  await open(page, '/#/play/rovinj/1')
+  await open(page, 'rovinj/1')
   await car(page, 1).click()
   await page.keyboard.press('Escape')
   await expect(screen(page)).toHaveAttribute('data-paused', 'true')
@@ -161,7 +169,7 @@ test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
   test('a move settles at once', async ({ page }) => {
-    await open(page, '/#/play/rovinj/1')
+    await open(page, 'rovinj/1')
     await car(page, 1).click()
     await expect(screen(page)).toHaveAttribute('data-busy', 'false', { timeout: 300 })
     await expect(page.locator('.berth[data-berth="0"] .ferry-info .occupancy')).toHaveText('1/2')
@@ -178,11 +186,11 @@ const VIEWPORTS = [
 ]
 
 for (const viewport of VIEWPORTS) {
-  for (const route of ['/#/play/rovinj/2', '/#/fixture/mechanics']) {
+  for (const route of ['rovinj/2', '/#/fixture/mechanics']) {
     test(`${viewport.width} × ${viewport.height} ${route}: both schedules, nothing overlaps, targets of 44 px`, async ({ page }) => {
       await page.setViewportSize(viewport)
       await open(page, route)
-      if (route === '/#/play/rovinj/2') await expect(page.locator('.tip'), 'the tip is checked for overlaps').toBeVisible()
+      if (route === 'rovinj/2') await expect(page.locator('.tip'), 'the tip is checked for overlaps').toBeVisible()
       for (const berth of [0, 1]) {
         for (const part of ['.berth-label', '.next-card', '.ferry-info', '.ramp']) {
           await expect(page.locator(`.berth[data-berth="${berth}"] ${part}`)).toBeInViewport({ ratio: 1 })
@@ -226,7 +234,7 @@ for (const viewport of [
 ]) {
   test(`${viewport.width} × ${viewport.height}: priority marks stand off the ferries, booster labels fit one line`, async ({ page }) => {
     await page.setViewportSize(viewport)
-    await open(page, '/#/play/rovinj/2')
+    await open(page, 'rovinj/2')
     for (const berth of [0, 1]) {
       const badge = await page.locator(`.berth[data-berth="${berth}"] .ferry-badge`).boundingBox()
       expect(badge, 'the priority mark is shown').not.toBeNull()
@@ -255,7 +263,7 @@ for (const viewport of [
 
 test('1440 × 900: the game is one block centred in the window, the backdrop quay on the border of its columns', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await open(page, '/#/play/rovinj/2')
+  await open(page, 'rovinj/2')
   const rect = (selector: string) => page.locator(selector).evaluate((element) => element.getBoundingClientRect().toJSON() as DOMRect)
   const block = await rect('.game-layout')
   expect(Math.abs(block.left - (1440 - block.right)), 'centred horizontally').toBeLessThanOrEqual(1)

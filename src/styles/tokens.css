@@ -80,6 +80,12 @@
   --backdrop-edge: rgb(18 45 55 / 30%);
   --backdrop-ink: rgb(18 45 55 / 70%);
   --backdrop-green: #4f8a3c;
+  /* Shell screens (WP06): the dimmed game behind a window, disabled actions, empty slots and gauges. */
+  --color-dim: rgb(10 30 38 / 62%);
+  --color-disabled: #d9cdb6;
+  --color-disabled-text: #4a525b;
+  --color-route: #b34830;
+  --color-gauge: #e8d8b8;
   /* Tutorial pulse loop; reduced motion shows a steady highlight instead. */
   --motion-pulse: 1200ms;
 

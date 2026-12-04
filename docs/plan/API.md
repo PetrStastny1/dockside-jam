@@ -202,3 +202,22 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 **Dočasná routa (do WP06):** `#/play/<portId>/<n>` v `src/main.ts` spustí obrazovku nad úrovní z obsahu s výchozím vzhledem, zásobou nového profilu a výukou podle čísla úrovně; Esc pozastaví, další klávesa nebo klepnutí obnoví. Ve vývojovém serveru navíc `#/fixture/<name>` z `src/ui/game/fixtures.ts` (všech 10 barev a mechanik); do produkčního buildu se nedostane.
 
 **Ovládání a přístupnost:** auta jsou tlačítka s popiskem (vozidlo, barva, směr, ×2, směrovka, led, „může vyjet“/„zablokované“, u plachty „Zakryté auto“). Mřížka je jedna zastávka Tabu (roving tabindex), šipky vybírají nejbližší auto v daném směru (shoda → nižší ID), Enter/mezerník vyjede, při zaměření se zvýrazní rampa, která by auto přijala. Stav pro testy: `section.game[data-phase="playing|won|lost"]`, `[data-busy]` během animace, `[data-paused]`.
+
+## Shell (WP06)
+
+**Vstupní bod:** `startApp(root, { content, platform, clock, browserLanguage, hooks }): Shell` v `src/app/app.ts`, volá ho `src/main.ts` po načtení obsahu (`loadGameContent`) a obrázku úvodu. Shell otevře `openMetaSession`, ukáže úvod a po něm okna příchodu (oznámení o nečitelném profilu, přihlašovací odměna, truhly, novinky), pak zavolá `platform.loadingFinished()`. Všechny obrazovky jsou `<dialog>` v zásobníku nad základem (úvod nebo úroveň): křížek i Esc zavřou okno, Domů vede na úvod, fokus se vrací na prvek, který okno otevřel. Okno nad úrovní ji pozastaví a zamkne vstup; `gameplayStart`/`gameplayStop` volá shell podle toho, jestli se úroveň opravdu hraje.
+
+**Platforma:** `src/app/offlinePlatform.ts` je dočasný lokální adaptér (úložiště `createLocalStore`, bez reklam, video `unavailable`). WP08 ho v `src/main.ts` nahradí `createPlatform` z WP07, nic jiného se nemění.
+
+**Kam připojit reklamy (WP08):**
+- Průběžná reklama: `shell.leaveResult(go)` v `src/app/app.ts`. Každý odchod z okna výhry nebo prohry (další úroveň, znovu, úrovně, úvod, křížek) jde tudy; WP08 tam doplní `shouldRequestInterstitial`, `session.interstitialRequested` a `platform.commercialBreak()` se zamčeným vstupem a pak zavolá `go()`.
+- Video: `shell.requestVideo(placement, sourceId)` vrací `true` jen při `completed`; během žádosti je `root.inert`, chyba ukáže oznámení. Tlačítka videa se ukážou jen při `shell.videoAvailable()` (`rewardedAvailable() && !adsBlocked()`), takže s lokálním adaptérem nejsou vidět. Umístění: `continue` a `booster` (`src/app/play.ts`), `chest` a `login` (zdvojení odměny, `src/ui/rewards.ts`).
+- `onAdPlayback`: shell při `started` zamkne vstup (`inert`), pozastaví úroveň a hlásí `gameplayStop`.
+
+**Kam připojit zvuk (WP07/WP08):** `hooks` z `AppHooks` – `feedback(event)` dostává všechny události herní obrazovky (`ScreenFeedback`), `settingsChanged(settings)` při startu a po každé změně zvuku, hudby nebo vibrací v Nastavení, `sceneChanged('menu' | 'game')` pro hudbu menu a hry.
+
+**Hodiny:** `appClock` v `src/app/clock.ts`. Ve vývojovém serveru a v testech (`import.meta.env.DEV` nebo `MODE === 'test'`) parametr `?now=<ISO čas>` zastaví hodiny na daném okamžiku; v produkčním buildu se ignoruje a platí systémový čas.
+
+**Testovací profil:** před načtením stránky zapsat JSON profilu (`Profile` z `src/game/meta/types.ts`) do `localStorage` pod klíč `dockside-jam.profile.v1` a otevřít `/?now=<ISO čas>`. Hotové profily a navigace jsou v `e2e/shell-helpers.ts`: `newTestProfile()`, `playerProfile(won, changes)` (vyhrané úrovně 1–`won` prvního přístavu, všechna představení viděná, dnešní přihlašovací odměna vybraná), `wins(portId, from, to, stars)`, `openWith(page, profile)`, `openLevel(page, portId, n)`, `serveLevel(page, n, level)` (podstrčí úroveň, např. prohratelnou `LOSABLE_LEVEL`).
+
+**Stav pro testy:** `main.home[data-state="ready"]`, okna `dialog.window[data-window="<název>"]` (`map`, `levels`, `harbour`, `logbook`, `daily`, `weekly`, `chest`, `login`, `unlock`, `voyage`, `win`, `loss`, `booster`, `pause`, `settings`, `notice`, `load-error`, `confirm-upgrade`, `confirm-skin`, `confirm-leave`, `confirm-restart`), křížek `.window-close`, Domů `.window-home`. Dočasná routa `#/play` už neexistuje; `#/fixture/<name>` zůstává jen ve vývojovém serveru.
