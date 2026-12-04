@@ -102,6 +102,9 @@ Rozhodnuto bez arbitra (dílčí volby v rámci zadání). K potvrzení Petrem: 
 
 ## 4. 12. 2026 – WP04 úrovně: řešič, generátor a certifikace
 
+Číslování přístavů a úrovní v této sekci je podle kampaně 15 přístavů (před rozšířením na 24); stav po rozšíření je v sekci „WP04 úrovně 24 přístavů“ níže.
+
+
 Rozhodnuto vývojářem WP04 bez arbitra (dílčí volby v rámci zadání, ladění `bands.json` zadání výslovně svěřuje generátoru). K potvrzení Petrem: ne; zábavnost úrovní a pásma potvrdí až hraní (BRIEF §17).
 
 - **Plachta ve výuce.** Tabulka §5 dává výuce 2 plachty, §6 „jediný prvek nové mechaniky“. Výuka (úroveň 101) má 1 plachtu: `bands.json` `mechanicCounts.tarp.teach` 1–1. Důvod: §6 popisuje přímo výukovou úroveň a jeden zakrytý vůz je čitelnější lekce; tabulka je obecná.
@@ -116,3 +119,36 @@ Rozhodnuto vývojářem WP04 bez arbitra (dílčí volby v rámci zadání, lad�
 - **Pevné úrovně** 1–10, 21, 41, 61, 81 zapisuje `npm run levels:fixed` s `tier` a `metrics`, bez `seed`. Generátor úrovně bez `seed` nepřepisuje.
 - **`src/content/content.test.ts`** (WP01): dva testy (počet úrovní při `requireAllLevels`, `loadLevel`) stavěly na tom, že na disku žádné úrovně nejsou. Dostaly prázdný seznam úrovní místo disku, aserce se nezměnily. Je to mimo hranice WP04, uvedeno ve zprávě manažerovi.
 - **Úrovně s ústupky** (přehled; podrobně v `tools/report/levels.md`). Ústupek 3 nebo 4: Hamburk 5 (1, 3, 3, 4), 10 (1, 3), 15 (1, 3, 3, 4); Tallinn 15 (1, 3); Amsterdam 1 – výuka (1, 3: P 0,95); Marseille 5, 10, 15 (1, 3, 3, 4). Žádný přístav nemá víc než 3 takové úrovně, další úprava `bands.json` proto nebyla potřeba. Ústupek 2: Geiranger 14, Hamburk 14, Stockholm 8, Tallinn 4. Jen ústupek 1 (víc kandidátů, kontrolu nemění) má dalších 68 úrovní, hlavně běžné a oddechové úrovně přístavů s 9–10 barvami.
+
+## 4. 12. 2026 – WP04 generování: pilot a pásma (souhrn manažera)
+
+- **Pilot** (Rovinj, Kodaň, Valletta podle číslování 15 přístavů) vedl ke zúžení počtu aut v pásmu late (oddech 10–14, běžná 10–14, těžká a finále 12–16) a mid oddech 10–14; plachta ve výuce 1 kus (§6 „jediný prvek“). P a K beze změny. Podrobnosti v sekci WP04 na větvi `wp/wp04-levels`, přenesou se při merge.
+- **Otevřený bod.** Některé těžké úrovně (Hamburk, Marseille) potřebovaly ústupek 4 (méně druhů mechanik). Ověří hraní.
+
+## 4. 12. 2026 – Jednosměrky v Barceloně (arbitr, 2 kola)
+
+- **Otázka.** Jednosměrka je statická; bez auta se směrovkou buď auto natrvalo zablokuje, nebo nepůsobí, takže Barcelona (gates, tarp, oneway) nesplní kritérium působení §5 a generátor nenajde kandidáty.
+- **1. kolo – rozhodnutí A.** Barcelona dostane `switches`; úroveň s jednosměrkou má vždy aspoň 1 směrovku, výuka 1 pomocnou. Výsledek: prošlo jen 7 z 20 úrovní, výuka vůbec (nejvyšší P 0,835).
+- **2. kolo – rozhodnutí (a)+(d).** Generátor umisťuje každou jednosměrku cíleně na cestu auta se směrovkou, v orientaci blokující jen některé směry, do nichž se auto otočí, a nikdy proti směru auta bez směrovky (všechny přístavy s `oneway`). Výuka jednosměrky (401) je pevná ručně navržená úroveň ověřená řešičem (P = 1, K = 0, jednosměrka působí), jako 21, 41, 61, 81. Kritérium §5, pravidla hry ani tabulky počtů se nemění. Když nevýuková úroveň ani tak neprojde, nové posouzení (ne automaticky oslabení kritéria).
+- **Důvod.** Petr chtěl jednosměrky jako novinku pozdních přístavů; cílené umístění opravuje generátor, ne zadání. Ruční výuka má precedens.
+- **K potvrzení Petrem.** Ano: Barcelona má kvůli jednosměrkám i směrovky (pomocně) a výuka 401 obsahuje jednu směrovku navíc.
+
+## 4. 12. 2026 – Rozšíření na 24 přístavů a hotové kulisy (Petr)
+
+- **Zadání Petra.** 24 přístavů v pořadí `docs/art/PROMPTY.md`, každý 20 úrovní (480 celkem), příliv zůstává v Amsterdamu, jednosměrky v Barceloně, nové přístavy do kombinací; hotové obrázky (52 PNG) místo zástupných kulis. BRIEF doplněn o sekci s předností a novou tabulku §5.
+- **Rozložení mechanik (rozhodnutí manažera bez arbitra, dílčí volba v rámci zadání).** Nové mechaniky se zavádějí v přístavech 2–5 jako dřív (Split dodávka, Kotor závory, Benátky směrovky, Athinios dvojice), aby pevné výuky 21, 41, 61, 81 (barvy 6, 7, 8, 9) zůstaly platné beze změny. Plachta zůstává v Kodani, led v Tallinnu (tematicky). Geiranger a Hamburk se stávají kombinovanými přístavy. Pásma: p1 přístav 1, early 2–3, mid 4–12, late 13–24. Barvy: 8/9/10 do Gdaňsku, 9/9/10 Amsterdam–Porto, 9/10/10 od Lisabonu. Kombinace nových přístavů: Istanbul (×2, závory, dvojice), Helsinky (směrovky, dvojice, plachta), Dover (závory, dvojice, příliv), Dublin (×2, plachta, led, příliv), Honfleur (směrovky, závory, plachta, příliv), Gibraltar (×2, závory, dvojice, led), Neapol (směrovky, plachta, led, jednosměrky).
+- **Vylepšení nových přístavů** podle tabulky v BRIEF §7 (zvolil manažer).
+- **Ekonomika.** Koeficient F roste do 2,84 (Valletta). Kritérium §15 bod 7 se ověří simulací nad 480 úrovněmi; případná úprava čísel jen v `economy.json` a zápis sem.
+- **Pilotní generování** po změně: přístavy 1, 9 a 24.
+- **K potvrzení Petrem.** Ano: rozložení mechanik a barev do 24 přístavů, pořadí zavedení mechanik (Benátky nově učí směrovky, Athinios dvojice), názvy vylepšení nových přístavů.
+
+## 4. 12. 2026 – WP09 obsah 24 přístavů: dílčí volby vývojáře
+
+Rozhodnuto vývojářem WP09 bez arbitra (dílčí volby v rámci zadání, jdou změnit úpravou dat). K potvrzení Petrem: jen body označené „k potvrzení“.
+
+- **Pořadí mechanik v `port.json`** podle pořadí v tabulce §5 (generátor je míchá od tohoto pořadí). Barcelona podle zadání WP09 `gates, switches, tarp, oneway` (tabulka §5 uvádí směrovky až za plachtou).
+- **Nové přístavy.** Anglické názvy vylepšení přeložil vývojář (např. „Kamenné lavičky na Rivě“ = „Stone benches on the Riva“, „Výletní vapur“ = „Excursion vapur“). Tvary zástupných kreseb, barvy, vzhledy trajektů, razítka a `placeholderBg` zvolil vývojář v duchu stávajících přístavů. Gibraltar má zemi „British territory / Britské území“ (tabulka §5 zemi neuvádí). Vzhled trajektu Helsinek je „Nordic Ice / Severský led“, aby se nejmenoval stejně jako tallinnský „Baltic Frost / Baltský mráz“. K potvrzení: ano (názvy vzhledů trajektů a země Gibraltaru).
+- **Obrázky.** 52 PNG převedeno skriptem `tools/art/convert.ts` na WebP s nejvyšší kvalitou do 350 000 B (kvalita 0,4–0,85; mapy 0,4 a 0,45, Porto 0,45–0,5). ffmpeg na stroji nemá libwebp a instalace `webp` přes Homebrew byla zamítnutá, proto kóduje canvas Chromia z Playwrightu (už je v devDependencies), bez nové závislosti. Kontrola rozměru, velikosti a úplnosti v `tools/art/pictures.test.ts`.
+- **Hrana nábřeží úvodu** je v `src/content/ui/intro.json` v px obrázku (952/1536, 563/1024), typ `IntroBackdrop` v `types.ts`, načtení `loadIntroBackdrop()` v `src/content/index.ts`. Mimo `Content`, aby se neměnil tvar `ContentModules`, který staví testy jiných balíčků.
+- **`mapPos`** (oprava po review). Mapa se ukazuje celá (BRIEF §10), takže na 320 × 480 má obrázek 320 × 480 a na 568 × 300 jen 450 × 300; bod má 44 px (cíl dotyku), tedy 14 % šířky mapy na výšku a 10 % na šířku. Každý bod začíná na skutečném místě přístavu v kresbě `map-portrait.webp` / `map-landscape.webp` a posouvá se jen podél pobřeží nebo do vnitrozemí, ne na otevřené moře (ověřeno vykreslením bodů přes obrázky). Jadran je na kresbě užší než dva body: Benátky, Rovinj, Split a Kotor leží na úseku dlouhém 57 px (na výšku) a 59 px (na šířku), ale potřebují 3 × 44 px, a Benátky jsou na šířku jen 34 px od Neapole. Proto se obětuje Split, který se odsune do chorvatského vnitrozemí severovýchodně za Dinárské hory; ostatní body zůstávají u svého přístavu (do 22 px, tedy skutečné místo leží uvnitř bodu). Posun od skutečného místa v px obrazovky, na výšku: Benátky 21 (západně od laguny v Pádské nížině, ne v Alpách), Rovinj 11 (chorvatské pobřeží proti špičce Istrie), Kotor 14 (pobřeží Černé Hory), Neapol 8 (u zálivu), Amsterdam 3 (pobřeží), Split 38 (vnitrozemí). Na šířku: Benátky 22 (Pádská nížina západně od laguny), Rovinj 20 (Rijeka nad Istrií, ne v Alpách), Kotor 13 (pobřeží Černé Hory), Neapol 1 (na pobřeží u zálivu), Amsterdam 5 (pobřeží), Split 48 (vnitrozemí). Sousedé posunuti, aby zůstal odstup, změna proti předchozí hodnotě: na výšku Marseille 18 a Barcelona 13 podél pobřeží, Hamburk 3, Kodaň 2, Gdaňsk 4; na šířku Marseille 10, Barcelona 7, Valletta 5, Honfleur 6, Istanbul 5, Hamburk 5, Dover 4, Gdaňsk 2, Kodaň 1. Ostatní body beze změny. Test hlídá odstup 44 px a celý bod uvnitř mapy. Pokud WP06 zobrazí mapu větší (cover nebo zoom), lze Split vrátit na pobřeží. K potvrzení: ano (Split mimo své místo).
+- **Ekonomika** nad 480 úrovněmi a skutečným `economy.json` beze změny čísel: běžný hráč 158 nákupů, průměrná mezera 3,04, nejdelší 7 (kritérium 2–4 a ≤ 7 splněno, na hranici jako u 15 přístavů); 1 hvězda bez pomůcek 3,12 / 6; pomůcka každou 2. úroveň 3,50 / 7; 3hvězdičkový nejvyšší zůstatek 1 425 (≤ 3 000). `economy.json` se nemění.

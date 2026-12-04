@@ -26,7 +26,112 @@
       "truck": "Kamion"
     }
   },
-  "game": {},
+  "game": {
+    "screen": {
+      "label": "Hra v přístavu",
+      "level": "Úroveň {number}",
+      "coins": {
+        "one": "{count} mince",
+        "few": "{count} mince",
+        "other": "{count} mincí"
+      },
+      "pause": "Pauza",
+      "parking": "Parkoviště",
+      "boosters": {
+        "undo": "Zpět",
+        "shuffle": "Zamíchat",
+        "space": "+1 místo",
+        "schedule": "Rozpis"
+      },
+      "gifts": {
+        "one": "{count} dárek ze série",
+        "few": "{count} dárky ze série",
+        "other": "{count} dárků ze série"
+      },
+      "stock": "V zásobě {count}",
+      "shuffleFailed": "Žádné nové rozložení nevyjde",
+      "shuffleCancelled": "Zamíchání trvalo příliš dlouho"
+    },
+    "berth": {
+      "left": "1 · Levé",
+      "right": "2 · Pravé",
+      "ferry": "Loď barvy {color}, obsazeno {used} z {capacity}",
+      "next": "Příští",
+      "nextFerry": "Příští loď: {color}, {capacity}",
+      "none": "Žádná další loď",
+      "priority": "Přednost",
+      "then": "Poté",
+      "ifFits": "pokud se auto vejde",
+      "waitingPartner": "Čeká na druhou loď",
+      "pair": "Dvojice {code}",
+      "tideCapacity": "{high} za přílivu, {low} za odlivu",
+      "places": {
+        "one": "{count} místo",
+        "few": "{count} místa",
+        "other": "{count} míst"
+      }
+    },
+    "sea": {
+      "high": "Příliv",
+      "low": "Odliv",
+      "lowIn": "Odliv za {count}",
+      "highIn": "Příliv za {count}"
+    },
+    "queue": {
+      "label": "Čekací místa",
+      "free": {
+        "one": "{count} volné místo",
+        "few": "{count} volná místa",
+        "other": "{count} volných míst"
+      },
+      "full": "Čekací místa jsou plná"
+    },
+    "car": {
+      "label": "{vehicle}, {color}, šipka {direction}",
+      "covered": "Zakryté auto, šipka {direction}",
+      "double": "zabere 2 místa",
+      "ready": "může vyjet",
+      "blocked": "zablokované",
+      "frozen": {
+        "one": "zamrzlé ještě na {count} odjezd",
+        "few": "zamrzlé ještě na {count} odjezdy",
+        "other": "zamrzlé ještě na {count} odjezdů"
+      },
+      "switch": "otočí se po každém odjezdu z mola {berth}",
+      "directions": {
+        "N": "nahoru",
+        "E": "doprava",
+        "S": "dolů",
+        "W": "doleva"
+      }
+    },
+    "grid": {
+      "gateOpen": "Závora mola {berth}, otevřená",
+      "gateClosed": "Závora mola {berth}, zavřená",
+      "oneway": "Jednosměrka, jen {direction}"
+    },
+    "schedule": {
+      "title": "Rozpis",
+      "close": "Zpět do hry",
+      "now": "Teď"
+    },
+    "tips": {
+      "direction": "Ťukni na auto a vyjeď",
+      "leftFirst": "Napřed levá loď",
+      "nextFerry": "Příští trajekt",
+      "lastSpace": "Zbývá 1 volné místo",
+      "mechanics": {
+        "vans": "Dodávka zabere dvě místa",
+        "gates": "Odjezdy přepínají závory",
+        "switches": "Odjezdy otáčejí šipku",
+        "pairs": "Dvojice odplouvá společně",
+        "tarp": "Odkryje se, až bude volná cesta",
+        "ice": "Roztaje po odjezdech",
+        "tide": "Za odlivu se vejde méně aut",
+        "oneway": "Jen ve směru šipky"
+      }
+    }
+  },
   "shell": {
     "meta": {
       "dailyTasks": {

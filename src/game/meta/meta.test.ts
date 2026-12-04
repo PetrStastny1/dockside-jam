@@ -141,11 +141,11 @@ describe('level rewards and unlocking', () => {
     assert.equal(win(rovinj, ROVINJ, 1, 1).coins, 20)
     assert.equal(win(rovinj, ROVINJ, 2, 3).coins, 30)
 
-    const profile = finishedProfile(14)
+    const profile = finishedProfile(portIds.length - 1)
     const hard = levelOfTier(LAST_PORT, 'hard')
     for (let n = 1; n < hard; n++) profile.levels[levelKey(LAST_PORT, n)] = { stars: 1 }
     const summary = win(profile, LAST_PORT, hard, 2)
-    assert.equal(summary.coins, 85 + 10) // 40 × 2.12 = 84.8, 5 × 2.12 = 10.6
+    assert.equal(summary.coins, coinsAtPort(content.economy, 40, portIds.length) + coinsAtPort(content.economy, 5, portIds.length))
     assert.equal(profile.coins, summary.coins)
   })
 
@@ -222,7 +222,7 @@ describe('level rewards and unlocking', () => {
     assert.deepEqual(reloaded, profile)
     startAttempt(reloaded, longer, 'testport', 1)
     const summary = finishAttempt(reloaded, longer, result('testport', 1), T0)
-    assert.equal(summary !== 'rejected' && summary?.coins, coinsAtPort(longer.economy, 20, 16) + coinsAtPort(longer.economy, 10, 16))
+    assert.equal(summary !== 'rejected' && summary?.coins, coinsAtPort(longer.economy, 20, portIds.length + 1) + coinsAtPort(longer.economy, 10, portIds.length + 1))
   })
 })
 
@@ -338,12 +338,22 @@ describe('chests', () => {
     assert.equal(win(profile, ROVINJ, 9).chests.length, 0)
     assert.deepEqual(profile.chests[0].grant, grantOf({ coins: 50, boosters: { undo: 1, shuffle: 0, space: 0 } }))
 
-    // 14 ports and 19 levels with 3 stars: 897 stars; the last level crosses 900, the 36th chest.
-    const far = finishedProfile(14, 3)
-    for (let n = 1; n < LEVELS; n++) far.levels[levelKey(LAST_PORT, n)] = { stars: 3 }
-    const [chest] = win(far, LAST_PORT, LEVELS).chests.filter((candidate) => candidate.kind === 'stars')
-    assert.equal(chest.sourceId, 'chest:stars:36')
-    assert.deepEqual(chest.grant, grantOf({ coins: 105, boosters: { undo: 1, shuffle: 0, space: 1 } })) // 50 × 2.12 = 106
+    // Every level but the last one of the campaign won with 1 star, then enough of them raised to 2 stars that the
+    // total is one short of a bonus chest (every 4th); the last level won with 3 stars crosses it and no other chest.
+    const { every, bonusEvery } = content.economy.chests.stars
+    const far = finishedProfile(portIds.length - 1, 1)
+    for (let n = 1; n < LEVELS; n++) far.levels[levelKey(LAST_PORT, n)] = { stars: 1 }
+    const levelsBefore = portIds.length * LEVELS - 1
+    const raised = every * bonusEvery - 1 - (levelsBefore % (every * bonusEvery))
+    for (const key of Object.keys(far.levels).slice(0, raised)) far.levels[key] = { stars: 2 }
+    const chestNumber = (levelsBefore + raised + 1) / every
+    assert.equal(chestNumber % bonusEvery, 0)
+    const starChests = win(far, LAST_PORT, LEVELS).chests.filter((candidate) => candidate.kind === 'stars')
+    assert.deepEqual(
+      starChests.map((chest) => chest.sourceId),
+      [`chest:stars:${chestNumber}`],
+    )
+    assert.deepEqual(starChests[0].grant, grantOf({ coins: coinsAtPort(content.economy, 50, portIds.length), boosters: { undo: 1, shuffle: 0, space: 1 } }))
   })
 
   test('port chests on the first win of levels 10 and 20 only, the last with +1 space', () => {
@@ -427,8 +437,8 @@ describe('login reward', () => {
   })
 
   test('coins use F of the furthest unlocked port', () => {
-    const profile = finishedProfile(14)
-    assert.equal(loginOffer(profile, content, T0)?.grant.coins, 65) // 30 × 2.12 = 63.6
+    const profile = finishedProfile(portIds.length - 1)
+    assert.equal(loginOffer(profile, content, T0)?.grant.coins, coinsAtPort(content.economy, 30, portIds.length))
   })
 })
 
@@ -529,14 +539,14 @@ describe('daily tasks', () => {
 
   test('task coins use F of the furthest unlocked port', () => {
     const now = dayWith(2, 'winHardOrFinal')
-    const profile = finishedProfile(14)
+    const profile = finishedProfile(portIds.length - 1)
     const hard = levelOfTier(LAST_PORT, 'hard')
     for (let n = 1; n < hard; n++) profile.levels[levelKey(LAST_PORT, n)] = { stars: 1 }
     assert.deepEqual(win(profile, ROVINJ, 1, 1, now).tasksCompleted.find((t) => t.slot === 'C'), undefined)
     assert.deepEqual(win(profile, LAST_PORT, hard, 1, now).tasksCompleted.find((t) => t.slot === 'C'), {
       slot: 'C',
       task: 'winHardOrFinal',
-      coins: 125, // 60 × 2.12 = 127.2
+      coins: coinsAtPort(content.economy, 60, portIds.length),
     })
   })
 })

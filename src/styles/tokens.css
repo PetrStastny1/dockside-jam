@@ -53,6 +53,36 @@
   --oneway-lane: #3a4048;
   --oneway-arrow: #ffffff;
 
+  /* Game screen (WP05): parking, ferries, berth marks, gates, vehicles and the drawn backdrop. */
+  --asphalt: #4a525b;
+  --asphalt-line: rgb(255 255 255 / 55%);
+  --path-dot: #ffffff;
+  --slot-line: rgb(18 45 55 / 60%);
+  --slot-fill: rgb(255 255 255 / 55%);
+  --ferry-deck: #59636d;
+  --ramp-idle: #8a8f98;
+  --berth-left: #b34830;
+  --berth-right: #0a4254;
+  --gate-open: #2f803b;
+  --gate-closed: #b3324a;
+  --gate-arm: #ffffff;
+  --arrow-fill: #ffffff;
+  --arrow-edge: #101923;
+  --vehicle-glass: #cfe6ee;
+  --vehicle-wheel: #1d2329;
+  --vehicle-outline: rgb(16 25 35 / 55%);
+  --vehicle-detail: rgb(16 25 35 / 35%);
+  --coin: #f2b630;
+  --coin-edge: #7a4f00;
+  --backdrop-shade: rgb(18 45 55 / 28%);
+  --backdrop-light: rgb(255 255 255 / 45%);
+  --backdrop-foam: rgb(255 255 255 / 30%);
+  --backdrop-edge: rgb(18 45 55 / 30%);
+  --backdrop-ink: rgb(18 45 55 / 70%);
+  --backdrop-green: #4f8a3c;
+  /* Tutorial pulse loop; reduced motion shows a steady highlight instead. */
+  --motion-pulse: 1200ms;
+
   /* Type */
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-logo: Georgia, 'Times New Roman', serif;

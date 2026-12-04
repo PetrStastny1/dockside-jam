@@ -774,3 +774,20 @@ export function validateFleet(value: unknown): string[] {
   check.unique(`${path} skins ids`, value.skins.map((skin) => (isRecord(skin) ? skin.id : undefined)))
   return check.errors
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// ui/intro.json
+
+export function validateIntroBackdrop(value: unknown): string[] {
+  const check = new Check()
+  const path = 'ui/intro.json'
+  if (!check.record(path, value, ['portrait', 'landscape'])) return check.errors
+  for (const orientation of ['portrait', 'landscape'] as const) {
+    const at = `${path} ${orientation}`
+    const picture = value[orientation]
+    if (!check.record(at, picture, ['width', 'height', 'quayEdgeY'])) continue
+    check.int(`${at}.width`, picture.width, 1)
+    if (check.int(`${at}.height`, picture.height, 1)) check.int(`${at}.quayEdgeY`, picture.quayEdgeY, 0, picture.height)
+  }
+  return check.errors
+}

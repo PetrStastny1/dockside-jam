@@ -5,8 +5,10 @@ import bands from './bands.json' with { type: 'json' }
 import campaign from './campaign.json' with { type: 'json' }
 import economy from './economy.json' with { type: 'json' }
 import fleet from './fleet.json' with { type: 'json' }
-import { loadContent } from './load.ts'
-import type { Content } from './types.ts'
+import { ContentError, loadContent } from './load.ts'
+import type { Content, IntroBackdrop } from './types.ts'
+import intro from './ui/intro.json' with { type: 'json' }
+import { validateIntroBackdrop } from './validate.ts'
 
 /** Throws `ContentError` when a content file breaks its schema. */
 export function loadGameContent(): Content {
@@ -21,4 +23,11 @@ export function loadGameContent(): Content {
     },
     { requireAllLevels: false },
   )
+}
+
+/** Quay edge of the title-screen pictures `ui/intro-*.webp`. Throws `ContentError` when `ui/intro.json` is invalid. */
+export function loadIntroBackdrop(): IntroBackdrop {
+  const problems = validateIntroBackdrop(intro)
+  if (problems.length > 0) throw new ContentError(problems)
+  return intro as IntroBackdrop
 }
