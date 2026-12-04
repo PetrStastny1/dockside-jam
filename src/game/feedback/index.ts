@@ -145,8 +145,16 @@ export function createFeedback(options: FeedbackOptions): Feedback {
     reconcileMusic()
   }
 
+  /** Touch browsers grant user activation only on pointerup/touchend/click, so resuming is retried on every such input. */
+  function resumeContext(): void {
+    if (ctx && ctx.state !== 'running') void ctx.resume()
+  }
+
   function unlock(): void {
-    if (ctx) return
+    if (ctx) {
+      resumeContext()
+      return
+    }
     ctx = options.createContext ? options.createContext() : new AudioContext()
     sfxBus = ctx.createGain()
     musicBus = ctx.createGain()
@@ -169,16 +177,18 @@ export function createFeedback(options: FeedbackOptions): Feedback {
     if (cue.vibrate && settings.vibration && vibrate) vibrate(cue.vibrate)
   }
 
-  const unlockEvents = ['pointerdown', 'keydown'] as const
-  for (const type of unlockEvents) addEventListener(type, unlock, { capture: true, once: true })
+  const unlockEvents = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const
+  for (const type of unlockEvents) addEventListener(type, unlock, { capture: true })
   const onVisibility = () => {
     reasons.hidden = document.hidden
     applyVolumes()
+    if (!document.hidden) resumeContext()
   }
   document.addEventListener('visibilitychange', onVisibility)
   const stopPlayback = platform.onAdPlayback((playback) => {
     reasons.ad = playback === 'started'
     applyVolumes()
+    if (playback !== 'started') resumeContext()
   })
   const stopPortalMute = platform.onPortalMutedChange((muted) => {
     reasons.portal = muted

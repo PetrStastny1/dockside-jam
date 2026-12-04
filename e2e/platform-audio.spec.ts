@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 interface LabState {
   unlocked: boolean
+  contextState: string
   load: Record<'menu' | 'gameplay', string>
   playingTrack: string | null
   trackGains: Record<'menu' | 'gameplay', number>
@@ -81,6 +82,30 @@ test.describe('music', () => {
     expect(await audio(page)).toMatchObject({ muted: true, musicVolume: 0, sfxVolume: 0 })
     await setHidden(false)
     expect(await audio(page)).toMatchObject({ muted: false, musicVolume: 0.28, sfxVolume: 0.5 })
+  })
+})
+
+test.describe('audio unlock on touch', () => {
+  test.use({ hasTouch: true })
+
+  test('the context runs after a tap and is resumed when the page becomes visible again', async ({ page }) => {
+    await page.addInitScript(() => {
+      const Native = window.AudioContext
+      window.AudioContext = class extends Native {
+        constructor(...args: ConstructorParameters<typeof Native>) {
+          super(...args)
+          ;(window as unknown as { testContext: AudioContext }).testContext = this
+        }
+      }
+    })
+    await openLab(page)
+    await page.getByRole('button', { name: 'Menu music', exact: true }).tap()
+    await expect.poll(async () => (await audio(page)).contextState).toBe('running')
+
+    await page.evaluate(() => (window as unknown as { testContext: AudioContext }).testContext.suspend())
+    expect((await audio(page)).contextState).toBe('suspended')
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect.poll(async () => (await audio(page)).contextState).toBe('running')
   })
 })
 
