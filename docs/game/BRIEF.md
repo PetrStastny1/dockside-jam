@@ -95,6 +95,16 @@ Má přednost před vším výše, včetně zákazu průběžných reklam v pův
 >
 > Obrázky: do docs/art/PROMPTY.md připrav prompty pro ChatGPT na kulisy všech 15 přístavů, úvodní obrazovku a mapu trasy. Ve stylu docs/game/reference/pristav-uroven.png, se stejnou strukturou jako prompty u Postcard Trail. Uveď u každého přesný formát a rozměr, a kde v kulise musí zůstat volné místo pro parkoviště, rampy a trajekty, aby je hra mohla vykreslit přes obrázek.
 
+### Rozšíření na 24 přístavů s předností (Petr, 4. 12. 2026)
+
+Má přednost před vším výše i níže. Kde zbytek zadání uvádí 15 přístavů, 300 úrovní, 900 hvězd, 15 stránek deníku nebo vzhledů, „16. testovací přístav“ či úroveň 300 jako poslední, platí 24 přístavů, 480 úrovní, 1 440 hvězd, 24 stránek a vzhledů, 25. testovací přístav a úroveň 480. Závazná tabulka přístavů je v §5.
+
+> Hra má 24 přístavů místo 15, v pořadí podle docs/art/PROMPTY.md: Rovinj, Split, Kotor, Benátky, Athinios, Istanbul, Geiranger, Hamburk, Kodaň, Stockholm, Helsinky, Tallinn, Gdaňsk, Amsterdam, Dover, Dublin, Honfleur, Porto, Lisabon, Gibraltar, Barcelona, Marseille, Neapol, Valletta. Úrovně, obtížnost, mechaniky, odměny, lodní deník i vylepšení přístavů rozlož na 24 přístavů. Úrovní může být víc než 300, ať má každý přístav 20. Příliv nech v Amsterdamu a jednosměrky v Barceloně, nové přístavy doplň do kombinací. Uprav BRIEF a zapiš to do LOG.
+> Obrázky jsou hotové, žádné zástupné kulisy. Všech 52 je v ~/Documents/Projekty/hry/dockside-jam-obrazky/hotove/: <KÓD>-P.png a <KÓD>-L.png pro každý přístav, INTRO-P/L a MAP-P/L. Hrana nábřeží je srovnaná na 614–620 px na výšku a 532 px na šířku. Úvod má hranu na 952 px na výšku a 563 px na šířku. Převeď je na WebP podle PROMPTY.md a souřadnice přístavů na mapách odečti z obrázků.
+
+- **Kulisy.** Všech 24 přístavů, úvod i mapa mají hotové obrázky převedené na WebP (nejvýš 350 kB) v `src/content/ports/<id>/bg-portrait.webp`, `bg-landscape.webp` a `src/content/ui/`. Zástupná kresba z `placeholderBg` zůstává jen jako záloha pro budoucí přístav bez obrázku. Úvod zarovnává scénu na hranu nábřeží v y 952/1536 px (na výšku) a 563/1024 px (na šířku). `mapPos` se odečte z obrázků mapy. Obrázky vylepšení zůstávají kreslené tvary (§16).
+- **Pořadí mechanik.** Nové mechaniky se zavádějí ve stejných pořadových číslech přístavů 2–5 jako dřív (dodávka, závory, směrovky, dvojice), takže pevné výuky 21, 41, 61, 81 zůstávají platné. Plachta zůstává v Kodani, led v Tallinnu, příliv v Amsterdamu, jednosměrky v Barceloně. Výuka jednosměrky (401) je pevná ručně navržená úroveň ověřená řešičem; generátor umisťuje jednosměrky cíleně na cesty aut se směrovkou (rozhodnutí arbitra, LOG 4. 12. 2026).
+
 ## 1. Shrnutí
 
 **Pitch.** Uvolňuj barevná auta po šipkách a plánuj dva trajektové jízdní řády, aby se ti mezi odjezdy nezaplnilo pět čekacích míst, a pluj jimi přes 15 evropských přístavů.
@@ -220,27 +230,38 @@ src/content/
 
 Prvních 10 pevných úrovní a výuky 21, 41, 61 a 81 jsou v [PROTOTYPE.md](PROTOTYPE.md#data-úrovní). Ostatní úrovně vzniknou generátorem. Barvy se přidávají v pořadí tabulky v §9. Každá úroveň obsahuje přesně předepsaný počet různých barev na autech i v souhrnu obou rozpisů.
 
-### 15 přístavů
+### 24 přístavů
 
 | # | Úrovně | Přístav | Barvy relax / běžná / těžká | Mechaniky (nová tučně) | Pásma |
 |---:|---|---|---|---|---|
 | 1 | 1–20 | Rovinj, Chorvatsko | 5 / 5 / 5 | **dva jízdní řády** | p1 |
-| 2 | 21–40 | Benátky, Itálie | 5 / 6 / 6 | **dodávka ×2** | early |
-| 3 | 41–60 | Athinios, Santorini | 6 / 7 / 7 | ×2, **závory** | early |
-| 4 | 61–80 | Geiranger, Norsko | 7 / 8 / 8 | ×2, závory, **směrovky** | mid |
-| 5 | 81–100 | Hamburk, Německo | 8 / 9 / 10 | ×2, závory, směrovky, **dvojice** | mid |
-| 6 | 101–120 | Kodaň, Dánsko | 8 / 9 / 10 | ×2, směrovky, **plachta** | mid |
-| 7 | 121–140 | Stockholm, Švédsko | 8 / 9 / 10 | ×2, závory, plachta | mid |
-| 8 | 141–160 | Tallinn, Estonsko | 8 / 9 / 10 | ×2, směrovky, **led** | mid |
-| 9 | 161–180 | Gdaňsk, Polsko | 8 / 9 / 10 | směrovky, plachta, led | late |
-| 10 | 181–200 | Amsterdam, Nizozemsko | 9 / 9 / 10 | ×2, led, **příliv a odliv** | late |
-| 11 | 201–220 | Porto, Portugalsko | 9 / 9 / 10 | ×2, dvojice, plachta, příliv | late |
-| 12 | 221–240 | Lisabon, Portugalsko | 9 / 10 / 10 | směrovky, závory, led, příliv | late |
-| 13 | 241–260 | Barcelona, Španělsko | 9 / 10 / 10 | závory, plachta, **jednosměrky** | late |
-| 14 | 261–280 | Marseille, Francie | 9 / 10 / 10 | ×2, dvojice, směrovky, příliv, jednosměrky | late |
-| 15 | 281–300 | Valletta, Malta | 9 / 10 / 10 | všech 8 | late |
+| 2 | 21–40 | Split, Chorvatsko | 5 / 6 / 6 | **dodávka ×2** | early |
+| 3 | 41–60 | Kotor, Černá Hora | 6 / 7 / 7 | ×2, **závory** | early |
+| 4 | 61–80 | Benátky, Itálie | 7 / 8 / 8 | ×2, závory, **směrovky** | mid |
+| 5 | 81–100 | Athinios, Santorini | 8 / 9 / 10 | ×2, závory, směrovky, **dvojice** | mid |
+| 6 | 101–120 | Istanbul, Turecko | 8 / 9 / 10 | ×2, závory, dvojice | mid |
+| 7 | 121–140 | Geiranger, Norsko | 8 / 9 / 10 | ×2, směrovky, dvojice | mid |
+| 8 | 141–160 | Hamburk, Německo | 8 / 9 / 10 | ×2, závory, směrovky, dvojice | mid |
+| 9 | 161–180 | Kodaň, Dánsko | 8 / 9 / 10 | ×2, směrovky, **plachta** | mid |
+| 10 | 181–200 | Stockholm, Švédsko | 8 / 9 / 10 | ×2, závory, plachta | mid |
+| 11 | 201–220 | Helsinky, Finsko | 8 / 9 / 10 | směrovky, dvojice, plachta | mid |
+| 12 | 221–240 | Tallinn, Estonsko | 8 / 9 / 10 | ×2, směrovky, **led** | mid |
+| 13 | 241–260 | Gdaňsk, Polsko | 8 / 9 / 10 | směrovky, plachta, led | late |
+| 14 | 261–280 | Amsterdam, Nizozemsko | 9 / 9 / 10 | ×2, led, **příliv a odliv** | late |
+| 15 | 281–300 | Dover, Velká Británie | 9 / 9 / 10 | závory, dvojice, příliv | late |
+| 16 | 301–320 | Dublin, Irsko | 9 / 9 / 10 | ×2, plachta, led, příliv | late |
+| 17 | 321–340 | Honfleur, Francie | 9 / 9 / 10 | směrovky, závory, plachta, příliv | late |
+| 18 | 341–360 | Porto, Portugalsko | 9 / 9 / 10 | ×2, dvojice, plachta, příliv | late |
+| 19 | 361–380 | Lisabon, Portugalsko | 9 / 10 / 10 | směrovky, závory, led, příliv | late |
+| 20 | 381–400 | Gibraltar | 9 / 10 / 10 | ×2, závory, dvojice, led | late |
+| 21 | 401–420 | Barcelona, Španělsko | 9 / 10 / 10 | závory, plachta, směrovky (pomocně), **jednosměrky** | late |
+| 22 | 421–440 | Marseille, Francie | 9 / 10 / 10 | ×2, dvojice, směrovky, příliv, jednosměrky | late |
+| 23 | 441–460 | Neapol, Itálie | 9 / 10 / 10 | směrovky, plachta, led, jednosměrky | late |
+| 24 | 461–480 | Valletta, Malta | 9 / 10 / 10 | všech 8 | late |
 
-**Výběr mechanik pro úroveň** (deterministicky, seedem úrovně). Dodávka se řídí zvlášť a do počtu druhů se nepočítá. Ostatní mechaniky přístavu (bez `vans`) seřaď podle pořadí v `port.json`, zamíchej Fisher–Yates se seedem kandidáta a vezmi prvních k: výuka k = 1 a je to vždy `newMechanic` (v Benátkách, kde je `newMechanic` dodávka, je k = 0 a výuku obstará 1 dodávka podle tabulky); oddech k = 1; běžná k = min(2, počet); těžká a finále k = min(3, počet). Má-li přístav `newMechanic`, je mezi vybranými vždy (nahradí poslední vybranou). Kombinovaný přístav nemá výuku, jeho pozice 1 je oddech.
+Úroveň s jednosměrkou má vždy aspoň 1 auto se směrovkou a každá jednosměrka leží na jeho cestě (směrovka se u ní nepočítá do počtu druhů k). Výuka jednosměrky 401 je pevná úroveň s 1 jednosměrkou a 1 směrovkou.
+
+**Výběr mechanik pro úroveň** (deterministicky, seedem úrovně). Dodávka se řídí zvlášť a do počtu druhů se nepočítá. Ostatní mechaniky přístavu (bez `vans`) seřaď podle pořadí v `port.json`, zamíchej Fisher–Yates se seedem kandidáta a vezmi prvních k: výuka k = 1 a je to vždy `newMechanic` (ve Splitu, kde je `newMechanic` dodávka, je k = 0 a výuku obstará 1 dodávka podle tabulky); oddech k = 1; běžná k = min(2, počet); těžká a finále k = min(3, počet). Má-li přístav `newMechanic`, je mezi vybranými vždy (nahradí poslední vybranou). Kombinovaný přístav nemá výuku, jeho pozice 1 je oddech.
 
 | Mechanika | Výuka | Oddech | Běžná | Těžká, finále |
 |---|---|---|---|---|
@@ -271,8 +292,10 @@ Přístav 1 má výuky na pozicích 1 a 2 (pevné úrovně 1–2), pozice 3–4 
 |---|---|---|---|---|---|
 | p1 (Rovinj) | K = 0, P = 1, 5–9 aut | K 1–2, P 0,30–0,85, 7–12 aut | K 1–4, P 0,14–0,75, 7–16 aut | K ≥ 3, P 0,01–0,20, 10–16 aut | jako těžká |
 | early (2–3) | K = 0, P = 1, 6–10 aut | K 1–2, P 0,35–0,85, 8–14 aut | K 1–6, P 0,06–0,72, 8–18 aut | K ≥ 3, P 0,002–0,16, 12–20 aut | K ≥ 4, P ≤ 0,10 |
-| mid (4–8) | K = 0, P = 1, 8–12 aut | K 1–3, P 0,30–0,80, 10–16 aut | K 1–8, P 0,02–0,72, 10–20 aut | K ≥ 3, P 0,002–0,16, 12–20 aut | K ≥ 4, P ≤ 0,10 |
-| late (9–15) | K = 0, P = 1, 10–14 aut (Amsterdam, Barcelona) | K 1–3, P 0,25–0,75, 10–18 aut | K 2–8, P 0,02–0,55, 12–20 aut | K ≥ 4, P 0,001–0,12, 14–20 aut | K ≥ 5, P ≤ 0,06 |
+| mid (4–12) | K = 0, P = 1, 8–12 aut | K 1–3, P 0,30–0,80, 10–16 aut | K 1–8, P 0,02–0,72, 10–20 aut | K ≥ 3, P 0,002–0,16, 12–20 aut | K ≥ 4, P ≤ 0,10 |
+| late (13–24) | K = 0, P = 1, 10–14 aut (Amsterdam, Barcelona) | K 1–3, P 0,25–0,75, 10–18 aut | K 2–8, P 0,02–0,55, 12–20 aut | K ≥ 4, P 0,001–0,12, 14–20 aut | K ≥ 5, P ≤ 0,06 |
+
+Platné hodnoty pásem a počtů prvků mechanik jsou v `src/content/bands.json`; odchylky od tabulek v tomto oddílu viz `docs/decisions/LOG.md` (4. 12. 2026).
 
 Pevné úrovně 1–10 a výuky 21, 41, 61, 81 z PROTOTYPE.md pásmům svých pozic odpovídají (ověřeno 3. 12. 2026: úroveň 7 jako oddech má P 0,337 a K 1). Intervaly jsou včetně hranic. Každá úroveň kromě výuky má aspoň 1 rizikové rozhodnutí, takže jde prohrát i oddechová úroveň. Výuka má aspoň 1 řešení, ostatní běžné a oddechové aspoň 2, těžké a finále aspoň 1. Pásma jsou v `src/content/bands.json`, aby šla ladit bez kódu.
 
@@ -281,7 +304,7 @@ Pevné úrovně 1–10 a výuky 21, 41, 61, 81 z PROTOTYPE.md pásmům svých po
 - Řešič prochází stavový graf od začátku bez pomůcek. Klíč zahrnuje ID vozidel zbývajících na mřížce, pořadí ID ve frontě, dva indexy rozpisů a obsazené jednotky palub. Barva je vlastnost vozidla či lodě. Používej všech deset ID barev, bez čtyřbarevných předpokladů nebo slučování podobných odstínů. Závoru, šipku, led a fázi moře lze dopočítat z indexů mol, plachta pravidla nemění, jednosměrka je statická. U úrovně s `tide` klíč navíc obsahuje kapacitu obou aktivních lodí, protože závisí na okamžiku připlutí. Hrany posouvají právě 1 auto z mřížky, graf je acyklický. Počet výherních pořadí počítej přesně pomocí memoizace a BigInt. Minimum tahů je u každé výhry počet aut. 0 výherních pořadí znamená odmítnutí.
 - **P** je přesná pravděpodobnost výhry při rovnoměrné náhodné volbě z aktuálně legálních výjezdů. **K** je minimální počet navštívených rizikových stavů v libovolném výherním řešení. Stav je rizikový, pokud existuje legální tah, po kterém žádné řešení bez pomůcek nezbývá. Hodnoty P a K jsou indikátory obtížnosti; potvrď je lidským testem.
 - **Generátor** je vývojový nástroj (`npm run levels:generate -- --port <id>`), kampaň se hráči nemění. Pro číslo úrovně a kandidáta použij xorshift32 s nenulovým počátečním seedem `(20261126 + levelNumber * 65537 + candidateIndex) >>> 0`, `candidateIndex` 0–9999. Parametry (barvy, mechaniky, pásmo, tier) bere jen z `port.json` a `bands.json`. Pro C barev vyber nejprve C odjezdů, po jednom pro každou barvu. Přidej 0–4 další odjezdy s opakovanou barvou, celkem nejvýše 14. Rozděl je seedovaně mezi dvě mola s nejvýše 7 loděmi na každém a alespoň 1 lodí na každém. Nastav kapacity a případné dvojice. Rozděl každou kapacitu na jednotková auta a po zavedení i auta velikosti 2. Pomocí Fisher–Yates rozmísti vozidla a směry, přidej prvky mechanik do limitů výše. Po překročení 250 000 memoizovaných stavů odmítni kandidáta. Vezmi první kandidát v pásmu. Když žádný z 10 000 neprojde, generátor použije ústupky v tomto pořadí a po každém zkusí znovu: (1) kandidáti 10 000–49 999; (2) u oddechu a běžné o 1 barvu méně; (3) rozšíření mezí P o 0,05 na každou stranu (dolní mez nejméně 0,001), nejvýš dvakrát; (4) k o 1 menší (ne pod 1 a ne u výuky). Použité ústupky se zapíšou do metadat úrovně a souhrnně do `docs/decisions/LOG.md`. Když neprojde ani po všech ústupcích, generátor skončí chybou s číslem úrovně.
-- **Pilotní generování** je první krok stavby obsahu: přístavy 1, 6 a 15 ve všech tierech. Report uvede pro každou úroveň počet zkoušených kandidátů a ústupky. Když víc než 3 úrovně jednoho přístavu potřebují ústupek 3 nebo 4, uprav `bands.json` pro jeho pásmo a zapiš to do `LOG.md` dřív, než se generuje zbytek. Generátor nezapisuje úrovně z `PROTOTYPE.md`, ty jsou pevné.
+- **Pilotní generování** je první krok stavby obsahu: přístavy 1, 9 a 24 ve všech tierech. Report uvede pro každou úroveň počet zkoušených kandidátů a ústupky. Když víc než 3 úrovně jednoho přístavu potřebují ústupek 3 nebo 4, uprav `bands.json` pro jeho pásmo a zapiš to do `LOG.md` dřív, než se generuje zbytek. Generátor nezapisuje úrovně z `PROTOTYPE.md`, ty jsou pevné.
 - Mechanika musí v úrovni opravdu působit. Pro dodávku, závoru, směrovku, dvojici, led, příliv a jednosměrku: na alespoň jedné výherní cestě ovlivní legální výjezdy, obsazenost nebo okamžik odjezdu oproti stejné úrovni bez ní. Plachta pravidla nemění, proto má vlastní kritérium. Ukázková výherní cesta je první výherní pořadí v lexikografickém pořadí ID. Ve výuce stačí, že je na ní aspoň jedno auto pod plachtou aspoň 1 tah zakryté a během cesty se odkryje. V ostatních tierech musí na ukázkové cestě existovat rizikový stav, v němž je auto X ještě zakryté, a auto Y jiné barvy na mřížce takové, že po prohození barev X a Y (součty barev zůstanou zachované) se změní množina bezpečných tahů tohoto stavu. Bezpečný tah je legální tah, po kterém zbývá aspoň jedno řešení bez pomůcek. Kandidáta, kde některý prvek kritérium nesplní, odmítni. Tutéž úroveň se stejnými parametry a seedem vygeneruj v testu dvakrát a porovnej serializaci.
 - Standard má 5 čekacích míst ve všech přístavech. Přijmi jen kandidáta, který má výherní cestu s nejvýše 4 obsazenými místy po ustálení každého tahu, a je tedy řešitelný bez boosteru.
 - Stejný hlavolam po výměně barev nebo zrcadlení mřížky neopakuj v celé kampani (kanonický otisk úrovně po normalizaci barev a 8 symetrií mřížky musí být jedinečný).
@@ -299,7 +322,7 @@ Pevné úrovně 1–10 a výuky 21, 41, 61, 81 z PROTOTYPE.md pásmům svých po
 
 ## 7. Skóre a odměny
 
-Všechna čísla této sekce jsou v `src/content/economy.json`, kód je čte a nesmí je mít natvrdo. Částky v mincích označené „× F“ se násobí přístavním koeficientem `F = 1 + 0,08 × (indexPřístavu − 1)` (Rovinj 1,00, Valletta 2,12) a zaokrouhlují na nejbližších 5 mincí. U úrovní a vylepšení platí přístav úrovně, u truhel, úkolů a přihlášení nejvyšší odemčený přístav v okamžiku vzniku odměny. Pomůcky se nenásobí.
+Všechna čísla této sekce jsou v `src/content/economy.json`, kód je čte a nesmí je mít natvrdo. Částky v mincích označené „× F“ se násobí přístavním koeficientem `F = 1 + 0,08 × (indexPřístavu − 1)` (Rovinj 1,00, Valletta 2,84; koeficient je v `economy.json` a ladí se simulací) a zaokrouhlují na nejbližších 5 mincí. U úrovní a vylepšení platí přístav úrovně, u truhel, úkolů a přihlášení nejvyšší odemčený přístav v okamžiku vzniku odměny. Pomůcky se nenásobí.
 
 ### Udělování odměn
 
@@ -387,8 +410,19 @@ Kupují se po řadě. Podmínka: cena v peněžence, předchozí vylepšení a p
 | Barcelona | Palmy, stánek s churros, mozaiková lavička, jachetní molo, katamarán, ohňostrojová světla |
 | Marseille | Rybí trh, kavárna s pastisem, lavičky, opravené molo, rybářský člun, světla pevnosti |
 | Valletta | Barevné balkony, kavárna, dělová bašta, výtah na hradby, loďka luzzu, slavnostní ohňostroj |
+| Split | Kamenné lavičky na Rivě, kavárna pod palmami, zábradlí promenády, rozšířené molo, tradiční gajeta, osvětlení paláce |
+| Kotor | Květináče u hradeb, konoba s pergolou, kamenné schody, opravené molo, rybářská loďka, světla na hradbách |
+| Istanbul | Stánek se simitem, čajovna, lavičky u Bosporu, molo pro vapur, výletní vapur, osvětlení minaretů |
+| Helsinky | Tržní stánky, kavárna na nábřeží, lavičky na esplanádě, dřevěné molo, ledoborec, světla katedrály |
+| Dover | Lavičky na promenádě, stánek s fish & chips, zábradlí útesů, opravené molo, záchranný člun, maják na útesech |
+| Dublin | Pouliční lampy, hospoda s terasou, květinové truhlíky, opravené nábřeží, rybářský trawler, osvětlený most |
+| Honfleur | Květináče u přístavu, crêperie, malířské stojany, dřevěné molo, plachetnice, světla na nábřeží |
+| Gibraltar | Palmy, stánek s pomeranči, lavičky s výhledem, jachetní molo, výletní loď za delfíny, světla na Skále |
+| Neapol | Stánek s pizzou, kavárna s espressem, lavičky na nábřeží, opravené molo, rybářský člun gozzo, světla pevnosti |
 
 ### Bilance ekonomiky
+
+Tabulka níže pochází ze simulace 15 přístavů. S 24 přístavy platí kritérium §15 bod 7 nad skutečným `economy.json` a kampaní; výsledek nové simulace je v `docs/decisions/LOG.md`.
 
 Simulace 300 úrovní (skript v [PROTOTYPE.md](PROTOTYPE.md#ekonomika)). Příjem: mince za úrovně, truhly, 3 denní úkoly, přihlášení a týdenní výzva. Výdaje: vylepšení, pak vzhled přístavu (u profilu se 3 hvězdami zdarma za 45 hvězd), zlatý vzhled, pomůcky. Hráč kupuje, jakmile splní podmínku a má mince.
 
@@ -605,7 +639,7 @@ TypeScript + Vite a DOM/CSS bez herního enginu. Čistá deterministická logika
 
 ## 16. Mimo rozsah první verze
 
-Účty, server, multiplayer, zobrazení a prodej placených položek (jen připravená data a `applyGrant`, §12), denní úroveň a žebříček, náhodně generované úrovně za běhu, finální kulisy a obrázky vylepšení (hra má zástupné, prompty jsou v [docs/art/PROMPTY.md](../art/PROMPTY.md)), slučování profilu s cloudem portálu. Certifikace a zveřejnění na portálech dělá Petr.
+Účty, server, multiplayer, zobrazení a prodej placených položek (jen připravená data a `applyGrant`, §12), denní úroveň a žebříček, náhodně generované úrovně za běhu, obrázky vylepšení (hra kreslí tvary, prompty jsou v [docs/art/PROMPTY.md](../art/PROMPTY.md)), slučování profilu s cloudem portálu. Certifikace a zveřejnění na portálech dělá Petr.
 
 ## 17. Rizika a otevřené body
 

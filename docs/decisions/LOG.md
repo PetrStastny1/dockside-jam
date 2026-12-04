@@ -99,3 +99,25 @@ Rozhodnuto bez arbitra (dílčí volby v rámci zadání). K potvrzení Petrem: 
 - **Výsledek pokusu** meta přijme jen jednou a jen pro rozehraný pokus téže úrovně (oprava z review).
 - **Neplatný nebo novější uložený profil** se nahradí novým a UI dostane `loadProblem`; první uložení původní data přepíše (otevřený bod z review: zvážit zálohu).
 - **Simulace ekonomiky** nad skutečným `economy.json`: běžný hráč průměrná mezera 3,09, nejdelší 7 (na hranici kritéria §15.7), 3hvězdičkový nejvyšší zůstatek 1 085.
+
+## 4. 12. 2026 – WP04 generování: pilot a pásma (souhrn manažera)
+
+- **Pilot** (Rovinj, Kodaň, Valletta podle číslování 15 přístavů) vedl ke zúžení počtu aut v pásmu late (oddech 10–14, běžná 10–14, těžká a finále 12–16) a mid oddech 10–14; plachta ve výuce 1 kus (§6 „jediný prvek“). P a K beze změny. Podrobnosti v sekci WP04 na větvi `wp/wp04-levels`, přenesou se při merge.
+- **Otevřený bod.** Některé těžké úrovně (Hamburk, Marseille) potřebovaly ústupek 4 (méně druhů mechanik). Ověří hraní.
+
+## 4. 12. 2026 – Jednosměrky v Barceloně (arbitr, 2 kola)
+
+- **Otázka.** Jednosměrka je statická; bez auta se směrovkou buď auto natrvalo zablokuje, nebo nepůsobí, takže Barcelona (gates, tarp, oneway) nesplní kritérium působení §5 a generátor nenajde kandidáty.
+- **1. kolo – rozhodnutí A.** Barcelona dostane `switches`; úroveň s jednosměrkou má vždy aspoň 1 směrovku, výuka 1 pomocnou. Výsledek: prošlo jen 7 z 20 úrovní, výuka vůbec (nejvyšší P 0,835).
+- **2. kolo – rozhodnutí (a)+(d).** Generátor umisťuje každou jednosměrku cíleně na cestu auta se směrovkou, v orientaci blokující jen některé směry, do nichž se auto otočí, a nikdy proti směru auta bez směrovky (všechny přístavy s `oneway`). Výuka jednosměrky (401) je pevná ručně navržená úroveň ověřená řešičem (P = 1, K = 0, jednosměrka působí), jako 21, 41, 61, 81. Kritérium §5, pravidla hry ani tabulky počtů se nemění. Když nevýuková úroveň ani tak neprojde, nové posouzení (ne automaticky oslabení kritéria).
+- **Důvod.** Petr chtěl jednosměrky jako novinku pozdních přístavů; cílené umístění opravuje generátor, ne zadání. Ruční výuka má precedens.
+- **K potvrzení Petrem.** Ano: Barcelona má kvůli jednosměrkám i směrovky (pomocně) a výuka 401 obsahuje jednu směrovku navíc.
+
+## 4. 12. 2026 – Rozšíření na 24 přístavů a hotové kulisy (Petr)
+
+- **Zadání Petra.** 24 přístavů v pořadí `docs/art/PROMPTY.md`, každý 20 úrovní (480 celkem), příliv zůstává v Amsterdamu, jednosměrky v Barceloně, nové přístavy do kombinací; hotové obrázky (52 PNG) místo zástupných kulis. BRIEF doplněn o sekci s předností a novou tabulku §5.
+- **Rozložení mechanik (rozhodnutí manažera bez arbitra, dílčí volba v rámci zadání).** Nové mechaniky se zavádějí v přístavech 2–5 jako dřív (Split dodávka, Kotor závory, Benátky směrovky, Athinios dvojice), aby pevné výuky 21, 41, 61, 81 (barvy 6, 7, 8, 9) zůstaly platné beze změny. Plachta zůstává v Kodani, led v Tallinnu (tematicky). Geiranger a Hamburk se stávají kombinovanými přístavy. Pásma: p1 přístav 1, early 2–3, mid 4–12, late 13–24. Barvy: 8/9/10 do Gdaňsku, 9/9/10 Amsterdam–Porto, 9/10/10 od Lisabonu. Kombinace nových přístavů: Istanbul (×2, závory, dvojice), Helsinky (směrovky, dvojice, plachta), Dover (závory, dvojice, příliv), Dublin (×2, plachta, led, příliv), Honfleur (směrovky, závory, plachta, příliv), Gibraltar (×2, závory, dvojice, led), Neapol (směrovky, plachta, led, jednosměrky).
+- **Vylepšení nových přístavů** podle tabulky v BRIEF §7 (zvolil manažer).
+- **Ekonomika.** Koeficient F roste do 2,84 (Valletta). Kritérium §15 bod 7 se ověří simulací nad 480 úrovněmi; případná úprava čísel jen v `economy.json` a zápis sem.
+- **Pilotní generování** po změně: přístavy 1, 9 a 24.
+- **K potvrzení Petrem.** Ano: rozložení mechanik a barev do 24 přístavů, pořadí zavedení mechanik (Benátky nově učí směrovky, Athinios dvojice), názvy vylepšení nových přístavů.
