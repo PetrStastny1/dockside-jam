@@ -210,3 +210,10 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 - **Rozhodnutí arbitra: A.** Rozložení na šířku zůstává podle zón kulis na šířku v `docs/art/PROMPTY.md` (parkoviště x 52–97 %, y 8–95 %), beze změny kódu. Předloha je na výšku, Petr zadal i kulisy na šířku s vlastními zónami; dřívější rozhodnutí WP10 (na šířku se nepřepíná na kulisu na výšku) platí. Nález je vyřízený, ne otevřený blocker.
 - **Výtvarný bod.** Část vygenerovaných kulis na šířku (např. Benátky) má v zóně parkoviště zdi a květiny, i když tam má být prázdná dlažba. Návrh: přegenerovat je podle PROMPTY.
 - **K potvrzení Petrem.** Ano: sloupec mřížky vpravo na šířku a případné přegenerování kulis na šířku.
+
+## 4. 12. 2026 – Kontrola celku: nálezy a opravy (manažer)
+
+- Reviewer (opus), Codex a QA: majory (Zamíchat za video, zablokované úložiště, okna během reklamy, limit reklamy 90 s, dvě karty) opraveny v `wp/release-robust`. Limit reklamy 90 s zvolil vývojář (video do ~30 s, načtení a závěrečná karta). K potvrzení: ne.
+- Vizuální kontrola: ztlumení pod okny silnější (`--color-dim` 84 %), tip a značky přednosti pod oknem skryté, víčko truhly, tlumené boční okraje, kulisa úvodu celá na výšku s rozmazanou výplní (i pod obrázkem na 1920 × 1080 a 2560 × 1440), hvězdy v okně výsledku na nízkém okně, cíle bodů mapy 44 px ověřené e2e. K potvrzení: ne.
+- Nález „Rozpis přečnívá nad ztlumení“ změřen: průměrná barva tlačítka 53,96,107 bez okna, 16,36,44 s oknem, leží pod `::backdrop` modálního okna; je to jen tmavé plné tlačítko. Beze změny, hlídá e2e. K potvrzení: ne.
+- CI na Linuxu: popisky pomůcek se zalamovaly se širším systémovým písmem; písmo popisků v jedné řadě se teď zmenší s šířkou zóny (`cqw`), test beze změny. K potvrzení: ne.

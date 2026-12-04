@@ -15,7 +15,7 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 | WP04 levels | hotovo, mergnuto | 480/480 certifikováno, 405 ruční |
 | WP10 game-look | hotovo, mergnuto | 2 kola oprav, re-review bez blocker/major |
 | WP11 shell-flow | hotovo, mergnuto | major Domů z truhly opraven, re-review bez blocker/major |
-| Kontrola celku | opravy | release-robust (video Zamíchat, úložiště, okna při reklamě, limit reklamy, dvě karty) mergnut po review bez blocker/major; release-visual (ztlumení, tip pod oknem, víčko truhly, okraje kulisy, titulek) + oprava CI (popisky pomůcek na Linuxu 320 × 568, 640 × 360) běží v `.worktrees/release-visual`; Pages z 71324ea doběhly |
+| Kontrola celku | hotovo | reviewer opus, QA, Codex, vizuální kontrola 30 snímků; opravy release-robust, release-visual, release-visual2 mergnuty bez blocker/major; CI zelené na 87b4df0 |
 
 ## GitHub
 - Repozitář `PetrStastny1/dockside-jam`, `main` pushnul Petr (výchozí větev, Pages z `main` i `release/**`).
@@ -34,4 +34,5 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 - WP11: varování o neuloženém postupu se při navigaci z fronty oken (Domů z truhly) zahodí, ukáže se při dalším selhání uložení; `screen.pause()` pod oknem výsledku může zastavit animaci mincí (ověřit po WP10).
 - WP10: větev sprite FERRY + překryv vzhledu bez testu v prohlížeči (arch FERRY chybí); odsazení tipu pod značky přednosti magickými čísly v `game.css`; na 568 × 320 malé moře, štítky přednosti a tip skoro zakryjí lodě; dvojitý prázdný řádek v `game.css`.
 - Release: po `session.reload()` (jiná karta) se překreslí jen úvod; `reload()` bez unit testu; dvě karty: druhá karta opustí rozehraný pokus první a ta přijde o sérii (předchozí stav).
+- Vizuál (minor): na 844 × 390 jsou tlačítka okna výsledku a truhly až po posunu; dekorace scény úvodu (lodičky s „2“) a malá karta menu na velkých monitorech; malá okna na 2560 × 1440; deník na velkých monitorech drobný; na mapě chybí názvy přístavů; na 844 × 390 popisek „volná místa“ u hrany nábřeží; rozmazaný pruh i pod kulisou úvodu na 1920 × 1080; test ztlumení porovnává pevnou barvu.
 - WP08: e2e Esc jen u průběžné reklamy a videa pokračování; `gameplayStart` před `init` SDK se nedošle (adaptér); chybí e2e obnovy audio contextu po návratu na stránku; počet vylepšení natvrdo v `added-port.spec.ts`.
