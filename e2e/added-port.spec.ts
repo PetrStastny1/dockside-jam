@@ -30,7 +30,8 @@ function projectWithAddedPort(): string {
   symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'))
   const ports = join(dir, 'src/content/ports')
   const model = JSON.parse(readFileSync(join(ports, LAST_PORT, 'port.json'), 'utf8')) as Record<string, unknown> & { ferrySkin: object }
-  cpSync(join(ports, LAST_PORT), join(ports, ADDED.id), { recursive: true, filter: (path) => !path.includes('/levels') })
+  // The folder of the last port with its pictures and levels, as a new port of the same band would bring them.
+  cpSync(join(ports, LAST_PORT), join(ports, ADDED.id), { recursive: true })
   const port = {
     ...model,
     id: ADDED.id,
@@ -135,4 +136,11 @@ test('a player in the middle of the campaign sees the added port locked at the e
   await openWith(page, playerProfile(0, { levels: wins(campaign[0], 1, 5) }))
   await page.locator('main.home').getByRole('button', { name: 'Levels' }).click()
   await expect(dialog(page, 'map').locator(`.map-point[data-port="${ADDED.id}"]`)).toBeDisabled()
+})
+
+test('Continue after the finished campaign starts the first level of the added port', async ({ page }) => {
+  await openWith(page, finishedCampaign())
+  await page.locator('main.home .home-main').click()
+  await expect(page.locator('section.game')).toBeVisible()
+  await expect(page.locator('.topbar')).toContainText(String(LAST_LEVEL + 1))
 })
