@@ -1,0 +1,39 @@
+# Stav stavby – Dockside Jam v1
+
+Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 přístavů, 480 úrovní). PR do `main`: viz níže.
+
+| WP | Stav | Poznámka |
+|---|---|---|
+| WP01 foundation | hotovo, mergnuto | |
+| WP02 logic | hotovo, mergnuto | |
+| WP03 meta | hotovo, mergnuto | |
+| WP09 content-24 | hotovo, mergnuto | 24 přístavů, WebP kulisy, `mapPos` |
+| WP05 game-screen | hotovo, mergnuto | vizuální majory opraveny |
+| WP07 platform-audio | hotovo, mergnuto | |
+| WP06 shell | hotovo, mergnuto | 1 major opraven, re-review bez blocker/major |
+| WP08 integration | hotovo, mergnuto | blocker (Esc během reklamy) a major (Rozpis) opraveny |
+| WP04 levels | hotovo, mergnuto | 480/480 certifikováno, 405 ruční |
+| WP10 game-look | hotovo, mergnuto | 2 kola oprav, re-review bez blocker/major |
+| WP11 shell-flow | hotovo, mergnuto | major Domů z truhly opraven, re-review bez blocker/major |
+| Kontrola celku | hotovo | reviewer opus, QA, Codex, vizuální kontrola 30 snímků; opravy release-robust, release-visual, release-visual2 mergnuty bez blocker/major; CI zelené na 87b4df0 |
+
+## GitHub
+- Repozitář `PetrStastny1/dockside-jam`, `main` pushnul Petr (výchozí větev, Pages z `main` i `release/**`).
+- PR #2 `release/dockside-jam-v1` → `main`, ready for review (ne draft). CI zelené a Pages doběhly na `dc64258`, github.io ukazuje balík z `dc64258`. Merge dělá ředitel.
+- `docs/plan/REPORT.md` nevznikl: nástroj Write subagentovi zapsání odmítl; obsah zprávy předán řediteli v hand-backu.
+
+## Otevřené body (minor z kontrol)
+- WP01: paleta úrovně v `loadLevel` jen s `tier` (hlídá `levels:verify`).
+- WP02: prázdná mřížka + plná fronta = „Už žádný výjezd“ bez testu; dvě funkce `legalExits`.
+- WP03: novější/nečitelný profil se přepíše bez zálohy; test výběru úkolů je kruhový; `giftsUsed` se nečte; `applyOffer` nekontroluje `visible`; xorshift32 dvakrát.
+- WP04: validace vstupů CLI; Hamburk a Marseille s ústupkem 4.
+- WP05: 320 × 568 se posouvá; pevné px v rozložení; pád workeru zamkne obrazovku; po tahu se nezvýrazní rampa.
+- WP07: obaly SDK bez testů; načtení hudby bez opakování; překryv reklamy s inline styly.
+- WP06: dvojí `close()`; `inert` bez `finally`; jazyk se nepřepne v rozehrané úrovni; `'unaffordable'`; `priorityReminded` po návštěvě; řetěz truhel na úvodu; `load-error` cesta bez e2e. Vizuálně: úvod na 568 × 320 a 320 přetéká a ořízne hlavní tlačítko; malý panel na desktopu; osy záhlaví (deník, mapa, Přístav); body mapy ~20 px; postup razítek; vysoký náhled Přístavu; řádek „+0“ mincí; vylepšení Přístavu kreslené u horizontu.
+- API.md: odstavec WP05 o dočasné routě je zastaralý.
+- WP04: křížové kontroly verify (otisky, vlna) bez testu; zastaralé odrážky v první sekci WP04 v LOG; `levels:solution` bez validace vstupu.
+- WP11: varování o neuloženém postupu se při navigaci z fronty oken (Domů z truhly) zahodí, ukáže se při dalším selhání uložení; `screen.pause()` pod oknem výsledku může zastavit animaci mincí (ověřit po WP10).
+- WP10: větev sprite FERRY + překryv vzhledu bez testu v prohlížeči (arch FERRY chybí); odsazení tipu pod značky přednosti magickými čísly v `game.css`; na 568 × 320 malé moře, štítky přednosti a tip skoro zakryjí lodě; dvojitý prázdný řádek v `game.css`.
+- Release: po `session.reload()` (jiná karta) se překreslí jen úvod; `reload()` bez unit testu; dvě karty: druhá karta opustí rozehraný pokus první a ta přijde o sérii (předchozí stav).
+- Vizuál (minor): na 844 × 390 jsou tlačítka okna výsledku a truhly až po posunu; dekorace scény úvodu (lodičky s „2“) a malá karta menu na velkých monitorech; malá okna na 2560 × 1440; deník na velkých monitorech drobný; na mapě chybí názvy přístavů; na 844 × 390 popisek „volná místa“ u hrany nábřeží; rozmazaný pruh i pod kulisou úvodu na 1920 × 1080; test ztlumení porovnává pevnou barvu.
+- WP08: e2e Esc jen u průběžné reklamy a videa pokračování; `gameplayStart` před `init` SDK se nedošle (adaptér); chybí e2e obnovy audio contextu po návratu na stránku; počet vylepšení natvrdo v `added-port.spec.ts`.

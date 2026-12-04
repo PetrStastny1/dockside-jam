@@ -1,0 +1,165 @@
+{
+  "id": "rovinj",
+  "name": {
+    "en": "Rovinj",
+    "cs": "Rovinj"
+  },
+  "country": {
+    "en": "Croatia",
+    "cs": "Chorvatsko"
+  },
+  "colors": {
+    "relax": 5,
+    "normal": 5,
+    "hard": 5
+  },
+  "mechanics": [],
+  "newMechanic": null,
+  "bands": "p1",
+  "upgrades": [
+    {
+      "id": "quayside-planters",
+      "name": {
+        "en": "Quayside planters",
+        "cs": "Květináče na nábřeží"
+      },
+      "placeholder": {
+        "shape": "planter",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C8553D",
+          "#C8553D"
+        ]
+      }
+    },
+    {
+      "id": "cafe-terrace",
+      "name": {
+        "en": "Café terrace",
+        "cs": "Kavárenská terasa"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C8553D",
+          "#F1DDBB"
+        ]
+      }
+    },
+    {
+      "id": "wooden-railing",
+      "name": {
+        "en": "Wooden railing",
+        "cs": "Dřevěné zábradlí"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C8553D",
+          "#C8553D"
+        ]
+      }
+    },
+    {
+      "id": "pier-cranes",
+      "name": {
+        "en": "Pier cranes",
+        "cs": "Výložníky mola"
+      },
+      "placeholder": {
+        "shape": "crane",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C8553D",
+          "#F1DDBB"
+        ]
+      }
+    },
+    {
+      "id": "sailboat-by-the-shore",
+      "name": {
+        "en": "Sailboat by the shore",
+        "cs": "Plachetnice u břehu"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#C8553D",
+          "#C8553D"
+        ]
+      }
+    },
+    {
+      "id": "lit-lighthouse",
+      "name": {
+        "en": "Lit lighthouse",
+        "cs": "Rozsvícený maják"
+      },
+      "placeholder": {
+        "shape": "lighthouse",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#C8553D",
+          "#F1DDBB"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "rovinj-ferry",
+    "name": {
+      "en": "Istrian Sun",
+      "cs": "Istrijské slunce"
+    },
+    "hull": "#F7F3EA",
+    "stripe": "#C8553D",
+    "cabin": "#2C6E8F",
+    "ornament": "sun",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#C8553D"
+    }
+  },
+  "stamp": {
+    "shape": "circle",
+    "ink": "#A33F2C",
+    "motif": "sun"
+  },
+  "placeholderBg": {
+    "sea": "#1E8FA6",
+    "stone": "#F1DDBB",
+    "accent": "#C8553D",
+    "skyline": "village"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 57.7,
+      "y": 58.2
+    },
+    "landscape": {
+      "x": 50.9,
+      "y": 60.2
+    }
+  }
+}

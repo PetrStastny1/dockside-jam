@@ -1,0 +1,167 @@
+{
+  "id": "split",
+  "name": {
+    "en": "Split",
+    "cs": "Split"
+  },
+  "country": {
+    "en": "Croatia",
+    "cs": "Chorvatsko"
+  },
+  "colors": {
+    "relax": 5,
+    "normal": 6,
+    "hard": 6
+  },
+  "mechanics": [
+    "vans"
+  ],
+  "newMechanic": "vans",
+  "bands": "early",
+  "upgrades": [
+    {
+      "id": "riva-stone-benches",
+      "name": {
+        "en": "Stone benches on the Riva",
+        "cs": "Kamenné lavičky na Rivě"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2C7DA0",
+          "#2C7DA0"
+        ]
+      }
+    },
+    {
+      "id": "cafe-under-the-palms",
+      "name": {
+        "en": "Café under the palms",
+        "cs": "Kavárna pod palmami"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2C7DA0",
+          "#EFE3C8"
+        ]
+      }
+    },
+    {
+      "id": "promenade-railing",
+      "name": {
+        "en": "Promenade railing",
+        "cs": "Zábradlí promenády"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2C7DA0",
+          "#2C7DA0"
+        ]
+      }
+    },
+    {
+      "id": "extended-pier",
+      "name": {
+        "en": "Extended pier",
+        "cs": "Rozšířené molo"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2C7DA0",
+          "#EFE3C8"
+        ]
+      }
+    },
+    {
+      "id": "traditional-gajeta",
+      "name": {
+        "en": "Traditional gajeta",
+        "cs": "Tradiční gajeta"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2C7DA0",
+          "#2C7DA0"
+        ]
+      }
+    },
+    {
+      "id": "palace-lights",
+      "name": {
+        "en": "Palace lights",
+        "cs": "Osvětlení paláce"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2C7DA0",
+          "#EFE3C8"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "split-ferry",
+    "name": {
+      "en": "Riva Stone",
+      "cs": "Kámen z Rivy"
+    },
+    "hull": "#F4EFE4",
+    "stripe": "#2C7DA0",
+    "cabin": "#D9A441",
+    "ornament": "sun",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#2C7DA0"
+    }
+  },
+  "stamp": {
+    "shape": "shield",
+    "ink": "#23607C",
+    "motif": "sun"
+  },
+  "placeholderBg": {
+    "sea": "#1D8CA8",
+    "stone": "#EFE3C8",
+    "accent": "#2C7DA0",
+    "skyline": "walls"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 71.5,
+      "y": 56.8
+    },
+    "landscape": {
+      "x": 60.7,
+      "y": 57.5
+    }
+  }
+}

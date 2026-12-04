@@ -1,0 +1,455 @@
+{
+  "common": {
+    "gameTitle": "Dockside Jam",
+    "loading": "Načítání…",
+    "loadFailed": "Hru se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.",
+    "retry": "Zkusit znovu"
+  },
+  "content": {
+    "colors": {
+      "R": "Červená",
+      "B": "Modrá",
+      "Y": "Žlutá",
+      "G": "Zelená",
+      "O": "Oranžová",
+      "V": "Fialová",
+      "P": "Růžová",
+      "T": "Tyrkysová",
+      "W": "Bílá",
+      "K": "Antracitová"
+    },
+    "vehicles": {
+      "car": "Osobní auto",
+      "van": "Dodávka",
+      "caravan": "Karavan",
+      "bus": "Autobus",
+      "truck": "Kamion"
+    }
+  },
+  "game": {
+    "screen": {
+      "label": "Hra v přístavu",
+      "level": "Úroveň {number}",
+      "coins": {
+        "one": "{count} mince",
+        "few": "{count} mince",
+        "other": "{count} mincí"
+      },
+      "pause": "Pauza",
+      "parking": "Parkoviště",
+      "boosters": {
+        "undo": "Zpět",
+        "shuffle": "Zamíchat",
+        "space": "+1 místo",
+        "schedule": "Rozpis"
+      },
+      "gifts": {
+        "one": "{count} dárek ze série",
+        "few": "{count} dárky ze série",
+        "other": "{count} dárků ze série"
+      },
+      "stock": "V zásobě {count}",
+      "shuffleFailed": "Žádné nové rozložení nevyjde",
+      "shuffleCancelled": "Zamíchání trvalo příliš dlouho"
+    },
+    "berth": {
+      "left": "1 · Levé",
+      "right": "2 · Pravé",
+      "ferry": "Loď barvy {color}, obsazeno {used} z {capacity}",
+      "nextFerry": "Příští loď: {color}, {capacity}",
+      "none": "Žádná další loď",
+      "priority": "Přednost",
+      "then": "Poté",
+      "ifFits": "pokud se auto vejde",
+      "waitingPartner": "Čeká na druhou loď",
+      "pair": "Dvojice {code}",
+      "tideCapacity": "{high} za přílivu, {low} za odlivu",
+      "places": {
+        "one": "{count} místo",
+        "few": "{count} místa",
+        "other": "{count} míst"
+      }
+    },
+    "sea": {
+      "high": "Příliv",
+      "low": "Odliv",
+      "lowIn": "Odliv za {count}",
+      "highIn": "Příliv za {count}"
+    },
+    "queue": {
+      "label": "Čekací místa",
+      "free": {
+        "one": "{count} volné místo",
+        "few": "{count} volná místa",
+        "other": "{count} volných míst"
+      },
+      "full": "Čekací místa jsou plná"
+    },
+    "car": {
+      "label": "{vehicle}, {color}, šipka {direction}",
+      "covered": "Zakryté auto, šipka {direction}",
+      "double": "zabere 2 místa",
+      "ready": "může vyjet",
+      "blocked": "zablokované",
+      "frozen": {
+        "one": "zamrzlé ještě na {count} odjezd",
+        "few": "zamrzlé ještě na {count} odjezdy",
+        "other": "zamrzlé ještě na {count} odjezdů"
+      },
+      "switch": "otočí se po každém odjezdu z mola {berth}",
+      "directions": {
+        "N": "nahoru",
+        "E": "doprava",
+        "S": "dolů",
+        "W": "doleva"
+      }
+    },
+    "grid": {
+      "gateOpen": "Závora mola {berth}, otevřená",
+      "gateClosed": "Závora mola {berth}, zavřená",
+      "oneway": "Jednosměrka, jen {direction}"
+    },
+    "schedule": {
+      "title": "Rozpis",
+      "close": "Zpět do hry",
+      "now": "Teď"
+    },
+    "tips": {
+      "direction": "Ťukni na auto a vyjeď",
+      "leftFirst": "Napřed levá loď",
+      "nextFerry": "Příští trajekt",
+      "lastSpace": "Zbývá 1 volné místo",
+      "mechanics": {
+        "vans": "Dodávka zabere dvě místa",
+        "gates": "Odjezdy přepínají závory",
+        "switches": "Odjezdy otáčejí šipku",
+        "pairs": "Dvojice odplouvá společně",
+        "tarp": "Odkryje se, až bude volná cesta",
+        "ice": "Roztaje po odjezdech",
+        "tide": "Za odlivu se vejde méně aut",
+        "oneway": "Jen ve směru šipky"
+      }
+    }
+  },
+  "shell": {
+    "common": {
+      "close": "Zavřít",
+      "home": "Na úvod",
+      "continue": "Pokračovat",
+      "coins": {
+        "one": "{count} mince",
+        "few": "{count} mince",
+        "many": "{count} mince",
+        "other": "{count} mincí"
+      },
+      "wallet": {
+        "one": "Máš {count} minci",
+        "few": "Máš {count} mince",
+        "many": "Máš {count} mince",
+        "other": "Máš {count} mincí"
+      },
+      "notEnough": "Málo mincí",
+      "progress": "{progress}/{target}",
+      "streak": {
+        "one": "Série výher: {count}",
+        "few": "Série výher: {count}",
+        "many": "Série výher: {count}",
+        "other": "Série výher: {count}"
+      },
+      "boosterCount": "{count} × {booster}",
+      "watchVideo": "Sledovat video",
+      "videoWaiting": "Čekám na video…",
+      "videoFailed": "Video teď není k dispozici. Nic se nezměnilo."
+    },
+    "home": {
+      "play": "Hrát",
+      "continue": "Pokračovat",
+      "levels": "Úrovně",
+      "harbour": "Můj přístav",
+      "logbook": "Lodní deník",
+      "settings": "Nastavení",
+      "levelsDone": "{done}/{total} úrovní",
+      "stars": "{stars}/{total} hvězd",
+      "daily": "Denní úkoly {done}/{total}",
+      "weekly": "Týdenní {progress}/{target}",
+      "chests": {
+        "one": "{count} truhla",
+        "few": "{count} truhly",
+        "many": "{count} truhly",
+        "other": "{count} truhel"
+      },
+      "scene": "Dva trajekty v přístavu nakládají auta"
+    },
+    "map": {
+      "title": "Úrovně",
+      "port": "{name}, vyhráno {wins} z {total} úrovní",
+      "portLocked": "{name}, zamčeno",
+      "portSummary": "{country} · {wins}/{total} úrovní · {stars}/{starsTotal} hvězd",
+      "level": {
+        "one": "Úroveň {number}, {count} hvězda",
+        "few": "Úroveň {number}, {count} hvězdy",
+        "many": "Úroveň {number}, {count} hvězdy",
+        "other": "Úroveň {number}, {count} hvězd"
+      },
+      "levelNext": "Úroveň {number}, další na řadě",
+      "levelLocked": "Úroveň {number}, zamčeno"
+    },
+    "harbour": {
+      "title": "Můj přístav",
+      "count": "Úpravy {count}/{total}",
+      "previous": "Předchozí přístav",
+      "next": "Další přístav",
+      "bought": "Postaveno",
+      "build": "Postavit",
+      "later": "Po předchozí úpravě",
+      "wins": "{wins}/{needed} výher tady",
+      "confirmTitle": "Postavit úpravu",
+      "confirmText": "Postavit {name} za {price} mincí?"
+    },
+    "logbook": {
+      "title": "Lodní deník",
+      "tabs": {
+        "stamps": "Razítka",
+        "fleet": "Flotila",
+        "vehicles": "Vozidla"
+      },
+      "stampCount": "{count}/{total} razítek",
+      "nextVehicle": {
+        "one": "Ještě {count} razítko do: {vehicle}",
+        "few": "Ještě {count} razítka do: {vehicle}",
+        "many": "Ještě {count} razítka do: {vehicle}",
+        "other": "Ještě {count} razítek do: {vehicle}"
+      },
+      "allVehicles": "Všechna vozidla odemčena",
+      "wins": "{wins}/{total} výher",
+      "stars": "{stars}/{total}",
+      "stampEarned": "Razítko získáno",
+      "stampMissing": "Zatím bez razítka",
+      "goldStamp": "zlaté razítko",
+      "equip": "Vybavit",
+      "equipped": "Vybaveno",
+      "buy": "Koupit",
+      "starsNeeded": "{stars}/{needed} hvězd",
+      "winFirst": "Vyhraj úroveň v přístavu {port} a můžeš koupit",
+      "goldName": "{name} · zlatý",
+      "goldNeeds": "Potřebuje razítko a trajekt",
+      "fromLogin": "Denní odměna, 7. den",
+      "vehicleAfter": {
+        "one": "Po {count} razítku",
+        "few": "Po {count} razítkách",
+        "many": "Po {count} razítkách",
+        "other": "Po {count} razítkách"
+      },
+      "vehicleDefault": "Vždy zapnuto",
+      "confirmTitle": "Koupit trajekt",
+      "confirmText": "Koupit {name} za {price} mincí?"
+    },
+    "daily": {
+      "title": "Denní úkoly",
+      "paid": "Vyplaceno",
+      "autoPay": "Vyplatí se samo",
+      "resets": "Nové úkoly za {hours} h {minutes} min"
+    },
+    "weekly": {
+      "title": "Týdenní výzva",
+      "daysLeft": {
+        "one": "Zbývá {count} den",
+        "few": "Zbývají {count} dny",
+        "many": "Zbývá {count} dne",
+        "other": "Zbývá {count} dní"
+      },
+      "done": "Tento týden splněno"
+    },
+    "chest": {
+      "open": "Otevřít truhlu",
+      "tap": "Klepni na truhlu a otevři ji.",
+      "collect": "Vzít",
+      "double": "Zdvojit za video"
+    },
+    "login": {
+      "title": "Denní odměna",
+      "day": "{day}. den",
+      "claimed": "vyzvednuto",
+      "collect": "Vzít",
+      "double": "Zdvojit za video"
+    },
+    "unlock": {
+      "title": "Novinka!",
+      "introTitle": "Dobré vědět",
+      "vehicle": "Nové vozidlo: {name}. Teď jezdí ve hře.",
+      "skin": "Nový trajekt: {name}. Vybav ho v Lodním deníku.",
+      "stamp": "Razítko přístavu {port} je v Lodním deníku."
+    },
+    "voyage": {
+      "title": "Přeplavba",
+      "text": "Plujeme z přístavu {from} do přístavu {to}",
+      "next": "Další přístav"
+    },
+    "win": {
+      "title": "Úroveň dokončena",
+      "stars": {
+        "one": "{count} hvězda",
+        "few": "{count} hvězdy",
+        "many": "{count} hvězdy",
+        "other": "{count} hvězd"
+      },
+      "coins": "+{count}",
+      "gift": "Dárek do další úrovně",
+      "chest": "Získáno: {chest}",
+      "task": "Splněno: {task} +{coins}",
+      "weekly": "Týdenní výzva splněna!",
+      "stamp": "Razítko přístavu {port} získáno",
+      "goldStamp": "Zlaté razítko +{count} mincí",
+      "portOpen": "Přístav {port} je otevřený",
+      "next": "Další úroveň",
+      "sail": "Vyplout",
+      "map": "Mapa",
+      "replay": "Zopakovat"
+    },
+    "loss": {
+      "title": "Není kudy dál",
+      "reasons": {
+        "queueFull": "Čekací místa jsou plná.",
+        "noExit": "Už žádné auto nemůže vyjet."
+      },
+      "queue": "Obsazeno {used}/{capacity} čekacích míst",
+      "streakLost": "Série {count} se ztratí",
+      "retry": "Zkusit znovu",
+      "video": "+1 místo (video)",
+      "boosters": "Nebo úroveň zachraň",
+      "owned": "zbývá {count}"
+    },
+    "booster": {
+      "buy": "Použít za {price}",
+      "about": {
+        "undo": "Vrátí poslední auto zpět.",
+        "shuffle": "Přeskládá zaparkovaná auta.",
+        "space": "Přidá jedno čekací místo do konce úrovně."
+      }
+    },
+    "pause": {
+      "title": "Pauza",
+      "resume": "Pokračovat",
+      "restart": "Restartovat"
+    },
+    "settings": {
+      "title": "Nastavení",
+      "language": "Jazyk",
+      "sound": "Zvuky",
+      "music": "Hudba",
+      "vibration": "Vibrace"
+    },
+    "confirm": {
+      "leaveTitle": "Opustit úroveň?",
+      "leaveText": "Tento pokus skončí a série výher se ztratí.",
+      "leave": "Odejít na úvod",
+      "stay": "Zůstat",
+      "restartTitle": "Restartovat úroveň?",
+      "restartText": "Tento pokus skončí a série výher se ztratí.",
+      "restart": "Restartovat"
+    },
+    "notice": {
+      "title": "Postup"
+    },
+    "meta": {
+      "dailyTasks": {
+        "winDistinctLevels": {
+          "one": "Vyhraj {count} různou úroveň",
+          "few": "Vyhraj {count} různé úrovně",
+          "other": "Vyhraj {count} různých úrovní"
+        },
+        "boardCars": {
+          "one": "Naloď {count} auto",
+          "few": "Naloď {count} auta",
+          "other": "Naloď {count} aut"
+        },
+        "sendFerries": {
+          "one": "Pošli {count} trajekt",
+          "few": "Pošli {count} trajekty",
+          "other": "Pošli {count} trajektů"
+        },
+        "winWithoutBooster": {
+          "one": "Vyhraj úroveň bez pomůcky",
+          "few": "Vyhraj {count} úrovně bez pomůcky",
+          "other": "Vyhraj {count} úrovní bez pomůcky"
+        },
+        "earnStars": {
+          "one": "Získej {count} hvězdu ve výhrách",
+          "few": "Získej {count} hvězdy ve výhrách",
+          "other": "Získej {count} hvězd ve výhrách"
+        },
+        "winInARow": {
+          "one": "Vyhraj {count} úroveň za sebou",
+          "few": "Vyhraj {count} úrovně za sebou",
+          "other": "Vyhraj {count} úrovní za sebou"
+        },
+        "threeStarLevel": {
+          "one": "Získej 3 hvězdy v jedné úrovni",
+          "few": "Získej 3 hvězdy v {count} úrovních",
+          "other": "Získej 3 hvězdy v {count} úrovních"
+        },
+        "winHardOrFinal": {
+          "one": "Vyhraj těžkou úroveň nebo finále",
+          "few": "Vyhraj {count} těžké úrovně nebo finále",
+          "other": "Vyhraj {count} těžkých úrovní nebo finále"
+        },
+        "winLevels": {
+          "one": "Vyhraj {count} úroveň",
+          "few": "Vyhraj {count} úrovně",
+          "other": "Vyhraj {count} úrovní"
+        }
+      },
+      "weekly": {
+        "winLevels": {
+          "one": "Vyhraj {count} úroveň",
+          "few": "Vyhraj {count} úrovně",
+          "other": "Vyhraj {count} úrovní"
+        },
+        "earnStars": {
+          "one": "Získej {count} hvězdu ve výhrách",
+          "few": "Získej {count} hvězdy ve výhrách",
+          "other": "Získej {count} hvězd ve výhrách"
+        },
+        "sendFerries": {
+          "one": "Pošli {count} trajekt",
+          "few": "Pošli {count} trajekty",
+          "other": "Pošli {count} trajektů"
+        },
+        "winHardOrFinal": {
+          "one": "Vyhraj {count} těžkou úroveň nebo finále",
+          "few": "Vyhraj {count} těžké úrovně nebo finále",
+          "other": "Vyhraj {count} těžkých úrovní nebo finále"
+        },
+        "completeDailyTasks": {
+          "one": "Splň {count} denní úkol",
+          "few": "Splň {count} denní úkoly",
+          "other": "Splň {count} denních úkolů"
+        }
+      },
+      "boosters": {
+        "undo": "Zpět",
+        "shuffle": "Zamíchat",
+        "space": "+1 místo"
+      },
+      "chests": {
+        "stars": "Hvězdná truhla",
+        "port": "Přístavní truhla",
+        "weekly": "Týdenní truhla"
+      },
+      "intros": {
+        "streak": "Vyhrávej za sebou a do další úrovně dostaneš Zpět a Zamíchat zdarma.",
+        "chest": "Truhly skrývají mince a pomůcky, otevřeš je na výsledku nebo na úvodu.",
+        "upgrade": "Za mince kup vylepšení, která promění podobu přístavu.",
+        "dailyTasks": "Každý den čekají tři nové úkoly, za jejich splnění dostaneš mince.",
+        "login": "Vracej se každý den pro odměnu, 7. den je největší."
+      },
+      "saveFailed": "Postup se nepodařilo uložit. Po obnovení stránky se změny mohou ztratit.",
+      "loadFailed": "Uložený postup se nepodařilo načíst, začala nová hra."
+    }
+  },
+  "platform": {
+    "ad": {
+      "label": "Reklama"
+    }
+  }
+}

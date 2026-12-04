@@ -1,0 +1,174 @@
+{
+  "id": "valletta",
+  "name": {
+    "en": "Valletta",
+    "cs": "Valletta"
+  },
+  "country": {
+    "en": "Malta",
+    "cs": "Malta"
+  },
+  "colors": {
+    "relax": 9,
+    "normal": 10,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "gates",
+    "switches",
+    "pairs",
+    "tarp",
+    "ice",
+    "tide",
+    "oneway"
+  ],
+  "newMechanic": null,
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "coloured-balconies",
+      "name": {
+        "en": "Coloured balconies",
+        "cs": "Barevné balkony"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#FFFFFF",
+          "#C8102E"
+        ]
+      }
+    },
+    {
+      "id": "cafe",
+      "name": {
+        "en": "Café",
+        "cs": "Kavárna"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C8102E",
+          "#E9CF9B"
+        ]
+      }
+    },
+    {
+      "id": "cannon-bastion",
+      "name": {
+        "en": "Cannon bastion",
+        "cs": "Dělová bašta"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#FFFFFF",
+          "#C8102E"
+        ]
+      }
+    },
+    {
+      "id": "bastion-lift",
+      "name": {
+        "en": "Bastion lift",
+        "cs": "Výtah na hradby"
+      },
+      "placeholder": {
+        "shape": "crane",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#C8102E",
+          "#E9CF9B"
+        ]
+      }
+    },
+    {
+      "id": "luzzu-boat",
+      "name": {
+        "en": "Luzzu boat",
+        "cs": "Loďka luzzu"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#FFFFFF",
+          "#C8102E"
+        ]
+      }
+    },
+    {
+      "id": "festive-fireworks",
+      "name": {
+        "en": "Festive fireworks",
+        "cs": "Slavnostní ohňostroj"
+      },
+      "placeholder": {
+        "shape": "flag",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C8102E",
+          "#E9CF9B"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "valletta-ferry",
+    "name": {
+      "en": "Knights' Star",
+      "cs": "Hvězda rytířů"
+    },
+    "hull": "#C8102E",
+    "stripe": "#FFFFFF",
+    "cabin": "#E9CF9B",
+    "ornament": "stars",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#C8102E"
+    }
+  },
+  "stamp": {
+    "shape": "star",
+    "ink": "#9B0D23",
+    "motif": "stars"
+  },
+  "placeholderBg": {
+    "sea": "#136F9A",
+    "stone": "#E9CF9B",
+    "accent": "#C8102E",
+    "skyline": "bastion"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 52.7,
+      "y": 77.6
+    },
+    "landscape": {
+      "x": 45.5,
+      "y": 87.8
+    }
+  }
+}

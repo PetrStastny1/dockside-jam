@@ -1,0 +1,130 @@
+{
+  "portFactor": { "perPort": 0.08, "roundTo": 5 },
+  "newProfile": { "coins": 0, "boosters": { "undo": 2, "shuffle": 1, "space": 0 } },
+  "boosterPrices": { "undo": 25, "shuffle": 45, "space": 60 },
+  "attempt": { "spacePerAttempt": 1, "rewardedVideosPerBooster": 1, "rewardedVideosPerAttempt": 2 },
+  "level": {
+    "firstWinCoinsF": { "teach": 20, "relax": 20, "normal": 25, "hard": 40, "final": 60 },
+    "extraStarCoinsF": 5
+  },
+  "streakGifts": [
+    { "minStreak": 1, "boosters": { "undo": 1 } },
+    { "minStreak": 2, "boosters": { "undo": 2 } },
+    { "minStreak": 3, "boosters": { "undo": 2, "shuffle": 1 } }
+  ],
+  "chests": {
+    "stars": { "every": 25, "reward": { "coinsF": 50, "boosters": { "undo": 1 } }, "bonusEvery": 4, "bonus": { "boosters": { "space": 1 } } },
+    "port": { "levels": [10, 20], "reward": { "coinsF": 100, "boosters": { "shuffle": 1 } }, "lastBonus": { "boosters": { "space": 1 } } },
+    "weekly": { "reward": { "coinsF": 300, "boosters": { "shuffle": 2, "space": 2 } } }
+  },
+  "login": {
+    "days": [
+      { "coinsF": 30 },
+      { "boosters": { "undo": 2 } },
+      { "coinsF": 50 },
+      { "boosters": { "shuffle": 1 } },
+      { "coinsF": 80 },
+      { "boosters": { "space": 1 } },
+      { "coinsF": 150, "boosters": { "shuffle": 1 }, "firstCycleSkin": "captain" }
+    ]
+  },
+  "dailyTasks": {
+    "seed": 20261126,
+    "dayMultiplier": 7,
+    "slots": [
+      {
+        "id": "A",
+        "coinsF": 25,
+        "tasks": [
+          { "id": "winDistinctLevels", "target": 3 },
+          { "id": "boardCars", "target": 30 },
+          { "id": "sendFerries", "target": 8 }
+        ]
+      },
+      {
+        "id": "B",
+        "coinsF": 40,
+        "tasks": [
+          { "id": "winWithoutBooster", "target": 1 },
+          { "id": "earnStars", "target": 6 },
+          { "id": "winInARow", "target": 2 }
+        ]
+      },
+      {
+        "id": "C",
+        "coinsF": 60,
+        "tasks": [
+          { "id": "threeStarLevel", "target": 1 },
+          { "id": "winHardOrFinal", "target": 1 },
+          { "id": "winLevels", "target": 5 }
+        ]
+      }
+    ]
+  },
+  "weekly": {
+    "seed": 20261126,
+    "weekMultiplier": 53,
+    "challenges": [
+      { "id": "winLevels", "target": 25 },
+      { "id": "earnStars", "target": 50 },
+      { "id": "sendFerries", "target": 120 },
+      { "id": "winHardOrFinal", "target": 6 },
+      { "id": "completeDailyTasks", "target": 12 }
+    ]
+  },
+  "unlockAtLevel": { "login": 1, "dailyTasks": 3, "weekly": 10 },
+  "upgrades": {
+    "pricesF": [100, 130, 160, 190, 220, 260],
+    "minWins": [2, 5, 8, 11, 14, 17]
+  },
+  "skins": {
+    "portSkin": { "priceF": 250, "starsInPort": 45 },
+    "goldSkin": { "priceF": 600 }
+  },
+  "goldStamp": { "coinsF": 100 },
+  "vehicles": [
+    { "id": "car", "size": 1, "stamps": 0 },
+    { "id": "van", "size": 2, "stamps": 0 },
+    { "id": "caravan", "size": 1, "stamps": 3 },
+    { "id": "bus", "size": 2, "stamps": 6 },
+    { "id": "truck", "size": 2, "stamps": 9 }
+  ],
+  "ads": { "interstitialFromLevel": 3, "interstitialMinLevelsBetween": 0 },
+  "offers": [
+    {
+      "id": "starter",
+      "grant": { "coins": 600, "boosters": { "undo": 3, "shuffle": 3, "space": 3 }, "skins": ["gold-line"], "vehicles": [], "entitlements": [] },
+      "oneTime": true,
+      "visible": false,
+      "price": null
+    },
+    {
+      "id": "no-ads",
+      "grant": { "coins": 0, "boosters": { "undo": 0, "shuffle": 0, "space": 0 }, "skins": [], "vehicles": [], "entitlements": ["noAds"] },
+      "oneTime": true,
+      "visible": false,
+      "price": null
+    },
+    {
+      "id": "coins-s",
+      "grant": { "coins": 1000, "boosters": { "undo": 0, "shuffle": 0, "space": 0 }, "skins": [], "vehicles": [], "entitlements": [] },
+      "oneTime": false,
+      "visible": false,
+      "price": null
+    },
+    {
+      "id": "coins-m",
+      "grant": { "coins": 3000, "boosters": { "undo": 0, "shuffle": 0, "space": 0 }, "skins": [], "vehicles": [], "entitlements": [] },
+      "oneTime": false,
+      "visible": false,
+      "price": null
+    },
+    {
+      "id": "coins-l",
+      "grant": { "coins": 8000, "boosters": { "undo": 0, "shuffle": 0, "space": 0 }, "skins": [], "vehicles": [], "entitlements": [] },
+      "oneTime": false,
+      "visible": false,
+      "price": null
+    }
+  ]
+}

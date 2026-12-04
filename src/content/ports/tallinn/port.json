@@ -1,0 +1,169 @@
+{
+  "id": "tallinn",
+  "name": {
+    "en": "Tallinn",
+    "cs": "Tallinn"
+  },
+  "country": {
+    "en": "Estonia",
+    "cs": "Estonsko"
+  },
+  "colors": {
+    "relax": 8,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "switches",
+    "ice"
+  ],
+  "newMechanic": "ice",
+  "bands": "mid",
+  "upgrades": [
+    {
+      "id": "snow-lanterns",
+      "name": {
+        "en": "Snow lanterns",
+        "cs": "Sněhové lucerny"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2D5A88",
+          "#4B7FB8"
+        ]
+      }
+    },
+    {
+      "id": "mulled-wine-market",
+      "name": {
+        "en": "Mulled wine market",
+        "cs": "Trh se svařákem"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#4B7FB8",
+          "#E6E8EA"
+        ]
+      }
+    },
+    {
+      "id": "restored-wall",
+      "name": {
+        "en": "Restored wall",
+        "cs": "Opravená hradba"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2D5A88",
+          "#4B7FB8"
+        ]
+      }
+    },
+    {
+      "id": "ships-bell",
+      "name": {
+        "en": "Ship's bell",
+        "cs": "Lodní zvon"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#4B7FB8",
+          "#E6E8EA"
+        ]
+      }
+    },
+    {
+      "id": "icebreaker",
+      "name": {
+        "en": "Icebreaker",
+        "cs": "Ledoborec"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2D5A88",
+          "#4B7FB8"
+        ]
+      }
+    },
+    {
+      "id": "tower-lights",
+      "name": {
+        "en": "Tower lights",
+        "cs": "Světla na věžích"
+      },
+      "placeholder": {
+        "shape": "lighthouse",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#4B7FB8",
+          "#E6E8EA"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "tallinn-ferry",
+    "name": {
+      "en": "Baltic Frost",
+      "cs": "Baltský mráz"
+    },
+    "hull": "#E9F1F7",
+    "stripe": "#2D5A88",
+    "cabin": "#9B2C2C",
+    "ornament": "snow",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#4B7FB8"
+    }
+  },
+  "stamp": {
+    "shape": "hex",
+    "ink": "#2D5A88",
+    "motif": "snow"
+  },
+  "placeholderBg": {
+    "sea": "#3B6E86",
+    "stone": "#E6E8EA",
+    "accent": "#4B7FB8",
+    "skyline": "walls"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 77.5,
+      "y": 30.3
+    },
+    "landscape": {
+      "x": 67,
+      "y": 34.6
+    }
+  }
+}

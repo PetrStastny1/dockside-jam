@@ -1,0 +1,168 @@
+{
+  "id": "kotor",
+  "name": {
+    "en": "Kotor",
+    "cs": "Kotor"
+  },
+  "country": {
+    "en": "Montenegro",
+    "cs": "Černá Hora"
+  },
+  "colors": {
+    "relax": 6,
+    "normal": 7,
+    "hard": 7
+  },
+  "mechanics": [
+    "vans",
+    "gates"
+  ],
+  "newMechanic": "gates",
+  "bands": "early",
+  "upgrades": [
+    {
+      "id": "wall-planters",
+      "name": {
+        "en": "Planters by the walls",
+        "cs": "Květináče u hradeb"
+      },
+      "placeholder": {
+        "shape": "planter",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#3A6B4C",
+          "#3A6B4C"
+        ]
+      }
+    },
+    {
+      "id": "konoba-pergola",
+      "name": {
+        "en": "Konoba with a pergola",
+        "cs": "Konoba s pergolou"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#3A6B4C",
+          "#DCCBA8"
+        ]
+      }
+    },
+    {
+      "id": "stone-steps",
+      "name": {
+        "en": "Stone steps",
+        "cs": "Kamenné schody"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#3A6B4C",
+          "#3A6B4C"
+        ]
+      }
+    },
+    {
+      "id": "restored-pier",
+      "name": {
+        "en": "Restored pier",
+        "cs": "Opravené molo"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#3A6B4C",
+          "#DCCBA8"
+        ]
+      }
+    },
+    {
+      "id": "fishing-boat",
+      "name": {
+        "en": "Fishing boat",
+        "cs": "Rybářská loďka"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#3A6B4C",
+          "#3A6B4C"
+        ]
+      }
+    },
+    {
+      "id": "wall-lights",
+      "name": {
+        "en": "Lights on the walls",
+        "cs": "Světla na hradbách"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#3A6B4C",
+          "#DCCBA8"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "kotor-ferry",
+    "name": {
+      "en": "Bay of Kotor",
+      "cs": "Kotorský záliv"
+    },
+    "hull": "#FFFFFF",
+    "stripe": "#3A6B4C",
+    "cabin": "#B5473A",
+    "ornament": "anchor",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#3A6B4C"
+    }
+  },
+  "stamp": {
+    "shape": "hex",
+    "ink": "#2E5A3F",
+    "motif": "anchor"
+  },
+  "placeholderBg": {
+    "sea": "#1A6F8C",
+    "stone": "#DCCBA8",
+    "accent": "#3A6B4C",
+    "skyline": "cliff"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 66.5,
+      "y": 65.5
+    },
+    "landscape": {
+      "x": 57.4,
+      "y": 71.5
+    }
+  }
+}

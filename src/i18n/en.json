@@ -1,0 +1,418 @@
+{
+  "common": {
+    "gameTitle": "Dockside Jam",
+    "loading": "Loading…",
+    "loadFailed": "The game could not load. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "content": {
+    "colors": {
+      "R": "Red",
+      "B": "Blue",
+      "Y": "Yellow",
+      "G": "Green",
+      "O": "Orange",
+      "V": "Purple",
+      "P": "Pink",
+      "T": "Turquoise",
+      "W": "White",
+      "K": "Charcoal"
+    },
+    "vehicles": {
+      "car": "Car",
+      "van": "Van",
+      "caravan": "Caravan",
+      "bus": "Bus",
+      "truck": "Truck"
+    }
+  },
+  "game": {
+    "screen": {
+      "label": "Harbour game",
+      "level": "Level {number}",
+      "coins": {
+        "one": "{count} coin",
+        "other": "{count} coins"
+      },
+      "pause": "Pause",
+      "parking": "Parking",
+      "boosters": {
+        "undo": "Undo",
+        "shuffle": "Shuffle",
+        "space": "+1 space",
+        "schedule": "Schedule"
+      },
+      "gifts": {
+        "one": "{count} gift from your streak",
+        "other": "{count} gifts from your streak"
+      },
+      "stock": "{count} in stock",
+      "shuffleFailed": "No new layout works",
+      "shuffleCancelled": "Shuffle took too long"
+    },
+    "berth": {
+      "left": "1 · Left",
+      "right": "2 · Right",
+      "ferry": "{color} ferry, {used} of {capacity} places taken",
+      "nextFerry": "Next ferry: {color}, {capacity}",
+      "none": "No more ferries",
+      "priority": "Priority",
+      "then": "Then",
+      "ifFits": "if the car fits",
+      "waitingPartner": "Waiting for the other ferry",
+      "pair": "Pair {code}",
+      "tideCapacity": "{high} at high tide, {low} at low tide",
+      "places": {
+        "one": "{count} place",
+        "other": "{count} places"
+      }
+    },
+    "sea": {
+      "high": "High tide",
+      "low": "Low tide",
+      "lowIn": "Low tide in {count}",
+      "highIn": "High tide in {count}"
+    },
+    "queue": {
+      "label": "Waiting places",
+      "free": {
+        "one": "{count} free place",
+        "other": "{count} free places"
+      },
+      "full": "Waiting places are full"
+    },
+    "car": {
+      "label": "{vehicle}, {color}, arrow {direction}",
+      "covered": "Covered car, arrow {direction}",
+      "double": "takes 2 places",
+      "ready": "can leave",
+      "blocked": "blocked",
+      "frozen": {
+        "one": "frozen for {count} more departure",
+        "other": "frozen for {count} more departures"
+      },
+      "switch": "turns after each departure from berth {berth}",
+      "directions": {
+        "N": "up",
+        "E": "right",
+        "S": "down",
+        "W": "left"
+      }
+    },
+    "grid": {
+      "gateOpen": "Gate of berth {berth}, open",
+      "gateClosed": "Gate of berth {berth}, closed",
+      "oneway": "One-way lane, only {direction}"
+    },
+    "schedule": {
+      "title": "Schedule",
+      "close": "Back to the game",
+      "now": "Now"
+    },
+    "tips": {
+      "direction": "Tap a car to drive",
+      "leftFirst": "Left ferry first",
+      "nextFerry": "Next ferry",
+      "lastSpace": "1 free place left",
+      "mechanics": {
+        "vans": "Vans take two places",
+        "gates": "Departures switch the gates",
+        "switches": "Departures turn the arrow",
+        "pairs": "Pairs leave together",
+        "tarp": "Revealed when the way clears",
+        "ice": "Melts after departures",
+        "tide": "Low tide fits fewer cars",
+        "oneway": "Only in the arrow's direction"
+      }
+    }
+  },
+  "shell": {
+    "common": {
+      "close": "Close",
+      "home": "Home",
+      "continue": "Continue",
+      "coins": {
+        "one": "{count} coin",
+        "other": "{count} coins"
+      },
+      "wallet": {
+        "one": "You have {count} coin",
+        "other": "You have {count} coins"
+      },
+      "notEnough": "Not enough coins",
+      "progress": "{progress}/{target}",
+      "streak": {
+        "one": "Win streak: {count}",
+        "other": "Win streak: {count}"
+      },
+      "boosterCount": "{count} × {booster}",
+      "watchVideo": "Watch video",
+      "videoWaiting": "Waiting for the video…",
+      "videoFailed": "The video is not available right now. Nothing has changed."
+    },
+    "home": {
+      "play": "Play",
+      "continue": "Continue",
+      "levels": "Levels",
+      "harbour": "Harbour",
+      "logbook": "Ship log",
+      "settings": "Settings",
+      "levelsDone": "{done}/{total} levels",
+      "stars": "{stars}/{total} stars",
+      "daily": "Daily tasks {done}/{total}",
+      "weekly": "Weekly {progress}/{target}",
+      "chests": {
+        "one": "{count} chest",
+        "other": "{count} chests"
+      },
+      "scene": "Two ferries take cars on board at the harbour"
+    },
+    "map": {
+      "title": "Levels",
+      "port": "{name}, {wins} of {total} levels won",
+      "portLocked": "{name}, locked",
+      "portSummary": "{country} · {wins}/{total} levels · {stars}/{starsTotal} stars",
+      "level": {
+        "one": "Level {number}, {count} star",
+        "other": "Level {number}, {count} stars"
+      },
+      "levelNext": "Level {number}, next",
+      "levelLocked": "Level {number}, locked"
+    },
+    "harbour": {
+      "title": "Harbour",
+      "count": "Upgrades {count}/{total}",
+      "previous": "Previous port",
+      "next": "Next port",
+      "bought": "Built",
+      "build": "Build",
+      "later": "After the previous one",
+      "wins": "{wins}/{needed} wins here",
+      "confirmTitle": "Build upgrade",
+      "confirmText": "Build {name} for {price} coins?"
+    },
+    "logbook": {
+      "title": "Ship log",
+      "tabs": {
+        "stamps": "Stamps",
+        "fleet": "Fleet",
+        "vehicles": "Vehicles"
+      },
+      "stampCount": "{count}/{total} stamps",
+      "nextVehicle": {
+        "one": "{count} more stamp to the {vehicle}",
+        "other": "{count} more stamps to the {vehicle}"
+      },
+      "allVehicles": "All vehicles unlocked",
+      "wins": "{wins}/{total} wins",
+      "stars": "{stars}/{total}",
+      "stampEarned": "Stamp earned",
+      "stampMissing": "No stamp yet",
+      "goldStamp": "gold stamp",
+      "equip": "Equip",
+      "equipped": "Equipped",
+      "buy": "Buy",
+      "starsNeeded": "{stars}/{needed} stars",
+      "winFirst": "Win a level in {port} to buy",
+      "goldName": "{name} · gold",
+      "goldNeeds": "Needs the stamp and the ferry",
+      "fromLogin": "Daily reward, day 7",
+      "vehicleAfter": {
+        "one": "After {count} stamp",
+        "other": "After {count} stamps"
+      },
+      "vehicleDefault": "Always on",
+      "confirmTitle": "Buy ferry",
+      "confirmText": "Buy {name} for {price} coins?"
+    },
+    "daily": {
+      "title": "Daily tasks",
+      "paid": "Paid",
+      "autoPay": "Paid automatically",
+      "resets": "New tasks in {hours} h {minutes} min"
+    },
+    "weekly": {
+      "title": "Weekly challenge",
+      "daysLeft": {
+        "one": "{count} day left",
+        "other": "{count} days left"
+      },
+      "done": "Done this week"
+    },
+    "chest": {
+      "open": "Open the chest",
+      "tap": "Tap the chest to open it.",
+      "collect": "Collect",
+      "double": "Double (video)"
+    },
+    "login": {
+      "title": "Daily reward",
+      "day": "Day {day}",
+      "claimed": "collected",
+      "collect": "Collect",
+      "double": "Double (video)"
+    },
+    "unlock": {
+      "title": "New!",
+      "introTitle": "Good to know",
+      "vehicle": "New vehicle: {name}. It now drives in the game.",
+      "skin": "New ferry: {name}. Equip it in the Ship log.",
+      "stamp": "The {port} stamp is in your Ship log."
+    },
+    "voyage": {
+      "title": "Voyage",
+      "text": "Sailing from {from} to {to}",
+      "next": "Next port"
+    },
+    "win": {
+      "title": "Level complete",
+      "stars": {
+        "one": "{count} star",
+        "other": "{count} stars"
+      },
+      "coins": "+{count}",
+      "gift": "Gift for the next level",
+      "chest": "Earned: {chest}",
+      "task": "Done: {task} +{coins}",
+      "weekly": "Weekly challenge complete!",
+      "stamp": "{port} stamp earned",
+      "goldStamp": "Gold stamp +{count} coins",
+      "portOpen": "{port} is open",
+      "next": "Next level",
+      "sail": "Set sail",
+      "map": "Map",
+      "replay": "Replay"
+    },
+    "loss": {
+      "title": "No way out",
+      "reasons": {
+        "queueFull": "The waiting places are full.",
+        "noExit": "No car can leave any more."
+      },
+      "queue": "{used}/{capacity} waiting places taken",
+      "streakLost": "Streak {count} will be lost",
+      "retry": "Try again",
+      "video": "+1 space (video)",
+      "boosters": "Or save the level",
+      "owned": "{count} left"
+    },
+    "booster": {
+      "buy": "Use for {price}",
+      "about": {
+        "undo": "Takes back the last car.",
+        "shuffle": "Moves the parked cars to new places.",
+        "space": "Adds one waiting place for this level."
+      }
+    },
+    "pause": {
+      "title": "Paused",
+      "resume": "Continue",
+      "restart": "Restart"
+    },
+    "settings": {
+      "title": "Settings",
+      "language": "Language",
+      "sound": "Sounds",
+      "music": "Music",
+      "vibration": "Vibration"
+    },
+    "confirm": {
+      "leaveTitle": "Leave the level?",
+      "leaveText": "This attempt ends and a win streak is lost.",
+      "leave": "Leave to home",
+      "stay": "Stay",
+      "restartTitle": "Restart the level?",
+      "restartText": "This attempt ends and a win streak is lost.",
+      "restart": "Restart"
+    },
+    "notice": {
+      "title": "Progress"
+    },
+    "meta": {
+      "dailyTasks": {
+        "winDistinctLevels": {
+          "one": "Win {count} different level",
+          "other": "Win {count} different levels"
+        },
+        "boardCars": {
+          "one": "Board {count} car",
+          "other": "Board {count} cars"
+        },
+        "sendFerries": {
+          "one": "Send off {count} ferry",
+          "other": "Send off {count} ferries"
+        },
+        "winWithoutBooster": {
+          "one": "Win a level without a booster",
+          "other": "Win {count} levels without a booster"
+        },
+        "earnStars": {
+          "one": "Earn {count} star in wins",
+          "other": "Earn {count} stars in wins"
+        },
+        "winInARow": {
+          "one": "Win {count} level in a row",
+          "other": "Win {count} levels in a row"
+        },
+        "threeStarLevel": {
+          "one": "Get 3 stars in a level",
+          "other": "Get 3 stars in {count} levels"
+        },
+        "winHardOrFinal": {
+          "one": "Win a hard level or a finale",
+          "other": "Win {count} hard levels or finales"
+        },
+        "winLevels": {
+          "one": "Win {count} level",
+          "other": "Win {count} levels"
+        }
+      },
+      "weekly": {
+        "winLevels": {
+          "one": "Win {count} level",
+          "other": "Win {count} levels"
+        },
+        "earnStars": {
+          "one": "Earn {count} star in wins",
+          "other": "Earn {count} stars in wins"
+        },
+        "sendFerries": {
+          "one": "Send off {count} ferry",
+          "other": "Send off {count} ferries"
+        },
+        "winHardOrFinal": {
+          "one": "Win {count} hard level or finale",
+          "other": "Win {count} hard levels or finales"
+        },
+        "completeDailyTasks": {
+          "one": "Complete {count} daily task",
+          "other": "Complete {count} daily tasks"
+        }
+      },
+      "boosters": {
+        "undo": "Undo",
+        "shuffle": "Shuffle",
+        "space": "+1 space"
+      },
+      "chests": {
+        "stars": "Star chest",
+        "port": "Harbour chest",
+        "weekly": "Weekly chest"
+      },
+      "intros": {
+        "streak": "Win in a row to get free Undo and Shuffle for the next level.",
+        "chest": "Chests hold coins and boosters; open them on the result screen or at home.",
+        "upgrade": "Spend coins on upgrades that change how the harbour looks.",
+        "dailyTasks": "Three new tasks every day pay coins when you finish them.",
+        "login": "Come back each day for a reward; day 7 is the biggest."
+      },
+      "saveFailed": "Your progress could not be saved. Changes may be lost when the page reloads.",
+      "loadFailed": "Saved progress could not be read, so a new game has started."
+    }
+  },
+  "platform": {
+    "ad": {
+      "label": "Ad"
+    }
+  }
+}

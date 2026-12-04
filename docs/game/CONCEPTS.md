@@ -1,4 +1,4 @@
-# Koncept Přístavu · Dockside Jam
+# Koncept Dockside Jam
 
 **Pitch.** Vyveď auta po šipkách z přístavního parkoviště a obsluž dvě rampy dřív, než ti pět čekacích míst obsadí auta pro pozdější trajekty.
 
@@ -6,7 +6,7 @@
 
 **Důvod pokračovat.** Každý odjezd viditelně rozhýbe přístav. Mezi úrovněmi hráč kupuje šest úprav přístavu a odemyká skin trajektu. Po 20 úrovních přidá razítko do lodního deníku, na mapě se vydá dál a naučí se nové pravidlo. Návrat mohou odměnit až tři denní úkoly.
 
-**Odlišení.** Harbor Escape už spojuje barevné třídění lodí, omezená mola, obnovu městečka, skiny a denní mise. Car Ferry Jam má barevné třídění aut a více mol. Ferry Jam používá směrové šipky a ukazuje jeden panel trajektu. Přístav staví rozhodnutí na dvou veřejných jízdních řádech, společné omezené frontě a pozdějších vazbách mezi odjezdem a parkovištěm (střídavě průjezdné přejezdy, otáčivé směrovky a párové odjezdy). Pestrost roste z pěti barev na deset. Každá barva má na autě i trajektu stejný samostatný symbol. Body do progrese vycházejí z hospodaření s frontou. [Průzkum](RESEARCH.md)
+**Odlišení.** Harbor Escape už spojuje barevné třídění lodí, omezená mola, obnovu městečka, skiny a denní mise. Car Ferry Jam má barevné třídění aut a více mol. Ferry Jam používá směrové šipky a ukazuje jeden panel trajektu. Dockside Jam staví rozhodnutí na dvou veřejných jízdních řádech, společné omezené frontě a pozdějších vazbách mezi odjezdem a parkovištěm (střídavě průjezdné přejezdy, otáčivé směrovky a párové odjezdy). Pestrost roste z pěti barev na deset. Každá barva má na autě i trajektu stejný samostatný symbol. Body do progrese vycházejí z hospodaření s frontou. [Průzkum](RESEARCH.md)
 
 **Největší riziko.** Jestli správná barva vždy nabízí zjevný tah, stane se z plánování rutina. Papírové úrovně musí dokázat případy, kdy auto pro aktuální loď sice odjede z fronty, ale jeho odjezd neposune odblokování auta potřebného pro další loď a pořadí několika voleb rozhodne o kapacitě.
 

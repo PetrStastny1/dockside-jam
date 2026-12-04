@@ -1,0 +1,169 @@
+{
+  "id": "copenhagen",
+  "name": {
+    "en": "Copenhagen",
+    "cs": "Kodaň"
+  },
+  "country": {
+    "en": "Denmark",
+    "cs": "Dánsko"
+  },
+  "colors": {
+    "relax": 8,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "switches",
+    "tarp"
+  ],
+  "newMechanic": "tarp",
+  "bands": "mid",
+  "upgrades": [
+    {
+      "id": "canal-benches",
+      "name": {
+        "en": "Canal benches",
+        "cs": "Lavičky u kanálu"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#C0392B",
+          "#D9822B"
+        ]
+      }
+    },
+    {
+      "id": "hot-dog-stand",
+      "name": {
+        "en": "Hot dog stand",
+        "cs": "Stánek s párky"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#D9822B",
+          "#EFE3CC"
+        ]
+      }
+    },
+    {
+      "id": "bike-racks",
+      "name": {
+        "en": "Bike racks",
+        "cs": "Kolové stojany"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C0392B",
+          "#D9822B"
+        ]
+      }
+    },
+    {
+      "id": "wooden-sailing-boat",
+      "name": {
+        "en": "Wooden sailing boat",
+        "cs": "Dřevěná loď s plachtou"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#D9822B",
+          "#EFE3CC"
+        ]
+      }
+    },
+    {
+      "id": "garlands",
+      "name": {
+        "en": "Garlands",
+        "cs": "Girlandy"
+      },
+      "placeholder": {
+        "shape": "flag",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C0392B",
+          "#D9822B"
+        ]
+      }
+    },
+    {
+      "id": "gas-lamps",
+      "name": {
+        "en": "Gas lamps",
+        "cs": "Plynové lampy"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#D9822B",
+          "#EFE3CC"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "copenhagen-ferry",
+    "name": {
+      "en": "Nyhavn Stripes",
+      "cs": "Pruhy Nyhavnu"
+    },
+    "hull": "#F2C14E",
+    "stripe": "#C0392B",
+    "cabin": "#2E5E8C",
+    "ornament": "stripes",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#D9822B"
+    }
+  },
+  "stamp": {
+    "shape": "hex",
+    "ink": "#B0412E",
+    "motif": "stripes"
+  },
+  "placeholderBg": {
+    "sea": "#2A7F96",
+    "stone": "#EFE3CC",
+    "accent": "#D9822B",
+    "skyline": "gables"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 54.7,
+      "y": 33.9
+    },
+    "landscape": {
+      "x": 50.1,
+      "y": 35.4
+    }
+  }
+}

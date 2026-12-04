@@ -1,0 +1,169 @@
+{
+  "id": "istanbul",
+  "name": {
+    "en": "Istanbul",
+    "cs": "Istanbul"
+  },
+  "country": {
+    "en": "Turkey",
+    "cs": "Turecko"
+  },
+  "colors": {
+    "relax": 8,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "gates",
+    "pairs"
+  ],
+  "newMechanic": null,
+  "bands": "mid",
+  "upgrades": [
+    {
+      "id": "simit-stand",
+      "name": {
+        "en": "Simit stand",
+        "cs": "Stánek se simitem"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#B8322F",
+          "#B8322F"
+        ]
+      }
+    },
+    {
+      "id": "tea-house",
+      "name": {
+        "en": "Tea house",
+        "cs": "Čajovna"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#B8322F",
+          "#E8D5B0"
+        ]
+      }
+    },
+    {
+      "id": "bosphorus-benches",
+      "name": {
+        "en": "Benches by the Bosphorus",
+        "cs": "Lavičky u Bosporu"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#B8322F",
+          "#B8322F"
+        ]
+      }
+    },
+    {
+      "id": "vapur-pier",
+      "name": {
+        "en": "Vapur pier",
+        "cs": "Molo pro vapur"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#B8322F",
+          "#E8D5B0"
+        ]
+      }
+    },
+    {
+      "id": "excursion-vapur",
+      "name": {
+        "en": "Excursion vapur",
+        "cs": "Výletní vapur"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#B8322F",
+          "#B8322F"
+        ]
+      }
+    },
+    {
+      "id": "minaret-lights",
+      "name": {
+        "en": "Minaret lights",
+        "cs": "Osvětlení minaretů"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#B8322F",
+          "#E8D5B0"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "istanbul-ferry",
+    "name": {
+      "en": "Bosphorus Crescent",
+      "cs": "Bosporský půlměsíc"
+    },
+    "hull": "#F7F2E8",
+    "stripe": "#B8322F",
+    "cabin": "#1F5E8C",
+    "ornament": "stars",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#B8322F"
+    }
+  },
+  "stamp": {
+    "shape": "star",
+    "ink": "#8E2422",
+    "motif": "stars"
+  },
+  "placeholderBg": {
+    "sea": "#1B7A9E",
+    "stone": "#E8D5B0",
+    "accent": "#B8322F",
+    "skyline": "bridge"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 90.2,
+      "y": 63.5
+    },
+    "landscape": {
+      "x": 73.9,
+      "y": 71.9
+    }
+  }
+}

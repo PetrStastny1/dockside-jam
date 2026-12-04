@@ -1,0 +1,170 @@
+{
+  "id": "athinios",
+  "name": {
+    "en": "Athinios, Santorini",
+    "cs": "Athinios, Santorini"
+  },
+  "country": {
+    "en": "Greece",
+    "cs": "Řecko"
+  },
+  "colors": {
+    "relax": 8,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "gates",
+    "switches",
+    "pairs"
+  ],
+  "newMechanic": "pairs",
+  "bands": "mid",
+  "upgrades": [
+    {
+      "id": "planters-on-the-steps",
+      "name": {
+        "en": "Planters on the steps",
+        "cs": "Květináče na schodech"
+      },
+      "placeholder": {
+        "shape": "planter",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2A7DE1",
+          "#2A7DE1"
+        ]
+      }
+    },
+    {
+      "id": "blue-shutters",
+      "name": {
+        "en": "Blue shutters",
+        "cs": "Modré okenice"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2A7DE1",
+          "#F5F0E6"
+        ]
+      }
+    },
+    {
+      "id": "shaded-terrace",
+      "name": {
+        "en": "Shaded terrace",
+        "cs": "Stíněná terasa"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2A7DE1",
+          "#2A7DE1"
+        ]
+      }
+    },
+    {
+      "id": "stone-stairway",
+      "name": {
+        "en": "Stone stairway",
+        "cs": "Kamenné schodiště"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2A7DE1",
+          "#F5F0E6"
+        ]
+      }
+    },
+    {
+      "id": "boat-with-a-blue-stripe",
+      "name": {
+        "en": "Boat with a blue stripe",
+        "cs": "Člun s modrým pruhem"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2A7DE1",
+          "#2A7DE1"
+        ]
+      }
+    },
+    {
+      "id": "lighthouse-lights",
+      "name": {
+        "en": "Lighthouse lights",
+        "cs": "Světla majáku"
+      },
+      "placeholder": {
+        "shape": "lighthouse",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2A7DE1",
+          "#F5F0E6"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "athinios-ferry",
+    "name": {
+      "en": "Caldera Blue",
+      "cs": "Modrá kaldera"
+    },
+    "hull": "#FFFFFF",
+    "stripe": "#2A7DE1",
+    "cabin": "#DCE9F5",
+    "ornament": "waves",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#2A7DE1"
+    }
+  },
+  "stamp": {
+    "shape": "circle",
+    "ink": "#1F4E8C",
+    "motif": "waves"
+  },
+  "placeholderBg": {
+    "sea": "#1565A8",
+    "stone": "#F5F0E6",
+    "accent": "#2A7DE1",
+    "skyline": "cliff"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 79.3,
+      "y": 76.2
+    },
+    "landscape": {
+      "x": 65.6,
+      "y": 87.5
+    }
+  }
+}

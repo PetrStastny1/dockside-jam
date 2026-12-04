@@ -1,0 +1,96 @@
+# Plán stavby – Dockside Jam v1
+
+## Cíl
+
+Postavit hratelnou webovou hru Dockside Jam podle schváleného zadání `docs/game/BRIEF.md` (včetně přílivu/odlivu a jednosměrek): 15 přístavů, 300 úrovní ověřených řešičem, meta vrstva (série, truhly, přihlášení, úkoly, sbírky, vylepšení), adaptéry portálů s reklamami, hudba z `~/Documents/Projekty/hry/dockside-jam-hudba/`, zástupné kulisy. Repozitář `dockside-jam` na GitHubu, CI a nasazení na GitHub Pages jako Postcard Trail. Výsledek: PR `release/dockside-jam-v1` → `main` se zeleným CI a doběhnutým nasazením na Pages.
+
+## Akceptační kritéria celku
+
+Platí BRIEF §15, body 1–12, beze změny. Navíc:
+
+- 13. Repozitář `PetrStastny1/dockside-jam` existuje, CI (`ci.yml`) na PR je zelené, `pages.yml` se spouští pushem na `main` i `release/**` a testovací nasazení z `release/dockside-jam-v1` běží na `https://petrstastny1.github.io/dockside-jam/`.
+- 14. Hudba se do buildu dostane jen jako `menu-loop.mp3` a `gameplay-loop.mp3`, původ je v `docs/ASSETS.md`.
+
+## Stack a společný základ
+
+Podle `docs/decisions/0001-stack.md` a vzoru Postcard Trail: TypeScript + Vite, DOM/CSS, bez backendu a databáze. Lint `oxlint`, testy `node --test` nad `.ts`, e2e Playwright s `E2E_PORT`. Skripty `lint`, `typecheck`, `test`, `build`, `build:poki`, `build:crazygames`, `test:e2e`, `levels:generate`, `levels:verify`. Databáze není, každý vývojář má vlastní `E2E_PORT`.
+
+### Kontrakty (mění je jen určené balíčky)
+
+| Soubor | Vlastník | Obsah |
+|---|---|---|
+| `src/content/types.ts` | WP01 | Kampaň, `port.json`, úroveň, `economy.json`, `bands.json` (BRIEF §5, §7, §12) |
+| `src/platform/types.ts` | WP01 | Rozhraní adaptéru: reklamy, události hraní, úložiště, ztlumení (BRIEF §12) |
+| `src/game/logic/types.ts` | WP02 | Herní stav, tah, posloupnost událostí pro vykreslení, výsledek |
+| `src/game/meta/types.ts` | WP03 | Profil `dockside-jam.profile.v1`, `grant`, akce meta vrstvy |
+| `docs/plan/API.md` | každý vlastník doplní svou sekci | Popis kontraktů a vstupních bodů |
+
+Sdílené texty: `src/i18n/en.json` a `cs.json` mají jmenné prostory podle oblasti (`common`, `content`, `game`, `shell`, `platform`). Každý balíček přidává klíče jen do svého prostoru a do své sekce `docs/plan/API.md`; konflikty při merge řeší manažer sloučením, nikdy přepsáním.
+
+Sdílenou konfiguraci (`package.json`, `.github/`, `vite.config.ts`, `playwright.config.ts`, `tsconfig*.json`, oxlint) mění jen WP01; WP04 smí přidat skripty `levels:*` a krok `levels:verify` do CI, WP07 a WP08 smí přidat skript/build krok, pokud ho výslovně potřebují (uvést ve zprávě). Nové závislosti jen s odůvodněním.
+
+## Oblasti a balíčky
+
+| WP | Oblast, adresáře | Závisí na | Model | Akceptační kritéria (BRIEF §15) |
+|---|---|---|---|---|
+| WP01 foundation | Kostra projektu (skill `new-project`, řádek „Webová hra“), CI, Pages, `CLAUDE.md`, README, kontrakty obsahu a platformy, `src/content/` data (kampaň, 15× `port.json`, `economy.json`, `bands.json`, načítání přes `import.meta.glob`, validace), `src/i18n/` kostra a volba jazyka, `src/styles/tokens.css` s paletou §9, smoke e2e | – | opus | 13; část 3 (data jen bez úrovní), 11 (názvy z `port.json` v obou jazycích) |
+| WP02 logic | `src/game/logic/`: pravidla §3 se všemi mechanikami, kaskády, výhra/prohra, Zpět, +1 místo, Zamíchat (seedovaný, s kontrolou řešitelnosti), řešič řešitelnosti pro běh hry, posloupnost událostí pro animaci | WP01 | opus | 1 |
+| WP03 meta | `src/game/meta/`: profil v1, ukládání přes adaptér, `applyGrant`, mince a hvězdy, série a dárky, truhly, 7denní odměna, denní úkoly, týdenní výzva, sbírky (razítka, flotila, zlaté, vozidla), vylepšení, skryté nabídky a `noAds`, zdroj času; `tools/economy/` simulace nad `economy.json` | WP01 | opus | 5, 6 (logika), 7 |
+| WP04 levels | `tools/solver`, `tools/generator`, `tools/report`: metriky P, K, počet řešení, cílová obsazenost, působení mechanik, otisky; pevné úrovně z PROTOTYPE.md; pilotní generování (přístavy 1, 6, 15), pak všech 300 do `src/content/ports/*/levels/`; `levels:verify` v CI; ústupky do `LOG.md` | WP02 | opus | 2; 3 (20 úrovní na přístav) |
+| WP05 game-screen | `src/game/render/`, `src/ui/game/`: obrazovka hry (skill `ui-direction`, klíčová obrazovka ke schválení arbitrem), rozložení na výšku i šířku, karty lodí, fronta, mřížka, typy vozidel, vizuály mechanik, animace §8, ovládání myš/dotyk/klávesnice, Rozpis, výukové značky §6, zástupná kulisa a zarovnání, pauza | WP02 | opus | část 4, 11 |
+| WP06 shell | `src/ui/` mimo `game/`, `src/app/`: načítání, úvod se scénou, mapa a výběr úrovní, Můj přístav a nákup, Lodní deník (3 záložky), denní úkoly, týdenní výzva, truhla, přihlašovací odměna, odemčení, přeplavba, výhra, prohra, nákup a použití pomůcek, nastavení, navigace (křížek, Esc, focus, potvrzení), napojení na meta | WP03, WP05 | opus | 6 (UI), 10, 11 |
+| WP07 platform-audio | `src/platform/` (lokální vč. `?ads=test`, Poki, CrazyGames), `src/game/feedback/` (efekty Web Audio, hudba líně přes Web Audio s prolnutím, vibrace), `public/music/`, `docs/ASSETS.md`, měřicí události §13 | WP01 | sonnet | 8 (adaptér), 9, 14 |
+| WP08 integration | Napojení reklam na přechody z výsledku, odměňovaná videa ve všech umístěních, e2e §15 bod 4, 8, 9, 10, 12 (kampaň do úrovně 300 přes testovací profil a řešení řešiče), test 16. přístavu (bod 3), měření velikosti buildu a startu | WP04, WP06, WP07 | opus | 3, 4, 8, 9, 10, 12 |
+
+### Hranice WP05 a WP06
+
+WP05 kreslí herní obrazovku včetně tlačítek Zpět, Zamíchat, +1 místo, Rozpis a pauza, ale nákupní okna, výsledek výhry/prohry, pauzové menu a nastavení nekreslí. Vystaví rozhraní obrazovky (vstupní bod, volby, události „pomůcka požadována“, „pauza“, „pokus skončil“ s výsledkem) popsané v `docs/plan/API.md`; WP06 je napojí na meta vrstvu a okna. WP05 pracuje s pevnými úrovněmi a fixturami, ne s 300 generovanými.
+
+### CI (WP01)
+
+`ci.yml` podle Postcard Trail a BRIEF §14: lint, typecheck, test, build, `build:poki`, `build:crazygames`, e2e (Chromium, Firefox smoke), audit závislostí, secret scan, SAST; spouští se na PR a push do `main` a `release/**`. Krok `levels:verify` přidá WP04. `pages.yml` se spouští pushem do `main` a `release/**`. Repozitář `PetrStastny1/dockside-jam` (veřejný jako Postcard Trail, kvůli Pages) vytvoří manažer po WP01. Když systém oprávnění zablokuje push nebo zápis workflow nebo prostředí `github-pages` větev odmítne, nic se neobchází: přesná chyba jde do zprávy a zbytek práce se dokončí.
+
+## Vlny a souběh
+
+| Vlna | Balíčky | Proč |
+|---|---|---|
+| 0 | WP01 | Všechno ostatní stojí na kontraktech a kostře. |
+| 1 | WP02 ∥ WP03 | Jiné adresáře, společné jen kontrakty z WP01. |
+| 2 | WP04 ∥ WP05 | Nástroje a obsah úrovní vs. vykreslení; oba jen čtou logiku z WP02. WP04 je výpočetně nejrizikovější, proto co nejdřív. |
+| 3 | WP06 ∥ WP07 | UI meta obrazovek vs. adaptéry a zvuk; WP06 volá rozhraní platformy z kontraktu WP01, ne implementaci. |
+| 4 | WP08 | Integrace a e2e celku. |
+
+Souběžně nejvýš 2 vývojáři: v každé vlně jsou dva velké, opravdu nezávislé balíčky (jiné adresáře, hotové kontrakty). Celkem 8 vývojářů. Víc souběžných by zvýšilo konflikty v UI a v obsahu bez úspory času na kritické cestě (WP01 → WP02 → WP04/WP05 → WP06 → WP08).
+
+### Změna rozsahu 4. 12. 2026 (24 přístavů)
+
+Petr rozšířil kampaň na 24 přístavů (480 úrovní) a dodal hotové kulisy (`LOG.md` 4. 12.). Kde výše stojí 15 přístavů, 300 úrovní a 16. přístav, platí 24, 480 a 25. přístav.
+
+| WP | Oblast | Závisí na | Model | Poznámka |
+|---|---|---|---|---|
+| WP09 content-24 | `campaign.json`, 24× `port.json`, převod 52 obrázků na WebP, `mapPos`, kulisa úvodu (`IntroBackdrop`), testy obsahu a meta na 24 přístavů | WP01, WP03 | opus | souběžně s WP04 (pilot) a WP05 |
+| WP04 (pokračování) | přegenerování všech 480 úrovní, jednosměrky v Barceloně, pevná 401 a 405 | WP09 | opus | |
+
+Krátce běželi souběžně 3 vývojáři (WP04 generování, WP05 opravy, WP09 obsah): jiné adresáře, WP04 v té době jen počítal úrovně a WP05 opravoval vlastní soubory, takže riziko konfliktů bylo malé a WP09 ležel na kritické cestě k WP04 a WP06.
+
+### Revize grafiky 4. 12. 2026 (Petr)
+
+| WP | Oblast | Závisí na | Model | Poznámka |
+|---|---|---|---|---|
+| WP10 game-look | `src/game/render/`, `src/ui/game/`, `tools/art/` sprity, mince v liště | WP08 | opus | souběžně s WP11, jiné adresáře |
+| WP11 shell-flow | název hry, fronta oken po úrovni, ztlumení pod oknem (`src/app/`, `src/ui/` mimo `game/`) | WP08 | opus | jediný sdílený soubor `src/app/play.ts` (3 řádky WP10) |
+
+## Prostředí balíčků
+
+Každý balíček: worktree `.worktrees/<wp>` na větvi `wp/<wp>` z `release/dockside-jam-v1`, vlastní `E2E_PORT` (WP01 43401, WP02 43402 … WP08 43408, opravy `wp/release-*` 43420+). Databáze není.
+
+## Kontrola
+
+Balíček: `check.sh` v worktree + relevantní e2e, `reviewer` na diff, u UI `visual-reviewer` na dotčené obrazovky, nejvýš 3 kola. Celek: skill `handoff` na `release/dockside-jam-v1`, reviewer s opus na `main...release`, QA napříč toky, povinný druhý názor Codexu. Pak PR, CI, Pages.
+
+## Rizika a co ověřit nejde
+
+- Generování 300 úrovní v pásmech late (P do 0,001, 10 barev, 3 mechaniky) může být pomalé; postup ústupků je v BRIEF §5. Pilotní generování nejdřív.
+- `levels:verify` v CI musí doběhnout v rozumném čase (cíl do 10 min); pokud ne, vývojář navrhne paralelizaci nebo limit, rozhodnutí do `LOG.md`.
+- Co nejde ověřit, se nepíše jako splněné (WP08 a REPORT.md): 60 fps na skutečném Pixelu 6 (§14) jen emulací, čitelnost na skutečném mobilu a test s lidmi (§18) dělá Petr, skutečné reklamy a SDK portálů jen přes lokální testovací adaptér. Název a slug jsou k potvrzení Petrem před vydáním (§17).
+- E2E dohrání úrovně 300 závisí na řešení z řešiče – test ho dostane z nástroje, ne natvrdo.

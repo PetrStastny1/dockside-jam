@@ -1,0 +1,170 @@
+{
+  "id": "hamburg",
+  "name": {
+    "en": "Hamburg",
+    "cs": "Hamburk"
+  },
+  "country": {
+    "en": "Germany",
+    "cs": "Německo"
+  },
+  "colors": {
+    "relax": 8,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "vans",
+    "gates",
+    "switches",
+    "pairs"
+  ],
+  "newMechanic": null,
+  "bands": "mid",
+  "upgrades": [
+    {
+      "id": "striped-bollards",
+      "name": {
+        "en": "Striped bollards",
+        "cs": "Pruhové sloupky"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#C0392B",
+          "#B22222"
+        ]
+      }
+    },
+    {
+      "id": "harbour-cafe",
+      "name": {
+        "en": "Harbour café",
+        "cs": "Přístavní kavárna"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#B22222",
+          "#D8D2C6"
+        ]
+      }
+    },
+    {
+      "id": "viewing-walkway",
+      "name": {
+        "en": "Viewing walkway",
+        "cs": "Vyhlídková lávka"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C0392B",
+          "#B22222"
+        ]
+      }
+    },
+    {
+      "id": "container-terminal",
+      "name": {
+        "en": "Container terminal",
+        "cs": "Překladiště kontejnerů"
+      },
+      "placeholder": {
+        "shape": "crane",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#B22222",
+          "#D8D2C6"
+        ]
+      }
+    },
+    {
+      "id": "tugboat",
+      "name": {
+        "en": "Tugboat",
+        "cs": "Remorkér"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C0392B",
+          "#B22222"
+        ]
+      }
+    },
+    {
+      "id": "lit-crane",
+      "name": {
+        "en": "Lit crane",
+        "cs": "Osvětlený jeřáb"
+      },
+      "placeholder": {
+        "shape": "crane",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#B22222",
+          "#D8D2C6"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "hamburg-ferry",
+    "name": {
+      "en": "Elbe Anchor",
+      "cs": "Labská kotva"
+    },
+    "hull": "#23313F",
+    "stripe": "#C0392B",
+    "cabin": "#F0F0F0",
+    "ornament": "anchor",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#B22222"
+    }
+  },
+  "stamp": {
+    "shape": "shield",
+    "ink": "#8E1B1B",
+    "motif": "anchor"
+  },
+  "placeholderBg": {
+    "sea": "#3A6A7E",
+    "stone": "#D8D2C6",
+    "accent": "#B22222",
+    "skyline": "cranes"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 50.4,
+      "y": 42.9
+    },
+    "landscape": {
+      "x": 43.2,
+      "y": 46
+    }
+  }
+}

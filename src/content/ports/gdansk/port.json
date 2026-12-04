@@ -1,0 +1,169 @@
+{
+  "id": "gdansk",
+  "name": {
+    "en": "Gdańsk",
+    "cs": "Gdaňsk"
+  },
+  "country": {
+    "en": "Poland",
+    "cs": "Polsko"
+  },
+  "colors": {
+    "relax": 8,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "switches",
+    "tarp",
+    "ice"
+  ],
+  "newMechanic": null,
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "flower-boxes",
+      "name": {
+        "en": "Flower boxes",
+        "cs": "Květinové truhlíky"
+      },
+      "placeholder": {
+        "shape": "planter",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#E0A030",
+          "#C7782E"
+        ]
+      }
+    },
+    {
+      "id": "amber-stall",
+      "name": {
+        "en": "Amber stall",
+        "cs": "Stánek s jantarem"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C7782E",
+          "#E8D9C0"
+        ]
+      }
+    },
+    {
+      "id": "restored-wooden-crane",
+      "name": {
+        "en": "Restored wooden crane",
+        "cs": "Opravený dřevěný jeřáb"
+      },
+      "placeholder": {
+        "shape": "crane",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#E0A030",
+          "#C7782E"
+        ]
+      }
+    },
+    {
+      "id": "barrels-on-the-quay",
+      "name": {
+        "en": "Barrels on the quay",
+        "cs": "Sudy na nábřeží"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#C7782E",
+          "#E8D9C0"
+        ]
+      }
+    },
+    {
+      "id": "cog-under-sail",
+      "name": {
+        "en": "Cog under sail",
+        "cs": "Koga s plachtou"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#E0A030",
+          "#C7782E"
+        ]
+      }
+    },
+    {
+      "id": "lanterns",
+      "name": {
+        "en": "Lanterns",
+        "cs": "Lucerny"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#C7782E",
+          "#E8D9C0"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "gdansk-ferry",
+    "name": {
+      "en": "Amber Anchor",
+      "cs": "Jantarová kotva"
+    },
+    "hull": "#5B3A29",
+    "stripe": "#E0A030",
+    "cabin": "#F3E6CF",
+    "ornament": "anchor",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#C7782E"
+    }
+  },
+  "stamp": {
+    "shape": "shield",
+    "ink": "#7A4A1E",
+    "motif": "anchor"
+  },
+  "placeholderBg": {
+    "sea": "#2F6377",
+    "stone": "#E8D9C0",
+    "accent": "#C7782E",
+    "skyline": "gables"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 67.3,
+      "y": 37.8
+    },
+    "landscape": {
+      "x": 58.7,
+      "y": 42.9
+    }
+  }
+}

@@ -56,3 +56,164 @@
 
 - **Petr schválil** rozšířený návrh včetně reklam mezi úrovněmi od výhry úrovně 3, zlatých vzhledů a typů vozidel jen jako vzhledu.
 - **Změna od Petra:** příliv a odliv (Amsterdam, úrovně 181–200) a jednosměrky (Barcelona, 241–260) z původního zadání. Kapacita přílivové lodi se určí při připlutí podle fáze `floor(D / period) mod 2`, aby se uprostřed nakládky neměnila; řešič proto bere do klíče kapacity aktivních lodí. Jednosměrka je statická úprava průjezdnosti. Kombinované přístavy 11, 12, 14 a 15 je dostaly do seznamu mechanik (Lisabon místo dvojic závory, aby měl jiný mix než Porto).
+
+## 3. 12. 2026 – Plán stavby (arbitr)
+
+- **Otázka.** Schválit plán stavby `docs/plan/PLAN.md` (8 balíčků v 5 vlnách, nejvýš 2 vývojáři souběžně)?
+- **Rozhodnutí arbitra.** Schváleno s úpravami: jmenné prostory v i18n a sekce v API.md podle balíčku; hranice WP05/WP06 (herní obrazovka vystaví události, okna a nákupy napojí WP06); CI vypsané podle §14, `levels:verify` přidá WP04; repozitář a `pages.yml` s `release/**` zakládá stavba, blokace se neobcházejí; co nejde ověřit (60 fps na skutečném mobilu, test s lidmi, skutečné SDK) se v REPORT.md přizná.
+- **Důvod.** Plán pokrývá všechna kritéria §15, úpravy zavírají mezery mezi balíčky předem.
+- **K potvrzení Petrem.** Ne (organizace práce). Název a slug zůstávají k potvrzení před vydáním podle §17.
+
+## 4. 12. 2026 – WP01 základ: dílčí volby v datech a kontraktech
+
+Rozhodnuto vývojářem WP01 bez arbitra (dílčí volby v rámci zadání, jdou změnit úpravou dat). K potvrzení Petrem: ne.
+
+- **Zóny vylepšení.** `placeholder` má jednu sadu souřadnic pro obě orientace, proto leží jen v průniku povolených zón §9: x 15–85 %, y 0–10 % (4 místa) a x 15–50 %, y 88–100 % (2 místa). Validátor hlídá zónu i nepřekrývání.
+- **`bands.json`.** Obsahuje rytmus 20 pozic (počet úrovní přístavu je jeho délka), pásma p1/early/mid/late s mezemi K, P, počtu aut a minimem řešení, `mechanicKinds` a tabulku počtu prvků mechanik. Pásmo p1 má vlastní rytmus (výuka na pozicích 1 a 2). BRIEF neuvádí počet aut a dolní mez P pro finále early/mid/late: počet aut je převzatý z těžké úrovně téhož pásma, dolní mez P zůstává otevřená.
+- **Plachta ve výuce.** Tabulka §5 dává výuce 2 plachty, §6 mluví o „jediném prvku nové mechaniky“. Data drží tabulku (2); generátor (WP04) to může upravit v `bands.json`.
+- **Led.** „Součet hodnoty nesmí přesáhnout počet lodí“ validátor bere jako součet hodnot všech zamrzlých aut.
+- **`fleet.json`.** Vzhledy, které nepatří přístavu (výchozí, Kapitánský, skrytá Zlatá linka), jsou v samostatném souboru se stejnými barevnými poli jako `ferrySkin`, aby jejich názvy nebyly v kódu ani v i18n.
+- **Metadata úrovně** (`tier`, `seed`, `metrics`, `concessions`) jsou ve schématu volitelná, protože pevné úrovně z PROTOTYPE.md je zatím nemají. `metrics.solutions` je řetězec (počet může přesáhnout 2^53), `concessions` je seznam čísel kroků 1–4 v pořadí použití (krok 3 nejvýš dvakrát).
+- **Přístav 3** má `id` `athinios` a název „Athinios, Santorini“ v obou jazycích, země Řecko. Rovinj má prázdný seznam mechanik a `newMechanic: null`.
+- **Mapa.** `mapPos` je stylizovaná projekce zeměpisných souřadnic s posunem blízkých přístavů (Rovinj a Benátky, Barcelona a Marseille, Porto a Lisabon), aby body byly od sebe aspoň 44 px na mapě 320 × 480 i 568 × 300. Dodaná mapa je může upravit.
+- **Kontrakt platformy** má navíc `track(event)` pro události §13 a výsledek videa `busy` pro žádost podanou před uzavřením předchozí.
+- **Texty** umí kromě `{parametrů}` i plurálové tvary (`one`/`few`/`many`/`other` podle `Intl.PluralRules`), protože čeština je potřebuje u počtů.
+
+## 4. 12. 2026 – GitHub repozitář a push `main`
+
+- **Stav.** Repozitář `PetrStastny1/dockside-jam` vytvořen jako veřejný (jako Postcard Trail, kvůli Pages). Pages zapnuté se zdrojem GitHub Actions, prostředí `github-pages` povoluje větev `release/dockside-jam-v1`. Push `release/dockside-jam-v1` proběhl, první nasazení na Pages doběhlo.
+- **Blokace.** Push `main` zablokoval hook (`guard.py`: „Push na main/master je zakázaný“). Neobcházel jsem ho. Na GitHubu proto zatím `main` není a výchozí větev je `release/dockside-jam-v1`. Pro PR je potřeba, aby Petr (nebo ředitel s jeho svolením) jednou pushnul lokální `main` (2 commity s dokumentací): `git -C ~/Documents/Projekty/hry/dockside-jam push -u origin main`, a nastavil `main` jako výchozí větev.
+- **K potvrzení Petrem.** Ano (push `main`, výchozí větev, ochrana `main` s povinnými kontrolami CI).
+
+## 4. 12. 2026 – WP02 logika a WP03 meta: dílčí volby vývojářů
+
+Rozhodnuto bez arbitra (dílčí volby v rámci zadání). K potvrzení Petrem: ne, pokud není uvedeno jinak.
+
+- **Důvod prohry.** Zůstávají-li auta na mřížce a žádné se nevejde, je důvod „plná fronta“ (i u dodávky při 1 volném místě). Při prázdné mřížce s neodplutými loděmi nebo frontou je důvod „Už žádný výjezd“ (BRIEF §3 krok 4 obsahuje obě věty; zvolen výklad podle věty o nepřepravené frontě).
+- **+1 místo** je ve hře vždy dostupné, po prohře jen když nové místo umožní legální výjezd; limit na pokus bere logika z `economy.json`.
+- **Zamíchat.** Každý z 64 pokusů míchá původní rozložení dalším během stejného proudu xorshift32; pokus se stejným rozložením se počítá.
+- **F pro truhly a úkoly** se bere z nejvyššího odemčeného přístavu před výhrou, která odměnu vytváří (přístavní truhla po 20. úrovni má F dohraného přístavu).
+- **Výhra, která odemyká funkci** (úroveň 3 úkoly, úroveň 10 týdenní výzva), se do ní sama nezapočítá.
+- **Zlaté razítko** 100 × F podle přístavu razítka.
+- **Opuštění nebo restart pokusu bez výjezdu** sérii nemaže; dárky se berou podle série při startu pokusu.
+- **Výsledek pokusu** meta přijme jen jednou a jen pro rozehraný pokus téže úrovně (oprava z review).
+- **Neplatný nebo novější uložený profil** se nahradí novým a UI dostane `loadProblem`; první uložení původní data přepíše (otevřený bod z review: zvážit zálohu).
+- **Simulace ekonomiky** nad skutečným `economy.json`: běžný hráč průměrná mezera 3,09, nejdelší 7 (na hranici kritéria §15.7), 3hvězdičkový nejvyšší zůstatek 1 085.
+
+## 4. 12. 2026 – WP04 úrovně: řešič, generátor a certifikace
+
+Číslování přístavů a úrovní v této sekci je podle kampaně 15 přístavů (před rozšířením na 24); stav po rozšíření je v sekci „WP04 úrovně 24 přístavů“ níže.
+
+
+Rozhodnuto vývojářem WP04 bez arbitra (dílčí volby v rámci zadání, ladění `bands.json` zadání výslovně svěřuje generátoru). K potvrzení Petrem: ne; zábavnost úrovní a pásma potvrdí až hraní (BRIEF §17).
+
+- **Plachta ve výuce.** Tabulka §5 dává výuce 2 plachty, §6 „jediný prvek nové mechaniky“. Výuka (úroveň 101) má 1 plachtu: `bands.json` `mechanicCounts.tarp.teach` 1–1. Důvod: §6 popisuje přímo výukovou úroveň a jeden zakrytý vůz je čitelnější lekce; tabulka je obecná.
+- **Pilotní generování a pásmo late.** Rovinj (p1) a Kodaň (mid) prošly bez ústupku 3 a 4 (jen ústupek 1). Valletta (late) s původním pásmem: 4 úrovně potřebovaly ústupek 3 nebo 4 (8, 13, 19 a 15) a těžká úroveň 5 neprošla ani po všech ústupcích. Rozbor 4 000–6 000 kandidátů: s 10 barvami, 3 druhy mechanik a 14–20 auty je přes 90 % kandidátů neřešitelných a řešitelné mají P typicky pod 0,001. Proto pásmo late v `bands.json` sníží počet aut, meze P a K zůstávají: oddech 10–18 → 10–14, běžná 12–20 → 10–14, těžká 14–20 → 12–16, finále 14–20 → 12–16. Výuka (10–14) beze změny. Valletta pak prošla celá znovu (výsledek v `tools/report/levels.md`). Snížit počet aut místo mezí P bylo zvoleno proto, aby obtížnost (P, K) zůstala podle zadání.
+- **Pásmo mid, oddech.** V pilotu Kodaň potřebovala u oddechů 2, 7 a 12 ústupek 2 a oddech 6 neprošel ani po všech ústupcích (8 barev, P 0,30–0,80 s 10–16 auty se náhodně trefí zhruba 1× na 25 000 kandidátů). Oddech pásma mid má proto 10–14 aut místo 10–16 (jako late); ostatní tiery mid beze změny. Oddechy Kodaně se vygenerovaly znovu.
+- **Jednosměrky bez směrovek (blocker, předáno manažerovi).** Auto jede jen ve směru své šipky, takže jednosměrka proti jeho směru ho zablokuje navždy (úroveň je neřešitelná) a po směru nebo mimo jeho cestu nic nemění. Kritérium působení §5 proto jednosměrka splní jen s autem se směrovkou. Barcelona (`gates`, `tarp`, `oneway`) směrovky nemá: žádný kandidát výuky 241 ani běžné úrovně neprojde, Barcelona zatím nemá úrovně. Marseille a Valletta směrovky mají, generují se; v Marseille ale těžké úrovně 5, 10 a 15 prošly až po ústupku 4 (bez jednosměrek nebo s menším počtem druhů).
+- **Působení mechaniky.** Každý prvek zvlášť (každá dodávka, závora, směrovka, dvojice, zamrzlé auto, přílivová loď, jednosměrka) se porovná se stejnou úrovní bez něj na stavech výherních cest: jiné legální výjezdy, nebo jiná fronta, odjezdy či kapacita připlouvající lodi po výherním tahu. Dodávku nejde odebrat bez změny součtů barev, proto působí, když na výherní cestě čeká ve frontě (2 místa), nevejde se do fronty, nebo naloděním rovnou naplní loď (dřívější odjezd než dvě jednotková auta). Plachta: kritérium §5 se bere pro úroveň (stačí jedno zakryté auto X a jedno auto Y), Y musí mít stejnou velikost jako X, aby zůstaly součty barev. Pevná výuka 21 tak prochází (dodávka sama naplní loď R/2).
+- **Otisk úrovně.** Barvy i kódy dvojic se přejmenují podle prvního výskytu v rozpisech, auta se seřadí podle pole, minimum přes 8 symetrií mřížky. Zrcadlení se bere i u směrovek, přestože by se zrcadlená směrovka točila opačně; je to přísnější, než je nutné.
+- **Generátor – doplnění §5.** Kandidát má jeden proud xorshift32 v pevném pořadí losování (výběr mechanik, počty prvků, lodě, rozdělení na mola, kapacity, dvojice, příliv, dodávky, úprava kapacit, pořadí vozidel, mřížka, pole, směry, prvky mechanik). Mřížka 2–6 × 2–6 s plochou o 0–3 pole větší než vozidla plus pole závor a jednosměrek. Přílivová loď (kapacita ≥ 2) má `lowCapacity` o 1–2 menší a auta její barvy seedem odpovídají jedné z kapacit. Dodávky jen na lodích bez přílivu. Plachty jen na autech, která na začátku nemají volný výjezd. Kapacity se upravují po jedné na náhodné lodi bez přílivu (dodávková loď ne pod 2). „Aut“ v pásmu je počet vozidel (dodávka je 1).
+- **Kola ústupků.** Kandidáti 0–9 999; ústupek 1: 10 000–49 999; ústupky 2, 3, 3 a 4 vždy znovu kandidáti 0–49 999 s novými parametry (ústupek 3 kandidáty nemění, jen meze P, proto používá už změřené kandidáty). Ústupek 2 jen u oddechu a běžné, 4 jen mimo výuku a když má úroveň aspoň 2 druhy mechanik. Generátor navíc u oddechu přijme jen kandidáta s P vyšším, než má nejbližší předchozí těžká úroveň (vlna, kterou kontroluje `levels:verify`).
+- **Finále bez dolní meze P** (rozhodnutí WP01) vede k velmi těžkým finále (např. Kodaň 20 má P 0,004 %). Pásmo to dovoluje; zda je to hratelné, ukáže test s lidmi.
+- **Pevné úrovně** 1–10, 21, 41, 61, 81 zapisuje `npm run levels:fixed` s `tier` a `metrics`, bez `seed`. Generátor úrovně bez `seed` nepřepisuje.
+- **`src/content/content.test.ts`** (WP01): dva testy (počet úrovní při `requireAllLevels`, `loadLevel`) stavěly na tom, že na disku žádné úrovně nejsou. Dostaly prázdný seznam úrovní místo disku, aserce se nezměnily. Je to mimo hranice WP04, uvedeno ve zprávě manažerovi.
+- **Úrovně s ústupky** (přehled; podrobně v `tools/report/levels.md`). Ústupek 3 nebo 4: Hamburk 5 (1, 3, 3, 4), 10 (1, 3), 15 (1, 3, 3, 4); Tallinn 15 (1, 3); Amsterdam 1 – výuka (1, 3: P 0,95); Marseille 5, 10, 15 (1, 3, 3, 4). Žádný přístav nemá víc než 3 takové úrovně, další úprava `bands.json` proto nebyla potřeba. Ústupek 2: Geiranger 14, Hamburk 14, Stockholm 8, Tallinn 4. Jen ústupek 1 (víc kandidátů, kontrolu nemění) má dalších 68 úrovní, hlavně běžné a oddechové úrovně přístavů s 9–10 barvami.
+
+## 4. 12. 2026 – WP04 generování: pilot a pásma (souhrn manažera)
+
+- **Pilot** (Rovinj, Kodaň, Valletta podle číslování 15 přístavů) vedl ke zúžení počtu aut v pásmu late (oddech 10–14, běžná 10–14, těžká a finále 12–16) a mid oddech 10–14; plachta ve výuce 1 kus (§6 „jediný prvek“). P a K beze změny. Podrobnosti v sekci WP04 na větvi `wp/wp04-levels`, přenesou se při merge.
+- **Otevřený bod.** Některé těžké úrovně (Hamburk, Marseille) potřebovaly ústupek 4 (méně druhů mechanik). Ověří hraní.
+
+## 4. 12. 2026 – Jednosměrky v Barceloně (arbitr, 2 kola)
+
+- **Otázka.** Jednosměrka je statická; bez auta se směrovkou buď auto natrvalo zablokuje, nebo nepůsobí, takže Barcelona (gates, tarp, oneway) nesplní kritérium působení §5 a generátor nenajde kandidáty.
+- **1. kolo – rozhodnutí A.** Barcelona dostane `switches`; úroveň s jednosměrkou má vždy aspoň 1 směrovku, výuka 1 pomocnou. Výsledek: prošlo jen 7 z 20 úrovní, výuka vůbec (nejvyšší P 0,835).
+- **2. kolo – rozhodnutí (a)+(d).** Generátor umisťuje každou jednosměrku cíleně na cestu auta se směrovkou, v orientaci blokující jen některé směry, do nichž se auto otočí, a nikdy proti směru auta bez směrovky (všechny přístavy s `oneway`). Výuka jednosměrky (401) je pevná ručně navržená úroveň ověřená řešičem (P = 1, K = 0, jednosměrka působí), jako 21, 41, 61, 81. Kritérium §5, pravidla hry ani tabulky počtů se nemění. Když nevýuková úroveň ani tak neprojde, nové posouzení (ne automaticky oslabení kritéria).
+- **Důvod.** Petr chtěl jednosměrky jako novinku pozdních přístavů; cílené umístění opravuje generátor, ne zadání. Ruční výuka má precedens.
+- **K potvrzení Petrem.** Ano: Barcelona má kvůli jednosměrkám i směrovky (pomocně) a výuka 401 obsahuje jednu směrovku navíc.
+
+## 4. 12. 2026 – Rozšíření na 24 přístavů a hotové kulisy (Petr)
+
+- **Zadání Petra.** 24 přístavů v pořadí `docs/art/PROMPTY.md`, každý 20 úrovní (480 celkem), příliv zůstává v Amsterdamu, jednosměrky v Barceloně, nové přístavy do kombinací; hotové obrázky (52 PNG) místo zástupných kulis. BRIEF doplněn o sekci s předností a novou tabulku §5.
+- **Rozložení mechanik (rozhodnutí manažera bez arbitra, dílčí volba v rámci zadání).** Nové mechaniky se zavádějí v přístavech 2–5 jako dřív (Split dodávka, Kotor závory, Benátky směrovky, Athinios dvojice), aby pevné výuky 21, 41, 61, 81 (barvy 6, 7, 8, 9) zůstaly platné beze změny. Plachta zůstává v Kodani, led v Tallinnu (tematicky). Geiranger a Hamburk se stávají kombinovanými přístavy. Pásma: p1 přístav 1, early 2–3, mid 4–12, late 13–24. Barvy: 8/9/10 do Gdaňsku, 9/9/10 Amsterdam–Porto, 9/10/10 od Lisabonu. Kombinace nových přístavů: Istanbul (×2, závory, dvojice), Helsinky (směrovky, dvojice, plachta), Dover (závory, dvojice, příliv), Dublin (×2, plachta, led, příliv), Honfleur (směrovky, závory, plachta, příliv), Gibraltar (×2, závory, dvojice, led), Neapol (směrovky, plachta, led, jednosměrky).
+- **Vylepšení nových přístavů** podle tabulky v BRIEF §7 (zvolil manažer).
+- **Ekonomika.** Koeficient F roste do 2,84 (Valletta). Kritérium §15 bod 7 se ověří simulací nad 480 úrovněmi; případná úprava čísel jen v `economy.json` a zápis sem.
+- **Pilotní generování** po změně: přístavy 1, 9 a 24.
+- **K potvrzení Petrem.** Ano: rozložení mechanik a barev do 24 přístavů, pořadí zavedení mechanik (Benátky nově učí směrovky, Athinios dvojice), názvy vylepšení nových přístavů.
+
+## 4. 12. 2026 – WP09 obsah 24 přístavů: dílčí volby vývojáře
+
+Rozhodnuto vývojářem WP09 bez arbitra (dílčí volby v rámci zadání, jdou změnit úpravou dat). K potvrzení Petrem: jen body označené „k potvrzení“.
+
+- **Pořadí mechanik v `port.json`** podle pořadí v tabulce §5 (generátor je míchá od tohoto pořadí). Barcelona podle zadání WP09 `gates, switches, tarp, oneway` (tabulka §5 uvádí směrovky až za plachtou).
+- **Nové přístavy.** Anglické názvy vylepšení přeložil vývojář (např. „Kamenné lavičky na Rivě“ = „Stone benches on the Riva“, „Výletní vapur“ = „Excursion vapur“). Tvary zástupných kreseb, barvy, vzhledy trajektů, razítka a `placeholderBg` zvolil vývojář v duchu stávajících přístavů. Gibraltar má zemi „British territory / Britské území“ (tabulka §5 zemi neuvádí). Vzhled trajektu Helsinek je „Nordic Ice / Severský led“, aby se nejmenoval stejně jako tallinnský „Baltic Frost / Baltský mráz“. K potvrzení: ano (názvy vzhledů trajektů a země Gibraltaru).
+- **Obrázky.** 52 PNG převedeno skriptem `tools/art/convert.ts` na WebP s nejvyšší kvalitou do 350 000 B (kvalita 0,4–0,85; mapy 0,4 a 0,45, Porto 0,45–0,5). ffmpeg na stroji nemá libwebp a instalace `webp` přes Homebrew byla zamítnutá, proto kóduje canvas Chromia z Playwrightu (už je v devDependencies), bez nové závislosti. Kontrola rozměru, velikosti a úplnosti v `tools/art/pictures.test.ts`.
+- **Hrana nábřeží úvodu** je v `src/content/ui/intro.json` v px obrázku (952/1536, 563/1024), typ `IntroBackdrop` v `types.ts`, načtení `loadIntroBackdrop()` v `src/content/index.ts`. Mimo `Content`, aby se neměnil tvar `ContentModules`, který staví testy jiných balíčků.
+- **`mapPos`** (oprava po review). Mapa se ukazuje celá (BRIEF §10), takže na 320 × 480 má obrázek 320 × 480 a na 568 × 300 jen 450 × 300; bod má 44 px (cíl dotyku), tedy 14 % šířky mapy na výšku a 10 % na šířku. Každý bod začíná na skutečném místě přístavu v kresbě `map-portrait.webp` / `map-landscape.webp` a posouvá se jen podél pobřeží nebo do vnitrozemí, ne na otevřené moře (ověřeno vykreslením bodů přes obrázky). Jadran je na kresbě užší než dva body: Benátky, Rovinj, Split a Kotor leží na úseku dlouhém 57 px (na výšku) a 59 px (na šířku), ale potřebují 3 × 44 px, a Benátky jsou na šířku jen 34 px od Neapole. Proto se obětuje Split, který se odsune do chorvatského vnitrozemí severovýchodně za Dinárské hory; ostatní body zůstávají u svého přístavu (do 22 px, tedy skutečné místo leží uvnitř bodu). Posun od skutečného místa v px obrazovky, na výšku: Benátky 21 (západně od laguny v Pádské nížině, ne v Alpách), Rovinj 11 (chorvatské pobřeží proti špičce Istrie), Kotor 14 (pobřeží Černé Hory), Neapol 8 (u zálivu), Amsterdam 3 (pobřeží), Split 38 (vnitrozemí). Na šířku: Benátky 22 (Pádská nížina západně od laguny), Rovinj 20 (Rijeka nad Istrií, ne v Alpách), Kotor 13 (pobřeží Černé Hory), Neapol 1 (na pobřeží u zálivu), Amsterdam 5 (pobřeží), Split 48 (vnitrozemí). Sousedé posunuti, aby zůstal odstup, změna proti předchozí hodnotě: na výšku Marseille 18 a Barcelona 13 podél pobřeží, Hamburk 3, Kodaň 2, Gdaňsk 4; na šířku Marseille 10, Barcelona 7, Valletta 5, Honfleur 6, Istanbul 5, Hamburk 5, Dover 4, Gdaňsk 2, Kodaň 1. Ostatní body beze změny. Test hlídá odstup 44 px a celý bod uvnitř mapy. Pokud WP06 zobrazí mapu větší (cover nebo zoom), lze Split vrátit na pobřeží. K potvrzení: ano (Split mimo své místo).
+- **Ekonomika** nad 480 úrovněmi a skutečným `economy.json` beze změny čísel: běžný hráč 158 nákupů, průměrná mezera 3,04, nejdelší 7 (kritérium 2–4 a ≤ 7 splněno, na hranici jako u 15 přístavů); 1 hvězda bez pomůcek 3,12 / 6; pomůcka každou 2. úroveň 3,50 / 7; 3hvězdičkový nejvyšší zůstatek 1 425 (≤ 3 000). `economy.json` se nemění.
+
+## 4. 12. 2026 – WP04 úrovně 24 přístavů: generování po rozšíření
+
+Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a zadání manažera. K potvrzení Petrem: jen výuka 401 (už vede sekce „Jednosměrky v Barceloně“).
+
+- **Úrovně přístavů 2–24** z doby 15 přístavů byly smazány a vygenerovány znovu (čísla v kampani a seedy se přeuspořádáním změnily). Rovinj 11–20 se regenerací nezměnil bajt po bajtu.
+- **Pevné výuky** 21, 41, 61, 81 zapisuje `npm run levels:fixed` do složek Splitu, Kotoru, Benátek a Athinia; `levels:verify` u nich ověřuje tier, paletu (6, 7, 8, 9 barev = `colors.normal` přístavu) a působení mechaniky.
+- **Výuka jednosměrky 401** (Barcelona 1, `tools/generator/fixed.ts`): mřížka 6 × 3, 11 aut v 10 barvách (`colors.normal` Barcelony), horní řada jede na levé molo, spodní na pravé, auto se směrovkou (molo 2) stojí v prostřední řadě čelem na západ proti jednosměrce `[1,1,E]`. Po prvním odjezdu z pravého mola se otočí na sever a vyjede na loď P (kapacita 2). Bez jednosměrky by hned odjelo do fronty. Řešič: P = 1, K = 0, 2 310 řešení, cílová obsazenost 0; jednosměrka i směrovka působí.
+- **Cílené jednosměrky (a).** Generátor nejdřív vybere auta se směrovkou (u úrovně s jednosměrkou vždy aspoň jedno, pomocná směrovka se nepočítá do druhů), pak každou jednosměrku položí na volné pole na cestě některého z nich ve směru, kterým se auto během své lodi může otočit (výchozí směr plus jedno otočení za každou loď jeho mola, nejvýš 4), a natočí ji jinam, takže blokuje jen ten jeden směr. Pole, přes které jede auto bez směrovky, dostane jen jeho směr. Kandidát, u kterého by jednosměrky zablokovaly autu se směrovkou všechny jeho směry, se zahodí. Počty z `bands.json`, kritérium působení po prvcích beze změny.
+- **Zrychlení generátoru.** Kandidáta bez výherního pořadí teď vyřadí řešič z `src/game/logic/solver.ts` (prohledávání do hloubky) dřív, než se měří celý graf. Výsledek je stejný (úroveň bez řešení by vyřadilo i měření), jen rychlejší (u Istanbulu 300 kandidátů 2,6 s místo 941 s). Ověřeno regenerací už uložených úrovní Splitu a Gdaňsku bajt po bajtu.
+- **Pilot 1, 9, 24** (Rovinj, Kodaň, Valletta) prošel bez ústupku 3 a 4 (Valletta jen ústupek 1 u úrovní 5 a 7). `bands.json` beze změny.
+- **Ústupky 3 nebo 4** (podrobně v `tools/report/levels.md`): Athinios 5 (1, 3, 3, 4), 10 (1, 3), 15 (1, 3, 3, 4); Istanbul 5 (1, 3, 3, 4), 10 (1, 3), 15 (1, 3, 3, 4); Geiranger 5 (1, 3); Hamburk 5 (1, 3), 15 (1, 3, 3, 4); Stockholm 10 (1, 3); Helsinky 5 (1, 3, 3, 4), 15 (1, 3), 19 (1, 2, 3); Tallinn 5 (1, 3, 3, 4), 10 (1, 3); Amsterdam 1 – výuka (1, 3), 10 (1, 3, 3, 4); Dover 5, 15 (1, 3, 3, 4); Dublin 10, 15 (1, 3, 3, 4); Barcelona 2 (1, 2, 3, 3), 6 (1, 2, 3, 3), 10 (1, 3, 3, 4); Marseille 10, 15 (1, 3, 3, 4). Celkem 26 úrovní; Athinios, Istanbul, Helsinky a Barcelona mají právě 3, žádný přístav víc než 3, `bands.json` se proto neměnil. Ústupek 2 (bez 3 a 4) má 24 úrovní, jen ústupek 1 dalších 117.
+- **Blocker: Barcelona 5 (úroveň 405, těžká) neprošla ani po všech ústupcích** (předáno manažerovi, kritérium ani tabulky se neoslabují). Rozbor všech 50 000 kandidátů s mezemi po ústupcích 3, 3 (P 0,001–0,22, K ≥ 4, 12–16 aut): se 3 druhy se postaví jen 6 099 kandidátů (u ostatních nejde 3–4 jednosměrky položit na cesty aut se směrovkou), 5 607 z nich nemá řešení, 1 je nad limitem stavů, 466 je mimo pásmo a všech 25 zbylých má aspoň jednu jednosměrku bez působení. S ústupkem 4 (2 druhy): 4 274 postavených, 3 948 bez řešení, 2 nad limitem, 312 mimo pásmo, všech 12 zbylých s nepůsobící jednosměrkou. Pokus mimo větev, který pro jednosměrku uvolní pole přesunutím auta bez směrovky, postaví s ústupkem 4 47 275 kandidátů, ale dá také 0 úrovní: 45 698 bez řešení, 1 492 mimo pásmo, všech 85 zbylých s nepůsobící jednosměrkou. Překážkou je tedy kritérium působení u 3–4 jednosměrek v těžké úrovni (`mechanicCounts.oneway.hard` 3–4), ne umístění. Barcelona 6 a 7 (oddech) se negenerují, dokud není úroveň 5 (vlna potřebuje P předchozí těžké). Ostatní těžké úrovně Barcelony (10 a 15) a finále 20 prošly.
+- **Ústupek 5 „o 1 jednosměrku méně“ vyzkoušen, nepomohl, vrácen** (rozhodnutí arbitra, 3. kolo k úrovni 405). Meze počtu jednosměrek o 1 nižší (těžká 2–3), po ústupcích 1, 3, 3, 4: z 50 000 kandidátů 6 972 postavených, 6 407 bez řešení, 2 nad limitem stavů, 543 mimo pásmo, 20 v pásmu a všech 20 s nepůsobící jednosměrkou (se 3 druhy 7 138 / 6 557 / 1 / 555 / 25, také všech 25 s nepůsobící jednosměrkou). Kód (commit `1cd91e0`) vrácen, kontrakt `Concession` zůstává 1–4.
+- **405 je pevná ručně upravená úroveň** (náhradní postup arbitra d2; k potvrzení Petrem: ano). Vyšla z kandidáta generátoru 46 úrovně 405 (3 druhy): lokálním hledáním se přesouvaly a otáčely jednosměrky, měnila mola směrovek a šipky aut se směrovkou, dokud řešič nepotvrdil pásmo a působení každého prvku. Zapisuje ji `npm run levels:fixed` (`tools/generator/fixed.ts`), bez `seed`. 16 aut, 10 barev, 4 jednosměrky, 3 směrovky, 5 plachet; P 0,00206, K 4, 1 429 436 řešení, cílová obsazenost 3; bez ústupků (pásmo těžké late P 0,001–0,12, K ≥ 4). Ostatní pevné úrovně zapsal `levels:fixed` znovu bajt po bajtu stejně.
+- **Barcelona 6 a 7** vygenerovány po 405: 406 (oddech) kandidát 43 162, ústupky 1, 2, 3, 3, P 0,1663, K 1; 407 (oddech) kandidát 33 463, ústupek 1, P 0,3088, K 1. Barcelona má ústupek 3 nebo 4 u úrovní 2, 6 a 10, tedy právě 3.
+
+## 4. 12. 2026 – Push `main` vyřešen (Petr)
+
+- Petr pushnul `main` (`cb15c82`), nastavil ho jako výchozí větev a prostředí `github-pages` povoluje nasazení z `main`. Bod „k potvrzení“ ze záznamu „GitHub repozitář a push `main`“ je tím vyřešený. PR z `release/dockside-jam-v1` do `main` otevírá manažer, merguje ředitel po kontrole proti Petrovu zadání.
+- Zbývá jen doporučení: ochrana `main` s povinnými kontrolami CI (nastavení repozitáře dělá Petr).
+
+## 4. 12. 2026 – Úroveň 405 (arbitr, 3. kolo)
+
+- **Otázka.** Po cíleném umístění jednosměrek prošlo 477 z 480 úrovní. Barcelona 405 (těžká, late) nemá kandidáta, v němž by působila každá z 3–4 jednosměrek; 406–407 chybí jen kvůli vlně.
+- **Rozhodnutí.** (b2) nový ústupek 5 „o 1 jednosměrku méně“ jen pro 405; když nepomůže, (d2) ruční úroveň ověřená řešičem. Plošné snížení počtů (b1) ani kritérium po druzích (c) ne.
+- **Výsledek (b2).** Ani s 2–3 jednosměrkami žádný z 20–25 kandidátů v pásmu nemá působící všechny prvky. Ústupek 5 manažer vrátil (nic neřešil a měnil kontrakt), platí náhradní postup (d2): 405 je pevná ručně navržená úroveň certifikovaná jako těžká (řešitelná, P a K v pásmu, každý prvek působí), stejným mechanismem jako výuky.
+- **K potvrzení Petrem.** Ano: Barcelona 405 je ručně navržená, ne generovaná.
+
+## 4. 12. 2026 – Revize grafiky a chování hry podle předlohy (Petr)
+
+- **Zadání Petra** (přes ředitele, celé v BRIEF, sekce „Revize grafiky a chování hry s předností“): název Dockside Jam i v češtině, kreslené sprity podle předlohy `docs/game/reference/pristav-uroven.png`, prvky škálované s kulisou a vyplňující zóny, kulisa vždy celá na výšku s rozmazanými okraji, bez štítků mol a karet „Příští“, další loď jako ikona, úroveň a mince v horní liště, okna po úrovni jedno po druhém, počítadlo mincí hned s animací. Ověření snímky 6 obrazovek v 5 rozlišeních a vizuální kontrolou.
+- **Rozhodnutí manažera (bez arbitra, dílčí volby v rámci zadání).** Dva balíčky: WP10 game-look (herní obrazovka, sprity, kulisa, horní lišta, počítadlo mincí) a WP11 shell-flow (název, fronta oken po úrovni, ztlumená plocha pod oknem). Archy sprite mají jména souborů podle druhu (`CAR`, `VAN`, `CARAVAN`, `BUS`, `TRUCK`, `FERRY`, `RAMP`, `SLOT`); k 4. 12. dodány `CAR` a `VAN`, ostatní druhy zůstávají zástupné, dokud je Petr nedodá (pak jen spustit skript). Obrazovka vylepšení se v češtině přejmenuje z „Přístav“ na „Můj přístav“. Pořadí lodí dál dostupné v Rozpisu a přes `aria-label`.
+- **K potvrzení Petrem.** Ano: názvy souborů archů a „Můj přístav“.
+
+## 4. 12. 2026 – WP08: rozšíření kontraktu herní obrazovky
+
+- Review WP08: otevřený Rozpis nevypínal `gameplayStop` (§12). Manažer pověřil WP08 aditivní změnou `ScreenEvents` (událost zavření Rozpisu) a úpravou sekce Herní obrazovka v `API.md`. Nic se neodebírá, ostatní volající beze změny. K potvrzení: ne.
+
+## 4. 12. 2026 – WP11 mergnut, název v dokumentech
+
+- WP11 po opravě majoru (Domů z okna truhly po výhře) prošel opakovanou kontrolou bez blocker/major a je v `release/dockside-jam-v1`. Úpravu `src/i18n/i18n.test.ts` mimo hranice balíčku manažer přijal: test jen ověřuje nový název ve jmenném prostoru `common` a jinak by padal. K potvrzení: ne.
+- Název „Přístav“ odstraněn z nadpisů dokumentů (BRIEF, koncept, prototyp, prompty, rozhodnutí o stacku) a obrazovka vylepšení je v BRIEF, PLAN a API „Můj přístav“. Ponechán jen v historických částech BRIEF a v citacích Petra. K potvrzení: ne.
+
+## 4. 12. 2026 – WP10: nízká okna na šířku a vzhledy trajektů se sprity (arbitr)
+
+- **Otázka 1.** Na nízkém okně na šířku (568 × 320 až 844 × 390) se mřížka s buňkami 44 px nevejde do zóny parkoviště kulisy. První verze přepínala na kulisu na výšku a stránku posouvala.
+- **Rozhodnutí 1 (B).** Na šířku se nikdy nepřepíná na kulisu na výšku ani neposouvá. Práh „nízké okno“: zóna parkoviště při velikosti kulisy nedá buňce mřížky úrovně aspoň 44 px (počítá se z mřížky a okna). Nad prahem platí zóny z `docs/art/PROMPTY.md` beze změny. Pod prahem smí mřížka přesáhnout zónu do rozmazaných okrajů a přes horní pás, ovládání a lišta jdou do bočních okrajů, trajekty se zmenší, tip a štítky přednosti jsou překryv; mřížka, trajekty a tlačítka se nepřekrývají. Práh a pravidla jsou na jednom místě (`src/game/render/layout.ts`). Vývojář práh rozšířil i na případ, kdy se do svých zón nevejdou tlačítka nebo čekací řada (jinak by se ovládání na 844 × 390 ořízlo).
+- **Otázka 2.** Arch `FERRY` má lodě v barvě lodi, hráč si ale vybírá vzhled trajektu (`ferrySkin`, `fleet.json`).
+- **Rozhodnutí 2 (b).** S archem `FERRY` se kreslí vždy sprite v barvě lodi a vzhled se projeví jen překryvem (ornament, vlajka a pruh, zlatý lem) ukotveným ke spritu, z dat, bez názvů vzhledů v kódu a bez zakrytí symbolu barvy. Do dodání archu zůstává zástupné SVG s dosavadními vzhledy.
+- **K potvrzení Petrem.** Ano, obě rozhodnutí.
+
+## 4. 12. 2026 – Kontrola celku: rozložení na šířku (spor s vizuálním reviewerem)
+
+- **Otázka.** Vizuální reviewer označil jako blocker, že na šířku stojí mřížka jako sloupec vpravo, ne ve svislé kompozici jako předloha `pristav-uroven.png`.
+- **Rozhodnutí arbitra: A.** Rozložení na šířku zůstává podle zón kulis na šířku v `docs/art/PROMPTY.md` (parkoviště x 52–97 %, y 8–95 %), beze změny kódu. Předloha je na výšku, Petr zadal i kulisy na šířku s vlastními zónami; dřívější rozhodnutí WP10 (na šířku se nepřepíná na kulisu na výšku) platí. Nález je vyřízený, ne otevřený blocker.
+- **Výtvarný bod.** Část vygenerovaných kulis na šířku (např. Benátky) má v zóně parkoviště zdi a květiny, i když tam má být prázdná dlažba. Návrh: přegenerovat je podle PROMPTY.
+- **K potvrzení Petrem.** Ano: sloupec mřížky vpravo na šířku a případné přegenerování kulis na šířku.
+
+## 4. 12. 2026 – Kontrola celku: nálezy a opravy (manažer)
+
+- Reviewer (opus), Codex a QA: majory (Zamíchat za video, zablokované úložiště, okna během reklamy, limit reklamy 90 s, dvě karty) opraveny v `wp/release-robust`. Limit reklamy 90 s zvolil vývojář (video do ~30 s, načtení a závěrečná karta). K potvrzení: ne.
+- Vizuální kontrola: ztlumení pod okny silnější (`--color-dim` 84 %), tip a značky přednosti pod oknem skryté, víčko truhly, tlumené boční okraje, kulisa úvodu celá na výšku s rozmazanou výplní (i pod obrázkem na 1920 × 1080 a 2560 × 1440), hvězdy v okně výsledku na nízkém okně, cíle bodů mapy 44 px ověřené e2e. K potvrzení: ne.
+- Nález „Rozpis přečnívá nad ztlumení“ změřen: průměrná barva tlačítka 53,96,107 bez okna, 16,36,44 s oknem, leží pod `::backdrop` modálního okna; je to jen tmavé plné tlačítko. Beze změny, hlídá e2e. K potvrzení: ne.
+- CI na Linuxu: popisky pomůcek se zalamovaly se širším systémovým písmem; písmo popisků v jedné řadě se teď zmenší s šířkou zóny (`cqw`), test beze změny. K potvrzení: ne.
