@@ -578,8 +578,11 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
         return flash(gateEls[rejection.gate], 'wrong-tap')
       case 'oneway':
         return flash(boardEl.querySelector(`.oneway[data-cell="${rejection.cell.join(',')}"]`), 'wrong-tap')
-      case 'ice':
+      case 'ice': {
+        const number = carEls.get(carId)?.querySelector('.ice-number')
+        if (number) motion.animate(number, [{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: motion.duration('wrong-tap') })
         return flash(carEls.get(carId)?.querySelector('.car-ice'), 'wrong-tap')
+      }
       case 'queue':
         return flash(queueEl, 'full-queue')
       case 'notOnGrid':

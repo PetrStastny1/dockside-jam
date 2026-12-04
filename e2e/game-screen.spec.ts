@@ -33,6 +33,17 @@ test('level 1 is won with the mouse on desktop', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('lesson 1 marks a free car for the ferry and dots its way to the edge', async ({ page }) => {
+  await open(page, '/#/play/rovinj/1')
+  await expect(car(page, 1)).toHaveAttribute('data-pulse', '')
+  await car(page, 1).click()
+  await idle(page)
+  // Car 0 points left; its way crosses the now empty cell [0, 0].
+  await expect(car(page, 0)).toHaveAttribute('data-pulse', '')
+  await expect(page.locator('.path-dot')).toHaveCount(1)
+  await expect(page.locator('.path-dot')).toHaveCSS('grid-column-start', '1')
+})
+
 test.describe('on a phone', () => {
   const { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent } = devices['Pixel 7']
   test.use({ viewport, deviceScaleFactor, isMobile, hasTouch, userAgent })
@@ -187,6 +198,12 @@ for (const viewport of VIEWPORTS) {
           expect(overlap, `${a.selector} overlaps ${b.selector}`).toBe(false)
         }
       }
+      const contained = await page.evaluate(() => {
+        const slots = document.querySelector('.queue-slots')?.getBoundingClientRect()
+        const queue = document.querySelector('.queue')?.getBoundingClientRect()
+        return !!slots && !!queue && slots.left >= queue.left && slots.right <= queue.right
+      })
+      expect(contained, 'the waiting places stay inside their panel').toBe(true)
       const widest = await page.evaluate(() => document.documentElement.scrollWidth)
       expect(widest).toBeLessThanOrEqual(viewport.width)
       for (const target of await page.locator('.board .car, .tool, .topbar .icon-button').all()) {
