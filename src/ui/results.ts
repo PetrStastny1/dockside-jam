@@ -123,7 +123,7 @@ export function openLossWindow(shell: Shell, view: LossView, actions: LossAction
       )
       body.innerHTML = `<p class="window-text loss-reason">${t(`shell.loss.reasons.${view.reason}`)}</p>
         <p class="loss-queue">${t('shell.loss.queue', { used: view.used, capacity: view.capacity })}</p>
-        ${view.streak > 0 ? `<p class="loss-streak">${streakHtml(shell, view.streak)}<span>${t('shell.loss.streakLost', { count: view.streak })}</span></p>` : ''}
+        ${view.streak > 0 ? `<div class="loss-streak">${streakHtml(shell, view.streak)}<span>${t('shell.loss.streakLost', { count: view.streak })}</span></div>` : ''}
         <div class="window-actions">
           <button type="button" class="button-primary" data-action="retry" data-autofocus>${shellIcon('restart')}<span>${t('shell.loss.retry')}</span></button>
           ${view.video ? `<button type="button" class="button-video" data-action="video">${shellIcon('video')}<span>${t('shell.loss.video')}</span></button>` : ''}

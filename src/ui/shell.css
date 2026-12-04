@@ -879,6 +879,23 @@ dialog[data-window='voyage'] .window-head {
   background: var(--color-panel);
 }
 
+.upgrade > .upgrade-name,
+.upgrade > .upgrade-terms,
+.upgrade > .upgrade-state {
+  grid-column: 2;
+}
+
+.upgrade > button {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+.upgrade-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
 .upgrade[data-state='later'] {
   color: var(--color-disabled-text);
 }

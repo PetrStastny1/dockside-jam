@@ -57,8 +57,8 @@ export function openHarbourPage(shell: Shell): void {
         } else if (step === view.bought && view.next) {
           const { price, wins, minWins, winsMet, affordable } = view.next
           state = winsMet ? 'available' : 'waiting'
-          detail = `<span class="upgrade-price">${coinSvg()}${price}</span>
-            <span class="upgrade-wins">${t('shell.harbour.wins', { wins: Math.min(wins, minWins), needed: minWins })}</span>
+          detail = `<span class="upgrade-terms"><span class="upgrade-price">${coinSvg()}${price}</span>
+            <span class="upgrade-wins">${t('shell.harbour.wins', { wins: Math.min(wins, minWins), needed: minWins })}</span></span>
             ${winsMet ? `<button type="button" class="button-primary" data-action="buy"${affordable ? '' : ' disabled'}>${t(affordable ? 'shell.harbour.build' : 'shell.common.notEnough')}</button>` : ''}`
         } else {
           state = 'later'
