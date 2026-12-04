@@ -13,7 +13,8 @@ export type Lesson = 'direction' | 'queue' | 'lastSpace' | Mechanic
 export interface LessonView {
   root: HTMLElement
   car(carId: number): HTMLElement | undefined
-  nextCard(berth: Berth): HTMLElement
+  /** The small icon of the next ferry behind the one at the berth. */
+  nextFerry(berth: Berth): HTMLElement
   queue: HTMLElement
   scheduleButton: HTMLElement
   sea: HTMLElement
@@ -70,7 +71,7 @@ export function createLessons(view: LessonView, lesson: Lesson | null, remindPri
     const berths: Berth[] = [0, 1]
     const next = berths.find((berth) => berthView(game, berth).upcoming[0]?.color === color)
     if (next !== undefined) {
-      pulse(view.nextCard(next))
+      pulse(view.nextFerry(next))
       view.showTip('game.tips.nextFerry', true)
       nextFerryTip = true
     } else if (berths.some((berth) => berthView(game, berth).upcoming.some((ferry) => ferry.color === color))) {

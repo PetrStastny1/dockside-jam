@@ -3,7 +3,7 @@
 // (WP06), which talks to the screen through the options, the events and the commands described in docs/plan/API.md.
 
 import './game.css'
-import type { BoosterId, Direction, Language, Level, Port, VehicleTypeId } from '../../content/types.ts'
+import type { BoosterId, ColorId, Direction, Language, Level, Port, VehicleTypeId } from '../../content/types.ts'
 import {
   addSpace,
   arrowOf,
@@ -23,18 +23,21 @@ import {
   undo,
 } from '../../game/logic/game.ts'
 import type { Berth, Cell, ExitRejection, FerryRules, Game, GameEvent, GameStatus, ShuffleResult } from '../../game/logic/types.ts'
-import { backdropPlacement, backdropSvg, type Orientation } from '../../game/render/backdrop.ts'
+import { backdropSvg } from '../../game/render/backdrop.ts'
 import { backdropImageUrl } from '../../game/render/backdropImages.ts'
 import { cascadeDurations, type Step } from '../../game/render/cascade.ts'
-import { ferrySvg, type FerryLook } from '../../game/render/ferry.ts'
-import { arrowSvg, coinSvg, iconSvg } from '../../game/render/icons.ts'
+import { ferrySkinOverlaySvg, ferrySvg, miniFerrySvg, type FerryLook } from '../../game/render/ferry.ts'
+import { arrowSvg, coinSvg, iconSvg, parkingSvg, rampSvg } from '../../game/render/icons.ts'
+import { gameLayout, type Box } from '../../game/render/layout.ts'
+import { spriteUrl } from '../../game/render/spriteImages.ts'
+import { SLOT_COLOR, VEHICLE_SPRITES } from '../../game/render/sprites.ts'
 import { patchHtml, patchStyle, symbolSvg, tarpPatchHtml } from '../../game/render/symbols.ts'
 import { vehicleSvg } from '../../game/render/vehicles.ts'
 import { createTranslator, type MessageKey } from '../../i18n/index.ts'
-import { colorName, ferryInfoHtml, nextCardHtml, scheduleListHtml } from './ferryCards.ts'
+import { colorName, ferryInfoHtml, scheduleListHtml } from './ferryCards.ts'
 import { ARROW_KEYS, nearestCar, type GridCar } from './keyboard.ts'
 import { createLessons, type Lesson } from './lessons.ts'
-import { createMotion, type MotionName } from './motion.ts'
+import { createMotion, motionMs, type MotionName } from './motion.ts'
 
 export type { Lesson } from './lessons.ts'
 export type { FerryLook } from '../../game/render/ferry.ts'
@@ -108,15 +111,22 @@ export interface GameScreen {
   /** While locked (a window or an ad is over the game), taps and booster buttons do nothing. */
   setInputLocked(locked: boolean): void
   setBoosters(boosters: BoosterCounts): void
+  /** Shows the balance at once (after a purchase). */
   setCoins(coins: number): void
+  /** Counts the balance up (or down) to `coins`, at once with reduced motion; for coins won in the result window. */
+  countCoins(coins: number): void
   destroy(): void
 }
 
-/** Same breakpoint as the landscape layout in game.css. */
-export const LANDSCAPE_QUERY = '(min-aspect-ratio: 1/1) and (min-width: 600px)'
 const SHUFFLE_TIMEOUT_MS = 2000
 /** How far the stock and gift badges stick out above the booster buttons (game.css `.tool-stock`). */
 const TOOL_BADGE_OVERHANG = 8
+/** Narrower booster zones put the four buttons in two rows (game.css `.tools[data-rows]`). */
+const TOOLS_ONE_ROW_WIDTH = 296
+/** The smallest ferry and its ramp, in tap targets of height. */
+const FERRY_MIN_TARGETS = 2
+/** Window height at which the top bar, labels and buttons have their token size; taller windows scale them up. */
+const UI_REFERENCE_HEIGHT = 900
 const TIP_MS = 3000
 /** Share of a departure after which the next ferry starts to arrive (the short overlap of §8). */
 const DEPARTURE_LEAD = 2 / 3
@@ -146,6 +156,11 @@ function centerShift(from: DOMRect, to: DOMRect): string {
 
 const shifted = (rect: DOMRect, dx: number, dy: number) => new DOMRect(rect.x + dx, rect.y + dy, rect.width, rect.height)
 
+const spriteImg = (url: string, className: string) => `<img class="${className}" src="${url}" alt="" draggable="false">`
+
+const boxStyle = (element: HTMLElement, box: Box) =>
+  Object.assign(element.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` })
+
 export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, events: GameScreenEvents = {}): GameScreen {
   const t = createTranslator(options.language)
   const { port, level } = options
@@ -170,54 +185,56 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
   const toolHtml = (tool: BoosterId | 'schedule') =>
     `<button type="button" class="tool" data-tool="${tool}">${iconSvg(tool)}<span class="tool-label">${t(toolLabel[tool])}</span>${tool === 'schedule' ? '' : '<span class="tool-stock" aria-hidden="true"></span><span class="tool-gift" aria-hidden="true"></span>'}</button>`
+  const berthName = (berth: Berth) => t(berth === 0 ? 'game.berth.left' : 'game.berth.right')
   const berthHtml = (berth: Berth) => `
-    <section class="berth" data-berth="${berth}" style="--berth-mark: ${berthMark(berth)}">
-      <h2 class="berth-label">${t(berth === 0 ? 'game.berth.left' : 'game.berth.right')}</h2>
-      <p class="ferry-badge" data-kind="${berth === 0 ? 'priority' : 'then'}" hidden>${t(berth === 0 ? 'game.berth.priority' : 'game.berth.then')}<small>${t('game.berth.ifFits')}</small></p>
-      <div class="berth-cards">
-        <div class="next-card"></div>
-        <div class="ferry-info"></div>
-      </div>
+    <section class="berth" data-berth="${berth}" aria-label="${berthName(berth)}" style="--berth-mark: ${berthMark(berth)}">
       <div class="dock">
         <div class="ship-wrap">
-          <div class="ship">${ferrySvg(options.skin)}<div class="deck"></div></div>
+          <div class="ship"><div class="ship-picture"></div><div class="deck"></div></div>
           <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
         </div>
-        <div class="ramp"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M6 7l6-4 6 4M6 11l6-4 6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+        <div class="ramp"></div>
+        <div class="ferry-info"></div>
+        <div class="next-ferry" role="img" hidden></div>
+        <p class="ferry-badge" data-kind="${berth === 0 ? 'priority' : 'then'}" hidden>${t(berth === 0 ? 'game.berth.priority' : 'game.berth.then')}<small>${t('game.berth.ifFits')}</small></p>
       </div>
     </section>`
 
-  // The priority marks only appear when both active ferries have the same colour; a level where that can happen keeps
-  // a row for them, so the berths do not change height while playing.
-  const [leftSchedule, rightSchedule] = game.rules.schedules
-  const priorityPossible = leftSchedule.some((left) => rightSchedule.some((right) => right.color === left.color))
   root.innerHTML = `
     <section class="game" aria-label="${t('game.screen.label')}" data-phase="playing" data-busy="false" style="--cols: ${width}; --rows: ${height}">
+      <div class="backdrop-fill" aria-hidden="true"></div>
       <div class="backdrop"></div>
-      <div class="game-layout">
-        <header class="topbar">
+      <span class="safe-probe" aria-hidden="true"></span>
+      <header class="topbar">
+        <div class="title">
+          <p class="game-title">${t('common.gameTitle')}</p>
           <p class="level-pill">${t('game.screen.level', { number: options.levelNumber })}</p>
-          <p class="coins"></p>
-          <button type="button" class="icon-button pause-button" aria-label="${t('game.screen.pause')}">${iconSvg('pause')}</button>
-        </header>
-        <div class="berths"${priorityPossible ? ' data-priority-row' : ''}><p class="sea" data-mechanic="tide" hidden></p>${BERTHS.map(berthHtml).join('')}</div>
-        <section class="queue" aria-label="${t('game.queue.label')}">
-          <p class="queue-free"></p>
-          <div class="queue-slots"></div>
-        </section>
-        <p class="tip" role="status" hidden></p>
-        <div class="board-area">
-          <div class="board" role="group" aria-label="${t('game.screen.parking')}"></div>
         </div>
-        <nav class="tools">${[...BOOSTERS, 'schedule' as const].map(toolHtml).join('')}</nav>
+        <p class="coins">${coinSvg()}<span class="coin-count" aria-hidden="true"></span><span class="visually-hidden"></span></p>
+        <button type="button" class="icon-button pause-button" aria-label="${t('game.screen.pause')}">${iconSvg('pause')}</button>
+      </header>
+      <div class="berths zone">
+        <div class="sea-notes">
+          <p class="tip" role="status" hidden></p>
+          <p class="sea" data-mechanic="tide" hidden></p>
+        </div>
+        ${BERTHS.map(berthHtml).join('')}
       </div>
+      <section class="queue zone" aria-label="${t('game.queue.label')}">
+        <p class="queue-free"></p>
+        <div class="queue-slots"></div>
+      </section>
+      <div class="board-area zone">
+        <div class="board" role="group" aria-label="${t('game.screen.parking')}"></div>
+      </div>
+      <nav class="tools zone">${[...BOOSTERS, 'schedule' as const].map(toolHtml).join('')}</nav>
       <dialog class="schedule" aria-labelledby="schedule-title">
         <header class="schedule-head">
           <h2 id="schedule-title">${t('game.schedule.title')}</h2>
           <button type="button" class="icon-button schedule-close" aria-label="${t('game.schedule.close')}">${iconSvg('close')}</button>
         </header>
         <div class="schedule-body">
-          ${BERTHS.map((berth) => `<section style="--berth-mark: ${berthMark(berth)}"><h3>${t(berth === 0 ? 'game.berth.left' : 'game.berth.right')}</h3><div class="schedule-list" data-berth="${berth}"></div></section>`).join('')}
+          ${BERTHS.map((berth) => `<section style="--berth-mark: ${berthMark(berth)}"><h3>${berthName(berth)}</h3><div class="schedule-list" data-berth="${berth}"></div></section>`).join('')}
         </div>
       </dialog>
       <span class="motion-timer" aria-hidden="true"></span>
@@ -230,6 +247,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
   const gameEl = find('.game')
   const backdropEl = find('.backdrop')
+  const backdropFill = find('.backdrop-fill')
+  const safeProbe = find('.safe-probe')
+  const topbarEl = find('.topbar')
   const boardEl = find('.board')
   const boardArea = find('.board-area')
   const toolsEl = find('.tools')
@@ -239,7 +259,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const queueFree = find('.queue-free')
   const seaEl = find('.sea')
   const tipEl = find('.tip')
-  const coinsEl = find('.coins')
+  const coinCount = find('.coin-count')
+  const coinLabel = find('.coins .visually-hidden')
   const dialog = find<HTMLDialogElement>('dialog.schedule')
   const scheduleButton = find<HTMLButtonElement>('[data-tool="schedule"]')
   const berthEls = BERTHS.map((berth) => find(`.berth[data-berth="${berth}"]`))
@@ -304,6 +325,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     element.style.setProperty('--turn', `${next}deg`)
   }
 
+  const vehicleType = (carId: number): VehicleTypeId => options.vehicleTypes[carId] ?? (game.rules.cars[carId].size === 2 ? 'van' : 'car')
+
   function renderCar(element: HTMLButtonElement, carId: number, legal: boolean) {
     const car = game.rules.cars[carId]
     const covered = isCovered(game, carId)
@@ -311,9 +334,11 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const key = `${covered}:${ice}`
     if (element.dataset.key !== key) {
       element.dataset.key = key
-      const type = options.vehicleTypes[carId] ?? (car.size === 2 ? 'van' : 'car')
+      const type = vehicleType(carId)
+      // A covered car shows the white sprite greyed under its tarp, so the picture never gives the colour away.
+      const sprite = spriteUrl(VEHICLE_SPRITES[type], covered ? 'W' : car.color)
       element.innerHTML = [
-        `<span class="car-body">${vehicleSvg(type)}</span>`,
+        `<span class="car-body">${sprite ? spriteImg(sprite, 'vehicle-sprite') : vehicleSvg(type)}</span>`,
         covered ? '<span class="car-cover"></span>' : '',
         `<span class="car-arrow">${arrowSvg()}</span>`,
         covered ? tarpPatchHtml() : patchHtml(car.color),
@@ -331,7 +356,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     setTurn(element, dir)
     element.dataset.legal = String(legal)
     const direction = directionName(dir)
-    const vehicle = t(`content.vehicles.${options.vehicleTypes[carId] ?? (car.size === 2 ? 'van' : 'car')}`)
+    const vehicle = t(`content.vehicles.${vehicleType(carId)}`)
     const parts = [covered ? t('game.car.covered', { direction }) : t('game.car.label', { vehicle, color: colorName(t, car.color), direction })]
     if (car.size === 2) parts.push(t('game.car.double'))
     if (car.switchBerth !== null) parts.push(t('game.car.switch', { berth: car.switchBerth + 1 }))
@@ -376,6 +401,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     return starts
   }
 
+  const slotSprite = spriteUrl('SLOT', SLOT_COLOR)
+  const slotPicture = slotSprite ? spriteImg(slotSprite, 'slot-sprite') : parkingSvg()
+
   function renderQueue(queue: readonly number[], capacity: number) {
     const used = queue.reduce((sum, carId) => sum + game.rules.cars[carId].size, 0)
     const free = capacity - used
@@ -385,6 +413,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       for (let unit = 0; unit < capacity; unit++) {
         const slot = document.createElement('span')
         slot.className = 'slot'
+        slot.innerHTML = slotPicture
         slot.style.gridColumn = String(unit + 1)
         slot.style.gridRow = '1'
         queueSlots.prepend(slot)
@@ -403,19 +432,54 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   // -------------------------------------------------------------------------------------------------------------
   // Berths and sea
 
+  const shipPicture = (color: ColorId | null) => {
+    const sprite = color === null ? null : spriteUrl('FERRY', color)
+    return sprite ? `${spriteImg(sprite, 'ship-sprite')}${ferrySkinOverlaySvg(options.skin)}` : ferrySvg(options.skin)
+  }
+  const deckUnit = (color: ColorId) => {
+    const sprite = spriteUrl('CAR', color)
+    return `<span class="deck-unit" data-filled style="${patchStyle(color)}">${sprite ? spriteImg(sprite, 'deck-sprite') : ''}${symbolSvg(color)}</span>`
+  }
+
+  function renderNextFerry(berth: Berth, next: FerryRules | null) {
+    const element = part(berth, '.next-ferry')
+    element.hidden = next === null
+    if (next === null) {
+      element.replaceChildren()
+      element.removeAttribute('aria-label')
+      element.removeAttribute('style')
+      return
+    }
+    const sprite = spriteUrl('FERRY', next.color)
+    element.setAttribute('style', patchStyle(next.color))
+    element.setAttribute('aria-label', t('game.berth.nextFerry', { color: colorName(t, next.color), capacity: t('game.berth.places', { count: next.capacity }) }))
+    element.innerHTML = `${sprite ? spriteImg(sprite, 'next-sprite') : miniFerrySvg()}${symbolSvg(next.color)}`
+  }
+
   function renderBerth(berth: Berth, ferry: FerryRules | null, capacity: number, used: number, next: FerryRules | null) {
     part(berth, '.ferry-info').innerHTML = ferryInfoHtml(t, ferry, capacity, used)
-    part(berth, '.next-card').innerHTML = nextCardHtml(t, next)
+    berthEls[berth].setAttribute('aria-label', ferry ? berthName(berth) : `${berthName(berth)}, ${t('game.berth.none')}`)
+    renderNextFerry(berth, next)
+    const picture = part(berth, '.ship-picture')
+    const color = ferry?.color ?? ''
+    if (picture.dataset.color !== color) {
+      picture.dataset.color = color
+      picture.innerHTML = shipPicture(ferry?.color ?? null)
+    }
     const deck = part(berth, '.deck')
     deck.dataset.units = String(capacity)
     deck.innerHTML = Array.from({ length: ferry ? capacity : 0 }, (_, unit) =>
-      unit < used && ferry
-        ? `<span class="deck-unit" data-filled style="${patchStyle(ferry.color)}">${symbolSvg(ferry.color)}</span>`
-        : '<span class="deck-unit"></span>',
+      unit < used && ferry ? deckUnit(ferry.color) : '<span class="deck-unit"></span>',
     ).join('')
     const ship = part(berth, '.ship')
     ship.toggleAttribute('data-empty', ferry === null)
     const ramp = part(berth, '.ramp')
+    const rampSprite = ferry ? spriteUrl('RAMP', ferry.color) : null
+    if (ramp.dataset.color !== color) {
+      ramp.dataset.color = color
+      ramp.innerHTML = rampSprite ? spriteImg(rampSprite, 'ramp-sprite') : rampSvg()
+    }
+    ramp.toggleAttribute('data-sprite', rampSprite !== null)
     if (ferry) ramp.setAttribute('style', patchStyle(ferry.color))
     else ramp.removeAttribute('style')
     ramp.toggleAttribute('data-empty', ferry === null)
@@ -454,8 +518,26 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     }
   }
 
-  function renderCoins() {
-    coinsEl.innerHTML = `${coinSvg()}<span aria-hidden="true">${coins}</span><span class="visually-hidden">${t('game.screen.coins', { count: coins })}</span>`
+  let countFrame = 0
+  function renderCoins(shown = coins) {
+    coinCount.textContent = String(shown)
+    coinLabel.textContent = t('game.screen.coins', { count: coins })
+  }
+
+  /** Counts the shown balance from `from` to the current one on animation frames, so it runs while the game is paused. */
+  function countCoinsFrom(from: number) {
+    cancelAnimationFrame(countFrame)
+    const duration = gameEl.dataset.motion === 'reduced' ? 0 : motionMs(getComputedStyle(gameEl).getPropertyValue('--motion-coins-count'))
+    if (duration <= 0 || from === coins) return renderCoins()
+    find('.coins').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration, easing: easing('out') })
+    const start = performance.now()
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration)
+      renderCoins(Math.round(from + (coins - from) * progress))
+      if (progress < 1) countFrame = requestAnimationFrame(step)
+    }
+    renderCoins(from)
+    countFrame = requestAnimationFrame(step)
   }
 
   function renderGates() {
@@ -557,7 +639,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     {
       root: gameEl,
       car: (carId) => carEls.get(carId),
-      nextCard: (berth) => part(berth, '.next-card'),
+      nextFerry: (berth) => part(berth, '.next-ferry'),
       queue: queueEl,
       scheduleButton,
       sea: seaEl,
@@ -600,9 +682,11 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   // -------------------------------------------------------------------------------------------------------------
   // Playing a move
 
-  function cellPitch(): number {
+  /** Distance between neighbouring cells across and down; cells need not be square. */
+  function cellPitch(): [number, number] {
     const lot = find('.lot', boardEl).getBoundingClientRect()
-    return lot.width + Number.parseFloat(getComputedStyle(boardEl).columnGap)
+    const gaps = getComputedStyle(boardEl)
+    return [lot.width + Number.parseFloat(gaps.columnGap), lot.height + Number.parseFloat(gaps.rowGap)]
   }
 
   /** The animation of one event; `track` follows the queue and the decks while the move is played. */
@@ -620,8 +704,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           run(duration) {
             const element = carElement(event.carId)
             const first = element.getBoundingClientRect()
-            const pitch = cellPitch()
-            const edge = shifted(first, (event.edge[0] - event.from[0]) * pitch, (event.edge[1] - event.from[1]) * pitch)
+            const [pitchX, pitchY] = cellPitch()
+            const edge = shifted(first, (event.edge[0] - event.from[0]) * pitchX, (event.edge[1] - event.from[1]) * pitchY)
             track.queue.push(event.carId)
             placeInQueue(element, queueStarts(track.queue).get(event.carId) ?? 0, game.rules.cars[event.carId].size)
             renderQueue(track.queue, game.board.queueCapacity)
@@ -996,46 +1080,85 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   })
 
   // -------------------------------------------------------------------------------------------------------------
-  // Backdrop
+  // Layout over the backdrop (layout.ts): the picture whole in height, the parts on its free places.
 
-  const landscape = matchMedia(LANDSCAPE_QUERY)
   const systemReduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const zoneEls = { sea: berthsEl, queue: queueEl, board: boardArea, tools: toolsEl }
+  const px = (name: string) => Number.parseFloat(getComputedStyle(gameEl).getPropertyValue(name))
 
-  function layoutBackdrop() {
-    const orientation: Orientation = landscape.matches ? 'landscape' : 'portrait'
-    if (backdropEl.dataset.orientation !== orientation) {
-      backdropEl.dataset.orientation = orientation
-      backdropEl.innerHTML = backdropSvg(port, { orientation, upgrades: options.upgrades, imageUrl: backdropImageUrl(port.id, orientation) })
+  function layoutScreen() {
+    const screenHeight = document.documentElement.clientHeight
+    // Labels and buttons grow with a tall picture, never below their size, so targets stay at least 44 px.
+    const uiScale = Math.max(1, screenHeight / UI_REFERENCE_HEIGHT)
+    gameEl.style.setProperty('--ui-scale', String(uiScale))
+    const style = getComputedStyle(safeProbe)
+    const safe = {
+      top: Number.parseFloat(style.paddingTop),
+      right: Number.parseFloat(style.paddingRight),
+      bottom: Number.parseFloat(style.paddingBottom),
+      left: Number.parseFloat(style.paddingLeft),
     }
-    const frame = gameEl.getBoundingClientRect()
-    const berths = berthsEl.getBoundingClientRect()
-    const board = boardArea.getBoundingClientRect()
-    const placement = backdropPlacement(orientation, {
-      width: frame.width,
-      height: frame.height,
-      quayY: berths.bottom - frame.top,
-      quayX: (berths.right + board.left) / 2 - frame.left,
-    })
-    Object.assign(backdropEl.style, {
-      left: `${placement.left}px`,
-      top: `${placement.top}px`,
-      width: `${placement.width}px`,
-      height: `${placement.height}px`,
-    })
-    // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the boosters is hidden.
-    const tools = toolsEl.getBoundingClientRect()
-    const toolsTop = tools.top - TOOL_BADGE_OVERHANG
+    const margin = px('--space-2')
+    const target = px('--target-min')
+    const gap = px('--grid-gap')
+    const tool = find('.tool', toolsEl)
+    const toolHeight = Number.parseFloat(getComputedStyle(tool).minHeight) * uiScale
+    const toolRowGap = Number.parseFloat(getComputedStyle(toolsEl).rowGap)
+    const toolRows = (zoneWidth: number) => (zoneWidth >= TOOLS_ONE_ROW_WIDTH * uiScale ? 1 : 2)
+    const gridSize = (cells: number) => cells * target + (cells - 1) * gap + 2 * margin
+    const screenWidth = gameEl.clientWidth
+    const layout = gameLayout(
+      {
+        width: screenWidth,
+        height: screenHeight,
+        inset: { top: safe.top + margin, right: safe.right + margin, bottom: safe.bottom + margin, left: safe.left + margin },
+        topBar: topbarEl.offsetHeight + margin,
+        gap: margin,
+      },
+      {
+        board: { width: gridSize(width), height: gridSize(height) },
+        sea: FERRY_MIN_TARGETS * target,
+        queue: target,
+        tools: (zoneWidth) => toolRows(zoneWidth) * toolHeight + (toolRows(zoneWidth) - 1) * toolRowGap + TOOL_BADGE_OVERHANG,
+      },
+    )
+    const { orientation, stage, zones } = layout
+    if (gameEl.dataset.orientation !== orientation) {
+      gameEl.dataset.orientation = orientation
+      backdropEl.innerHTML = backdropSvg(port, { orientation, upgrades: options.upgrades, imageUrl: backdropImageUrl(port.id, orientation) })
+      backdropFill.innerHTML = backdropEl.innerHTML
+      backdropFill.querySelector('svg')?.setAttribute('preserveAspectRatio', 'xMidYMid slice')
+    }
+    gameEl.style.height = `${stage.height}px`
+    boxStyle(backdropEl, stage)
+    backdropFill.hidden = stage.width >= screenWidth
+    topbarEl.style.left = `${layout.topBar.left}px`
+    topbarEl.style.right = `${layout.topBar.right}px`
+    for (const [name, element] of Object.entries(zoneEls)) boxStyle(element, zones[name as keyof typeof zoneEls])
+    toolsEl.dataset.rows = String(toolRows(zones.tools.width))
+
+    // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the top bar or the
+    // boosters is hidden.
+    const origin = gameEl.getBoundingClientRect()
+    const covers = [
+      ...[...topbarEl.children].map((element) => element.getBoundingClientRect()),
+      ...[...toolsEl.children].map((element) => {
+        const box = element.getBoundingClientRect()
+        return new DOMRect(box.x, box.y - TOOL_BADGE_OVERHANG, box.width, box.height + TOOL_BADGE_OVERHANG)
+      }),
+    ]
     for (const upgrade of backdropEl.querySelectorAll<SVGElement>('[data-upgrade]')) {
       const box = upgrade.getBoundingClientRect()
-      const cut = box.left < frame.left || box.top < frame.top || box.right > frame.right || box.bottom > frame.bottom
-      const behindTools = box.left < tools.right && tools.left < box.right && box.top < tools.bottom && toolsTop < box.bottom
-      upgrade.style.visibility = cut || behindTools ? 'hidden' : ''
+      const cut = box.left < origin.left || box.top < origin.top || box.right > origin.left + screenWidth || box.bottom > origin.top + stage.height
+      const behind = covers.some((cover) => box.left < cover.right && cover.left < box.right && box.top < cover.bottom && cover.top < box.bottom)
+      upgrade.style.visibility = cut || behind ? 'hidden' : ''
     }
   }
-  const resizeObserver = new ResizeObserver(layoutBackdrop)
-  resizeObserver.observe(gameEl)
-  resizeObserver.observe(berthsEl)
-  resizeObserver.observe(toolsEl)
+  // The probe spans the width of the game at no height, so setting the game height does not observe itself; the window
+  // height comes through `resize`.
+  const resizeObserver = new ResizeObserver(layoutScreen)
+  resizeObserver.observe(safeProbe)
+  window.addEventListener('resize', layoutScreen)
 
   function applyMotionPreference() {
     motion.setReduced(options.reducedMotion)
@@ -1046,6 +1169,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   applyMotionPreference()
   renderCoins()
   sync()
+  layoutScreen()
   lessons.settle(game)
 
   return {
@@ -1115,15 +1239,23 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       renderTools()
     },
     setCoins(next) {
+      cancelAnimationFrame(countFrame)
       coins = next
       renderCoins()
+    },
+    countCoins(next) {
+      const from = Number(coinCount.textContent)
+      coins = next
+      countCoinsFrom(from)
     },
     destroy() {
       generation += 1
       cancelShuffle?.()
       motion.finishAll()
       clearTimeout(tipTimer)
+      cancelAnimationFrame(countFrame)
       resizeObserver.disconnect()
+      window.removeEventListener('resize', layoutScreen)
       window.removeEventListener('keydown', onKey)
       systemReduced.removeEventListener('change', applyMotionPreference)
       root.replaceChildren()

@@ -1,8 +1,8 @@
 // The harbour backdrop of a port (BRIEF §9 "Kulisa"): a delivered picture when the port has one, otherwise a drawn
 // stand-in from `placeholderBg`, with the bought upgrades on top. Used by the game screen and the Harbour screen.
 //
-// One alignment rule places it: the quay edge of the picture (portrait y 40 %, landscape y 52 % and x 50 %) lies on
-// the ramp line of the layout, and the scale is the smallest that still covers the whole frame.
+// The picture leaves fixed places free for the game (docs/art/PROMPTY.md); the game screen lays its parts over them
+// (layout.ts) and always shows the picture whole in height.
 
 import type { Port, Skyline, Upgrade, UpgradeShape } from '../../content/types.ts'
 
@@ -14,42 +14,38 @@ export const BACKDROP_SIZE: Record<Orientation, { width: number; height: number 
   landscape: { width: 1536, height: 1024 },
 }
 
-/** Quay edge in fractions of the picture. In portrait only the horizontal edge counts. */
-const QUAY: Record<Orientation, { x: number; y: number }> = {
-  portrait: { x: 0.5, y: 0.4 },
-  landscape: { x: 0.5, y: 0.52 },
+/** A free place of the picture in fractions of its width (`x0`–`x1`) and height (`y0`–`y1`). */
+export interface ZoneShare {
+  x0: number
+  x1: number
+  y0: number
+  y1: number
 }
 
-export interface BackdropFrame {
-  width: number
-  height: number
-  /** Ramp line, from the top of the frame. */
-  quayY: number
-  /** Landscape: border between the left column and the grid, from the left of the frame. */
-  quayX: number
+export type ZoneName = 'sea' | 'queue' | 'board' | 'tools'
+
+/**
+ * The free places of docs/art/PROMPTY.md: the sea for the two ferries ends at the quay edge (portrait y 40 %,
+ * landscape y 52 % and x 50 %), the waiting row lies on the quay, the parking below it (portrait) or right of the sea
+ * (landscape), the boosters at the bottom.
+ */
+export const BACKDROP_ZONES: Record<Orientation, Record<ZoneName, ZoneShare>> = {
+  portrait: {
+    sea: { x0: 0.05, x1: 0.95, y0: 0.07, y1: 0.4 },
+    queue: { x0: 0.05, x1: 0.95, y0: 0.41, y1: 0.51 },
+    board: { x0: 0.04, x1: 0.96, y0: 0.51, y1: 0.88 },
+    tools: { x0: 0.05, x1: 0.95, y0: 0.88, y1: 1 },
+  },
+  landscape: {
+    sea: { x0: 0.03, x1: 0.47, y0: 0.08, y1: 0.52 },
+    queue: { x0: 0.03, x1: 0.48, y0: 0.53, y1: 0.66 },
+    board: { x0: 0.52, x1: 0.97, y0: 0.08, y1: 0.95 },
+    tools: { x0: 0, x1: 0.5, y0: 0.66, y1: 1 },
+  },
 }
 
-export interface Placement {
-  left: number
-  top: number
-  width: number
-  height: number
-}
-
-/** Where the picture goes so its quay edge meets the ramp line and it covers the frame with the smallest scale. */
-export function backdropPlacement(orientation: Orientation, frame: BackdropFrame): Placement {
-  const size = BACKDROP_SIZE[orientation]
-  const quay = QUAY[orientation]
-  const aspect = size.width / size.height
-  // Smallest picture height that reaches every edge of the frame from the anchored quay edge.
-  const needs = [frame.quayY / quay.y, (frame.height - frame.quayY) / (1 - quay.y)]
-  if (orientation === 'portrait') needs.push(frame.width / aspect)
-  else needs.push(frame.quayX / quay.x / aspect, (frame.width - frame.quayX) / (1 - quay.x) / aspect)
-  const height = Math.max(...needs)
-  const width = height * aspect
-  const left = orientation === 'portrait' ? (frame.width - width) / 2 : frame.quayX - width * quay.x
-  return { left, top: frame.quayY - height * quay.y, width, height }
-}
+/** The vertical quay edge of the landscape picture, between the sea and the parking. */
+const LANDSCAPE_QUAY_X = 0.5
 
 // ---------------------------------------------------------------------------------------------------------------
 // Drawn stand-in
@@ -124,9 +120,9 @@ function waves(x: number, y: number, width: number, height: number): string {
 function placeholderShapes(port: Port, orientation: Orientation): string {
   const { width, height } = BACKDROP_SIZE[orientation]
   const { sea, stone, accent, skyline } = port.placeholderBg
-  const quayY = height * QUAY[orientation].y
+  const quayY = height * BACKDROP_ZONES[orientation].sea.y1
   const shoreY = orientation === 'portrait' ? height * 0.07 : height * 0.08
-  const seaWidth = orientation === 'portrait' ? width : width * QUAY.landscape.x
+  const seaWidth = orientation === 'portrait' ? width : width * LANDSCAPE_QUAY_X
   const edge = 'var(--backdrop-edge)'
   return [
     `<rect width="${width}" height="${height}" fill="${stone}"/>`,

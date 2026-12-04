@@ -260,6 +260,8 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
       ...summary.skinsUnlocked.map((id) => ({ kind: 'skin', id }) as const),
     ]
     shell.queueUnlocks([...collection, ...stamp])
+    // The coins of the win count up in the top bar while the result window opens over it.
+    screen.countCoins(session.profile.coins)
 
     // The first look at a meta feature, at the moment it first appears (BRIEF §6).
     const { profile, now } = session
@@ -294,7 +296,14 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
           done()
         }
       },
-      (done) => shell.openChests(summary.chests.map(({ sourceId }) => sourceId), done),
+      (done) =>
+        shell.openChests(
+          summary.chests.map(({ sourceId }) => sourceId),
+          () => {
+            screen.countCoins(session.profile.coins)
+            done()
+          },
+        ),
       ...collection.map(shell.unlockStep),
       ...intros.map((id): WindowStep => (done) => openUnlockWindow(shell, { kind: 'intro', id }, done)),
       ...stamp.map(shell.unlockStep),

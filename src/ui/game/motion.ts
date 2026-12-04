@@ -23,7 +23,8 @@ export interface Motion {
   setReduced(reduced: boolean): void
 }
 
-const toMs = (value: string): number => {
+/** A motion token value (`260ms` or `0.26s`) in ms. */
+export const motionMs = (value: string): number => {
   const number = Number.parseFloat(value)
   return value.trim().endsWith('ms') ? number : number * 1000
 }
@@ -34,7 +35,7 @@ export function createMotion(root: HTMLElement, timer: HTMLElement): Motion {
   let waiting: (() => void)[] = []
 
   const motion: Motion = {
-    duration: (name) => toMs(getComputedStyle(root).getPropertyValue(`--motion-${name}`)),
+    duration: (name) => motionMs(getComputedStyle(root).getPropertyValue(`--motion-${name}`)),
     animate(element, keyframes, options) {
       const animation = element.animate(keyframes, options)
       active.add(animation)
@@ -67,7 +68,7 @@ export function createMotion(root: HTMLElement, timer: HTMLElement): Motion {
         const property = `--motion-${name}`
         if (!reduced) root.style.removeProperty(property)
         else {
-          const value = MOVEMENT.includes(name) ? 0 : Math.min(toMs(page.getPropertyValue(property)), REDUCED_HIGHLIGHT_MAX)
+          const value = MOVEMENT.includes(name) ? 0 : Math.min(motionMs(page.getPropertyValue(property)), REDUCED_HIGHLIGHT_MAX)
           root.style.setProperty(property, `${value}ms`)
         }
       }
