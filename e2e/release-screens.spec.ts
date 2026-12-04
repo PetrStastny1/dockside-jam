@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import type { Profile } from '../src/game/meta/types.ts'
 import { mkdirSync, readFileSync } from 'node:fs'
 import campaign from '../src/content/campaign.json' with { type: 'json' }
 import type { Level } from '../src/content/types.ts'
@@ -59,7 +60,7 @@ const exit = async (page: Page, carId: number) => {
   await page.locator(`.board .car[data-car="${carId}"]`).click()
 }
 
-const profile = (levels: ReturnType<typeof campaignWins>, introsSeen?: string[]) =>
+const profile = (levels: ReturnType<typeof campaignWins>, introsSeen?: Profile['introsSeen']) =>
   playerProfile(0, {
     levels,
     stamps: STAMPED,
