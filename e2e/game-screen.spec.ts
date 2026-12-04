@@ -1,0 +1,176 @@
+import { devices, expect, test, type Locator, type Page } from '@playwright/test'
+
+// Game screen (WP05) through the temporary route #/play/<portId>/<n>. Level 1 is won by the order from
+// docs/game/PROTOTYPE.md: B, A, C, D, E, F are the car IDs 1, 0, 2, 3, 4, 5.
+const LEVEL_1_WIN = [1, 0, 2, 3, 4, 5]
+
+const screen = (page: Page) => page.locator('section.game')
+const car = (page: Page, carId: number) => page.locator(`.board .car[data-car="${carId}"]`)
+const idle = (page: Page) => expect(screen(page)).toHaveAttribute('data-busy', 'false')
+
+async function open(page: Page, route: string) {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto(route)
+  await expect(screen(page)).toBeVisible()
+  return errors
+}
+
+async function winLevel1(page: Page, press: (target: Locator) => Promise<void>) {
+  for (const carId of LEVEL_1_WIN) {
+    await idle(page)
+    await press(car(page, carId))
+  }
+  await expect(screen(page)).toHaveAttribute('data-phase', 'won')
+  await expect(page.locator('.board .car')).toHaveCount(0)
+}
+
+test('level 1 is won with the mouse on desktop', async ({ page }) => {
+  const errors = await open(page, '/#/play/rovinj/1')
+  await expect(car(page, 1)).toHaveAttribute('aria-label', 'Car, Blue, arrow up, can leave')
+  await expect(car(page, 0)).toHaveAttribute('aria-label', 'Car, Blue, arrow left, blocked')
+  await winLevel1(page, (target) => target.click())
+  expect(errors).toEqual([])
+})
+
+test.describe('on a phone', () => {
+  const { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent } = devices['Pixel 7']
+  test.use({ viewport, deviceScaleFactor, isMobile, hasTouch, userAgent })
+
+  test('level 1 is won by touch', async ({ page }) => {
+    await open(page, '/#/play/rovinj/1')
+    await winLevel1(page, (target) => target.tap())
+  })
+})
+
+test('level 1 is won with the keyboard', async ({ page }) => {
+  await open(page, '/#/play/rovinj/1')
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.pause-button')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(car(page, 0)).toBeFocused()
+  // Car 0 is blocked by car 1 on its left; the left arrow key moves to the nearest car that way.
+  await page.keyboard.press('ArrowLeft')
+  await expect(car(page, 1)).toBeFocused()
+  await expect(page.locator('.berth[data-berth="0"] .ramp')).toHaveAttribute('data-ready', '')
+  for (const carId of LEVEL_1_WIN) {
+    await idle(page)
+    await expect(car(page, carId)).toBeFocused()
+    await page.keyboard.press(carId === 1 ? 'Enter' : 'Space')
+  }
+  await expect(screen(page)).toHaveAttribute('data-phase', 'won')
+})
+
+test('level 2 marks the left ferry as first when both are blue', async ({ page }) => {
+  await open(page, '/#/play/rovinj/2')
+  const left = page.locator('.berth[data-berth="0"]')
+  const right = page.locator('.berth[data-berth="1"]')
+  await expect(left.locator('.ferry-badge')).toHaveText('Priorityif the car fits')
+  await expect(right.locator('.ferry-badge')).toHaveText('Thenif the car fits')
+  await expect(page.locator('.tip')).toHaveText('Left ferry first')
+  await expect(left.locator('.berth-label')).toHaveText('1 · Left')
+  await expect(right.locator('.berth-label')).toHaveText('2 · Right')
+})
+
+test('a refused exit outlines the first obstacle and changes nothing', async ({ page }) => {
+  await open(page, '/#/play/rovinj/2')
+  // Car 1 points left and car 0 stands in its way.
+  await page.evaluate(() => {
+    const seen: string[] = []
+    Object.assign(window, { obstacles: seen })
+    new MutationObserver((records) => {
+      for (const record of records) {
+        const element = record.target as HTMLElement
+        if (element.hasAttribute('data-obstacle')) seen.push(element.dataset.car ?? element.className)
+      }
+    }).observe(document.body, { subtree: true, attributeFilter: ['data-obstacle'] })
+  })
+  await car(page, 1).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { obstacles: string[] }).obstacles)).toEqual(['0'])
+  await expect(car(page, 0)).not.toHaveAttribute('data-obstacle')
+  await expect(page.locator('.queue-free')).toHaveText('5 free places')
+  await expect(page.locator('.board .car')).toHaveCount(8)
+})
+
+test('the Schedule lists both berths and closes back to the game', async ({ page }) => {
+  await open(page, '/#/play/rovinj/2')
+  await page.getByRole('button', { name: 'Schedule' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Schedule' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: '1 · Left' })).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: '2 · Right' })).toBeVisible()
+  await expect(dialog.locator('[data-berth="0"] li')).toHaveText([/Blue2 placesNow/, /Yellow2 places/, /Green1 place/])
+  await expect(dialog.locator('[data-berth="1"] li')).toHaveText([/Blue1 placeNow/, /Red1 place/, /Orange1 place/])
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Schedule' })).toBeFocused()
+  await expect(screen(page)).not.toHaveAttribute('data-paused')
+})
+
+test('pausing stops a move half way and resuming finishes it', async ({ page }) => {
+  await open(page, '/#/play/rovinj/1')
+  await car(page, 1).click()
+  await page.keyboard.press('Escape')
+  await expect(screen(page)).toHaveAttribute('data-paused', 'true')
+  const playing = () => page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running').length)
+  expect(await playing()).toBe(0)
+  await page.waitForTimeout(600)
+  await expect(screen(page)).toHaveAttribute('data-busy', 'true')
+  await page.keyboard.press('Enter')
+  await idle(page)
+  await expect(page.locator('.berth[data-berth="0"] .ferry-info .occupancy')).toHaveText('1/2')
+})
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  test('a move settles at once', async ({ page }) => {
+    await open(page, '/#/play/rovinj/1')
+    await car(page, 1).click()
+    await expect(screen(page)).toHaveAttribute('data-busy', 'false', { timeout: 300 })
+    await expect(page.locator('.berth[data-berth="0"] .ferry-info .occupancy')).toHaveText('1/2')
+  })
+})
+
+const VIEWPORTS = [
+  { width: 320, height: 568 },
+  { width: 568, height: 320 },
+  { width: 640, height: 360 },
+  { width: 836, height: 470 },
+  { width: 1031, height: 580 },
+]
+
+for (const viewport of VIEWPORTS) {
+  for (const route of ['/#/play/rovinj/2', '/#/fixture/mechanics']) {
+    test(`${viewport.width} × ${viewport.height} ${route}: both schedules, nothing overlaps, targets of 44 px`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await open(page, route)
+      for (const berth of [0, 1]) {
+        for (const part of ['.berth-label', '.next-card', '.ferry-info', '.ramp']) {
+          await expect(page.locator(`.berth[data-berth="${berth}"] ${part}`)).toBeInViewport({ ratio: 1 })
+        }
+      }
+      const boxes = await page.evaluate(() =>
+        ['.topbar', '.berths', '.queue', '.board', '.tools'].map((selector) => {
+          const rect = document.querySelector(selector)?.getBoundingClientRect()
+          return { selector, top: rect?.top ?? 0, bottom: rect?.bottom ?? 0, left: rect?.left ?? 0, right: rect?.right ?? 0 }
+        }),
+      )
+      for (const [index, a] of boxes.entries()) {
+        for (const b of boxes.slice(index + 1)) {
+          const overlap = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+          expect(overlap, `${a.selector} overlaps ${b.selector}`).toBe(false)
+        }
+      }
+      const widest = await page.evaluate(() => document.documentElement.scrollWidth)
+      expect(widest).toBeLessThanOrEqual(viewport.width)
+      for (const target of await page.locator('.board .car, .tool, .topbar .icon-button').all()) {
+        await target.scrollIntoViewIfNeeded()
+        await expect(target).toBeInViewport({ ratio: 0.99 })
+        const box = await target.boundingBox()
+        expect(box?.width).toBeGreaterThanOrEqual(44)
+        expect(box?.height).toBeGreaterThanOrEqual(44)
+      }
+    })
+  }
+}

@@ -26,7 +26,107 @@
       "truck": "Truck"
     }
   },
-  "game": {},
+  "game": {
+    "screen": {
+      "label": "Harbour game",
+      "level": "Level {number}",
+      "coins": {
+        "one": "{count} coin",
+        "other": "{count} coins"
+      },
+      "pause": "Pause",
+      "parking": "Parking",
+      "boosters": {
+        "undo": "Undo",
+        "shuffle": "Shuffle",
+        "space": "+1 space",
+        "schedule": "Schedule"
+      },
+      "gifts": {
+        "one": "{count} gift from your streak",
+        "other": "{count} gifts from your streak"
+      },
+      "stock": "{count} in stock",
+      "shuffleFailed": "No new layout works",
+      "shuffleCancelled": "Shuffle took too long"
+    },
+    "berth": {
+      "left": "1 · Left",
+      "right": "2 · Right",
+      "ferry": "{color} ferry, {used} of {capacity} places taken",
+      "next": "Next",
+      "nextFerry": "Next ferry: {color}, {capacity}",
+      "none": "No more ferries",
+      "priority": "Priority",
+      "then": "Then",
+      "ifFits": "if the car fits",
+      "waitingPartner": "Waiting for the other ferry",
+      "pair": "Pair {code}",
+      "tideCapacity": "{high} at high tide, {low} at low tide",
+      "places": {
+        "one": "{count} place",
+        "other": "{count} places"
+      }
+    },
+    "sea": {
+      "high": "High tide",
+      "low": "Low tide",
+      "lowIn": "Low tide in {count}",
+      "highIn": "High tide in {count}"
+    },
+    "queue": {
+      "label": "Waiting places",
+      "free": {
+        "one": "{count} free place",
+        "other": "{count} free places"
+      },
+      "full": "Waiting places are full"
+    },
+    "car": {
+      "label": "{vehicle}, {color}, arrow {direction}",
+      "covered": "Covered car, arrow {direction}",
+      "double": "takes 2 places",
+      "ready": "can leave",
+      "blocked": "blocked",
+      "frozen": {
+        "one": "frozen for {count} more departure",
+        "other": "frozen for {count} more departures"
+      },
+      "switch": "turns after each departure from berth {berth}",
+      "directions": {
+        "N": "up",
+        "E": "right",
+        "S": "down",
+        "W": "left"
+      }
+    },
+    "grid": {
+      "gateOpen": "Gate of berth {berth}, open",
+      "gateClosed": "Gate of berth {berth}, closed",
+      "oneway": "One-way lane, only {direction}"
+    },
+    "schedule": {
+      "title": "Schedule",
+      "close": "Back to the game",
+      "now": "Now"
+    },
+    "tips": {
+      "direction": "Tap a car to drive",
+      "leftFirst": "Left ferry first",
+      "nextFerry": "Next ferry",
+      "lastSpace": "1 free place left",
+      "mechanics": {
+        "vans": "Vans take two places",
+        "gates": "Departures switch the gates",
+        "switches": "Departures turn the arrow",
+        "pairs": "Pairs leave together",
+        "tarp": "Revealed when the way clears",
+        "ice": "Melts after departures",
+        "tide": "Low tide fits fewer cars",
+        "oneway": "Only in the arrow's direction"
+      }
+    }
+  },
   "shell": {
     "meta": {
       "dailyTasks": {
