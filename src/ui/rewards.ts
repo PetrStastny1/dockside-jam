@@ -47,8 +47,11 @@ export function openChestWindows(shell: Shell, sourceIds: readonly string[], don
   let opened = false
   let waiting = false
 
-  const take = (double: boolean) => {
+  const collect = (double: boolean) => {
     if (shell.commit(shell.session.collectChest(chest.sourceId, double))) shell.track('chest_opened', { chest: chest.sourceId, kind: chest.kind, doubled: double })
+  }
+  const take = (double: boolean) => {
+    collect(double)
     win.close()
     openChestWindows(shell, rest, done)
   }
@@ -68,8 +71,9 @@ export function openChestWindows(shell: Shell, sourceIds: readonly string[], don
            <p class="window-text">${t('shell.chest.tap')}</p>`
     },
     onClose: () => take(false),
+    // Home takes the chest but does not go on with the windows after it: the rest wait for the home screen.
     onHome: () => {
-      take(false)
+      collect(false)
       shell.goHome()
     },
   })

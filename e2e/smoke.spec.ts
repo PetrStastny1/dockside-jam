@@ -17,10 +17,10 @@ test('the game page loads in English without errors', async ({ page }) => {
 test.describe('with a Czech browser', () => {
   test.use({ locale: 'cs-CZ' })
 
-  test('the game name is Czech', async ({ page }) => {
+  test('the game name stays Dockside Jam in Czech', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Přístav')
-    await expect(page).toHaveTitle('Přístav')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dockside Jam')
+    await expect(page).toHaveTitle('Dockside Jam')
     await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
   })
 })

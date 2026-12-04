@@ -61,9 +61,9 @@ describe('chooseLanguage', () => {
 })
 
 describe('translating', () => {
-  test('the game title follows the language', () => {
+  test('the game title is Dockside Jam in both languages', () => {
     assert.equal(createTranslator('en')('common.gameTitle'), 'Dockside Jam')
-    assert.equal(createTranslator('cs')('common.gameTitle'), 'Přístav')
+    assert.equal(createTranslator('cs')('common.gameTitle'), 'Dockside Jam')
   })
 
   test('placeholders are filled, unknown ones stay visible', () => {
