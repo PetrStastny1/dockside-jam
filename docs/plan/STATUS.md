@@ -13,7 +13,7 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 | WP06 shell | hotovo, mergnuto | 1 major opraven, re-review bez blocker/major |
 | WP08 integration | hotovo, mergnuto | blocker (Esc během reklamy) a major (Rozpis) opraveny |
 | WP04 levels | hotovo, mergnuto | 480/480 certifikováno, 405 ruční |
-| WP10 game-look | 2. kolo oprav (arbitr: nízká okna B, vzhledy trajektů b); nový běh manažera 4. 12. obnovil vývojáře a19195aa08ec59677 | Petrova revize grafiky, `.worktrees/wp10-game-look`, 43410 |
+| WP10 game-look | hotovo, mergnuto | 2 kola oprav, re-review bez blocker/major |
 | WP11 shell-flow | hotovo, mergnuto | major Domů z truhly opraven, re-review bez blocker/major |
 | Kontrola celku | čeká na WP10, WP11 | handoff + snímky 6 obrazovek × 5 rozlišení pro Petra,, reviewer opus, QA, Codex |
 
@@ -32,4 +32,5 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 - API.md: odstavec WP05 o dočasné routě je zastaralý.
 - WP04: křížové kontroly verify (otisky, vlna) bez testu; zastaralé odrážky v první sekci WP04 v LOG; `levels:solution` bez validace vstupu.
 - WP11: varování o neuloženém postupu se při navigaci z fronty oken (Domů z truhly) zahodí, ukáže se při dalším selhání uložení; `screen.pause()` pod oknem výsledku může zastavit animaci mincí (ověřit po WP10).
+- WP10: větev sprite FERRY + překryv vzhledu bez testu v prohlížeči (arch FERRY chybí); odsazení tipu pod značky přednosti magickými čísly v `game.css`; na 568 × 320 malé moře, štítky přednosti a tip skoro zakryjí lodě; dvojitý prázdný řádek v `game.css`.
 - WP08: e2e Esc jen u průběžné reklamy a videa pokračování; `gameplayStart` před `init` SDK se nedošle (adaptér); chybí e2e obnovy audio contextu po návratu na stránku; počet vylepšení natvrdo v `added-port.spec.ts`.
