@@ -1091,6 +1091,8 @@
   align-items: center;
   gap: var(--space-3) var(--space-2);
   padding-top: 2px;
+  /* The labels shrink with the zone, so wide system fonts still keep them on one line (`cqw` in `.tool`). */
+  container-type: inline-size;
 }
 
 .tool {
@@ -1109,7 +1111,7 @@
   background: var(--color-button-dark);
   color: var(--color-button-dark-text);
   font: inherit;
-  font-size: var(--font-size-small);
+  font-size: min(var(--font-size-small), 3.5cqw);
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
   cursor: pointer;
@@ -1117,6 +1119,7 @@
 
 .tools[data-rows='2'] .tool {
   flex-basis: calc(50% - var(--space-2));
+  font-size: var(--font-size-small);
 }
 
 .tool:disabled {
