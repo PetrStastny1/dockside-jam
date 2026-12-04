@@ -113,6 +113,8 @@ export interface GameScreen {
 /** Same breakpoint as the landscape layout in game.css. */
 export const LANDSCAPE_QUERY = '(min-aspect-ratio: 1/1) and (min-width: 600px)'
 const SHUFFLE_TIMEOUT_MS = 2000
+/** How far the stock and gift badges stick out above the booster buttons (game.css `.tool-stock`). */
+const TOOL_BADGE_OVERHANG = 8
 const TIP_MS = 3000
 /** Share of a departure after which the next ferry starts to arrive (the short overlap of §8). */
 const DEPARTURE_LEAD = 2 / 3
@@ -169,16 +171,24 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const berthHtml = (berth: Berth) => `
     <section class="berth" data-berth="${berth}" style="--berth-mark: ${berthMark(berth)}">
       <h2 class="berth-label">${t(berth === 0 ? 'game.berth.left' : 'game.berth.right')}</h2>
-      <div class="next-card"></div>
-      <div class="ferry-info"></div>
-      <div class="ship-wrap">
-        <div class="ship">${ferrySvg(options.skin)}<div class="deck"></div></div>
-        <p class="ferry-badge" hidden></p>
-        <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
+      <p class="ferry-badge" data-kind="${berth === 0 ? 'priority' : 'then'}" hidden>${t(berth === 0 ? 'game.berth.priority' : 'game.berth.then')}<small>${t('game.berth.ifFits')}</small></p>
+      <div class="berth-cards">
+        <div class="next-card"></div>
+        <div class="ferry-info"></div>
       </div>
-      <div class="ramp"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M6 7l6-4 6 4M6 11l6-4 6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+      <div class="dock">
+        <div class="ship-wrap">
+          <div class="ship">${ferrySvg(options.skin)}<div class="deck"></div></div>
+          <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
+        </div>
+        <div class="ramp"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M6 7l6-4 6 4M6 11l6-4 6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+      </div>
     </section>`
 
+  // The priority marks only appear when both active ferries have the same colour; a level where that can happen keeps
+  // a row for them, so the berths do not change height while playing.
+  const [leftSchedule, rightSchedule] = game.rules.schedules
+  const priorityPossible = leftSchedule.some((left) => rightSchedule.some((right) => right.color === left.color))
   root.innerHTML = `
     <section class="game" aria-label="${t('game.screen.label')}" data-phase="playing" data-busy="false" style="--cols: ${width}; --rows: ${height}">
       <div class="backdrop"></div>
@@ -188,7 +198,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           <p class="coins"></p>
           <button type="button" class="icon-button pause-button" aria-label="${t('game.screen.pause')}">${iconSvg('pause')}</button>
         </header>
-        <div class="berths"><p class="sea" data-mechanic="tide" hidden></p>${BERTHS.map(berthHtml).join('')}</div>
+        <div class="berths"${priorityPossible ? ' data-priority-row' : ''}><p class="sea" data-mechanic="tide" hidden></p>${BERTHS.map(berthHtml).join('')}</div>
         <section class="queue" aria-label="${t('game.queue.label')}">
           <p class="queue-free"></p>
           <div class="queue-slots"></div>
@@ -222,6 +232,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const backdropEl = find('.backdrop')
   const boardEl = find('.board')
   const boardArea = find('.board-area')
+  const toolsEl = find('.tools')
   const berthsEl = find('.berths')
   const queueEl = find('.queue')
   const queueSlots = find('.queue-slots')
@@ -411,12 +422,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
 
   function renderBadges(priority: boolean) {
-    BERTHS.forEach((berth) => {
-      const badge = part(berth, '.ferry-badge')
-      badge.hidden = !priority
-      badge.innerHTML = priority ? `${t(berth === 0 ? 'game.berth.priority' : 'game.berth.then')}<small>${t('game.berth.ifFits')}</small>` : ''
-      badge.dataset.kind = berth === 0 ? 'priority' : 'then'
-    })
+    for (const berth of BERTHS) part(berth, '.ferry-badge').hidden = !priority
   }
 
   function renderSea(departed: number) {
@@ -1015,6 +1021,15 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       width: `${placement.width}px`,
       height: `${placement.height}px`,
     })
+    // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the boosters is hidden.
+    const tools = toolsEl.getBoundingClientRect()
+    const toolsTop = tools.top - TOOL_BADGE_OVERHANG
+    for (const upgrade of backdropEl.querySelectorAll<SVGElement>('[data-upgrade]')) {
+      const box = upgrade.getBoundingClientRect()
+      const cut = box.left < frame.left || box.top < frame.top || box.right > frame.right || box.bottom > frame.bottom
+      const behindTools = box.left < tools.right && tools.left < box.right && box.top < tools.bottom && toolsTop < box.bottom
+      upgrade.style.visibility = cut || behindTools ? 'hidden' : ''
+    }
   }
   const resizeObserver = new ResizeObserver(layoutBackdrop)
   resizeObserver.observe(gameEl)

@@ -4,9 +4,24 @@
  */
 
 .game {
+  --cell-max: 96px;
   --board-min-height: calc(var(--rows) * var(--target-min) + (var(--rows) - 1) * var(--grid-gap) + 2 * var(--space-2));
   --board-min-width: calc(var(--cols) * var(--target-min) + (var(--cols) - 1) * var(--grid-gap) + 2 * var(--space-2));
-  --ship-w: clamp(64px, 14dvh, 140px);
+  --board-max-width: calc(var(--cols) * var(--cell-max) + (var(--cols) - 1) * var(--grid-gap) + 2 * var(--space-2));
+  /* Portrait: the cell the layout width allows, and the board height with room for a tip above it. */
+  --layout-inner: calc(min(100vw, 560px) - 2 * var(--space-2) - var(--safe-left) - var(--safe-right));
+  --cell-fit: clamp(
+    var(--target-min),
+    calc((var(--layout-inner) - 2 * var(--space-2) - (var(--cols) - 1) * var(--grid-gap)) / var(--cols)),
+    var(--cell-max)
+  );
+  --tip-room: 40px;
+  --board-fit-height: calc(
+    var(--rows) * var(--cell-fit) + (var(--rows) - 1) * var(--grid-gap) + 2 * var(--space-2) + var(--tip-room)
+  );
+  /* Ferry cards stand beside the ship; the ship takes the rest of the berth up to this width. */
+  --cards-w: 56px;
+  --ship-max: clamp(64px, 22dvh, 150px);
 
   position: relative;
   overflow: hidden;
@@ -43,14 +58,18 @@
   height: 0;
 }
 
+/* Portrait: one column. The grid gets the height its width allows (down to 44 px cells when the window is short);
+ * spare height widens the sea above the ferries, so the grid stays just above the boosters. */
 .game-layout {
   position: relative;
   display: grid;
   width: min(100%, 560px);
-  min-height: 100dvh;
+  /* The window height, or more when even the smallest grid does not fit; then the page scrolls. */
+  height: 100dvh;
+  min-height: min-content;
   margin-inline: auto;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(var(--board-min-height), 1fr) auto;
+  grid-template-rows: auto 1fr auto minmax(var(--board-min-height), var(--board-fit-height)) auto;
   grid-template-areas: 'top' 'berths' 'queue' 'board' 'tools';
   gap: var(--space-2);
   padding: calc(var(--space-2) + var(--safe-top)) calc(var(--space-2) + var(--safe-right))
@@ -123,6 +142,7 @@
   grid-area: berths;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-content: end;
   align-items: end;
   gap: var(--space-1) var(--space-2);
 }
@@ -153,14 +173,24 @@
   color: var(--color-terracotta);
 }
 
+/* Left berth: cards outside, ship towards the middle; the right berth mirrors it. */
 .berth {
   display: grid;
-  justify-items: center;
-  gap: var(--space-1);
+  grid-template-columns: var(--cards-w) minmax(0, 1fr);
+  grid-template-areas: 'label label' 'badge badge' 'cards dock';
+  align-items: center;
+  gap: var(--space-1) 6px;
   min-width: 0;
 }
 
+.berth[data-berth='1'] {
+  grid-template-columns: minmax(0, 1fr) var(--cards-w);
+  grid-template-areas: 'label label' 'badge badge' 'dock cards';
+}
+
 .berth-label {
+  grid-area: label;
+  justify-self: center;
   margin: 0;
   padding: 2px var(--space-3) 2px var(--space-2);
   border-left: 6px solid var(--berth-mark);
@@ -171,16 +201,20 @@
   white-space: nowrap;
 }
 
+.berth-cards {
+  grid-area: cards;
+  display: grid;
+  gap: var(--space-1);
+}
+
 .next-card,
 .ferry-info {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1) var(--space-2);
-  min-height: 36px;
-  max-width: 100%;
-  padding: 3px var(--space-2);
+  gap: 2px var(--space-1);
+  padding: var(--space-1) 3px;
   border: var(--border-strong) solid var(--color-stone);
   border-radius: var(--radius-card);
   background: var(--color-panel);
@@ -197,6 +231,10 @@
   font-weight: var(--font-weight-bold);
 }
 
+.berth-cards .patch {
+  width: 24px;
+}
+
 .ferry-main {
   display: inline-flex;
   align-items: center;
@@ -210,6 +248,7 @@
 
 .ferry-none {
   font-size: var(--font-size-small);
+  text-align: center;
 }
 
 .pair {
@@ -252,10 +291,18 @@
   font-style: normal;
 }
 
+.dock {
+  grid-area: dock;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  width: min(100%, var(--ship-max));
+}
+
 .ship-wrap {
   position: relative;
-  width: var(--ship-w);
-  height: calc(var(--ship-w) * 1.4);
+  width: 100%;
+  aspect-ratio: 100 / 140;
 }
 
 .ship,
@@ -332,9 +379,6 @@
 
 .ferry-badge,
 .ferry-waiting {
-  position: absolute;
-  left: 50%;
-  z-index: 2;
   display: grid;
   justify-items: center;
   margin: 0;
@@ -347,12 +391,13 @@
   font-weight: var(--font-weight-bold);
   line-height: 1.2;
   text-align: center;
-  white-space: nowrap;
-  transform: translateX(-50%);
 }
 
 .ferry-badge {
-  top: 4%;
+  grid-area: badge;
+  justify-self: center;
+  max-width: 100%;
+  padding-inline: var(--space-1);
 }
 
 .ferry-badge[data-kind='then'] {
@@ -366,10 +411,19 @@
 }
 
 .ferry-waiting {
+  position: absolute;
   top: 40%;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
   width: max-content;
   max-width: 140px;
-  white-space: normal;
+}
+
+/* A level that can show the priority marks keeps their row while they are hidden. */
+.berths[data-priority-row] .ferry-badge[hidden] {
+  display: grid;
+  visibility: hidden;
 }
 
 .ferry-badge[hidden],
@@ -378,20 +432,22 @@
   display: none;
 }
 
+/* The ramp takes the colour of the ferry at the berth and is as tall as a tap target, so its highlight reads clearly. */
 .ramp {
   display: grid;
   place-items: center;
-  width: calc(var(--ship-w) * 0.55);
-  height: 18px;
+  width: 80%;
+  min-height: var(--target-min);
   border: var(--border-strong) solid var(--car-edge-dark);
-  border-radius: 4px;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
   background: var(--patch, var(--ramp-idle));
   color: var(--patch-symbol, var(--car-edge-light));
 }
 
 .ramp svg {
-  width: 22px;
-  height: 11px;
+  width: 32px;
+  height: 16px;
 }
 
 .ramp[data-ready] {
@@ -473,7 +529,7 @@
   grid-area: board;
   position: relative;
   display: grid;
-  place-items: center;
+  place-items: end center;
   min-height: var(--board-min-height);
   container-type: size;
 }
@@ -485,7 +541,7 @@
       calc((100cqw - (var(--cols) - 1) * var(--grid-gap) - 2 * var(--space-2)) / var(--cols)),
       calc((100cqh - (var(--rows) - 1) * var(--grid-gap) - 2 * var(--space-2)) / var(--rows))
     ),
-    96px
+    var(--cell-max)
   );
 
   display: grid;
@@ -851,20 +907,23 @@
 
 .tools {
   grid-area: tools;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3) var(--space-2);
-  padding-top: var(--space-1);
+  padding-top: 2px;
 }
 
 .tool {
+  /* Four buttons in a row while each gets about 70 px, otherwise two rows of two. */
+  flex: 1 1 clamp(calc(25% - var(--space-2)), (296px - 100%) * 999, calc(50% - var(--space-2)));
   position: relative;
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 2px;
+  min-width: 0;
   min-height: 52px;
-  padding: var(--space-1);
+  padding: var(--space-1) 2px;
   border: var(--border-strong) solid var(--color-stone);
   border-radius: var(--radius-button);
   background: var(--color-button-dark);
@@ -872,6 +931,7 @@
   font: inherit;
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-bold);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -901,14 +961,20 @@
 }
 
 .tool-stock {
-  right: -6px;
+  right: -4px;
   justify-content: center;
   background: var(--color-panel);
   color: var(--color-panel-text);
 }
 
+.tool:disabled .tool-stock {
+  border-color: var(--ramp-idle);
+  background: var(--ramp-idle);
+  color: var(--color-button-dark-text);
+}
+
 .tool-gift {
-  left: -6px;
+  left: -4px;
   background: var(--color-terracotta);
   color: var(--color-button-dark-text);
 }
@@ -1012,33 +1078,26 @@
 
 @media (min-aspect-ratio: 1/1) and (min-width: 600px) {
   .game {
-    --ship-w: clamp(56px, 17dvh, 160px);
+    --ship-max: clamp(56px, 20dvh, 160px);
   }
 
+  /* One centred block: top bar over both columns, the left column and the grid centred together below it. */
   .game-layout {
-    width: min(100%, 1240px);
-    grid-template-columns: minmax(250px, 1fr) minmax(var(--board-min-width), 1.35fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
-    grid-template-areas: 'top board' 'berths board' 'queue board' 'tools board';
+    width: 100%;
+    grid-template-columns: minmax(250px, 520px) minmax(var(--board-min-width), var(--board-max-width));
+    grid-template-rows: auto 1fr auto auto auto 1fr;
+    grid-template-areas: 'top top' '. board' 'berths board' 'queue board' 'tools board' '. board';
+    justify-content: center;
     column-gap: var(--space-4);
   }
 
-  .tools {
-    align-self: end;
-  }
-
-  /* When the left column is taller than the window, it scrolls and the grid stays in view at window height. */
+  /* When the left column is taller than the window, it scrolls and the grid stays in view below the top bar. */
   .board-area {
     position: sticky;
     top: calc(var(--space-2) + var(--safe-top));
     align-self: start;
-    height: min(100%, calc(100dvh - 2 * var(--space-2) - var(--safe-top) - var(--safe-bottom)));
-  }
-}
-
-/* A left column narrower than four booster buttons puts them in two rows of two. */
-@media (min-aspect-ratio: 1/1) and (min-width: 600px) and (max-width: 760px) {
-  .tools {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    place-items: center;
+    max-height: none;
+    height: min(100%, calc(100dvh - 3 * var(--space-2) - var(--target-min) - var(--safe-top) - var(--safe-bottom)));
   }
 }

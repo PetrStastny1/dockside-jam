@@ -31,13 +31,14 @@ export function ferryInfoHtml(t: Translate, ferry: FerryRules | null, capacity: 
   return `<span class="ferry-main" role="img" aria-label="${label}">${patchHtml(ferry.color)}<span class="occupancy" aria-hidden="true">${used}/${capacity}</span></span>${pairHtml(t, ferry)}${tideHtml(t, ferry, capacity)}`
 }
 
-/** Card of the next ferry of the berth. */
+/** Card of the next ferry of the berth. With tide the two capacities replace the single one. */
 export function nextCardHtml(t: Translate, ferry: FerryRules | null): string {
   const title = `<span class="next-title">${t('game.berth.next')}</span>`
   if (ferry === null) return `${title}<span class="ferry-none">${t('game.berth.none')}</span>`
   const capacity = t('game.berth.places', { count: ferry.capacity })
   const label = t('game.berth.nextFerry', { color: colorName(t, ferry.color), capacity })
-  return `${title}<span class="ferry-main" role="img" aria-label="${label}">${patchHtml(ferry.color)}<span class="occupancy" aria-hidden="true">${ferry.capacity}</span></span>${pairHtml(t, ferry)}${tideHtml(t, ferry, null)}`
+  const single = hasTide(ferry) ? '' : `<span class="occupancy" aria-hidden="true">${ferry.capacity}</span>`
+  return `${title}<span class="ferry-main" role="img" aria-label="${label}">${patchHtml(ferry.color)}${single}</span>${pairHtml(t, ferry)}${tideHtml(t, ferry, null)}`
 }
 
 /** The rest of one schedule from the active ferry, for the Schedule window. */

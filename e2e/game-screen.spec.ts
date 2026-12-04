@@ -216,3 +216,35 @@ for (const viewport of VIEWPORTS) {
     })
   }
 }
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 640, height: 360 },
+  { width: 844, height: 390 },
+]) {
+  test(`${viewport.width} × ${viewport.height}: priority marks stand off the ferries, booster labels fit one line`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await open(page, '/#/play/rovinj/2')
+    for (const berth of [0, 1]) {
+      const badge = await page.locator(`.berth[data-berth="${berth}"] .ferry-badge`).boundingBox()
+      expect(badge, 'the priority mark is shown').not.toBeNull()
+      for (const other of [0, 1]) {
+        const ship = await page.locator(`.berth[data-berth="${other}"] .ship-wrap`).boundingBox()
+        if (!badge || !ship) throw new Error('missing box')
+        const overlap =
+          badge.x < ship.x + ship.width && ship.x < badge.x + badge.width && badge.y < ship.y + ship.height && ship.y < badge.y + badge.height
+        expect(overlap, `mark of berth ${berth} overlaps ferry ${other}`).toBe(false)
+      }
+    }
+    const labelsFit = await page.evaluate(() =>
+      [...document.querySelectorAll('.tool')].every((tool) => {
+        const label = tool.querySelector('.tool-label')
+        if (!label) return false
+        const box = label.getBoundingClientRect()
+        const button = tool.getBoundingClientRect()
+        return label.getClientRects().length === 1 && box.left >= button.left && box.right <= button.right
+      }),
+    )
+    expect(labelsFit, 'every booster label is one line inside its button').toBe(true)
+  })
+}
