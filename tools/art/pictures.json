@@ -1,0 +1,33 @@
+{
+  "maxBytes": 350000,
+  "ports": {
+    "ROV": "rovinj",
+    "SPU": "split",
+    "KOT": "kotor",
+    "VEN": "venice",
+    "ATH": "athinios",
+    "IST": "istanbul",
+    "GEI": "geiranger",
+    "HAM": "hamburg",
+    "CPH": "copenhagen",
+    "STO": "stockholm",
+    "HEL": "helsinki",
+    "TLL": "tallinn",
+    "GDA": "gdansk",
+    "AMS": "amsterdam",
+    "DOV": "dover",
+    "DUB": "dublin",
+    "HFL": "honfleur",
+    "OPO": "porto",
+    "LIS": "lisbon",
+    "GIB": "gibraltar",
+    "BCN": "barcelona",
+    "MRS": "marseille",
+    "NAP": "naples",
+    "MLA": "valletta"
+  },
+  "screens": {
+    "INTRO": "intro",
+    "MAP": "map"
+  }
+}

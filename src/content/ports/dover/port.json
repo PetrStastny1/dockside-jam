@@ -1,0 +1,169 @@
+{
+  "id": "dover",
+  "name": {
+    "en": "Dover",
+    "cs": "Dover"
+  },
+  "country": {
+    "en": "United Kingdom",
+    "cs": "Velká Británie"
+  },
+  "colors": {
+    "relax": 9,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "gates",
+    "pairs",
+    "tide"
+  ],
+  "newMechanic": null,
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "promenade-benches",
+      "name": {
+        "en": "Promenade benches",
+        "cs": "Lavičky na promenádě"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#1F3F73",
+          "#1F3F73"
+        ]
+      }
+    },
+    {
+      "id": "fish-and-chips-stand",
+      "name": {
+        "en": "Fish and chips stand",
+        "cs": "Stánek s fish & chips"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#1F3F73",
+          "#ECE8DC"
+        ]
+      }
+    },
+    {
+      "id": "cliff-railing",
+      "name": {
+        "en": "Cliff railing",
+        "cs": "Zábradlí útesů"
+      },
+      "placeholder": {
+        "shape": "railing",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#1F3F73",
+          "#1F3F73"
+        ]
+      }
+    },
+    {
+      "id": "restored-pier",
+      "name": {
+        "en": "Restored pier",
+        "cs": "Opravené molo"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#1F3F73",
+          "#ECE8DC"
+        ]
+      }
+    },
+    {
+      "id": "lifeboat",
+      "name": {
+        "en": "Lifeboat",
+        "cs": "Záchranný člun"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#1F3F73",
+          "#1F3F73"
+        ]
+      }
+    },
+    {
+      "id": "clifftop-lighthouse",
+      "name": {
+        "en": "Clifftop lighthouse",
+        "cs": "Maják na útesech"
+      },
+      "placeholder": {
+        "shape": "lighthouse",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#1F3F73",
+          "#ECE8DC"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "dover-ferry",
+    "name": {
+      "en": "White Cliffs",
+      "cs": "Bílé útesy"
+    },
+    "hull": "#FBFAF5",
+    "stripe": "#1F3F73",
+    "cabin": "#C23B32",
+    "ornament": "crown",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#1F3F73"
+    }
+  },
+  "stamp": {
+    "shape": "shield",
+    "ink": "#1A335D",
+    "motif": "crown"
+  },
+  "placeholderBg": {
+    "sea": "#276F8A",
+    "stone": "#ECE8DC",
+    "accent": "#1F3F73",
+    "skyline": "cliff"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 22.8,
+      "y": 41.3
+    },
+    "landscape": {
+      "x": 23.5,
+      "y": 39.5
+    }
+  }
+}

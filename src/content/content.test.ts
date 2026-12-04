@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { campaignLevelNumber, ContentError, loadContent, tierAt, type ContentModules } from './load.ts'
 import type { Bands, Economy, FerryData, Fleet, Level, Port } from './types.ts'
-import { validateBands, validateEconomy, validateFleet, validateLevel, validatePort } from './validate.ts'
+import { validateBands, validateEconomy, validateFleet, validateIntroBackdrop, validateLevel, validatePort } from './validate.ts'
 
 const contentDir = new URL('./', import.meta.url)
 const readJson = (path: string): unknown => JSON.parse(readFileSync(new URL(path, contentDir), 'utf8'))
@@ -53,25 +53,70 @@ describe('campaign content on disk', () => {
     assert.equal(content.levelsPerPort, content.bands.rhythm.length)
   })
 
-  test('existing ports keep their place, the campaign only grows at the end', () => {
-    assert.deepEqual(campaign.slice(0, 15), [
+  test('the route keeps the 24 ports in the order of docs/art/PROMPTY.md and only grows at the end', () => {
+    assert.deepEqual(campaign.slice(0, 24), [
       'rovinj',
+      'split',
+      'kotor',
       'venice',
       'athinios',
+      'istanbul',
       'geiranger',
       'hamburg',
       'copenhagen',
       'stockholm',
+      'helsinki',
       'tallinn',
       'gdansk',
       'amsterdam',
+      'dover',
+      'dublin',
+      'honfleur',
       'porto',
       'lisbon',
+      'gibraltar',
       'barcelona',
       'marseille',
+      'naples',
       'valletta',
     ])
   })
+
+  test('mechanics enter at the same port positions as the fixed lessons 21, 41, 61, 81 and stay where BRIEF puts them', () => {
+    const { ports } = loadContent(diskModules(), { requireAllLevels: false })
+    const teaching = ports.filter(({ port }) => port.newMechanic !== null).map(({ port, index }) => [index, port.id, port.newMechanic])
+    assert.deepEqual(teaching, [
+      [2, 'split', 'vans'],
+      [3, 'kotor', 'gates'],
+      [4, 'venice', 'switches'],
+      [5, 'athinios', 'pairs'],
+      [9, 'copenhagen', 'tarp'],
+      [12, 'tallinn', 'ice'],
+      [14, 'amsterdam', 'tide'],
+      [21, 'barcelona', 'oneway'],
+    ])
+    assert.deepEqual(ports.find(({ port }) => port.id === 'barcelona')!.port.mechanics, ['gates', 'switches', 'tarp', 'oneway'])
+  })
+
+  // BRIEF §10 map: the whole route is visible at once, so the map picture is contained in the screen.
+  for (const [orientation, screen] of [
+    ['portrait', { width: 320, height: 480 }],
+    ['landscape', { width: 568, height: 300 }],
+  ] as const) {
+    test(`map points are at least 44 px apart and fully on the map on a ${screen.width} × ${screen.height} screen`, () => {
+      const { ports } = loadContent(diskModules(), { requireAllLevels: false })
+      const mapAspect = orientation === 'portrait' ? 2 / 3 : 3 / 2
+      const width = Math.min(screen.width, screen.height * mapAspect)
+      const height = width / mapAspect
+      const points = ports.map(({ port }) => ({ id: port.id, x: (port.mapPos[orientation].x / 100) * width, y: (port.mapPos[orientation].y / 100) * height }))
+      const tooClose = points.flatMap((a, i) =>
+        points.slice(i + 1).flatMap((b) => (Math.hypot(a.x - b.x, a.y - b.y) < 44 ? [`${a.id}–${b.id}`] : [])),
+      )
+      assert.deepEqual(tooClose, [])
+      const cutOff = points.filter(({ x, y }) => x < 22 || x > width - 22 || y < 22 || y > height - 22).map(({ id }) => id)
+      assert.deepEqual(cutOff, [])
+    })
+  }
 
   for (const portId of campaign) {
     test(`ports/${portId}/port.json is valid`, () => {
@@ -183,7 +228,8 @@ describe('tierAt and campaign numbers', () => {
 
   test('campaign level numbers continue from port to port', () => {
     assert.equal(campaignLevelNumber(content, 'rovinj', 1), 1)
-    assert.equal(campaignLevelNumber(content, 'venice', 17), content.levelsPerPort + 17)
+    assert.equal(campaignLevelNumber(content, 'split', 17), content.levelsPerPort + 17)
+    assert.equal(campaignLevelNumber(content, 'venice', 1), 3 * content.levelsPerPort + 1)
     assert.equal(campaignLevelNumber(content, 'valletta', content.levelsPerPort), campaign.length * content.levelsPerPort)
   })
 })
@@ -502,5 +548,24 @@ describe('economy, bands and fleet schemas', () => {
     fleet.skins[1]!.source = 'default'
     fleet.skins[2]!.id = 'default'
     assert.deepEqual(validateFleet(fleet), ['fleet.json skins: must have exactly one default skin', 'fleet.json skins ids: duplicate "default"'])
+  })
+})
+
+describe('ui/intro.json', () => {
+  test('holds the quay edge of the delivered title pictures at y 952/1536 and 563/1024', () => {
+    const intro = readJson('ui/intro.json')
+    assert.deepEqual(validateIntroBackdrop(intro), [])
+    assert.deepEqual(intro, {
+      portrait: { width: 1024, height: 1536, quayEdgeY: 952 },
+      landscape: { width: 1536, height: 1024, quayEdgeY: 563 },
+    })
+  })
+
+  test('a quay edge outside the picture or a missing orientation is reported', () => {
+    assert.deepEqual(validateIntroBackdrop({ portrait: { width: 1024, height: 1536, quayEdgeY: 952 } }), ['ui/intro.json: missing "landscape"'])
+    const landscape = { width: 1536, height: 1024, quayEdgeY: 563 }
+    assert.deepEqual(validateIntroBackdrop({ portrait: { width: 1024, height: 1536, quayEdgeY: 1600 }, landscape }), [
+      'ui/intro.json portrait.quayEdgeY: must be 0–1536',
+    ])
   })
 })

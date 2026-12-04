@@ -46,6 +46,16 @@ Vzor je v `.env.example`, žádná není povinná.
 
 Kampaň je čistě datová (`src/content/`): pořadí přístavů v `campaign.json`, každý přístav ve složce `ports/<portId>/` s `port.json` a úrovněmi `levels/01.json … 20.json`, čísla ekonomiky v `economy.json`, pásma obtížnosti v `bands.json` a vzhledy trajektů mimo přístavy ve `fleet.json`. Nový přístav = nová složka a záznam na konec `campaign.json`, bez změny kódu. Test `src/content/content.test.ts` ověří schéma všech souborů.
 
+**Obrázky.** Kulisy přístavů (`ports/<portId>/bg-portrait.webp`, `bg-landscape.webp`), úvod a mapa (`src/content/ui/`) vznikají z PNG od Petra (`docs/art/PROMPTY.md`, původ v `docs/ASSETS.md`). Po dodání nových nebo opravených obrázků:
+
+```bash
+npx playwright install chromium   # jednou, pokud ještě není
+node tools/art/convert.ts ~/Documents/Projekty/hry/dockside-jam-obrazky/hotove
+npm test                          # tools/art/pictures.test.ts: rozměr, nejvýš 350 kB, každý přístav má obě kulisy
+```
+
+Skript čte `<KÓD>-P.png` a `<KÓD>-L.png` podle `tools/art/pictures.json` (kód → přístav, `INTRO`, `MAP`), odmítne obrázek jiného rozměru a WebP kóduje v Chromiu z Playwrightu (ffmpeg bez libwebp, žádná další závislost). Nový přístav potřebuje řádek v `pictures.json`. Souřadnice přístavů na mapě (`mapPos`) se po výměně mapy odečtou z obrázku znovu.
+
 ## Nasazení
 
 Push do `main` nebo do `release/**` spustí workflow `Deploy to GitHub Pages` (`.github/workflows/pages.yml`) a hra je na https://petrstastny1.github.io/dockside-jam/. CI (`.github/workflows/ci.yml`) na pull requestu a pushi do `main` a `release/**` spouští lint, typecheck, test, tři buildy, e2e (Chromium a Firefox smoke), audit závislostí, kontrolu tajných údajů a semgrep. Nahrání na CrazyGames a Poki dělá Petr.

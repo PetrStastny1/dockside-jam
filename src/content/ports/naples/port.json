@@ -1,0 +1,170 @@
+{
+  "id": "naples",
+  "name": {
+    "en": "Naples",
+    "cs": "Neapol"
+  },
+  "country": {
+    "en": "Italy",
+    "cs": "Itálie"
+  },
+  "colors": {
+    "relax": 9,
+    "normal": 10,
+    "hard": 10
+  },
+  "mechanics": [
+    "switches",
+    "tarp",
+    "ice",
+    "oneway"
+  ],
+  "newMechanic": null,
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "pizza-stand",
+      "name": {
+        "en": "Pizza stand",
+        "cs": "Stánek s pizzou"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#D2553A",
+          "#D2553A"
+        ]
+      }
+    },
+    {
+      "id": "espresso-cafe",
+      "name": {
+        "en": "Espresso café",
+        "cs": "Kavárna s espressem"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#D2553A",
+          "#F0DFC0"
+        ]
+      }
+    },
+    {
+      "id": "seafront-benches",
+      "name": {
+        "en": "Seafront benches",
+        "cs": "Lavičky na nábřeží"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#D2553A",
+          "#D2553A"
+        ]
+      }
+    },
+    {
+      "id": "restored-pier",
+      "name": {
+        "en": "Restored pier",
+        "cs": "Opravené molo"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#D2553A",
+          "#F0DFC0"
+        ]
+      }
+    },
+    {
+      "id": "gozzo-fishing-boat",
+      "name": {
+        "en": "Gozzo fishing boat",
+        "cs": "Rybářský člun gozzo"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#D2553A",
+          "#D2553A"
+        ]
+      }
+    },
+    {
+      "id": "fortress-lights",
+      "name": {
+        "en": "Fortress lights",
+        "cs": "Světla pevnosti"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#D2553A",
+          "#F0DFC0"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "naples-ferry",
+    "name": {
+      "en": "Vesuvius Sun",
+      "cs": "Vesuvské slunce"
+    },
+    "hull": "#FCF8EE",
+    "stripe": "#D2553A",
+    "cabin": "#2E86AB",
+    "ornament": "sun",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#D2553A"
+    }
+  },
+  "stamp": {
+    "shape": "circle",
+    "ink": "#A8402B",
+    "motif": "sun"
+  },
+  "placeholderBg": {
+    "sea": "#1A84A8",
+    "stone": "#F0DFC0",
+    "accent": "#D2553A",
+    "skyline": "hills"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 54.5,
+      "y": 67.8
+    },
+    "landscape": {
+      "x": 43,
+      "y": 74.7
+    }
+  }
+}

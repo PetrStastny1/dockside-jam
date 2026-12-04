@@ -19,7 +19,7 @@
     "switches",
     "pairs"
   ],
-  "newMechanic": "pairs",
+  "newMechanic": null,
   "bands": "mid",
   "upgrades": [
     {
@@ -159,12 +159,12 @@
   },
   "mapPos": {
     "portrait": {
-      "x": 55,
-      "y": 41
+      "x": 49.4,
+      "y": 42.7
     },
     "landscape": {
-      "x": 53,
-      "y": 40
+      "x": 42.2,
+      "y": 45.3
     }
   }
 }

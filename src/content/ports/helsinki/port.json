@@ -1,0 +1,169 @@
+{
+  "id": "helsinki",
+  "name": {
+    "en": "Helsinki",
+    "cs": "Helsinky"
+  },
+  "country": {
+    "en": "Finland",
+    "cs": "Finsko"
+  },
+  "colors": {
+    "relax": 8,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "switches",
+    "pairs",
+    "tarp"
+  ],
+  "newMechanic": null,
+  "bands": "mid",
+  "upgrades": [
+    {
+      "id": "market-stalls",
+      "name": {
+        "en": "Market stalls",
+        "cs": "Tržní stánky"
+      },
+      "placeholder": {
+        "shape": "kiosk",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2B5F9E",
+          "#2B5F9E"
+        ]
+      }
+    },
+    {
+      "id": "waterfront-cafe",
+      "name": {
+        "en": "Waterfront café",
+        "cs": "Kavárna na nábřeží"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2B5F9E",
+          "#D9DDD8"
+        ]
+      }
+    },
+    {
+      "id": "esplanade-benches",
+      "name": {
+        "en": "Esplanade benches",
+        "cs": "Lavičky na esplanádě"
+      },
+      "placeholder": {
+        "shape": "bench",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2B5F9E",
+          "#2B5F9E"
+        ]
+      }
+    },
+    {
+      "id": "wooden-pier",
+      "name": {
+        "en": "Wooden pier",
+        "cs": "Dřevěné molo"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#2B5F9E",
+          "#D9DDD8"
+        ]
+      }
+    },
+    {
+      "id": "icebreaker",
+      "name": {
+        "en": "Icebreaker",
+        "cs": "Ledoborec"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2B5F9E",
+          "#2B5F9E"
+        ]
+      }
+    },
+    {
+      "id": "cathedral-lights",
+      "name": {
+        "en": "Cathedral lights",
+        "cs": "Světla katedrály"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#2B5F9E",
+          "#D9DDD8"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "helsinki-ferry",
+    "name": {
+      "en": "Baltic Frost",
+      "cs": "Baltský mráz"
+    },
+    "hull": "#FFFFFF",
+    "stripe": "#2B5F9E",
+    "cabin": "#E8EEF3",
+    "ornament": "snow",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#2B5F9E"
+    }
+  },
+  "stamp": {
+    "shape": "circle",
+    "ink": "#1F4677",
+    "motif": "snow"
+  },
+  "placeholderBg": {
+    "sea": "#2A6F8F",
+    "stone": "#D9DDD8",
+    "accent": "#2B5F9E",
+    "skyline": "rocks"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 84.2,
+      "y": 22
+    },
+    "landscape": {
+      "x": 73.5,
+      "y": 22.9
+    }
+  }
+}

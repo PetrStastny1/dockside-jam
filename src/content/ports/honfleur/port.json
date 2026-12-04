@@ -1,0 +1,170 @@
+{
+  "id": "honfleur",
+  "name": {
+    "en": "Honfleur",
+    "cs": "Honfleur"
+  },
+  "country": {
+    "en": "France",
+    "cs": "Francie"
+  },
+  "colors": {
+    "relax": 9,
+    "normal": 9,
+    "hard": 10
+  },
+  "mechanics": [
+    "switches",
+    "gates",
+    "tarp",
+    "tide"
+  ],
+  "newMechanic": null,
+  "bands": "late",
+  "upgrades": [
+    {
+      "id": "harbour-planters",
+      "name": {
+        "en": "Harbour planters",
+        "cs": "Květináče u přístavu"
+      },
+      "placeholder": {
+        "shape": "planter",
+        "x": 16,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#3D5A99",
+          "#3D5A99"
+        ]
+      }
+    },
+    {
+      "id": "creperie",
+      "name": {
+        "en": "Crêperie",
+        "cs": "Crêperie"
+      },
+      "placeholder": {
+        "shape": "awning",
+        "x": 33,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#3D5A99",
+          "#E3D3BA"
+        ]
+      }
+    },
+    {
+      "id": "painters-easels",
+      "name": {
+        "en": "Painters' easels",
+        "cs": "Malířské stojany"
+      },
+      "placeholder": {
+        "shape": "flag",
+        "x": 50,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#3D5A99",
+          "#3D5A99"
+        ]
+      }
+    },
+    {
+      "id": "wooden-pier",
+      "name": {
+        "en": "Wooden pier",
+        "cs": "Dřevěné molo"
+      },
+      "placeholder": {
+        "shape": "bollard",
+        "x": 67,
+        "y": 1,
+        "w": 15,
+        "h": 8,
+        "colors": [
+          "#3D5A99",
+          "#E3D3BA"
+        ]
+      }
+    },
+    {
+      "id": "sailboat",
+      "name": {
+        "en": "Sailboat",
+        "cs": "Plachetnice"
+      },
+      "placeholder": {
+        "shape": "boat",
+        "x": 16,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#3D5A99",
+          "#3D5A99"
+        ]
+      }
+    },
+    {
+      "id": "quayside-lights",
+      "name": {
+        "en": "Quayside lights",
+        "cs": "Světla na nábřeží"
+      },
+      "placeholder": {
+        "shape": "lamps",
+        "x": 33,
+        "y": 89,
+        "w": 16,
+        "h": 10,
+        "colors": [
+          "#3D5A99",
+          "#E3D3BA"
+        ]
+      }
+    }
+  ],
+  "ferrySkin": {
+    "id": "honfleur-ferry",
+    "name": {
+      "en": "Painter's Harbour",
+      "cs": "Malířský přístav"
+    },
+    "hull": "#FFFDF7",
+    "stripe": "#3D5A99",
+    "cabin": "#D98C5F",
+    "ornament": "waves",
+    "gold": {
+      "trim": "#D4A72C",
+      "flag": "#3D5A99"
+    }
+  },
+  "stamp": {
+    "shape": "hex",
+    "ink": "#2E4578",
+    "motif": "waves"
+  },
+  "placeholderBg": {
+    "sea": "#2F7E95",
+    "stone": "#E3D3BA",
+    "accent": "#3D5A99",
+    "skyline": "gables"
+  },
+  "mapPos": {
+    "portrait": {
+      "x": 27.6,
+      "y": 50.2
+    },
+    "landscape": {
+      "x": 24.7,
+      "y": 54.6
+    }
+  }
+}

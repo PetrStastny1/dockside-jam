@@ -9,15 +9,17 @@
     "cs": "Itálie"
   },
   "colors": {
-    "relax": 5,
-    "normal": 6,
-    "hard": 6
+    "relax": 7,
+    "normal": 8,
+    "hard": 8
   },
   "mechanics": [
-    "vans"
+    "vans",
+    "gates",
+    "switches"
   ],
-  "newMechanic": "vans",
-  "bands": "early",
+  "newMechanic": "switches",
+  "bands": "mid",
   "upgrades": [
     {
       "id": "striped-mooring-poles",
@@ -156,12 +158,12 @@
   },
   "mapPos": {
     "portrait": {
-      "x": 56,
-      "y": 57
+      "x": 43.8,
+      "y": 51.4
     },
     "landscape": {
-      "x": 57,
-      "y": 56
+      "x": 40.1,
+      "y": 60.1
     }
   }
 }
