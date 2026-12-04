@@ -5,7 +5,7 @@ Obecná pravidla jsou v globálním `~/.claude/rules/agent-kit.md`. Tady je jen 
 ## O projektu
 
 - Klient: Petr (vlastní webová hra pro CrazyGames a Poki, testovací náhled na GitHub Pages).
-- Co aplikace dělá: logická HTML5 hra. Hráč uvolňuje barevná auta z parkoviště po šipkách na dva trajekty s pevnými jízdními řády a hlídá, aby se nezaplnilo 5 čekacích míst. Kampaň vede přes 15 evropských přístavů po 20 úrovních, k tomu meta vrstva (série, truhly, úkoly, sbírky, vylepšení přístavu) a reklamy přes adaptér portálu.
+- Co aplikace dělá: logická HTML5 hra. Hráč uvolňuje barevná auta z parkoviště po šipkách na dva trajekty s pevnými jízdními řády a hlídá, aby se nezaplnilo 5 čekacích míst. Kampaň vede přes 24 evropských přístavů po 20 úrovních, k tomu meta vrstva (série, truhly, úkoly, sbírky, vylepšení přístavu) a reklamy přes adaptér portálu.
 - Uživatelé: hráči krátkých logických sezení (2–10 minut), mobil, tablet i desktop, na výšku i na šířku, angličtina a čeština.
 - Zdroj pravdy o hře: `docs/game/BRIEF.md`. Plán stavby, balíčky a hranice: `docs/plan/PLAN.md`. Rozhraní mezi balíčky: `docs/plan/API.md`. Rozhodnutí: `docs/decisions/`.
 
@@ -70,7 +70,7 @@ Každý worktree a každý souběžný běh e2e má vlastní `E2E_PORT`. Firefox
 ## Doménová pravidla
 
 - Žádná čísla ekonomiky, názvy přístavů, ceny ani počet úrovní či hvězd v kódu. Čísla jsou v `economy.json` a `bands.json`, přístavy v `campaign.json` a `port.json`, počet úrovní přístavu je délka rytmu v `bands.json`, součty se počítají z kampaně.
-- `campaign.json` se jen prodlužuje na konci, existující přístavy se nepřesouvají ani nemažou (pořadová čísla úrovní a seedy jsou stálé). Profil indexuje přístavy podle `id`.
+- `campaign.json` se jen prodlužuje na konci, existující přístavy se nepřesouvají ani nemažou (pořadová čísla úrovní a seedy jsou stálé). Jedinou výjimkou bylo jednorázové přeuspořádání kampaně před prvním vydáním na Petrův pokyn 4. 12. 2026. Profil indexuje přístavy podle `id`.
 - Logika (`src/game/logic`, `src/game/meta`, `tools`) nesahá na DOM, `Date.now()`, `Math.random()` ani úložiště. Čas přichází z jediného nastavitelného zdroje, náhoda jen ze seedovaného xorshift32, ID se předávají.
 - Kód zná jen sadu mechanik `vans`, `gates`, `switches`, `pairs`, `tarp`, `ice`, `tide`, `oneway`; která mechanika je v přístavu, určuje `port.json`.
 - Každá odměna jde přes `applyGrant` s jedinečným `sourceId`, druhé připsání nic nezmění.
