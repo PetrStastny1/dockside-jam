@@ -16,7 +16,8 @@
     "levels:fixed": "node tools/generator/fixed.ts",
     "levels:generate": "node tools/generator/cli.ts",
     "levels:verify": "node tools/report/verify.ts",
-    "levels:solution": "node tools/report/solution.ts"
+    "levels:solution": "node tools/report/solution.ts",
+    "art:sprites": "node tools/art/sprites.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
