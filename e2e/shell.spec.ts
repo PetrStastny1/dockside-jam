@@ -41,18 +41,19 @@ test('from the home screen into the game, level 1 won and the next level started
   await expect(gameScreen(page)).toBeVisible()
   await winLevel1(page)
 
-  // The first win introduces the streak once, over the result.
-  const intro = dialog(page, 'unlock')
-  await expect(intro).toContainText('Win in a row')
-  await intro.getByRole('button', { name: 'Continue' }).click()
-  await dismissIntros(page)
-
+  // The result comes alone; the first win introduces the streak once, after it.
   const win = dialog(page, 'win')
   await expectWindowChrome(win)
+  await expect(dialog(page, 'unlock')).toHaveCount(0)
   await expect(win.locator('.result-star[data-full="true"]')).not.toHaveCount(0)
   await expect(win).toContainText('Win streak: 1')
   await expect(win).toContainText('1 × Undo')
   await win.getByRole('button', { name: 'Next level' }).click()
+
+  const intro = dialog(page, 'unlock')
+  await expect(intro).toContainText('Win in a row')
+  await intro.getByRole('button', { name: 'Continue' }).click()
+  await dismissIntros(page)
   await expect(gameScreen(page).locator('.level-pill')).toHaveText('Level 2')
   await expect(gameScreen(page)).toHaveAttribute('data-phase', 'playing')
 
@@ -266,7 +267,7 @@ test('settings switch the language at once and keep the switches in the profile'
   await expect(settings.locator('.window-title')).toHaveText('Nastavení')
   await expect(home(page).getByRole('button', { name: 'Pokračovat' })).toBeAttached()
   await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
-  await expect(page).toHaveTitle('Přístav')
+  await expect(page).toHaveTitle('Dockside Jam')
 
   const music = settings.getByRole('switch', { name: 'Hudba' })
   await expect(music).toHaveAttribute('aria-checked', 'true')
@@ -276,7 +277,7 @@ test('settings switch the language at once and keep the switches in the profile'
   expect(saved.settings).toEqual({ language: 'cs', sound: true, music: false, vibration: true })
 
   await page.reload()
-  await expect(home(page).getByRole('heading', { level: 1 })).toHaveText('Přístav')
+  await expect(home(page).getByRole('heading', { level: 1 })).toHaveText('Dockside Jam')
 })
 
 test('pause: Esc opens it, the cross resumes, Settings return to it, Home asks before leaving a played level', async ({ page }) => {
@@ -496,16 +497,21 @@ test('the cross of a win opens the level list of the port', async ({ page }) => 
   await expect(dialog(page, 'levels').locator('.level-button[data-next]')).toHaveAttribute('data-level', '2')
 })
 
-test('after the last level of a port: stamp, next port unlocked, voyage and the news on the home screen', async ({ page }) => {
+test('after the last level of a port: stamp, next port unlocked, the stamp news and the voyage', async ({ page }) => {
   // Every level but the first is won, so winning level 1 is the last first win of the port.
   await openWith(page, playerProfile(0, { levels: wins(FIRST_PORT, 2, LEVELS_PER_PORT) }))
   await openLevel(page, FIRST_PORT, 1)
   await winLevel1(page)
-  await dismissIntros(page)
   const win = dialog(page, 'win')
   await expect(win).toContainText('stamp earned')
   await expect(win).toContainText('is open')
   await win.getByRole('button', { name: 'Set sail' }).click()
+
+  // The stamp news comes after the result, before the voyage.
+  const news = dialog(page, 'unlock')
+  await expectWindowChrome(news)
+  await expect(news).toContainText('stamp is in your Ship log')
+  await news.getByRole('button', { name: 'Continue' }).click()
 
   const voyage = dialog(page, 'voyage')
   await expectWindowChrome(voyage)
@@ -520,13 +526,10 @@ test('after the last level of a port: stamp, next port unlocked, voyage and the 
   const saved = await savedProfile(page)
   expect(saved.stamps).toEqual([FIRST_PORT])
 
-  // The stamp news waits for the home screen.
+  // The news was shown once, so the home screen has none.
   await levels.locator('.window-home').click()
-  const news = dialog(page, 'unlock')
-  await expectWindowChrome(news)
-  await expect(news).toContainText('stamp is in your Ship log')
-  await news.getByRole('button', { name: 'Continue' }).click()
-  await expect(news).toBeHidden()
+  await expect(home(page).getByRole('button', { name: 'Ship log' })).toBeVisible()
+  await expect(news).toHaveCount(0)
   await home(page).getByRole('button', { name: 'Ship log' }).click()
   await expect(dialog(page, 'logbook')).toContainText(`1/${campaignPorts()} stamps`)
 })
@@ -535,8 +538,9 @@ test('the voyage cross opens the map at once', async ({ page }) => {
   await openWith(page, playerProfile(0, { levels: wins(FIRST_PORT, 2, LEVELS_PER_PORT) }))
   await openLevel(page, FIRST_PORT, 1)
   await winLevel1(page)
-  await dismissIntros(page)
   await dialog(page, 'win').getByRole('button', { name: 'Set sail' }).click()
+  await dismissIntros(page)
+  await expect(dialog(page, 'voyage')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog(page, 'map')).toBeVisible()
   await expect(dialog(page, 'voyage')).toHaveCount(0)

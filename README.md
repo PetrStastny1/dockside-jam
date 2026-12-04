@@ -1,4 +1,4 @@
-# Dockside Jam · Přístav
+# Dockside Jam
 
 HTML5 logická hra: uvolňuj barevná auta po šipkách na dva trajekty s pevnými jízdními řády, ať se mezi odjezdy nezaplní pět čekacích míst, a pluj přes 15 evropských přístavů. Zadání je v [docs/game/BRIEF.md](docs/game/BRIEF.md), plán stavby v [docs/plan/PLAN.md](docs/plan/PLAN.md), rozhraní mezi částmi v [docs/plan/API.md](docs/plan/API.md) a rozhodnutí v [docs/decisions/](docs/decisions/).
 

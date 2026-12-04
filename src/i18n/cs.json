@@ -1,6 +1,6 @@
 {
   "common": {
-    "gameTitle": "Přístav",
+    "gameTitle": "Dockside Jam",
     "loading": "Načítání…",
     "loadFailed": "Hru se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.",
     "retry": "Zkusit znovu"
@@ -165,7 +165,7 @@
       "play": "Hrát",
       "continue": "Pokračovat",
       "levels": "Úrovně",
-      "harbour": "Přístav",
+      "harbour": "Můj přístav",
       "logbook": "Lodní deník",
       "settings": "Nastavení",
       "levelsDone": "{done}/{total} úrovní",
@@ -195,7 +195,7 @@
       "levelLocked": "Úroveň {number}, zamčeno"
     },
     "harbour": {
-      "title": "Přístav",
+      "title": "Můj přístav",
       "count": "Úpravy {count}/{total}",
       "previous": "Předchozí přístav",
       "next": "Další přístav",
@@ -295,8 +295,7 @@
       },
       "coins": "+{count}",
       "gift": "Dárek do další úrovně",
-      "openChest": "Otevřít: {chest}",
-      "chestCollected": "{chest} vyzvednuta",
+      "chest": "Získáno: {chest}",
       "task": "Splněno: {task} +{coins}",
       "weekly": "Týdenní výzva splněna!",
       "stamp": "Razítko přístavu {port} získáno",

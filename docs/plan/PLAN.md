@@ -2,7 +2,7 @@
 
 ## Cíl
 
-Postavit hratelnou webovou hru Dockside Jam / Přístav podle schváleného zadání `docs/game/BRIEF.md` (včetně přílivu/odlivu a jednosměrek): 15 přístavů, 300 úrovní ověřených řešičem, meta vrstva (série, truhly, přihlášení, úkoly, sbírky, vylepšení), adaptéry portálů s reklamami, hudba z `~/Documents/Projekty/hry/dockside-jam-hudba/`, zástupné kulisy. Repozitář `dockside-jam` na GitHubu, CI a nasazení na GitHub Pages jako Postcard Trail. Výsledek: PR `release/dockside-jam-v1` → `main` se zeleným CI a doběhnutým nasazením na Pages.
+Postavit hratelnou webovou hru Dockside Jam podle schváleného zadání `docs/game/BRIEF.md` (včetně přílivu/odlivu a jednosměrek): 15 přístavů, 300 úrovní ověřených řešičem, meta vrstva (série, truhly, přihlášení, úkoly, sbírky, vylepšení), adaptéry portálů s reklamami, hudba z `~/Documents/Projekty/hry/dockside-jam-hudba/`, zástupné kulisy. Repozitář `dockside-jam` na GitHubu, CI a nasazení na GitHub Pages jako Postcard Trail. Výsledek: PR `release/dockside-jam-v1` → `main` se zeleným CI a doběhnutým nasazením na Pages.
 
 ## Akceptační kritéria celku
 
@@ -38,7 +38,7 @@ Sdílenou konfiguraci (`package.json`, `.github/`, `vite.config.ts`, `playwright
 | WP03 meta | `src/game/meta/`: profil v1, ukládání přes adaptér, `applyGrant`, mince a hvězdy, série a dárky, truhly, 7denní odměna, denní úkoly, týdenní výzva, sbírky (razítka, flotila, zlaté, vozidla), vylepšení, skryté nabídky a `noAds`, zdroj času; `tools/economy/` simulace nad `economy.json` | WP01 | opus | 5, 6 (logika), 7 |
 | WP04 levels | `tools/solver`, `tools/generator`, `tools/report`: metriky P, K, počet řešení, cílová obsazenost, působení mechanik, otisky; pevné úrovně z PROTOTYPE.md; pilotní generování (přístavy 1, 6, 15), pak všech 300 do `src/content/ports/*/levels/`; `levels:verify` v CI; ústupky do `LOG.md` | WP02 | opus | 2; 3 (20 úrovní na přístav) |
 | WP05 game-screen | `src/game/render/`, `src/ui/game/`: obrazovka hry (skill `ui-direction`, klíčová obrazovka ke schválení arbitrem), rozložení na výšku i šířku, karty lodí, fronta, mřížka, typy vozidel, vizuály mechanik, animace §8, ovládání myš/dotyk/klávesnice, Rozpis, výukové značky §6, zástupná kulisa a zarovnání, pauza | WP02 | opus | část 4, 11 |
-| WP06 shell | `src/ui/` mimo `game/`, `src/app/`: načítání, úvod se scénou, mapa a výběr úrovní, Přístav a nákup, Lodní deník (3 záložky), denní úkoly, týdenní výzva, truhla, přihlašovací odměna, odemčení, přeplavba, výhra, prohra, nákup a použití pomůcek, nastavení, navigace (křížek, Esc, focus, potvrzení), napojení na meta | WP03, WP05 | opus | 6 (UI), 10, 11 |
+| WP06 shell | `src/ui/` mimo `game/`, `src/app/`: načítání, úvod se scénou, mapa a výběr úrovní, Můj přístav a nákup, Lodní deník (3 záložky), denní úkoly, týdenní výzva, truhla, přihlašovací odměna, odemčení, přeplavba, výhra, prohra, nákup a použití pomůcek, nastavení, navigace (křížek, Esc, focus, potvrzení), napojení na meta | WP03, WP05 | opus | 6 (UI), 10, 11 |
 | WP07 platform-audio | `src/platform/` (lokální vč. `?ads=test`, Poki, CrazyGames), `src/game/feedback/` (efekty Web Audio, hudba líně přes Web Audio s prolnutím, vibrace), `public/music/`, `docs/ASSETS.md`, měřicí události §13 | WP01 | sonnet | 8 (adaptér), 9, 14 |
 | WP08 integration | Napojení reklam na přechody z výsledku, odměňovaná videa ve všech umístěních, e2e §15 bod 4, 8, 9, 10, 12 (kampaň do úrovně 300 přes testovací profil a řešení řešiče), test 16. přístavu (bod 3), měření velikosti buildu a startu | WP04, WP06, WP07 | opus | 3, 4, 8, 9, 10, 12 |
 
@@ -72,6 +72,13 @@ Petr rozšířil kampaň na 24 přístavů (480 úrovní) a dodal hotové kulisy
 | WP04 (pokračování) | přegenerování všech 480 úrovní, jednosměrky v Barceloně, pevná 401 a 405 | WP09 | opus | |
 
 Krátce běželi souběžně 3 vývojáři (WP04 generování, WP05 opravy, WP09 obsah): jiné adresáře, WP04 v té době jen počítal úrovně a WP05 opravoval vlastní soubory, takže riziko konfliktů bylo malé a WP09 ležel na kritické cestě k WP04 a WP06.
+
+### Revize grafiky 4. 12. 2026 (Petr)
+
+| WP | Oblast | Závisí na | Model | Poznámka |
+|---|---|---|---|---|
+| WP10 game-look | `src/game/render/`, `src/ui/game/`, `tools/art/` sprity, mince v liště | WP08 | opus | souběžně s WP11, jiné adresáře |
+| WP11 shell-flow | název hry, fronta oken po úrovni, ztlumení pod oknem (`src/app/`, `src/ui/` mimo `game/`) | WP08 | opus | jediný sdílený soubor `src/app/play.ts` (3 řádky WP10) |
 
 ## Prostředí balíčků
 

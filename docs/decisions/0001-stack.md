@@ -1,4 +1,4 @@
-# Vykreslování Přístavu
+# Vykreslování Dockside Jam
 
 **Rozhodnutí.** TypeScript, Vite a HTML DOM/CSS. Hrací mřížka, auta, rampy a čekací místa jsou samostatné prvky. Pozice vyrůstají z mřížky, pohyb z transformací. Pozadí přístavu je jeden statický obrázek, ve zkušební verzi stačí zástupná kulisa.
 

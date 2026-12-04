@@ -62,7 +62,13 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
   let play: LevelPlay | null = null
   let attempts = 0
   let pendingUnlocks: Unlock[] = []
+  /** Windows waiting for their turn: one runs at a time, and only while no other window is open. */
+  let pendingSteps: WindowStep[] = []
+  let stepRunning = false
+  /** Bumped by navigation, so a step left behind by it cannot start the next one. */
+  let stepsRound = 0
   let saveWarned = false
+  let saveNoticeWaiting = false
   let loadNoticeShown = false
   let videoRequests = 0
   /** Ad requests not settled yet: input stays locked until each one ends (BRIEF §12). */
@@ -137,6 +143,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
         opened.close()
         windows.splice(windows.indexOf(window), 1)
         syncGame()
+        nextStep()
       },
     }
     windows.push(window)
@@ -144,8 +151,31 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     return window
   }
 
+  /** Navigation: the open windows go and the waiting ones are dropped (waiting chests and news wait in the profile). */
   function closeWindows() {
+    pendingSteps = []
+    saveNoticeWaiting = false
+    stepRunning = false
+    stepsRound += 1
     while (windows.length > 0) windows[windows.length - 1].close()
+  }
+
+  /**
+   * The warning about saving comes right after the window the failed action opens (a result first), ahead of the
+   * windows waiting after it, so the action finishes before it is queued.
+   */
+  function saveNotice() {
+    if (saveNoticeWaiting) return
+    saveNoticeWaiting = true
+    queueMicrotask(() => {
+      if (!saveNoticeWaiting) return
+      pendingSteps.unshift((next) => {
+        saveNoticeWaiting = false
+        saveWarned = true
+        notice(t('shell.meta.saveFailed'), next)
+      })
+      nextStep()
+    })
   }
 
   function notice(text: string, done: () => void) {
@@ -166,11 +196,35 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     }
   }
 
+  // Never two windows over each other (BRIEF revision 4. 12. 2026): a step opens its window only when nothing else is
+  // open. Windows a player opens from a window (confirmations, Settings from the pause) open directly over it.
   function runSteps(steps: WindowStep[]) {
-    const run = (index: number) => {
-      if (index < steps.length) steps[index](() => run(index + 1))
+    pendingSteps.push(...steps)
+    nextStep()
+  }
+
+  function nextStep() {
+    if (stepRunning || windows.some((window) => window.dialog.dataset.kind === 'window')) return
+    const step = pendingSteps.shift()
+    if (!step) return
+    stepRunning = true
+    const round = stepsRound
+    let finished = false
+    step(() => {
+      if (finished || round !== stepsRound) return
+      finished = true
+      stepRunning = false
+      nextStep()
+    })
+  }
+
+  /** The "New" window of a waiting unlock; it leaves the waiting list as it opens, so the unshown ones stay for home. */
+  function unlockStep(unlock: Unlock): WindowStep {
+    return (next) => {
+      if (!pendingUnlocks.includes(unlock)) return next()
+      pendingUnlocks = pendingUnlocks.filter((waiting) => waiting !== unlock)
+      openUnlockWindow(shell, unlock, next)
     }
-    run(0)
   }
 
   function endPlay() {
@@ -205,9 +259,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
       steps.push((next) => openLoginWindow(shell, next))
     }
     steps.push((next) => openChestWindows(shell, session.profile.chests.map(({ sourceId }) => sourceId), next))
-    const unlocks = pendingUnlocks
-    pendingUnlocks = []
-    for (const unlock of unlocks) steps.push((next) => openUnlockWindow(shell, unlock, next))
+    steps.push(...pendingUnlocks.map(unlockStep))
     // Rewards taken in the windows change the coins and badges behind them.
     steps.push((next) => {
       if (play || windows.length > 0) return next()
@@ -264,10 +316,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
 
     commit<T>(committed: Committed<T>): T {
       if (committed.saved) saveWarned = false
-      else if (!saveWarned) {
-        saveWarned = true
-        notice(t('shell.meta.saveFailed'), () => {})
-      }
+      else if (!saveWarned) saveNotice()
       return committed.result
     },
     open,
@@ -275,6 +324,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     queueUnlocks(unlocks) {
       pendingUnlocks.push(...unlocks)
     },
+    unlockStep,
 
     videoAvailable: () => platform.rewardedAvailable() && !platform.adsBlocked(),
     async requestVideo(placement: RewardedPlacement, sourceId: string) {
@@ -285,6 +335,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
       // Input waits for the final result of the request (BRIEF §10 "Video a nedostupnost").
       const result = await withAdRequest(() => platform.rewardedBreak({ requestId: `video-${videoRequests}`, sourceId, placement }))
       shell.track('ad_outcome', { ...fields, outcome: result.outcome })
+      // The answer to a tap in a window, so it opens over that window like a confirmation.
       if (result.outcome === 'error') notice(t('shell.common.videoFailed'), () => {})
       if (result.outcome !== 'completed') return false
       shell.track('ad_reward', fields)
@@ -307,6 +358,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
       // The meta layer knows the rules (never with noAds, not before the first win of level 3); the portal decides
       // whether an ad plays. The result stays on screen, locked, until the break is over (BRIEF §12).
       if (!shouldRequestInterstitial(session.profile, content)) return go()
+      const round = stepsRound
       shell.commit(session.interstitialRequested())
       const fields = { kind: 'interstitial', placement: 'between', ...levelField() }
       shell.track('ad_request', fields)
@@ -316,7 +368,8 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
       })
       await withAdRequest(() => platform.commercialBreak()).finally(stopListening)
       shell.track('ad_outcome', { ...fields, outcome: played ? 'shown' : 'none' })
-      go()
+      // The player went elsewhere meanwhile, so the way chosen on the result no longer applies.
+      if (round === stepsRound) go()
     },
 
     goHome() {
