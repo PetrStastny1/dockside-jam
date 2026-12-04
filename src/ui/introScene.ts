@@ -68,11 +68,15 @@ export function introTimeline({ exit, board, ferry }: SceneMotion): { at: number
   ]
 }
 
-/** Where the title picture goes so its quay edge meets `frame.quayY`, centred, at the smallest scale covering the frame. */
+/**
+ * Where the title picture goes so its quay edge meets `frame.quayY`, centred. The picture is always whole in height
+ * (BRIEF "Kulisa"): at most as tall as the frame allows above and below the quay edge, so a frame wider or taller than
+ * it shows the blurred continuation around it instead of a crop.
+ */
 export function introPlacement(picture: QuayEdgePicture, frame: { width: number; height: number; quayY: number }) {
   const edge = picture.quayEdgeY / picture.height
   const aspect = picture.width / picture.height
-  const height = Math.max(frame.quayY / edge, (frame.height - frame.quayY) / (1 - edge), frame.width / aspect)
+  const height = Math.min(frame.quayY / edge, (frame.height - frame.quayY) / (1 - edge))
   const width = height * aspect
   return { left: (frame.width - width) / 2, top: frame.quayY - height * edge, width, height }
 }

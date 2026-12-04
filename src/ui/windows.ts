@@ -84,7 +84,8 @@ export function openWindow(host: HTMLElement, labels: () => WindowLabels, option
   // The first action of the body gets focus; the cross only when the body has none.
   const first = body.querySelector<HTMLElement>('[data-autofocus], button:not(:disabled), [href], input')
   const focusTarget = first ?? closeButton
-  focusTarget.focus()
+  // preventScroll: a tall body (result window) must open at its top, not scrolled down to its first button.
+  focusTarget.focus({ preventScroll: true })
 
   return {
     name: options.name,
