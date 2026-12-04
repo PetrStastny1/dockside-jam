@@ -94,6 +94,12 @@ export function buildCandidate(target: LevelTarget, candidateIndex: number, opti
   if (port.newMechanic !== null && port.newMechanic !== 'vans' && kinds > 0 && !selected.includes(port.newMechanic)) {
     selected[kinds - 1] = port.newMechanic
   }
+  // A car only drives along its arrow, so a one-way lane acts only on a switch car (decision of 4 Dec 2026): a level
+  // with one-way lanes gets switches as a helper beyond its kinds. The extra draw comes last, so candidates without
+  // this case stay as they were.
+  if (selected.includes('oneway') && !selected.includes('switches') && port.mechanics.includes('switches')) {
+    selected.push('switches')
+  }
   const count = new Map<Mechanic, number>()
   for (const mechanic of [...(port.mechanics.includes('vans') ? (['vans'] as const) : []), ...selected]) {
     const range = bands.mechanicCounts[mechanic][tier]

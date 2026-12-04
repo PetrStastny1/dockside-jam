@@ -60,7 +60,25 @@ describe('candidates', () => {
     for (const level of candidates(target('rovinj', 3), 40)) assert.ok(level.cars.every(([, , , , size]) => size === 1))
   })
 
-  test('mechanic counts follow the tier table: a hard level of Valletta has three kinds besides vans', () => {
+  test('a level with one-way lanes has switches: one helper switch in the lesson of Barcelona', () => {
+    const lessons = candidates(target('barcelona', 1), 40)
+    assert.ok(lessons.length > 10, `${lessons.length} lessons`)
+    for (const level of lessons) {
+      assert.equal(level.oneway?.length, 1)
+      assert.equal(Object.keys(level.switches ?? {}).length, 1)
+      assert.equal(level.gates, undefined)
+      assert.equal(level.tarps, undefined)
+    }
+    for (const [portId, levelNumber] of [['barcelona', 3], ['barcelona', 5], ['marseille', 5], ['valletta', 20]] as const) {
+      for (const options of [plain, { fewerColors: false, fewerKinds: true }]) {
+        for (const level of candidates(target(portId, levelNumber), 40, options)) {
+          if (level.oneway) assert.ok(level.switches, `${portId} ${levelNumber} with one-way lanes and no switch`)
+        }
+      }
+    }
+  })
+
+  test('mechanic counts follow the tier table: a hard level of Valletta has three kinds besides vans and helper switches', () => {
     const kinds = (level: Level) =>
       [
         level.gates,
@@ -71,8 +89,12 @@ describe('candidates', () => {
         level.tide,
         level.oneway,
       ].filter((present) => present !== undefined).length
-    for (const level of candidates(target('valletta', 5), 40)) assert.equal(kinds(level), 3)
-    for (const level of candidates(target('valletta', 5), 40, { fewerColors: false, fewerKinds: true })) assert.equal(kinds(level), 2)
+    // Switches drawn as the helper of one-way lanes come on top of the kinds.
+    const expected = (level: Level, count: number) => (level.oneway && level.switches ? [count, count + 1] : [count])
+    for (const level of candidates(target('valletta', 5), 40)) assert.ok(expected(level, 3).includes(kinds(level)))
+    for (const level of candidates(target('valletta', 5), 40, { fewerColors: false, fewerKinds: true })) {
+      assert.ok(expected(level, 2).includes(kinds(level)))
+    }
   })
 
   test('concession 2 builds with one colour fewer', () => {
