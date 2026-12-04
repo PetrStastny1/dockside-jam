@@ -1,24 +1,30 @@
 # Stav stavby – Dockside Jam v1
 
-Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md`.
+Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 přístavů, 480 úrovní). PR do `main`: viz níže.
 
 | WP | Stav | Poznámka |
 |---|---|---|
-| WP01 foundation | hotovo, mergnuto | review bez blocker/major |
-| WP02 logic | hotovo, mergnuto | review bez blocker/major |
-| WP03 meta | hotovo, mergnuto | 1 major opraven (2. kolo) |
-| WP04 levels | běží | `.worktrees/wp04-levels`, E2E_PORT 43404 |
-| WP05 game-screen | běží | `.worktrees/wp05-game-screen`, E2E_PORT 43405 |
-| WP06 shell | čeká na WP03, WP05 | |
-| WP07 platform-audio | čeká na WP01 | |
-| WP08 integration | čeká na WP04, WP06, WP07 | |
+| WP01 foundation | hotovo, mergnuto | |
+| WP02 logic | hotovo, mergnuto | |
+| WP03 meta | hotovo, mergnuto | |
+| WP09 content-24 | hotovo, mergnuto | 24 přístavů, WebP kulisy, `mapPos` |
+| WP05 game-screen | hotovo, mergnuto | vizuální majory opraveny |
+| WP07 platform-audio | hotovo, mergnuto | |
+| WP06 shell | kontrola hotová (1 major opraven, re-review bez blocker/major) | vývojář slučuje release (konflikt `src/main.ts`), pak merge; `.worktrees/wp06-shell`, 43406 |
+| WP04 levels | 477/480 | 405 ručně navržená (arbitr d2), pak 406–407, `requireAllLevels`, verify 480; přinese CI krok `levels:verify` a `cooldown` dependabotu (semgrep); `.worktrees/wp04-levels`, 43404 |
+| WP08 integration | čeká na WP06 | |
+| Kontrola celku | čeká na WP08 | handoff, reviewer opus, QA, Codex |
 
 ## GitHub
-- Repozitář `PetrStastny1/dockside-jam` (veřejný), push `release/dockside-jam-v1` OK, Pages zapnuté a první nasazení doběhlo.
-- Push `main` zablokoval hook – čeká na Petra/ředitele (`LOG.md` 4. 12.). Bez `main` na GitHubu nejde otevřít PR.
-- CI na releasu: červené kvůli semgrep (dependabot bez `cooldown`) – opraví WP04; gitleaks spadl jen při prvním pushi (rozsah od kořenového commitu).
+- Repozitář `PetrStastny1/dockside-jam`, `main` pushnul Petr (výchozí větev, Pages z `main` i `release/**`).
+- CI na releasu červené kvůli semgrep (dependabot bez `cooldown`), opraví merge WP04.
 
 ## Otevřené body (minor z kontrol)
-- WP01: paleta úrovně se v `loadLevel` kontroluje jen s vyplněným `tier` (řeší WP04 v `levels:verify`); `index.html` má natvrdo anglický text načítání (WP06); prázdná odrážka v `CLAUDE.md`.
-- WP02: prázdná mřížka + plná fronta dává „Už žádný výjezd“ bez testu; dvě funkce `legalExits` s různým podpisem; řešič počítá legální výjezdy dvakrát (výkon pro WP04).
-- WP03: novější/nečitelný profil se přepíše bez zálohy; test výběru denních úkolů počítá očekávání stejným vzorcem; `AttemptResult.giftsUsed` se nečte; `applyOffer` nekontroluje `visible`; xorshift32 je dvakrát (logic a meta).
+- WP01: paleta úrovně v `loadLevel` jen s `tier` (hlídá `levels:verify`).
+- WP02: prázdná mřížka + plná fronta = „Už žádný výjezd“ bez testu; dvě funkce `legalExits`.
+- WP03: novější/nečitelný profil se přepíše bez zálohy; test výběru úkolů je kruhový; `giftsUsed` se nečte; `applyOffer` nekontroluje `visible`; xorshift32 dvakrát.
+- WP04: validace vstupů CLI; Hamburk a Marseille s ústupkem 4.
+- WP05: 320 × 568 se posouvá; pevné px v rozložení; pád workeru zamkne obrazovku; po tahu se nezvýrazní rampa.
+- WP07: obaly SDK bez testů; načtení hudby bez opakování; překryv reklamy s inline styly.
+- WP06: dvojí `close()`; `inert` bez `finally`; jazyk se nepřepne v rozehrané úrovni; `'unaffordable'`; `priorityReminded` po návštěvě; řetěz truhel na úvodu; `load-error` cesta bez e2e. Vizuálně: úvod na 568 × 320 a 320 přetéká a ořízne hlavní tlačítko; malý panel na desktopu; osy záhlaví (deník, mapa, Přístav); body mapy ~20 px; postup razítek; vysoký náhled Přístavu; řádek „+0“ mincí; vylepšení Přístavu kreslené u horizontu.
+- API.md: odstavec WP05 o dočasné routě je zastaralý.
