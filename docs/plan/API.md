@@ -131,3 +131,46 @@ Ověření: vyčerpávající průchod nad `applyExit`/`stateKey` dává u pevn�
 - Simulace ekonomiky: `node tools/economy/simulate.ts` (model z PROTOTYPE.md nad skutečným `economy.json` a kampaní), test v `tools/economy/simulate.test.ts`. Obsah z disku pro nástroje a testy: `tools/economy/diskContent.ts`.
 
 ## Herní obrazovka (WP05)
+
+**Vstupní bod:** `mountGameScreen(root, options, events): GameScreen` v `src/ui/game/screen.ts`. Obrazovka vykreslí jeden pokus do `root` (nahradí jeho obsah), tahy posílá logice (`exitCar`) a přehrává vrácené události. Meta, okna (nákup, výsledek, pauzové menu, nastavení) a navigace jsou na volajícím (WP06).
+
+| Volba (`GameScreenOptions`) | Co to je |
+|---|---|
+| `port`, `level` | `Port` z obsahu a ověřená úroveň (`content.loadLevel`). Z `port` se kreslí kulisa a vylepšení. |
+| `levelNumber` | Pořadové číslo v kampani (`campaignLevelNumber`): zobrazí se v horní liště a je seedem Zamíchat. |
+| `spaceLimit` | `economy.attempt.spacePerAttempt`. |
+| `language` | `'en' \| 'cs'`, texty z `game.*` v i18n. |
+| `skin` | `{ look: SkinLook, gold: { trim, flag } \| null }`: vybavený vzhled trajektu (`ferrySkin` přístavu nebo `fleet.json`), `gold` pro zlatou variantu. Mění jen trup, pruh, kabinu, ornament a zlaté lemování. |
+| `vehicleTypes` | Typ vozidla podle ID auta (`vehicleTypeFor` z meta); chybějící = `car` / `van` podle velikosti. Jen vzhled. |
+| `upgrades` | ID koupených vylepšení přístavu; kreslí se jen ta. |
+| `boosters` | `{ undo, shuffle, space }` → `{ gift, stock }`: dárky ze série a zásoba, jen pro počty na tlačítkách. |
+| `coins` | Zůstatek mincí v horní liště. |
+| `reducedMotion` | Volba hráče; systémové `prefers-reduced-motion` platí vždy. Pohyb je okamžitý, zvýraznění do 100 ms, pulzy stálé. |
+| `lesson` | Výuka úrovně: `'direction'`, `'queue'`, `'lastSpace'` (úrovně 1–3 prvního přístavu) nebo mechanika (`Mechanic`) pro 1. úroveň přístavu s `newMechanic`; jinak `null`. |
+| `remindPriority` | Tip „Napřed levá loď“ jednou při prvním souběhu stejné barvy (od úrovně 3; WP06 ho vypne, až byl vidět). |
+
+| Událost ven (`GameScreenEvents`, vše volitelné) | Kdy |
+|---|---|
+| `boosterRequested(id)` | Klepnutí na Zpět, Zamíchat nebo +1 místo (`'undo' \| 'shuffle' \| 'space'`), jen když to logika dovolí (jinak je tlačítko zakázané) a nic se nepřehrává. Volající zaplatí nebo otevře okno a pak zavolá příkaz. |
+| `pauseRequested()` | Tlačítko pauzy nebo Esc (i během animace). Volající ukáže pauzové menu a zavolá `pause()`. |
+| `scheduleOpened()` | Otevření Rozpisu (kreslí ho obrazovka; během něj je animace pozastavená, Esc a křížek ho zavřou). |
+| `exitAccepted(game)` | Přijatý výjezd, před animací (`markAttemptPlayed` po prvním). |
+| `attemptEnded({ status, game })` | Výhra nebo prohra po doběhnutí animace. `game.peakOccupancy` a `game.acceptedExits` jsou pro `finishAttempt`. Po prohře může hra pokračovat přes `undo()`, `addSpace()` nebo `shuffle()`. |
+| `feedback(event)` | Každá `GameEvent` ve chvíli, kdy začne její animace, a `{ type: 'rejected', rejection }` při odmítnutém klepnutí. Pro zvuk a vibrace (WP07); limit 2 lodních tónů za tah hlídá WP07. |
+
+| Příkaz (`GameScreen`) | Co dělá |
+|---|---|
+| `game` | Aktuální `Game` (jen čtení). |
+| `undo()`, `addSpace()` | Použije pomůcku a animuje ji; `false`, když to stav nedovolí nebo běží animace (pak neúčtovat). |
+| `shuffle()` | Zamíchání ve workeru, po 2 000 ms se zruší. Vrací `'shuffled'` (jen tehdy účtovat), `'unsolvable'` (obrazovka ukáže tip), `'cancelled'`, `'unavailable'`, `'busy'`. |
+| `restart()` | Nový pokus téže úrovně, i uprostřed animace; výukové značky se ukážou znovu. |
+| `pause()`, `resume()` | Pozastaví a obnoví animace i vstup; přerušený pohyb po `resume()` dojede. |
+| `setInputLocked(locked)` | Okno nebo reklama přes hru: klepnutí a tlačítka pomůcek nic nedělají. |
+| `setBoosters(counts)`, `setCoins(coins)` | Nové počty po nákupu nebo použití. |
+| `destroy()` | Zruší worker, posluchače a vyprázdní `root`. |
+
+**Kulisa pro obrazovku Přístav (WP06):** `src/game/render/backdrop.ts` – `backdropSvg(port, { orientation, upgrades, imageUrl })` vrací SVG kulisy v souřadnicích obrázku (1024 × 1536 / 1536 × 1024) se zástupnou kresbou z `placeholderBg` nebo dodaným obrázkem a s koupenými vylepšeními; `backdropPlacement(orientation, frame)` ji umístí podle pravidla zarovnání §9 (hra), obrazovka Přístav ji může ukázat celou (`contain`). Dodané obrázky `ports/<id>/bg-portrait.webp` a `bg-landscape.webp` najde `backdropImageUrl(portId, orientation)` v `backdropImages.ts`.
+
+**Dočasná routa (do WP06):** `#/play/<portId>/<n>` v `src/main.ts` spustí obrazovku nad úrovní z obsahu s výchozím vzhledem, zásobou nového profilu a výukou podle čísla úrovně; Esc pozastaví, další klávesa nebo klepnutí obnoví. Ve vývojovém serveru navíc `#/fixture/<name>` z `src/ui/game/fixtures.ts` (všech 10 barev a mechanik); do produkčního buildu se nedostane.
+
+**Ovládání a přístupnost:** auta jsou tlačítka s popiskem (vozidlo, barva, směr, ×2, směrovka, led, „může vyjet“/„zablokované“, u plachty „Zakryté auto“). Mřížka je jedna zastávka Tabu (roving tabindex), šipky vybírají nejbližší auto v daném směru (shoda → nižší ID), Enter/mezerník vyjede, při zaměření se zvýrazní rampa, která by auto přijala. Stav pro testy: `section.game[data-phase="playing|won|lost"]`, `[data-busy]` během animace, `[data-paused]`.
