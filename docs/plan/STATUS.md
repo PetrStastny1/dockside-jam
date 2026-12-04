@@ -10,9 +10,9 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 | WP09 content-24 | hotovo, mergnuto | 24 přístavů, WebP kulisy, `mapPos` |
 | WP05 game-screen | hotovo, mergnuto | vizuální majory opraveny |
 | WP07 platform-audio | hotovo, mergnuto | |
-| WP06 shell | kontrola hotová (1 major opraven, re-review bez blocker/major) | vývojář slučuje release (konflikt `src/main.ts`), pak merge; `.worktrees/wp06-shell`, 43406 |
+| WP06 shell | hotovo, mergnuto | 1 major opraven, re-review bez blocker/major |
 | WP04 levels | 477/480 | 405 ručně navržená (arbitr d2), pak 406–407, `requireAllLevels`, verify 480; přinese CI krok `levels:verify` a `cooldown` dependabotu (semgrep); `.worktrees/wp04-levels`, 43404 |
-| WP08 integration | čeká na WP06 | |
+| WP08 integration | běží | `.worktrees/wp08-integration`, 43408 |
 | Kontrola celku | čeká na WP08 | handoff, reviewer opus, QA, Codex |
 
 ## GitHub
