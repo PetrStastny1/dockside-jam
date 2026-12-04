@@ -13,8 +13,8 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 | WP06 shell | hotovo, mergnuto | 1 major opraven, re-review bez blocker/major |
 | WP08 integration | hotovo, mergnuto | blocker (Esc během reklamy) a major (Rozpis) opraveny |
 | WP04 levels | hotovo, mergnuto | 480/480 certifikováno, 405 ruční |
-| WP10 game-look | 2. kolo oprav (arbitr: nízká okna B, vzhledy trajektů b) | Petrova revize grafiky, `.worktrees/wp10-game-look`, 43410 |
-| WP11 shell-flow | oprava 1 majoru (Domů z truhly) | název, fronta oken, `.worktrees/wp11-shell-flow`, 43411 |
+| WP10 game-look | 2. kolo oprav (arbitr: nízká okna B, vzhledy trajektů b); nový běh manažera 4. 12. obnovil vývojáře a19195aa08ec59677 | Petrova revize grafiky, `.worktrees/wp10-game-look`, 43410 |
+| WP11 shell-flow | oprava 1 majoru (Domů z truhly); vývojář ad52a15ae5b90f13f obnoven | název, fronta oken, `.worktrees/wp11-shell-flow`, 43411 |
 | Kontrola celku | čeká na WP10, WP11 | handoff + snímky 6 obrazovek × 5 rozlišení pro Petra,, reviewer opus, QA, Codex |
 
 ## GitHub
