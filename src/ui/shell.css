@@ -1236,7 +1236,8 @@ dialog[data-window='voyage'] .window-head {
   display: block;
   width: 160px;
   margin-inline: auto;
-  padding: 0;
+  /* Room for the open lid, which swings above the picture. */
+  padding: var(--space-6) 0 0;
   border: 0;
   background: none;
   cursor: pointer;

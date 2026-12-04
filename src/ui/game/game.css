@@ -49,7 +49,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  filter: blur(var(--backdrop-blur)) brightness(0.92);
+  filter: blur(var(--backdrop-blur)) saturate(0.55) brightness(0.8);
   transform: scale(1.08);
 }
 
@@ -1188,7 +1188,7 @@
 }
 
 .schedule::backdrop {
-  background: rgb(18 45 55 / 55%);
+  background: var(--color-dim);
 }
 
 .schedule-head {
@@ -1255,4 +1255,10 @@
   border-radius: 999px;
   background: var(--color-button-dark);
   color: var(--color-button-dark-text);
+}
+
+/* Under an open window the game is only dimmed: nothing of it may shine through or stand over the window. */
+body:has(dialog[open]) .sea-notes,
+body:has(dialog[open]) .ferry-badge {
+  visibility: hidden;
 }
