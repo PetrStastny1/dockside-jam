@@ -19,7 +19,8 @@ Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 p
 
 ## GitHub
 - Repozitář `PetrStastny1/dockside-jam`, `main` pushnul Petr (výchozí větev, Pages z `main` i `release/**`).
-- PR #2 (draft) `release/dockside-jam-v1` → `main`.
+- PR #2 `release/dockside-jam-v1` → `main`, ready for review (ne draft). CI zelené a Pages doběhly na `dc64258`, github.io ukazuje balík z `dc64258`. Merge dělá ředitel.
+- `docs/plan/REPORT.md` nevznikl: nástroj Write subagentovi zapsání odmítl; obsah zprávy předán řediteli v hand-backu.
 
 ## Otevřené body (minor z kontrol)
 - WP01: paleta úrovně v `loadLevel` jen s `tier` (hlídá `levels:verify`).
