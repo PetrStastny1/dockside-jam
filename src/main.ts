@@ -38,6 +38,12 @@ async function start(): Promise<void> {
   const content = loadGameContent()
   loadIntroBackdrop()
   const fixtureRoute = /^#\/fixture\/(\w+)$/.exec(location.hash)
+  if (import.meta.env.DEV && location.hash === '#/lab/platform') {
+    // Temporary page for the platform and audio e2e until WP08 wires the real screens.
+    const { mountPlatformLab } = await import('./game/feedback/lab.ts')
+    await mountPlatformLab(app, chooseLanguage(null, navigator.language))
+    return
+  }
   if (import.meta.env.DEV && fixtureRoute) {
     const { showFixture } = await import('./app/fixture.ts')
     showFixture(app, content, fixtureRoute[1])

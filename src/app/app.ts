@@ -107,10 +107,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
         body.querySelector('[data-action="continue"]')?.addEventListener('click', finish)
       },
       onClose: () => finish(),
-      onHome: () => {
-        window.close()
-        shell.goHome()
-      },
+      onHome: () => shell.goHome(),
     })
     function finish() {
       window.close()

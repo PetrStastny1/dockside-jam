@@ -449,5 +449,9 @@
       "loadFailed": "Uložený postup se nepodařilo načíst, začala nová hra."
     }
   },
-  "platform": {}
+  "platform": {
+    "ad": {
+      "label": "Reklama"
+    }
+  }
 }

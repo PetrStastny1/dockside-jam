@@ -373,10 +373,12 @@ test('Home of a notice over a played level asks before leaving and then ends the
   await notice.locator('.window-home').click()
   const leave = dialog(page, 'confirm-leave')
   await expect(leave).toBeVisible()
+  await expect(notice).toBeVisible()
   await expect(gameScreen(page)).toBeVisible()
 
   await leave.getByRole('button', { name: 'Leave to home' }).click()
   await expect(home(page)).toBeVisible()
+  await expect(notice).toHaveCount(0)
   const saved = await savedProfile(page)
   expect(saved.streak).toBe(0)
   expect(saved.attempt).toBeNull()
