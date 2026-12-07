@@ -275,3 +275,10 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle BRIEFu („výchozí = 1“); tabulka byla zkontrolována proti `fleet.json` a všem `port.json`, všech 27 řádků odpovídá datům.
 
 - **K potvrzení Petrem.** Ne.
+
+## 7. 12. 2026 – Kontrola celku v1.1 (manažer)
+
+- Reviewer (opus): major „deník a okna odemčení kreslí zástupné tvary“ opraven (náhledy ze spritů). BRIEF §3 doplněn o míchání ve skupinách (auta, svislá a vodorovná dvoupolíčková vozidla). K potvrzení: ne.
+- Codex: opraveno zapisování profilu z neaktuální karty (změna se aplikuje na nejnovější uložený profil), signály `gameplayStart`/`gameplayStop` až po inicializaci SDK a `loadingFinished`, chyba videa uvnitř otevřeného okna (nikdy dvě okna přes sebe), výchozí vzhled trajektu s trupem 1 podle Petrova zadání. K potvrzení: ne.
+- QA: 28 scénářů prošlo, včetně profilu z verze 1.0. Vozidlo velikosti 2 na palubě se kreslí jako jeden sprite přes 2 místa (na lichém místě paluby jako dvě auta). K potvrzení: ne.
+- Pages z `release/dockside-jam-v1.1`: prostředí `github-pages` větev odmítá (povolené `main` a `release/dockside-jam-v1`). Nastavení dělá Petr; ředitel ověří github.io po merge do `main`.
