@@ -10,6 +10,7 @@ import { vehicleTypeFor } from '../game/meta/collections.ts'
 import { dailyTasksView } from '../game/meta/tasks.ts'
 import type { IntroId, WinSummary } from '../game/meta/types.ts'
 import { upgradeView } from '../game/meta/upgrades.ts'
+import { mountRotatePrompt } from '../ui/game/rotatePrompt.ts'
 import { mountGameScreen, type BoosterCounts, type Lesson, type ScreenFeedback } from '../ui/game/screen.ts'
 import { openConfirm } from '../ui/confirm.ts'
 import { equippedLook } from '../ui/looks.ts'
@@ -39,6 +40,8 @@ export interface LevelPlay {
   setCovered(covered: boolean): void
   /** The attempt is on screen and not finished: gameplay for the portal (BRIEF §12). */
   readonly active: boolean
+  /** The rotate prompt is showing; it stays on top, so no window of the shell may open until it is gone. */
+  readonly rotating: boolean
   /** Leaves the running attempt the way the pause Home does: a played attempt asks first, then it is abandoned. */
   requestLeave(): void
   destroy(): void
@@ -52,7 +55,7 @@ export interface LevelPlayOptions {
   attempt: number
   /** Milliseconds of active play in this attempt so far (BRIEF §13). */
   activeTime(): number
-  /** The game was covered or uncovered by its own Schedule; the shell updates gameplay for the portal. */
+  /** The game was covered or uncovered by its own Schedule or the rotate prompt; the shell updates gameplay for the portal and opens windows that waited behind the prompt. */
   activeChanged(): void
   feedback?(event: ScreenFeedback): void
 }
@@ -132,7 +135,7 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
         activeChanged()
       },
       pauseRequested() {
-        if (!covered) openPauseWindow(shell, { resume() {}, restart: requestRestart, home: requestLeave })
+        if (!covered && !rotate.shown) openPauseWindow(shell, { resume() {}, restart: requestRestart, home: requestLeave })
       },
       attemptEnded({ status, game }) {
         if (status.phase === 'won') showWin(game)
@@ -141,6 +144,19 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
       feedback,
     },
   )
+
+  // A phone held in landscape with a low window shows the rotate prompt: the level stands as under a window and goes on
+  // by itself after turning, unless a window (the pause menu) still covers it.
+  const rotate = mountRotatePrompt(root, shell.t, () => {
+    hold()
+    activeChanged()
+  })
+  function hold() {
+    const held = covered || rotate.shown
+    if (held) screen.pause()
+    else screen.resume()
+    screen.setInputLocked(held)
+  }
 
   const sync = () => {
     screen.setBoosters(counts())
@@ -403,15 +419,19 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
     portId: port.id,
     levelNumber,
     get active() {
-      return !covered && !scheduleOpen && screen.game.status.phase === 'playing'
+      return !covered && !scheduleOpen && !rotate.shown && screen.game.status.phase === 'playing'
+    },
+    get rotating() {
+      return rotate.shown
     },
     setCovered(next) {
       covered = next
-      if (next) screen.pause()
-      else screen.resume()
-      screen.setInputLocked(next)
+      hold()
     },
     requestLeave,
-    destroy: () => screen.destroy(),
+    destroy() {
+      rotate.destroy()
+      screen.destroy()
+    },
   }
 }

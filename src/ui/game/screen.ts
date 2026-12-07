@@ -200,7 +200,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
         </div>
         <div class="next-ferry" role="img" hidden></div>
-        <p class="ferry-badge" data-kind="${berth === 0 ? 'priority' : 'then'}" hidden><b>${t(berth === 0 ? 'game.berth.priority' : 'game.berth.then')}</b><small>${t('game.berth.ifFits')}</small></p>
+        <p class="ferry-badge" data-kind="${berth === 0 ? 'priority' : 'then'}" hidden>${t(berth === 0 ? 'game.berth.priority' : 'game.berth.then')}</p>
       </div>
     </section>`
 
@@ -235,6 +235,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           <h2 id="schedule-title">${t('game.schedule.title')}</h2>
           <button type="button" class="icon-button schedule-close" aria-label="${t('game.schedule.close')}">${iconSvg('close')}</button>
         </header>
+        <p class="schedule-priority">${t('game.schedule.priority')}</p>
         <div class="schedule-body">
           ${BERTHS.map((berth) => `<section style="--berth-mark: ${berthMark(berth)}"><h3>${berthName(berth)}</h3><div class="schedule-list" data-berth="${berth}"></div></section>`).join('')}
         </div>
@@ -1202,6 +1203,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       },
       {
         grid: CAMPAIGN_GRID,
+        levelRows: height,
         cellGap: px('--grid-gap'),
         pad: margin,
         queuePlaces,
@@ -1214,17 +1216,19 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     )
     const { stage, zones, cell, ship } = layout
     cellSize = cell
-    gameEl.style.height = `${stage.height}px`
+    gameEl.style.height = `${screenHeight}px`
     gameEl.style.setProperty('--cell', `${cell}px`)
     gameEl.style.setProperty('--ship-h', `${ship.height}px`)
     gameEl.style.setProperty('--ship-visible', `${ship.visible}px`)
     gameEl.style.setProperty('--marks', `${label}px`)
     boxStyle(backdropEl, stage)
-    backdropFill.hidden = stage.width >= screenWidth
+    backdropEl.toggleAttribute('data-moved', stage.top > 0)
+    // The blurred copy fills the sides of a wide window and the band above a picture moved down with the ferries.
+    backdropFill.hidden = stage.width >= screenWidth && stage.top === 0
     topbarEl.style.left = `${layout.topBar.left}px`
     topbarEl.style.right = `${layout.topBar.right}px`
     for (const [name, element] of Object.entries(zoneEls)) boxStyle(element, zones[name as keyof typeof zoneEls])
-    // The grid of the level stands right under the waiting row; a smaller grid leaves the spare room above the boosters.
+    // The grid of the level stands right under the waiting row, the boosters right under it.
     boardArea.style.paddingTop = `${layout.tapRoom}px`
     // The waiting row is as long as its places and stands in the middle of the quay.
     Object.assign(queueEl.style, { left: `${zones.queue.left + zones.queue.width / 2}px`, top: `${zones.queue.top + zones.queue.height / 2}px` })
@@ -1244,7 +1248,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     ]
     for (const upgrade of backdropEl.querySelectorAll<SVGElement>('[data-upgrade]')) {
       const box = upgrade.getBoundingClientRect()
-      const cut = box.left < origin.left || box.top < origin.top || box.right > origin.left + screenWidth || box.bottom > origin.top + stage.height
+      const cut = box.left < origin.left || box.top < origin.top || box.right > origin.left + screenWidth || box.bottom > origin.top + screenHeight
       const behind = covers.some((cover) => box.left < cover.right && cover.left < box.right && box.top < cover.bottom && cover.top < box.bottom)
       upgrade.style.visibility = cut || behind ? 'hidden' : ''
     }

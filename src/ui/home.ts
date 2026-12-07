@@ -29,6 +29,9 @@ export function continueLevel(shell: Shell): { portId: string; levelNumber: numb
   return null
 }
 
+/** How long the title screen waits for its picture before it shows without it. */
+const BACKDROP_WAIT_MS = 3000
+
 export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void } {
   installShellScale()
   const { content, session, t } = shell
@@ -59,7 +62,7 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
   ].join('')
 
   root.innerHTML = `
-    <main class="home" data-state="ready">
+    <main class="home" data-state="ready" data-backdrop="pending">
       <img class="home-fill" alt="" decoding="async">
       <img class="home-picture" alt="" decoding="async">
       <div class="home-layout">
@@ -94,17 +97,42 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
   const actionsEl = find('.home-actions')
 
   /**
+   * The picture and the scene show only once the picture is decoded; until then a stand-in of the same composition is under the menu, which is usable at once (shell.css `data-backdrop`). On a
+   * failed or very slow load the scene shows anyway after a moment, still over the stand-in, never over a flat colour. Only the decoding of the current `src` can end the wait for good: a turn of the
+   * device during it changes the `src`, and the answer for the old one is ignored.
+   */
+  let destroyed = false
+  const revealTimer = setTimeout(() => {
+    if (homeEl.dataset.backdrop === 'pending') homeEl.dataset.backdrop = 'late'
+  }, BACKDROP_WAIT_MS)
+  async function revealWhenDecoded(url: string) {
+    const results = await Promise.allSettled([picture.decode(), fill.decode()])
+    if (destroyed || picture.getAttribute('src') !== url) return
+    homeEl.dataset.backdrop = results.every(({ status }) => status === 'fulfilled') ? 'ready' : 'late'
+    if (homeEl.dataset.backdrop === 'ready') clearTimeout(revealTimer)
+  }
+
+  /**
    * The picture at full height when the scene can move down or up to its quay edge without leaving the screen or
    * running into the actions; otherwise the picture is fitted to the quay of the scene where it stands.
    */
   function place() {
     const orientation: Orientation = landscape.matches ? 'landscape' : 'portrait'
     const url = screenPictureUrl('intro', orientation)
-    if (url && picture.getAttribute('src') !== url) picture.src = fill.src = url
+    if (url && picture.getAttribute('src') !== url) {
+      picture.src = fill.src = url
+      if (homeEl.dataset.backdrop !== 'ready') void revealWhenDecoded(url)
+    }
     sceneBox.style.translate = ''
     const frame = homeEl.getBoundingClientRect()
-    const quayY = quay.getBoundingClientRect().bottom - frame.top
+    // The layout never grows wider than the picture, so the card does not hang over its edge on a wide window.
     const full = introFullHeight(intro[orientation], frame)
+    homeEl.style.setProperty('--picture-width', `${full.width / currentShellScale()}px`)
+    homeEl.style.setProperty('--quay-y', `${(full.quayY / frame.height) * 100}%`)
+    // The scene width in the units of the zoomed layout, for the ferry size (shell.css `.scene`): `cqw` under `zoom`
+    // differs between WebKit and Chromium.
+    sceneEl.style.setProperty('--scene-w', `${sceneEl.getBoundingClientRect().width / currentShellScale()}px`)
+    const quayY = quay.getBoundingClientRect().bottom - frame.top
     // The scene is zoomed with the layout, so its translation is in zoomed pixels.
     const shift = full.quayY - quayY
     const scene = sceneEl.getBoundingClientRect()
@@ -145,7 +173,9 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
 
   return {
     destroy() {
+      destroyed = true
       scene.stop()
+      clearTimeout(revealTimer)
       observer.disconnect()
       landscape.removeEventListener('change', place)
     },

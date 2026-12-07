@@ -109,13 +109,15 @@
 /* The picture is shown whole in height; the blurred continuation fills what it leaves free. */
 .home-fill {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  /* A quarter of the size, scaled up after the filter: WebKit does not paint a blurred layer as large as a 2560 px
+   * window on a 2x screen (the strips beside the picture stay the sea colour). */
+  inset: 37.5%;
+  width: 25%;
+  height: 25%;
   object-fit: cover;
   pointer-events: none;
-  filter: blur(var(--backdrop-blur)) saturate(0.55) brightness(0.8);
-  transform: scale(1.08);
+  filter: blur(calc(var(--backdrop-blur) / 4)) saturate(0.55) brightness(0.8);
+  transform: scale(4.32);
 }
 
 .home-picture {
@@ -125,11 +127,27 @@
   user-select: none;
 }
 
+/* Until the picture is decoded (or, after the wait limit, whatever happens) the stand-in is drawn, never a flat colour. Before the limit the picture and the scene are not drawn, and sky, sea and quay in its composition stand in for it
+ * (the quay line is `--quay-y`, set in home.ts). The logo and the menu are usable at once; home.ts then sets
+ * `data-backdrop="ready"`. */
+.home:not([data-backdrop='ready']) {
+  background: linear-gradient(
+    var(--placeholder-sky) 0,
+    var(--placeholder-sea) calc(var(--quay-y, 55%) * 0.4),
+    var(--placeholder-sea) var(--quay-y, 55%),
+    var(--placeholder-quay) var(--quay-y, 55%)
+  );
+}
+
+.home[data-backdrop='pending'] :is(.home-picture, .home-fill, .home-scene) {
+  visibility: hidden;
+}
+
 .home-layout {
   position: relative;
   display: grid;
   zoom: var(--shell-scale, 1);
-  width: min(100%, 480px);
+  width: min(100%, 480px, var(--picture-width, 100%));
   min-height: calc(100dvh / var(--shell-scale, 1));
   margin-inline: auto;
   grid-template-rows: auto 1fr auto;
@@ -252,7 +270,7 @@
 /* Landscape: logo and actions on the left, the scene on the right, the quay edge running under both. */
 @media (orientation: landscape) and (min-width: 560px) {
   .home-layout {
-    width: min(100%, 980px);
+    width: min(100%, 980px, var(--picture-width, 100%));
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: 'logo scene' 'actions scene';
@@ -341,9 +359,9 @@
  * Title scene. Each actor has a `data-state`; the moves are transitions between the states. */
 
 /* A ferry is at most 30 % of the scene wide, so the next ferry peeking out on the outer side stays inside the scene and
- * never runs under the actions beside it (`cqw` of the scene). */
+ * never runs under the actions beside it (`--scene-w`, set in home.ts; not `cqw`, which WebKit does not take back out of `zoom`). */
 .scene {
-  --ship-w: clamp(56px, min(18vw, 13dvh, 30cqw), 190px);
+  --ship-w: clamp(56px, min(18vw, 13dvh, var(--scene-w, 480px) * 0.3), 190px);
   --car: clamp(26px, min(8vw, 5.5dvh), 68px);
   container-type: inline-size;
   display: grid;
@@ -371,7 +389,8 @@
   bottom: 0;
   left: calc(50% - var(--ship-w) / 2);
   width: var(--ship-w);
-  aspect-ratio: 317 / 512;
+  /* Not `aspect-ratio`: under `zoom` WebKit scales the height it derives from the width a second time. */
+  height: calc(var(--ship-w) * 512 / 317);
   transition:
     transform var(--motion-ferry) var(--ease-in-out),
     opacity var(--motion-ferry) var(--ease-in-out);
@@ -465,7 +484,7 @@
   isolation: isolate;
   bottom: calc(var(--ship-w) * 0.3);
   width: calc(var(--ship-w) * 0.5);
-  aspect-ratio: 317 / 512;
+  height: calc(var(--ship-w) * 0.5 * 512 / 317);
   color: var(--patch-symbol);
   transition: opacity var(--motion-fade) var(--ease-in-out);
 }

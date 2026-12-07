@@ -14,8 +14,9 @@
   /* Marks over a vehicle keep a readable size, but never more than about half a small cell. */
   --patch-w: max(min(var(--size-symbol-min), calc(var(--cell) * 0.55)), calc(var(--cell) * 0.3));
   --mark-h: max(min(15px, calc(var(--cell) * 0.5)), calc(var(--cell) * 0.26));
-  /* Painted white lines of the parking bays and of the places on the deck. */
+  /* Painted white lines of the parking bays, and the thicker ones of the places on the deck. */
   --lot-line: max(2px, calc(var(--cell) * 0.05));
+  --deck-line: max(var(--deck-line-min), calc(var(--cell) * 0.06));
   /* The cut top of a ferry fades into the sea over this length. */
   --ship-fade: calc(var(--ship-h) * 0.03);
 
@@ -45,7 +46,7 @@
   pointer-events: none;
 }
 
-/* A window wider than the picture shows its blurred continuation at the sides. */
+/* A window wider than the picture shows its blurred continuation at the sides, and above a picture moved down. */
 .backdrop-fill {
   inset: 0;
   overflow: hidden;
@@ -53,6 +54,11 @@
 
 .backdrop-fill[hidden] {
   display: none;
+}
+
+/* A picture moved down with the ferries fades into the blurred band above it instead of a hard edge. */
+.backdrop[data-moved] {
+  mask: linear-gradient(transparent, #000 var(--space-6));
 }
 
 .backdrop-fill svg {
@@ -369,7 +375,7 @@
 .deck-unit::before {
   position: absolute;
   inset: calc(var(--cell) * 0.02) calc(var(--cell) * 0.12);
-  border: var(--lot-line) solid var(--paint-line);
+  border: var(--deck-line) solid var(--paint-line);
   border-radius: calc(var(--cell) * 0.08);
   content: '';
 }
@@ -500,18 +506,13 @@
   text-align: center;
 }
 
-/* One line in the band on top of the sea, over the cut top of its ferry. On a berth too narrow for the whole mark the
- * explanation wraps to a second line, which the mark leaves out of view, so only "Priority" or "Then" shows. */
+/* One short word in the band on top of the sea, over the cut top of its ferry; the Schedule explains it. */
 .ferry-badge {
   position: absolute;
   top: 0;
   left: 50%;
   z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  /* The row gap keeps a wrapped explanation below the padding, out of view. */
-  gap: var(--space-2) var(--space-1);
+  display: block;
   overflow: hidden;
   box-sizing: content-box;
   width: max-content;
@@ -528,17 +529,13 @@
   color: var(--color-panel-text);
 }
 
-.ferry-badge small {
-  font-size: var(--font-size-small);
-  font-weight: normal;
-}
-
+/* In the middle of the deck however much of the ferry top is cut, clear of the ferry label above the deck. */
 .ferry-waiting {
   position: absolute;
-  top: 40%;
+  bottom: calc(var(--ship-h) * (1 - (0.43 + 0.75) / 2));
   left: 50%;
   z-index: 2;
-  transform: translateX(-50%);
+  transform: translate(-50%, 50%);
   width: max-content;
   max-width: calc(140px * var(--ui-scale));
   font-size: calc(var(--font-size-small) * var(--ui-scale));
@@ -555,11 +552,11 @@
   display: none;
 }
 
-/* Colour, occupancy, pair and tide of the ferry, on its ramp. */
-/* On the top edge of the ramp, so the ramp below it stays in view. */
+/* Colour, occupancy, pair and tide of the ferry, on the front of its bridge right above the deck (`.deck` top), so
+ * neither the ramp nor its corners nor the places on the deck are covered. */
 .ferry-info {
   position: absolute;
-  top: 77.5%;
+  top: 42%;
   left: 50%;
   z-index: 1;
   display: flex;
@@ -567,7 +564,7 @@
   gap: var(--space-1);
   width: max-content;
   max-width: 100cqw;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -100%);
 }
 
 .ferry-info:empty {
@@ -1127,7 +1124,8 @@
 .tools {
   display: flex;
   flex-wrap: wrap;
-  place-content: center;
+  /* At the bottom of the zone: its top keeps the room of the badges, the gap under the buttons is the spare room. */
+  place-content: end center;
   align-items: center;
   gap: var(--space-3) var(--space-2);
   padding-top: 2px;
@@ -1155,10 +1153,6 @@
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
   cursor: pointer;
-}
-
-.tools[data-beside] {
-  place-content: end center;
 }
 
 .tools[data-rows='2'] .tool {
@@ -1231,7 +1225,13 @@
 
 .schedule[open] {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.schedule-priority {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+  font-size: var(--font-size-small);
 }
 
 .schedule::backdrop {
@@ -1310,3 +1310,39 @@ body:has(dialog[open]) .ferry-badge {
   visibility: hidden;
 }
 
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Rotate prompt (rotatePrompt.ts): the whole screen on a touch device held in landscape with a low window */
+
+.rotate-prompt[open] {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-5);
+  border: 0;
+  background: var(--color-button-dark);
+  color: var(--color-button-dark-text);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-action);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.rotate-prompt::backdrop {
+  background: var(--color-button-dark);
+}
+
+.rotate-prompt .icon {
+  width: 72px;
+  height: 72px;
+}
+
+.rotate-prompt p {
+  margin: 0;
+}
