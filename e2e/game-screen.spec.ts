@@ -570,6 +570,12 @@ for (const viewport of [
     expect(await screen(other).getAttribute('style')).toContain('--cols: 5; --rows: 5')
     expect(await cellOf(other)).toBe(small)
     const largeLot = await rect(other, '.board .lot')
+    // The largest grid of the campaign is at least 5 × 5, so this grid fits its parking at that scale.
+    const [board, area] = await Promise.all([rect(other, '.board'), rect(other, '.board-area')])
+    expect(board.top).toBeGreaterThanOrEqual(area.top - 0.5)
+    expect(board.bottom).toBeLessThanOrEqual(area.bottom + 0.5)
+    expect(board.left).toBeGreaterThanOrEqual(area.left - 0.5)
+    expect(board.right).toBeLessThanOrEqual(area.right + 0.5)
     expect(largeLot.width).toBeCloseTo(smallLot.width, 1)
     expect(largeLot.height).toBeCloseTo(smallLot.height, 1)
   })
@@ -623,35 +629,65 @@ for (const viewport of [
 
 // Low landscape windows (docs/decisions/LOG.md, v1.2 Q1): the same column at the same scale, cells below 44 px with a
 // tap area reaching into the neighbouring cells, the boosters of 44 px beside the column, nothing scrolls.
-for (const viewport of [
+const LOW_VIEWPORTS = [
   { width: 844, height: 390 },
+  { width: 667, height: 375 },
   { width: 640, height: 360 },
   { width: 568, height: 320 },
-]) {
+]
+
+/** The whole grid, both ferries and every button in view without scrolling, and no part over another. */
+async function expectLowWindowFits(page: Page, viewport: { width: number; height: number }) {
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
+  await expect(page.locator('.board')).toBeInViewport({ ratio: 1 })
+  const contained = await page.evaluate(() => {
+    const board = document.querySelector('.board')!.getBoundingClientRect()
+    const area = document.querySelector('.board-area')!.getBoundingClientRect()
+    return board.left >= area.left - 0.5 && board.right <= area.right + 0.5 && board.top >= area.top - 0.5 && board.bottom <= area.bottom + 0.5
+  })
+  expect(contained, 'the grid stays inside the parking').toBe(true)
+  for (const target of await page.locator('.board .lot, .board .car').all()) await expect(target).toBeInViewport({ ratio: 1 })
+  for (const berth of [0, 1]) await expect(page.locator(`.berth[data-berth="${berth}"] .ship-wrap`)).toBeInViewport({ ratio: 1 })
+  for (const target of await page.locator('.tool, .topbar .icon-button').all()) {
+    await expect(target).toBeInViewport({ ratio: 1 })
+    const box = await target.boundingBox()
+    expect(box?.width).toBeGreaterThanOrEqual(44)
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+  }
+  const boxes = await page.evaluate(() =>
+    ['.board', '.berth .ship-wrap', '.queue', '.tool', '.topbar > *'].flatMap((selector) =>
+      [...document.querySelectorAll(selector)].map((element) => ({ selector, rect: element.getBoundingClientRect().toJSON() as DOMRect })),
+    ),
+  )
+  for (const [index, a] of boxes.entries()) {
+    for (const b of boxes.slice(index + 1)) {
+      const overlap = a.rect.left < b.rect.right - 0.5 && b.rect.left < a.rect.right - 0.5 && a.rect.top < b.rect.bottom - 0.5 && b.rect.top < a.rect.bottom - 0.5
+      expect(overlap, `${a.selector} overlaps ${b.selector}`).toBe(false)
+    }
+  }
+}
+
+for (const viewport of LOW_VIEWPORTS) {
+  for (const [route, grid, lots] of [
+    ['copenhagen/13', '--cols: 6; --rows: 4', 24],
+    ['athinios/15', '--cols: 4; --rows: 6', 24],
+  ] as const) {
+    test(`${viewport.width} × ${viewport.height} ${route}: the whole grid, both ferries and every button without scrolling or overlap`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await open(page, route)
+      expect(await screen(page).getAttribute('style')).toContain(grid)
+      await expect(page.locator('.board .lot')).toHaveCount(lots)
+      await expectLowWindowFits(page, viewport)
+    })
+  }
+}
+
+for (const viewport of LOW_VIEWPORTS) {
   test(`${viewport.width} × ${viewport.height}: the column at its scale, boosters beside it, a car taken by a tap beside it`, async ({ page }, testInfo) => {
     await page.setViewportSize(viewport)
     await open(page, 'rovinj/1')
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
-    await expect(page.locator('.board')).toBeInViewport({ ratio: 1 })
-    for (const berth of [0, 1]) await expect(page.locator(`.berth[data-berth="${berth}"] .ship-wrap`)).toBeInViewport({ ratio: 1 })
-    for (const target of await page.locator('.tool, .topbar .icon-button').all()) {
-      await expect(target).toBeInViewport({ ratio: 1 })
-      const box = await target.boundingBox()
-      expect(box?.width).toBeGreaterThanOrEqual(44)
-      expect(box?.height).toBeGreaterThanOrEqual(44)
-    }
-    const boxes = await page.evaluate(() =>
-      ['.board', '.berth .ship-wrap', '.queue', '.tool', '.topbar > *'].flatMap((selector) =>
-        [...document.querySelectorAll(selector)].map((element) => ({ selector, rect: element.getBoundingClientRect().toJSON() as DOMRect })),
-      ),
-    )
-    for (const [index, a] of boxes.entries()) {
-      for (const b of boxes.slice(index + 1)) {
-        const overlap = a.rect.left < b.rect.right - 0.5 && b.rect.left < a.rect.right - 0.5 && a.rect.top < b.rect.bottom - 0.5 && b.rect.top < a.rect.bottom - 0.5
-        expect(overlap, `${a.selector} overlaps ${b.selector}`).toBe(false)
-      }
-    }
+    await expectLowWindowFits(page, viewport)
     // Car 1 stands in the top left cell; a tap just above it, on the kerb of the parking, still takes it.
     const target = car(page, 1)
     const { cell, side } = await tapArea(page, target)
