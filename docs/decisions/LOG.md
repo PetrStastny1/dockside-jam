@@ -357,3 +357,13 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Ve WebKitu se nevykreslila rozmazaná vrstva `.home-fill` velká jako okno 2560 na 2x displeji. Vrstva je teď čtvrtinová, s `blur/4` a zvětšená.
   - Herní snímek WebKitu byl v jiném stavu (jiný profil). Je přefocený ve stavu snímků Chromia a rozdíl vykreslení se nenašel (`zoom`, `mask`, `cqw`).
 - **Štítky přednosti.** Na úrovni 3 se nezobrazují, protože trajekty mají různé barvy a přednost tam nerozhoduje. Je to dosavadní chování. „Všude stejný krátký text“ manažer chápe jako „kde se štítky zobrazují“. K potvrzení: ne.
+
+## 7. 12. 2026 – Verze 1.4: přestavba herní obrazovky podle předlohy (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce „Přestavba herní obrazovky podle předlohy s předností“. Je nadřazené všem dřívějším pravidlům rozložení.
+- **Co ruší:**
+  - pevné měřítko podle největší mřížky (v1.2, v1.3, i potvrzení „největší mřížka 5 × 5“ jako základ měřítka);
+  - arbitrovo rozhodnutí B „stejné měřítko na palubě“, protože na palubě se teď auto smí zmenšit;
+  - kompaktní nábřeží v1.3 tam, kde se rozchází s pásy podle podílu výšky.
+- **Nově:** políčko = šířka parkoviště / počet sloupců mřížky úrovně, při vysoké mřížce omezené výškou pásu.
+- **PR se nemerguje.** Petr to říká výslovně a platí to i pro ředitele. Po dokončení se PR jen převede z konceptu.

@@ -124,6 +124,30 @@ Má přednost před vším výše i níže (včetně §9 a §10). Závazná pře
 - **Popisky a horní lišta.** Bez štítků mol a karet „Příští“; další loď jako malá ikona trajektu v její barvě za aktuálním trajektem (bez další lodi nic). Pořadí lodí dál ukazuje Rozpis a čtečky obrazovky dostanou popis z `aria-label`. Horní lišta: název hry a úroveň vlevo, mince vpravo, jako v předloze.
 - **Okna po úrovni.** Vždy jen jedno okno: nejdřív výsledek, po jeho zavření ve frontě truhla, odemčení, představení funkce a ostatní. Pod oknem je hrací plocha ztlumená a nic z ní nepřečnívá přes okno. Počítadlo mincí v liště se při zobrazení výsledku hned animovaně přičte.
 
+### Přestavba herní obrazovky podle předlohy s předností (Petr, 7. 12. 2026, verze 1.4)
+
+Je nadřazená všem dřívějším pravidlům rozložení herní obrazovky výše i níže. Ruší pevné měřítko podle největší mřížky kampaně z verzí 1.2 a 1.3. Kompaktní nábřeží z verze 1.3 ruší tam, kde se s ní rozchází: platí pásy podle podílu výšky sloupce. Platí dál: jeden vystředěný sloupec, výzva k otočení na dotykových zařízeních (v1.3), stejné měřítko vozidla na parkovišti a ve frontě. Na palubě se vozidlo smí zmenšit, když se nevejde (bod 3 níže). PR se nemerguje (Petr výslovně, platí i pro ředitele).
+
+> Dockside Jam v1.4 – přestavba herní obrazovky podle předlohy. Zapiš do BRIEF jako nadřazené všem dřívějším pravidlům rozložení a neptej se.
+>
+> Zrušuji pevné měřítko podle mřížky 6 × 6 z v1.2 a v1.3. Výsledek se od předlohy docs/game/reference/pristav-uroven.png vzdálil: na úrovni 5 je mřížka 4 × 3 malý ostrůvek na prázdném nábřeží a auta jsou drobné ikony.
+>
+> Rozložení sloupce na výšku (podíl výšky sloupce, měřeno z předlohy):
+> - záhlaví (název, úroveň, mince): 0–9 %
+> - trajekty s rampami: 9–40 %, každý trajekt asi 35 % šířky sloupce
+> - fronta P: 41–50 %, přes celou šířku
+> - parkoviště: 52–87 %, VŽDY přes celou šířku sloupce (s okrajem); velikost políčka = šířka / počet sloupců mřížky dané úrovně, při vysoké mřížce omezená výškou pásu
+> - tlačítka: 88–100 %, velká kulatá jako v předloze (Zpět, Zamíchat); ostatní posilovače do jednoho menšího tlačítka nebo do pauzy
+>
+> Vzhled:
+> 1. Auta kresli velká, pootočená sprity ze sprity/ (šikmý pohled), auto vyplní políčko s malým okrajem. Žádné symboly ani šipky na autech.
+> 2. Směr jízdy ukazuj namalovanou bílou šipkou na asfaltu u auta, jako v předloze. Barvoslepé: tvar barvy jen malý v rohu auta, nebo jen v nastavení jako volba „Symboly barev“.
+> 3. Trajekty v barvě, kterou vezou (trup i rampa), paluba s namalovanými místy ve tvaru auta. Naložené auto má na palubě stejnou velikost jako v mřížce; pokud se nevejde, zmenši ho na palubě, ne v mřížce.
+> 4. Boční čekající trajekty a štítky „Přednost/Poté“, „N volných míst“, „0/1“ odstraň z hlavní obrazovky. Pořadí trajektů a obsazenost ukaž jen nenápadně (třeba počet aut na palubě je vidět sám).
+> 5. Fronta P jako v předloze: velká namalovaná místa s P.
+>
+> Ověření: snímky úrovně 1, 5 a největší mřížky na 390 × 844 a 1920 × 1080 vedle předlohy ve stejném měřítku. Visual reviewer hodnotí shodu s předlohou bod po bodu podle seznamu výše a uvede procento odchylky rozměrů pásů. PR nemerguj, pošli mi snímky.
+
 ### Výzva k otočení a rozložení nábřeží s předností (Petr, 7. 12. 2026, verze 1.3)
 
 Má přednost před vším výše i níže, včetně sekce verze 1.2. Petr v ní potvrdil dvě věci z v1.2: poměr trajektu k autu (stejné měřítko, ořez vrchu trajektu) a mřížku 5 × 5 jako největší. Kolo 1.3 ruší výjimku v1.2 pro nízká okna na šířku na dotykových zařízeních: místo hry je tam výzva k otočení. Na desktopu výjimka platí dál. Krok 0 udělal ředitel. Merge PR dělá ředitel.
