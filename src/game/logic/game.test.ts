@@ -11,6 +11,7 @@ import {
   canAddSpace,
   canShuffle,
   canUndo,
+  cellsOf,
   createGame,
   exitCar,
   gateOpen,
@@ -177,6 +178,42 @@ describe('shuffle', () => {
       JSON.stringify(applied(shuffle(once)).game.board.carCell),
     ])
     assert.equal(layouts.size, 4)
+  })
+
+  test('moves cars among car cells and vans among van cell pairs of the same axis, each van keeping its arrow', () => {
+    const level: Level = {
+      grid: [4, 3],
+      cars: [
+        [0, 0, 'N', 'R', 2],
+        [1, 1, 'S', 'B', 2],
+        [3, 2, 'E', 'Y', 2],
+        [0, 2, 'W', 'G', 2],
+        [2, 0, 'N', 'O', 1],
+        [3, 0, 'N', 'O', 1],
+        [2, 1, 'E', 'P', 1],
+        [3, 1, 'E', 'P', 1],
+      ],
+      berths: [[['R', 2], ['B', 2], ['Y', 2]], [['G', 2], ['O', 2], ['P', 2]]],
+    }
+    assert.deepEqual(validateLevel(level, 'vans'), [])
+    const game = createGame(level, { levelNumber: 2, spaceLimit: 1 })
+    const result = applied(shuffle(game))
+    const shuffled = result.game
+    const slot = (state: Game, carId: number) => JSON.stringify(cellsOf(state, carId).sort())
+    const slots = (state: Game, ids: number[]) => ids.map((carId) => slot(state, carId)).sort()
+    for (const group of [[0, 1], [2, 3], [4, 5, 6, 7]]) assert.deepEqual(slots(shuffled, group), slots(game, group))
+    for (const carId of [0, 1, 2, 3]) {
+      const [head, tail] = cellsOf(shuffled, carId)
+      for (const [x, y] of [head, tail]) assert.equal(shuffled.board.cellCar[x + y * 4], carId)
+      assert.equal(shuffled.board.carCell[carId], head[0] + head[1] * 4)
+    }
+    // The horizontal vans would block each other head-on if swapped. The vertical ones swapped: the north van's head is the top cell of its new pair, the south van's the bottom one.
+    assert.deepEqual([cellsOf(shuffled, 0), cellsOf(shuffled, 1)], [[[1, 0], [1, 1]], [[0, 1], [0, 0]]])
+    for (const { carId, from, to } of result.moves) {
+      assert.deepEqual([from, to], [cellsOf(game, carId)[0], cellsOf(shuffled, carId)[0]])
+    }
+    assert.equal(solve(shuffled.rules, shuffled.board, 5000).result, 'win')
+    assert.deepEqual(applied(shuffle(structuredClone(game))).game.board, shuffled.board)
   })
 
   test('rescues a no-exit loss; refused at a full-queue loss and when no different solvable layout exists', () => {

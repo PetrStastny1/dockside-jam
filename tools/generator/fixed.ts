@@ -1,5 +1,5 @@
 // `npm run levels:fixed`: writes the fixed levels of docs/game/PROTOTYPE.md (BRIEF §5: the first ten and the
-// lessons 21, 41, 61, 81), the hand-designed one-way lesson 401 and hard level 405 as level files with their tier and metrics. They
+// lessons 21, 41, 61, 81; 21 adjusted for the two-cell van), the hand-designed one-way lesson 401 and hard level 405 as level files with their tier and metrics. They
 // get no `seed`, so the generator never overwrites them.
 
 import { readFileSync } from 'node:fs'
@@ -15,6 +15,19 @@ const FIXED_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 41, 61, 81, 401, 405]
 const prototype = readFileSync(new URL('../../docs/game/PROTOTYPE.md', import.meta.url), 'utf8')
 const levels = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prototype)?.[1] ?? '') as Record<string, Level>
 
+/**
+ * Van lesson of Split (decision Q1 (A) of 7 Dec 2026): in PROTOTYPE.md the van stood on one cell, so the yellow car
+ * behind it now moves one cell east and the van covers the freed cell with its tail. The yellow and orange cars still
+ * wait until the van has left, and the van still fills the red ferry of capacity 2 on its own.
+ */
+levels['21'] = {
+  grid: [4, 2],
+  cars: [[0, 0, 'W', 'R', 2], [2, 0, 'W', 'Y', 1], [3, 0, 'W', 'O', 1], [3, 1, 'E', 'B', 1], [2, 1, 'E', 'G', 1], [1, 1, 'E', 'V', 1]],
+  berths: [
+    [['R', 2], ['Y', 1], ['O', 1]],
+    [['B', 1], ['G', 1], ['V', 1]],
+  ],
+}
 /**
  * One-way lesson of Barcelona (decision of 4 Dec 2026, BRIEF "Rozšíření na 24 přístavů"): one one-way lane and one
  * helper switch car. The switch car faces west against the lane, so it waits until the first departure from the

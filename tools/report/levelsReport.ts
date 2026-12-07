@@ -52,7 +52,45 @@ function origin(content: Content, entry: ReportedLevel): { candidate: string; tr
   return { candidate: String(index), tried: String(candidatesTried(target, entry.level?.concessions ?? [], index)) }
 }
 
-export function levelsReport(content: Content, levels: ReportedLevel[]): string {
+/** Seed and concessions of a level with a van as it was before vans took two cells (`vans-v1.json`). */
+export interface VersionOneLevel {
+  seed?: number
+  concessions?: number[]
+}
+
+/**
+ * The levels regenerated when vans started to cover two cells (decision Q1 (A) of 7 Dec 2026): the candidate (seed)
+ * and the concessions before and now, so every level that left its old seed is listed.
+ */
+function vanRegeneration(levels: ReportedLevel[], before: Record<string, VersionOneLevel>): string[] {
+  const candidateOf = (entry: ReportedLevel, seed: number | undefined) =>
+    seed === undefined ? 'pevná' : String(candidateIndexOf(entry.campaignNumber, seed))
+  const rows = levels.flatMap((entry) => {
+    const old = before[String(entry.campaignNumber)]
+    if (!old) return []
+    return [{ entry, from: candidateOf(entry, old.seed), to: candidateOf(entry, entry.level?.seed), was: old.concessions?.join(', ') ?? '–', now: entry.level?.concessions?.join(', ') ?? '–' }]
+  })
+  const moved = rows.filter((row) => row.from !== row.to)
+  const conceded = rows.filter((row) => row.was !== row.now)
+  const lines = [
+    '## Přegenerování pro dvoupolíčková vozidla (7. 12. 2026)',
+    '',
+    'Od rozhodnutí arbitra Q1 (A) zabírá vozidlo velikosti 2 dvě políčka. Každá úroveň, která měla dodávku, se znovu vygenerovala ze svého čísla v kampani (seed `(20261126 + číslo × 65537 + kandidát) >>> 0`, kandidáti od 0 jako vždy) a certifikovala; pevná výuka 21 se upravila ručně (`tools/generator/fixed.ts`). Kandidát a ústupky před změnou jsou v `tools/report/vans-v1.json`.',
+    '',
+    `- Přegenerováno: ${rows.length}, jiný kandidát (odchylka od původního seedu): ${moved.length}, stejný kandidát: ${rows.length - moved.length}`,
+    `- Změněné ústupky: ${conceded.length}`,
+    '',
+    '| # | Přístav | Úr. | Kandidát dřív | Kandidát nyní | Ústupky dřív | Ústupky nyní |',
+    '|---:|---|---:|---:|---:|---|---|',
+  ]
+  for (const { entry, from, to, was, now } of rows) {
+    lines.push(`| ${entry.campaignNumber} | ${entry.port.id} | ${entry.levelNumber} | ${from} | ${to} | ${was} | ${now} |`)
+  }
+  lines.push('')
+  return lines
+}
+
+export function levelsReport(content: Content, levels: ReportedLevel[], vansBefore: Record<string, VersionOneLevel> = {}): string {
   const lines: string[] = [
     '# Úrovně kampaně',
     '',
@@ -91,6 +129,8 @@ export function levelsReport(content: Content, levels: ReportedLevel[]): string 
     }
     lines.push('')
   }
+
+  if (Object.keys(vansBefore).length > 0) lines.push(...vanRegeneration(levels, vansBefore))
 
   if (failed.length > 0) {
     lines.push('## Neprošlo certifikací', '')

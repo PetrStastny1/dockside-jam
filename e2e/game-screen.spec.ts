@@ -391,9 +391,9 @@ for (const viewport of [
   { width: 667, height: 375 },
   { width: 844, height: 390 },
 ]) {
-  test(`${viewport.width} × ${viewport.height} athinios/14: the whole 6 × 4 grid, both ferries and every button without scrolling`, async ({ page }) => {
+  test(`${viewport.width} × ${viewport.height} copenhagen/13: the whole 6 × 4 grid, both ferries and every button without scrolling`, async ({ page }) => {
     await page.setViewportSize(viewport)
-    await open(page, 'athinios/14')
+    await open(page, 'copenhagen/13')
     await expect(page.locator('.board .lot')).toHaveCount(24)
     expect(await screen(page).getAttribute('style')).toContain('--cols: 6; --rows: 4')
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height)

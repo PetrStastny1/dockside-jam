@@ -13,11 +13,14 @@ export type Cell = readonly [x: number, y: number]
 
 export interface CarRules {
   color: ColorId
-  /** Queue places and deck units the car takes; 2 is a van. */
+  /**
+   * Grid cells, queue places and deck units the vehicle takes. 2 is a van (VAN, BUS or TRUCK in the view): it covers
+   * its head cell `[x, y]` from `CarData` and the cell right behind it against `dir`, and moves as one piece.
+   */
   size: 1 | 2
-  /** Arrow at the start of the level. */
+  /** Arrow at the start of the level; for a van also its axis. */
   dir: Direction
-  /** Berth whose departures turn the arrow 90° clockwise, `null` for an ordinary car. */
+  /** Berth whose departures turn the arrow 90° clockwise, `null` for an ordinary car. Always `null` for a van. */
   switchBerth: Berth | null
   /** Departures from both berths (a pair counts 2) needed before the car can be chosen, 0 when not frozen. */
   ice: number
@@ -63,9 +66,9 @@ export interface Rules {
 // derived from the schedule indices.
 
 export interface Board {
-  /** Cell index per car ID, −1 once the car has left the grid. */
+  /** Head cell index per car ID, −1 once the car has left the grid. A van also covers the cell behind its head. */
   carCell: readonly number[]
-  /** Car ID per cell index, −1 for an empty cell. */
+  /** Car ID per cell index (both cells of a van), −1 for an empty cell. */
   cellCar: readonly number[]
   /** Waiting cars, oldest first. */
   queue: readonly number[]
@@ -112,7 +115,10 @@ export interface Game {
 // Results of a move: the concrete changes in the order the screen animates them.
 
 export type GameEvent =
-  /** The car drives from its cell over `path` to `edge` (outside the grid) and into the queue from unit `slot`. */
+  /**
+   * The car drives from its (head) cell over `path` to `edge` (outside the grid) and into the queue from unit `slot`.
+   * A van's tail follows the head over the same cells.
+   */
   | { type: 'exit'; carId: number; from: Cell; dir: Direction; path: Cell[]; edge: Cell; slot: number }
   /** The waiting car at queue unit `slot` boards `ferry` of `berth` from deck unit `deckSlot`. */
   | { type: 'board'; carId: number; slot: number; berth: Berth; ferry: number; deckSlot: number }
@@ -136,6 +142,7 @@ export type GameEvent =
 
 /** First thing that keeps a car from leaving, for the short highlight (BRIEF §3 edge cases). */
 export type Obstacle =
+  /** `cell` is the first occupied cell on the path; for a van it may be its tail. */
   | { kind: 'car'; carId: number; cell: Cell }
   | { kind: 'gate'; gate: number; cell: Cell }
   | { kind: 'oneway'; cell: Cell; dir: Direction }
@@ -151,6 +158,7 @@ export type ExitResult = { ok: true; game: Game; events: GameEvent[] } | { ok: f
 export type BoosterResult = { ok: true; game: Game; events: GameEvent[] } | { ok: false }
 
 export type ShuffleResult =
+  /** `from` and `to` are head cells. */
   | { ok: true; game: Game; events: GameEvent[]; moves: { carId: number; from: Cell; to: Cell }[] }
   /** `unavailable`: the status does not allow it; `unsolvable`: no tried layout was solvable, the game is kept. */
   | { ok: false; reason: 'unavailable' | 'unsolvable' }

@@ -142,14 +142,17 @@ describe('candidates', () => {
 })
 
 describe('generateLevel', () => {
-  test('regenerates a stored level byte for byte', () => {
+  test('regenerates a stored level byte for byte, also one with a two-cell van', () => {
     const stored = readStoredLevels()
-    const fingerprints = new Set(
-      stored.filter((file) => !(file.portId === 'rovinj' && file.levelNumber === 17)).map((file) => fingerprint(file.level as Level)),
-    )
-    const { level } = generateLevel({ ...target('rovinj', 17), fingerprints, previousHardP: null })
-    const file = stored.find((entry) => entry.portId === 'rovinj' && entry.levelNumber === 17)!
-    assert.equal(serializeLevel(level), serializeLevel(file.level as Level))
+    // Neither level is a breather after a hard level, so no earlier P is needed.
+    for (const [portId, levelNumber] of [['rovinj', 17], ['amsterdam', 2]] as const) {
+      const fingerprints = new Set(
+        stored.filter((file) => !(file.portId === portId && file.levelNumber === levelNumber)).map((file) => fingerprint(file.level as Level)),
+      )
+      const file = stored.find((entry) => entry.portId === portId && entry.levelNumber === levelNumber)!
+      const { level } = generateLevel({ ...target(portId, levelNumber), fingerprints, previousHardP: null })
+      assert.equal(serializeLevel(level), serializeLevel(file.level as Level), `${portId} ${levelNumber}`)
+    }
   })
 
   test('fails with the level number when no candidate passes after all concessions', () => {

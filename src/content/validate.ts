@@ -335,9 +335,19 @@ export function validateLevel(value: unknown, label: string, context?: LevelCont
       const [x, y, dir, color, size] = car
       const ok = [inGrid(at, x, y), check.oneOf(`${at} dir`, dir, DIRECTIONS), check.oneOf(`${at} color`, color, COLOR_IDS), check.oneOf(`${at} size`, size, [1, 2])]
       if (!ok.every(Boolean)) return
-      const key = cell(x as number, y as number)
-      if (carCells.has(key)) check.fail(at, `shares cell ${key} with cars[${carCells.get(key)}]`)
-      carCells.set(key, id)
+      const covered: [number, number][] = [[x as number, y as number]]
+      if (size === 2) {
+        // A van's second cell lies right behind its head, against the arrow.
+        const [dx, dy] = STEP[dir as Direction]
+        const [tailX, tailY] = [(x as number) - dx, (y as number) - dy]
+        if (tailX < 0 || tailX >= width || tailY < 0 || tailY >= height) check.fail(at, `tail ${cell(tailX, tailY)} is outside the grid`)
+        else covered.push([tailX, tailY])
+      }
+      for (const [coveredX, coveredY] of covered) {
+        const key = cell(coveredX, coveredY)
+        if (carCells.has(key)) check.fail(at, `shares cell ${key} with cars[${carCells.get(key)}]`)
+        carCells.set(key, id)
+      }
       cars.push({ x: x as number, y: y as number, dir: dir as Direction, color: color as ColorId, size: size as number })
     })
   }
@@ -438,7 +448,10 @@ export function validateLevel(value: unknown, label: string, context?: LevelCont
 
   if (value.switches !== undefined && check.object(`${label} switches`, value.switches)) {
     for (const [key, berth] of Object.entries(value.switches)) {
-      if (carId(`${label} switches`, key)) check.oneOf(`${label} switches.${key}`, berth, [0, 1])
+      if (!carId(`${label} switches`, key)) continue
+      check.oneOf(`${label} switches.${key}`, berth, [0, 1])
+      // Turning would swing a van's tail into a cell that need not be free.
+      if (carsValid && cars[Number(key)].size === 2) check.fail(`${label} switches.${key}`, `car ${key} is a van and cannot have a switch`)
     }
   }
 

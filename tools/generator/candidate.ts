@@ -164,7 +164,8 @@ export function buildCandidate(target: LevelTarget, candidateIndex: number, opti
     ]),
     next,
   )
-  const needed = fleet.length + has('gates') + has('oneway')
+  const vans = fleet.filter(({ size }) => size === 2).length
+  const needed = fleet.length + vans + has('gates') + has('oneway')
   const grids: [number, number][] = []
   for (let width = GRID_MIN; width <= GRID_MAX; width++) {
     for (let height = GRID_MIN; height <= GRID_MAX; height++) {
@@ -177,20 +178,22 @@ export function buildCandidate(target: LevelTarget, candidateIndex: number, opti
     Array.from({ length: width * height }, (_, index) => [index % width, Math.floor(index / width)] as const),
     next,
   )
-  const cars: CarData[] = fleet.map(({ color, size }, id) => [...cells[id], DIRECTIONS[next() % 4], color, size])
-  const gates: GateData[] = cells
-    .slice(fleet.length, fleet.length + has('gates'))
-    .map(([x, y]) => [x, y, (next() % 2) as 0 | 1, (next() % 2) as 0 | 1])
+  const cars = placeVehicles(fleet, cells, width, height, next)
+  if (!cars) return null
+  const taken = new Set(cars.flatMap(carFootprint).map(([x, y]) => x + y * width))
+  const freeCells = cells.filter(([x, y]) => !taken.has(x + y * width))
+  const gates: GateData[] = freeCells.slice(0, has('gates')).map(([x, y]) => [x, y, (next() % 2) as 0 | 1, (next() % 2) as 0 | 1])
 
   const carIds = cars.map((_, id) => id)
-  const switchCars = choose(carIds, has('switches'))
+  // A van never has a switch: turning would swing its tail into a cell that need not be free.
+  const switchCars = choose(carIds.filter((id) => cars[id][4] === 1), has('switches'))
   const iceCars = choose(carIds, has('ice'))
   if (!switchCars || !iceCars) return null
   const switches = Object.fromEntries(switchCars.sort((a, b) => a - b).map((id) => [String(id), (next() % 2) as 0 | 1]))
   const ice = Object.fromEntries(iceCars.sort((a, b) => a - b).map((id) => [String(id), between(1, ICE_MAX)]))
 
   const berths: Level['berths'] = [ferries.slice(0, left).map(ferryData), ferries.slice(left).map(ferryData)]
-  const oneway = placeOneWays(cars, switches, berths, cells.slice(fleet.length + has('gates')), has('oneway'), next)
+  const oneway = placeOneWays(cars, switches, berths, freeCells.slice(has('gates')), has('oneway'), next)
   if (!oneway) return null
   const level: Level = { grid: [width, height], cars, berths }
   if (has('gates')) level.gates = gates
@@ -214,6 +217,55 @@ export function buildCandidate(target: LevelTarget, candidateIndex: number, opti
 }
 
 type Cell = readonly [number, number]
+
+const STEP: Record<Direction, Cell> = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }
+
+/** Cells a vehicle covers: its head, and for a van the cell behind it against the arrow. */
+function carFootprint([x, y, dir, , size]: CarData): Cell[] {
+  const [dx, dy] = STEP[dir]
+  return size === 1 ? [[x, y]] : [[x, y], [x - dx, y - dy]]
+}
+
+/**
+ * Cars and vans on the shuffled cells. Vans go first, while the grid is still open: the head takes the first free
+ * cell, the arrow is drawn, and when the tail behind it is outside the grid or taken the next directions clockwise
+ * and then the next free cells are tried. Each car then takes the next free cell and a drawn arrow. Without vans
+ * this is the earlier draw: car `id` on `cells[id]` with its arrow drawn in ID order.
+ */
+function placeVehicles(
+  fleet: readonly { color: ColorId; size: 1 | 2 }[],
+  cells: readonly Cell[],
+  width: number,
+  height: number,
+  next: () => number,
+): CarData[] | null {
+  const taken = new Set<number>()
+  const free = (x: number, y: number) => x >= 0 && x < width && y >= 0 && y < height && !taken.has(x + y * width)
+  const cars: CarData[] = []
+  const place = (id: number, car: CarData) => {
+    cars[id] = car
+    for (const [x, y] of carFootprint(car)) taken.add(x + y * width)
+  }
+  for (const [id, { color, size }] of fleet.entries()) {
+    if (size === 1) continue
+    const turn = next() % 4
+    const fits = cells.flatMap(([x, y]) =>
+      DIRECTIONS.map((_, step) => DIRECTIONS[(turn + step) % 4]).flatMap((dir): CarData[] => {
+        const [dx, dy] = STEP[dir]
+        return free(x, y) && free(x - dx, y - dy) ? [[x, y, dir, color, size]] : []
+      }),
+    )
+    if (fits.length === 0) return null
+    place(id, fits[0])
+  }
+  for (const [id, { color, size }] of fleet.entries()) {
+    if (size === 2) continue
+    const head = cells.find(([x, y]) => free(x, y))
+    if (!head) return null
+    place(id, [head[0], head[1], DIRECTIONS[next() % 4], color, size])
+  }
+  return cars
+}
 
 /** The direction from the car to the cell when the cell lies on one of the car's four straight paths. */
 function directionTo([carX, carY]: Cell, [x, y]: Cell): Direction | null {

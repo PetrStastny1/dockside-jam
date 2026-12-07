@@ -2,14 +2,14 @@
 // threads, checks what spans levels (unique fingerprints, the wave of P in each port) and writes
 // tools/report/levels.md. Any mismatch ends with exit code 1.
 
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { isMainThread, parentPort, Worker } from 'node:worker_threads'
 import { ContentError, campaignLevelNumber, loadContent, tierAt } from '../../src/content/load.ts'
 import type { Content, Level } from '../../src/content/types.ts'
 import { diskContentModules } from '../economy/diskContent.ts'
 import { certifyLevel, type Certificate } from './certify.ts'
-import { levelsReport, type ReportedLevel } from './levelsReport.ts'
+import { levelsReport, type ReportedLevel, type VersionOneLevel } from './levelsReport.ts'
 
 interface Job {
   portId: string
@@ -95,7 +95,8 @@ async function main() {
       problems: result.problems,
     }
   })
-  writeFileSync(new URL('./levels.md', import.meta.url), levelsReport(content, reported))
+  const vansBefore = JSON.parse(readFileSync(new URL('./vans-v1.json', import.meta.url), 'utf8')) as Record<string, VersionOneLevel>
+  writeFileSync(new URL('./levels.md', import.meta.url), levelsReport(content, reported, vansBefore))
 
   const failed = results.filter((result) => result.problems.length > 0)
   for (const result of failed) process.stderr.write(`${key(result)}: ${result.problems.join('; ')}\n`)

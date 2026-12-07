@@ -11,6 +11,7 @@ import {
   canAddSpace,
   canShuffle,
   canUndo,
+  cellsOf,
   createGame,
   exitCar,
   gateOpen,
@@ -376,10 +377,16 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     return element
   }
 
-  function placeOnGrid(element: HTMLButtonElement, cell: number) {
+  /** A van spans its head and tail cells. */
+  function placeOnGrid(element: HTMLButtonElement, carId: number) {
     if (element.parentElement !== boardEl) boardEl.append(element)
     element.disabled = false
-    place(element, [cell % width, Math.floor(cell / width)])
+    const cells = cellsOf(game, carId)
+    place(element, cells[0])
+    if (cells.length === 1) return
+    const [[headX, headY], [tailX, tailY]] = cells
+    element.style.gridColumn = `${Math.min(headX, tailX) + 1} / span ${Math.abs(headX - tailX) + 1}`
+    element.style.gridRow = `${Math.min(headY, tailY) + 1} / span ${Math.abs(headY - tailY) + 1}`
   }
 
   function placeInQueue(element: HTMLButtonElement, start: number, size: number) {
@@ -573,7 +580,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       }
       const element = carElement(carId)
       renderCar(element, carId, legal.has(carId))
-      if (cell >= 0) placeOnGrid(element, cell)
+      if (cell >= 0) placeOnGrid(element, carId)
       else placeInQueue(element, start ?? 0, car.size)
     })
     renderQueue(board.queue, board.queueCapacity)
