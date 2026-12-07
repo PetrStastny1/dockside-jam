@@ -1,20 +1,34 @@
 # Stav stavby – Dockside Jam
 
-## Verze 1.2 (Petr, 7. 12. 2026) – běží
+## Verze 1.2 (Petr, 7. 12. 2026) – běží, kontrola celku vrátila nálezy
 
-Integrační větev `release/dockside-jam-v1.2` z `main` b646915. Plán: `docs/plan/PLAN.md`, sekce „Verze 1.2“. Rozhodnutí: `docs/decisions/LOG.md`, „Verze 1.2“.
+Integrační větev `release/dockside-jam-v1.2` z `main` b646915, HEAD 33f1587 (lokálně, zatím nepushnuto). Plán: `docs/plan/PLAN.md`, „Verze 1.2“. Rozhodnutí: `docs/decisions/LOG.md`, „Verze 1.2“ a „WP15 a WP16“. `.handoff/TASK.md` kontroly celku je připravený.
 
-| WP | Stav | Poznámka |
-|---|---|---|
-| WP15 game-column | major opraven v 26fef2c, čeká opakovaná kontrola opravy; pak merge | `.worktrees/wp15-game-column`, E2E_PORT 43460 |
-| WP16 shell-scale (+ PROTOTYPE) | hotovo, mergnuto | review bez blocker/major; minor níže |
-| Kontrola celku v1.2 | čeká | |
+| Krok | Stav |
+|---|---|
+| WP15 game-column | hotovo, review 2 kola, mergnuto |
+| WP16 shell-scale + PROTOTYPE | hotovo, review bez blocker/major, mergnuto |
+| Kontrola celku: reviewer opus | bez blocker/major (3 minor) |
+| Kontrola celku: QA | bez blocker/major (minor: menu úvodu na 2560 se dotýká trajektu) |
+| Kontrola celku: Codex | 3 major (viz níže) |
+| Kontrola celku: vizuální | nepřijato: měřítko auta vůči trajektu, slabé čáry paluby, popisky přes trajekty, mezery, úvod 2560 |
+| Arbitr: měřítko paluby | 1. odpověď C (paluba zmenšená ~0,5× proti políčku); poslán doplněk s Petrovým doslovným „stejné měřítko … na palubě“, čeká na konečné rozhodnutí (agent afb595e3a6ebb62e3) |
+| Oprava `wp/release-visual` | worktree `.worktrees/release-visual` založen, TASK.md ještě není, vývojář nespuštěn |
+| Push, PR, CI, popis PR | čeká |
 
-PR v1.2: zatím není. Zbývá: merge WP15, vizuální kontrola snímků proti předloze, kontrola celku (reviewer opus, QA, Codex, `.handoff/TASK.md` připraven), push, PR, CI, popis PR s reportem.
-
-Otevřené minor v1.2:
-- WP16: velikosti značek mapy 20/26/30 px na třech místech (`mapLabels.ts`, `shell.css`, `shell-scale.spec.ts`), `TARGET = 44` zdvojuje `--target-min`; `.map-label` dvakrát v `shell.css`; práh 11 px v testu zdvojuje token; rozmístění názvů se nepřepočítá po změně šířky textu bez nového vykreslení; `zoom` neověřen ve Firefoxu.
-- WP15: `tapArea` v e2e opisuje vzorec s čísly 4 a 44 místo computed style; modul `CAMPAIGN_GRID` nemá přímý test.
+Zbývá přesně:
+1. Konečné rozhodnutí arbitra o měřítku paluby (A/B/C, viz LOG) zapsat do LOG jako k potvrzení.
+2. V `.worktrees/release-visual` napsat `.handoff/TASK.md` a spustit vývojáře (opus, E2E_PORT 43465) s opravami:
+   - měřítko paluby a trajektu podle arbitra;
+   - popisky Přednost/Poté/Napřed levá loď nesmí překrývat trajekty;
+   - menší mezery ve sloupci;
+   - výraznější bílé čáry míst na palubě;
+   - bílé tónování rampy nesmí smazat šipky (Codex, `game.css:406`);
+   - zásahová plocha krajních aut uříznutá hranou `.board-area` (Codex, `screen.ts:1097`; přidat skutečný klik u krajního auta 4 × 6 na 844 × 390);
+   - menu úvodu na 2560 × 1440 nesmí překrývat trajekt.
+   Pak přefotit `release-screens`.
+3. Kontrola opravy: check.sh, dotčené e2e, reviewer na diff opravy, vizuální reviewer na game-l3/5x5 1920, 390, 844 a home-2560 (844 × 390 je zapsaná výjimka Q1, ne blocker), merge.
+4. Push `release/dockside-jam-v1.2`, PR do `main` (nemergovat), `gh pr checks --watch`, popis PR s reportem (k potvrzení nahoře), `gh pr ready`. Pages z větve může být blokované prostředím – vrátit přesnou chybu.
 
 ## Verze 1.1 (Petr, 7. 12. 2026) – hotovo, PR #3 mergnut do main b646915
 
