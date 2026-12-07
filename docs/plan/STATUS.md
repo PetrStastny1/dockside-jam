@@ -1,6 +1,6 @@
 # Stav stavby – Dockside Jam
 
-## Verze 1.1 (Petr, 7. 12. 2026) – běží
+## Verze 1.1 (Petr, 7. 12. 2026) – hotovo, PR #3 ready for review
 
 Integrační větev `release/dockside-jam-v1.1` z `main` 07065bb. Plán: `docs/plan/PLAN.md`, sekce „Verze 1.1“. Rozhodnutí: `docs/decisions/LOG.md`, 7. 12.
 
@@ -11,7 +11,7 @@ Integrační větev `release/dockside-jam-v1.1` z `main` 07065bb. Plán: `docs/p
 | WP14 game-art | hotovo, mergnuto | 2 kola; review bez blocker/major; vizuální kontrola 30 snímků prošla |
 | Kontrola celku v1.1 | hotovo | reviewer opus, QA (28 scénářů), Codex, vizuální kontrola 30 snímků; opravy v11-robust a v11-ui mergnuty bez blocker/major | reviewer opus, QA, Codex, 30 snímků + vizuální kontrola |
 
-PR v1.1: #3 (draft). CI zelené na 372ef9f. Pages z `release/dockside-jam-v1.1` odmítnuté: „Branch "release/dockside-jam-v1.1" is not allowed to deploy to github-pages due to environment protection rules.“ (povolené jen `main` a `release/dockside-jam-v1`; nastavení prostředí dělá Petr).
+PR v1.1: #3, ready for review, merguje ředitel. CI zelené na eeac8b8 (běh 47798173827). Předávací zpráva je v popisu PR (nástroj Write subagentovi zapsání `REPORT.md` odmítá). Pages z `release/dockside-jam-v1.1` odmítnuté: „Branch "release/dockside-jam-v1.1" is not allowed to deploy to github-pages due to environment protection rules.“ (povolené jen `main` a `release/dockside-jam-v1`; nastavení prostředí dělá Petr).
 
 Otevřené body v1.1 (minor): `videoFailed` má nepoužitou větev `notice`; zlatý lem trupu v CSS dvakrát; test Shuffle po naložení dodávky chybí; dodávka na lichém místě paluby jako dvě auta; profil `newer` z jiné karty se při dalším zápisu přepíše; pravidlo zádě zapsané na třech místech (validace, logika, generátor); úvod: scéna se nekontroluje proti logu, `introFullHeight` bez unit testu, na 844 × 390 trajekt přes lucernu, menu a okna na velkých monitorech drobná; hra 844 × 390: malé trajekty, odznak „2/3“ přes spodek rampy; mapa: drobné tečky na 2560, prázdné pruhy na 390 × 844; deník na velkých monitorech drobný; test překryvu další lodi může dělit nulou; `art:sprites` tiše přeskočí chybějící arch; Kotor a Dublin (zelený pruh) mají trup 1; pořadí barev spritů hlídá jen třídění; klávesnicová navigace u dodávky počítá jen s čelem (předáno WP14); `PROTOTYPE.md` popisuje dodávky podle starého pravidla; generování všech úrovní trvá hodiny.
 
