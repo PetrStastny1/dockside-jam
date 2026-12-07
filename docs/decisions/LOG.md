@@ -291,3 +291,10 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
 - **Arbitr Q3.** Měřítko z dat kampaně: největší šířka a výška mřížky přes všechny úrovně (dnes 6 a 6, žádná mřížka 6 × 6 neexistuje), bez čísla v kódu. Snímky: úroveň 3 (4 × 3) a copenhagen/15 (5 × 5), navíc jedna mřížka 4 × 6 na 844 × 390.
 - **Arbitr Q4.** Plán v1.2 schválen s úpravami; manažer spojil WP17 (PROTOTYPE) s WP16.
 - **K potvrzení Petrem.** Ano: cíle aut menší než 44 px na nízkých oknech na šířku (výjimka z §15.11). Ostatní ne; „největší mřížka“ ve snímcích je 5 × 5, protože 6 × 6 v kampani není.
+
+## 7. 12. 2026 – WP15 a WP16: dílčí volby (manažer)
+
+- **Zásahová plocha aut (WP15).** `tapReach = min(mezera + políčko/2, (44 − políčko)/2)`, tedy nejvýš do středu sousedního políčka, jak určil arbitr v Q1. Naměřeno: 844 × 390 políčko 18 px a zásah 44 px; 640 × 360 políčko 16 px a zásah 40 px; 568 × 320 políčko 13 px a zásah 34 px. Pevné měřítko pro mřížku 6 × 6 dává políčka pod 44 px i na 390 × 844 a 1366 × 768. Tam zásahová plocha dosahuje 44 px. Při přímém klepnutí vždy vyhraje auto pod prstem. K potvrzení: ano, spolu s výjimkou z Q1.
+- **Změna mimo hranici WP15 přijata.** `e2e/shell-helpers.ts` (`levelModule`) a `e2e/navigation.spec.ts` musely vynechat nový modul `?grid`, jinak by podvržená úroveň rozbila načtení hry. Nic jiného se nemění.
+- **PROTOTYPE.md (WP16).** Úrovně 21, 60, 80, 99 a 100 jsou upravené podle pravidla dvoupolíčkových vozidel (60 a 80 na mřížce 5 × 4, výhybka úrovně 80 na autě N), metriky jsou přepočítané a testy prototypu obnovené. K potvrzení: ne.
+- **Měřítko úvodu a oken (WP16).** `--shell-scale = min(šířka/900, výška/600)` v mezích 1 až 2,5 přes CSS `zoom` na úvodu a na `dialog.window`. Herní okna (pauza, výsledek) se zvětšují také, herní obrazovka měřítko z mřížky. Firefox podporuje `zoom` od verze 126. Ověřený je jen v Chromiu. K potvrzení: ne.
