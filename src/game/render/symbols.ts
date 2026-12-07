@@ -37,7 +37,3 @@ export const patchStyle = (color: ColorId): string =>
 /** A colour patch with its symbol and the double light and dark edge. */
 export const patchHtml = (color: ColorId, extraClass = ''): string =>
   `<span class="patch ${extraClass}" style="${patchStyle(color)}" data-color="${color}">${symbolSvg(color)}</span>`
-
-/** A tarp hides the colour: grey patch with a white question mark. */
-export const tarpPatchHtml = (): string =>
-  '<span class="patch patch-tarp"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3v1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg></span>'
