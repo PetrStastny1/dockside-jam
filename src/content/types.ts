@@ -99,8 +99,13 @@ export interface Upgrade {
   image?: string
 }
 
+/** Ferry hulls in the FERRY sprite sheet: 1 white with a blue stripe, 2 white with red, 3 blue, 4 yellow, 5 green. */
+export const FERRY_HULL_COUNT = 5
+
 /** Look of a ferry. Ramp colour, symbol, capacity, berth mark and pair code never depend on the skin. */
 export interface SkinLook {
+  /** Hull sprite 1–`FERRY_HULL_COUNT`, the nearest to `hull` and `stripe`; 1 when missing. The gold variant has the same hull. */
+  hullSprite?: number
   hull: HexColor
   stripe: HexColor
   cabin: HexColor

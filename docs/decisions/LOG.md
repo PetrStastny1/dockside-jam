@@ -225,3 +225,41 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 - **Rozhodnutí arbitra Q2 (a).** Nepovinné pole `hullSprite` (1–5, výchozí 1) u vzhledů ve `fleet.json` a `port.json`, přiřazené podle nejbližší barvy trupu a pruhu; překryv (ornament, vlajka, zlatý lem) zůstává.
 - **Rozhodnutí arbitra Q3.** Plán v1.1 (WP12, WP13 souběžně, pak WP14) schválen s úpravami: WP12 a WP13 mění v `src/content/types.ts` a `validate.ts` jen svou sekci, WP12 se slučuje první; WP12 nejdřív zveřejní kontrakt logiky a sekci `API.md`; WP14 smí začít po kontraktu WP12 a spritech WP13.
 - **K potvrzení Petrem.** Ano: vozidlo na 2 políčkách dál bere 2 místa ve frontě i na palubě. Ostatní ne.
+
+## 7. 12. 2026 – WP13: sprity ve WebP a `hullSprite` vzhledů trajektů
+
+- **Sprity.** `npm run art:sprites` (`tools/art/sprites.ts`, `slice.ts`) řeže archy `<TYP>-<UP|DOWN|LEFT>.png` a `FERRY.png` podle průhlednosti na souvislé oblasti (práh alfa 64), nepatrné odštěpky (pod 5 % největší oblasti) připojí k nejbližšímu spritu do 2 % delší strany archu, jinak zahodí, řadí po řádcích zleva doprava. Na archu musí být přesně 10 vozidel (5 × 2 na šířku, 2 × 5 na výšku), na `FERRY` přesně 5 trupů; jinak skončí chybou s názvem archu a počtem. Haló slabší než práh se kolem spritu maže (arch `CAR-LEFT` má široký poloprůhledný stín, který spojoval sprity). Soubory `src/game/render/sprites/<typ>-<up|down|left>-<barva>.webp` a `ferry-<1..5>.webp`; východ je zrcadlený `left`.
+- **Odchylka od zadání.** Dekódování PNG a kódování WebP dál běží v canvasu Chromia z Playwrightu (Node WebP kódovat neumí bez nové závislosti); hledání oblastí je čisté v Node.
+- **`hullSprite`.** Nepovinné pole 1–5 (výchozí 1) ve vzhledech (`fleet.json`, `ferrySkin` v `port.json`), zlaté varianty mají stejný trup. Pravidlo: světlý trup (všechny kanály nad 180) je 1 (pruh blíž modré) nebo 2 (pruh blíž červené); ostatní podle odstínu trupu: modrá a tyrkysová (190–270°) je 3, zelená (70–190°) 5, žlutá, oranžová, červená a hnědá 4. Vzhled, který žádný trup nepřipomíná (hnědé, červené trupy), dostal nejbližší podle odstínu.
+
+| Vzhled | Trup | Pruh | Sprite |
+|---|---|---|---|
+| default | #FFF4DD | #B34830 | 2 |
+| captain | #0A4254 | #F2CE3C | 3 |
+| gold-line | #122D37 | #D4A72C | 3 |
+| amsterdam-ferry | #1D3557 | #E07B24 | 3 |
+| athinios-ferry | #FFFFFF | #2A7DE1 | 1 |
+| barcelona-ferry | #FFFFFF | #D64541 | 2 |
+| copenhagen-ferry | #F2C14E | #C0392B | 4 |
+| dover-ferry | #FBFAF5 | #1F3F73 | 1 |
+| dublin-ferry | #F6F3EA | #2E8B57 | 1 |
+| gdansk-ferry | #5B3A29 | #E0A030 | 4 |
+| geiranger-ferry | #2F4F3A | #E9E2CF | 5 |
+| gibraltar-ferry | #FFFFFF | #C8102E | 2 |
+| hamburg-ferry | #23313F | #C0392B | 3 |
+| helsinki-ferry | #FFFFFF | #2B5F9E | 1 |
+| honfleur-ferry | #FFFDF7 | #3D5A99 | 1 |
+| istanbul-ferry | #F7F2E8 | #B8322F | 2 |
+| kotor-ferry | #FFFFFF | #3A6B4C | 1 |
+| lisbon-ferry | #F2B705 | #1E3A5F | 4 |
+| marseille-ferry | #F4F1EA | #2E86C1 | 1 |
+| naples-ferry | #FCF8EE | #D2553A | 2 |
+| porto-ferry | #7B2D26 | #F1E3C6 | 4 |
+| rovinj-ferry | #F7F3EA | #C8553D | 2 |
+| split-ferry | #F4EFE4 | #2C7DA0 | 1 |
+| stockholm-ferry | #1F5AA6 | #F2C53D | 3 |
+| tallinn-ferry | #E9F1F7 | #2D5A88 | 1 |
+| valletta-ferry | #C8102E | #FFFFFF | 4 |
+| venice-ferry | #1F2A44 | #C9A227 | 3 |
+
+- **K potvrzení Petrem.** Ne.

@@ -286,6 +286,25 @@ describe('validatePort', () => {
     ])
   })
 
+  test('the hull sprite of a ferry skin is 1–5, in ports and in the fleet', () => {
+    assert.deepEqual(problems((port) => Object.assign(port.ferrySkin, { hullSprite: 6 })), ['ports/rovinj/port.json ferrySkin.hullSprite: must be 1–5'])
+    assert.deepEqual(problems((port) => Object.assign(port.ferrySkin, { hullSprite: 'blue' })), ['ports/rovinj/port.json ferrySkin.hullSprite: must be an integer'])
+    const fleet = clone(readJson('fleet.json') as Fleet)
+    Object.assign(fleet.skins[1]!, { hullSprite: 0 })
+    assert.deepEqual(validateFleet(fleet), ['fleet.json skins[1].hullSprite: must be 1–5'])
+  })
+
+  test('every delivered skin names its hull sprite', () => {
+    const skins = [
+      ...(readJson('fleet.json') as Fleet).skins,
+      ...readdirSync(new URL('ports/', contentDir)).map((portId) => (readJson(`ports/${portId}/port.json`) as Port).ferrySkin),
+    ]
+    assert.deepEqual(
+      skins.filter((skin) => skin.hullSprite === undefined).map((skin) => skin.id),
+      [],
+    )
+  })
+
   test('upgrade placeholders stay in the visible zones and do not overlap', () => {
     assert.deepEqual(problems((port) => Object.assign(port.upgrades[0]!.placeholder, { x: 50, y: 40 })), [
       'ports/rovinj/port.json upgrades[0].placeholder: must lie inside x 15–85 %, y 0–10 % or x 15–50 %, y 88–100 %',

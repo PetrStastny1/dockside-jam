@@ -1,5 +1,6 @@
-// Finds the ten sprites of a sheet by transparency (tools/art/sprites.ts). A sheet is a 5 × 2 grid in the colour order
-// of BRIEF §9; each sprite is the box around the visible pixels of its cell.
+// Finds the sprites of a sheet by transparency (tools/art/sprites.ts): connected opaque regions, not a fixed grid, so a
+// sheet may be laid out irregularly. Tiny specks are attached to the nearest sprite or dropped; the rest are ordered
+// row by row, left to right, which is the colour order of BRIEF §9 (or hull 1–5).
 
 export interface SpriteBox {
   x: number
@@ -8,53 +9,151 @@ export interface SpriteBox {
   height: number
 }
 
-export const SHEET_COLUMNS = 5
-export const SHEET_ROWS = 2
-/** Pixels at least this opaque belong to a sprite; fainter ones are the soft edge of the transparent background. */
-const VISIBLE_ALPHA = 32
-/** Transparent margin kept around a sprite, inside its cell. */
-const MARGIN = 2
+export interface SpriteCut {
+  box: SpriteBox
+  /** One byte per pixel of the box, row by row: 1 for the sprite and its soft edge, 0 for anything else (haze, other sprites). */
+  keep: Uint8Array
+}
 
-/** Boxes of the ten sprites row by row, from the alpha channel (one byte per pixel). Throws with every bad cell. */
-export function spriteBoxes(alpha: Uint8Array, width: number, height: number): SpriteBox[] {
-  if (alpha.length !== width * height) throw new Error(`alpha has ${alpha.length} values, expected ${width * height}`)
-  const boxes: SpriteBox[] = []
-  const problems: string[] = []
-  for (let row = 0; row < SHEET_ROWS; row++) {
-    for (let column = 0; column < SHEET_COLUMNS; column++) {
-      const cell = {
-        left: Math.round((column * width) / SHEET_COLUMNS),
-        right: Math.round(((column + 1) * width) / SHEET_COLUMNS),
-        top: Math.round((row * height) / SHEET_ROWS),
-        bottom: Math.round(((row + 1) * height) / SHEET_ROWS),
-      }
-      let left = Infinity
-      let right = -Infinity
-      let top = Infinity
-      let bottom = -Infinity
-      for (let y = cell.top; y < cell.bottom; y++) {
-        for (let x = cell.left; x < cell.right; x++) {
-          if (alpha[y * width + x] < VISIBLE_ALPHA) continue
-          left = Math.min(left, x)
-          right = Math.max(right, x)
-          top = Math.min(top, y)
-          bottom = Math.max(bottom, y)
+export interface SheetGrid {
+  rows: number
+  columns: number
+}
+
+/** Pixels at least this opaque belong to a sprite; fainter ones are the soft edge of the transparent background. */
+const VISIBLE_ALPHA = 64
+/** A region smaller than this share of the largest one is a speck, not a sprite. */
+const SPECK_SHARE = 0.05
+/** A speck within this share of the longer sheet side from a sprite belongs to it. */
+const ATTACH_DISTANCE = 0.02
+/** Soft edge kept around a sprite (px); fainter haze farther out, which some sheets have, is cleared. */
+const MARGIN = 3
+
+interface Region {
+  label: number
+  area: number
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+/** How the vehicle sheets are laid out: 5 × 2 on a landscape sheet, 2 × 5 on a portrait one; the ferry sheet is one row of 5. */
+export const vehicleSheetGrid = (width: number, height: number): SheetGrid => (width >= height ? { rows: 2, columns: 5 } : { rows: 5, columns: 2 })
+export const HULL_SHEET_GRID: SheetGrid = { rows: 1, columns: 5 }
+
+function labelRegions(alpha: Uint8Array, width: number, height: number): { labels: Int32Array; regions: Region[] } {
+  const labels = new Int32Array(width * height)
+  const regions: Region[] = []
+  const stack = new Int32Array(width * height)
+  for (let start = 0; start < alpha.length; start++) {
+    if (alpha[start] < VISIBLE_ALPHA || labels[start] !== 0) continue
+    const label = regions.length + 1
+    const region: Region = { label, area: 0, left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }
+    let size = 0
+    stack[size++] = start
+    labels[start] = label
+    while (size > 0) {
+      const at = stack[--size]
+      const x = at % width
+      const y = (at - x) / width
+      region.area++
+      region.left = Math.min(region.left, x)
+      region.right = Math.max(region.right, x)
+      region.top = Math.min(region.top, y)
+      region.bottom = Math.max(region.bottom, y)
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx
+          const ny = y + dy
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
+          const next = ny * width + nx
+          if (alpha[next] < VISIBLE_ALPHA || labels[next] !== 0) continue
+          labels[next] = label
+          stack[size++] = next
         }
       }
-      const name = `cell ${row + 1}/${column + 1}`
-      if (left === Infinity) {
-        problems.push(`${name} is empty`)
-        continue
+    }
+    regions.push(region)
+  }
+  return { labels, regions }
+}
+
+/** Marks every pixel within `radius` px (square neighbourhood) of a marked one. */
+function dilate(mask: Uint8Array, width: number, height: number, radius: number): Uint8Array {
+  const result = new Uint8Array(mask.length)
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (mask[y * width + x] === 0) continue
+      for (let ny = Math.max(0, y - radius); ny <= Math.min(height - 1, y + radius); ny++) {
+        result.fill(1, ny * width + Math.max(0, x - radius), ny * width + Math.min(width - 1, x + radius) + 1)
       }
-      if (left === cell.left || top === cell.top || right === cell.right - 1 || bottom === cell.bottom - 1) {
-        problems.push(`${name}: the sprite touches the cell edge, the sheet is not a clean 5 × 2 grid on a transparent background`)
-        continue
-      }
-      const x = Math.max(cell.left, left - MARGIN)
-      const y = Math.max(cell.top, top - MARGIN)
-      boxes.push({ x, y, width: Math.min(cell.right, right + 1 + MARGIN) - x, height: Math.min(cell.bottom, bottom + 1 + MARGIN) - y })
     }
   }
-  if (problems.length > 0) throw new Error(problems.join('\n'))
-  return boxes
+  return result
+}
+
+const gap = (a: Region, b: Region) => Math.max(0, a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom)
+
+/**
+ * The sprites of a sheet from its alpha channel (one byte per pixel), ordered row by row and left to right.
+ * Throws with the sheet size and the counts when the number of sprites is not rows × columns.
+ */
+export function cutSheet(alpha: Uint8Array, width: number, height: number, grid: SheetGrid): SpriteCut[] {
+  if (alpha.length !== width * height) throw new Error(`alpha has ${alpha.length} values, expected ${width * height}`)
+  const { labels, regions } = labelRegions(alpha, width, height)
+  const largest = Math.max(0, ...regions.map((region) => region.area))
+  const sprites = regions.filter((region) => region.area >= largest * SPECK_SHARE)
+  const expected = grid.rows * grid.columns
+  if (sprites.length !== expected) {
+    throw new Error(`found ${sprites.length} sprites in a ${width} × ${height} sheet (${regions.length - sprites.length} specks ignored), expected ${expected}`)
+  }
+
+  // Region label -> index of the sprite it belongs to; a speck with no sprite nearby is dropped (-1).
+  const owner = new Map<number, number>(sprites.map((sprite, index) => [sprite.label, index]))
+  const bounds = sprites.map((sprite) => ({ ...sprite }))
+  for (const speck of regions) {
+    if (owner.has(speck.label)) continue
+    let nearest = -1
+    let nearestGap = ATTACH_DISTANCE * Math.max(width, height)
+    sprites.forEach((sprite, index) => {
+      const distance = gap(speck, sprite)
+      if (distance <= nearestGap) {
+        nearest = index
+        nearestGap = distance
+      }
+    })
+    owner.set(speck.label, nearest)
+    if (nearest < 0) continue
+    const box = bounds[nearest]
+    box.left = Math.min(box.left, speck.left)
+    box.right = Math.max(box.right, speck.right)
+    box.top = Math.min(box.top, speck.top)
+    box.bottom = Math.max(box.bottom, speck.bottom)
+  }
+
+  const order = bounds
+    .map((box, index) => ({ box, index, centerY: (box.top + box.bottom) / 2 }))
+    .sort((a, b) => a.centerY - b.centerY)
+  const ordered = Array.from({ length: grid.rows }, (_, row) =>
+    order.slice(row * grid.columns, (row + 1) * grid.columns).sort((a, b) => (a.box.left + a.box.right) / 2 - (b.box.left + b.box.right) / 2),
+  ).flat()
+
+  return ordered.map(({ box, index }) => {
+    const x = Math.max(0, box.left - MARGIN)
+    const y = Math.max(0, box.top - MARGIN)
+    const cut: SpriteBox = { x, y, width: Math.min(width, box.right + 1 + MARGIN) - x, height: Math.min(height, box.bottom + 1 + MARGIN) - y }
+    const own = new Uint8Array(cut.width * cut.height)
+    const free = new Uint8Array(cut.width * cut.height)
+    for (let row = 0; row < cut.height; row++) {
+      for (let column = 0; column < cut.width; column++) {
+        const label = labels[(cut.y + row) * width + cut.x + column]
+        if (owner.get(label) === index) own[row * cut.width + column] = 1
+        else if (label === 0) free[row * cut.width + column] = 1
+      }
+    }
+    const soft = dilate(own, cut.width, cut.height, MARGIN)
+    const keep = own.map((mine, at) => (mine === 1 || (soft[at] === 1 && free[at] === 1) ? 1 : 0))
+    return { box: cut, keep }
+  })
 }
