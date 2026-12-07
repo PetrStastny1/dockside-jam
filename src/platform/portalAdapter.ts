@@ -66,7 +66,10 @@ export function createPortalAdapter(options: PortalAdapterOptions): PlatformAdap
   let state: SdkState = { adsBlocked: true, rewardedSupported: false, portalMuted: false }
   // False until the SDK started: a blocked or unreachable SDK is never called.
   let live = false
+  // Portals expect gameplay events only after the loading end, so the state of play waits until then.
+  let loaded = false
   let wantsGameplay = false
+  // What the SDK last received, so it never gets a stop without a start.
   let sentGameplay = false
   // A request (interstitial or rewarded) is open from the call until the SDK reports its end.
   let openRequest = false
@@ -76,9 +79,8 @@ export function createPortalAdapter(options: PortalAdapterOptions): PlatformAdap
 
   function syncGameplay(): void {
     const target = wantsGameplay && !openRequest
-    if (target === sentGameplay) return
+    if (!live || !loaded || target === sentGameplay) return
     sentGameplay = target
-    if (!live) return
     if (target) sdk.gameplayStart()
     else sdk.gameplayStop()
   }
@@ -145,8 +147,12 @@ export function createPortalAdapter(options: PortalAdapterOptions): PlatformAdap
         sdk.onPortalMutedChange?.(setPortalMuted)
       }
     },
+    /** Also tells the SDK whether a level is already being played, as the game may start one before this. */
     loadingFinished() {
-      if (live) sdk.loadingFinished()
+      if (!live || loaded) return
+      loaded = true
+      sdk.loadingFinished()
+      syncGameplay()
     },
 
     gameplayStart() {

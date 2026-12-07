@@ -1,6 +1,8 @@
 // The profile in memory and its storage. Every action changes a copy of the profile and saves it as one
 // transaction; an action that throws leaves the profile untouched. A failed save keeps the change in memory and
-// reports it, so the shell can warn that progress may be lost after a reload.
+// reports it, so the shell can warn that progress may be lost after a reload. Another tab may have saved since this
+// session last read or wrote the store, and the `storage` event that says so is not guaranteed to arrive first, so
+// every action starts from the stored profile whenever it differs from the one this session last saw.
 
 import type { BoosterId, Content, OfferId, VehicleTypeId } from '../../content/types.ts'
 import type { KeyValueStore } from '../../platform/types.ts'
@@ -57,13 +59,36 @@ export function openMetaSession({ content, store, clock }: MetaSessionOptions) {
   const loadProblem: LoadProblem | 'storageUnavailable' | null = storageUnavailable ? 'storageUnavailable' : loaded.problem
   let profile = loaded.profile
   let saveFailed = false
+  /** The stored text this session last read or wrote; anything else in the store was saved by another tab. */
+  let lastSeen = stored
+
+  /**
+   * Continues from a profile another tab saved. This tab's running attempt stays, so its result lands on the newer
+   * profile. A store that cannot be read, or a stored profile that cannot be used, leaves the one in memory, which the
+   * next save writes back.
+   */
+  function adoptStored() {
+    let current: string | null
+    try {
+      current = store.read(PROFILE_KEY)
+    } catch {
+      return
+    }
+    if (current === null || current === lastSeen) return
+    lastSeen = current
+    const loaded = readProfile(current, content)
+    if (loaded.problem === null) profile = { ...loaded.profile, attempt: profile.attempt }
+  }
 
   function commit<T>(change: (draft: Profile) => T): Committed<T> {
+    adoptStored()
     const draft = structuredClone(profile)
     const result = change(draft)
     profile = draft
+    const text = JSON.stringify(profile)
     try {
-      store.write(PROFILE_KEY, JSON.stringify(profile))
+      store.write(PROFILE_KEY, text)
+      lastSeen = text
       saveFailed = false
     } catch {
       saveFailed = true
@@ -87,22 +112,8 @@ export function openMetaSession({ content, store, clock }: MetaSessionOptions) {
     },
     now: () => clock.now(),
 
-    /**
-     * Another tab saved the profile: continue from its version, so the next save here does not put older progress
-     * back. This tab's running attempt stays, and its result lands on the newer profile. A stored profile that cannot
-     * be read or used leaves the one in memory, which the next save writes back.
-     */
-    reload() {
-      let stored: string | null
-      try {
-        stored = store.read(PROFILE_KEY)
-      } catch {
-        return
-      }
-      if (stored === null) return
-      const loaded = readProfile(stored, content)
-      if (loaded.problem === null) profile = { ...loaded.profile, attempt: profile.attempt }
-    },
+    /** Another tab saved the profile: show its progress now, not only at the next action. */
+    reload: adoptStored,
 
     startAttempt: (portId: string, levelNumber: number) =>
       commit((draft) => startAttempt(draft, content, portId, levelNumber)),
