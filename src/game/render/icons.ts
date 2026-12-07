@@ -10,7 +10,6 @@ const PATHS = {
   close: '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
   anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M5 13a7 7 0 0 0 14 0"/><path d="M8.5 11h7"/>',
   tide: '<path d="M2 10c2.5-3 5-3 7.5 0s5 3 7.5 0c1.5-1.8 3-2.2 5-1.5"/><path d="M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0c1.5-1.8 3-2.2 5-1.5"/>',
-  turn: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>',
   rotate: '<rect x="9" y="2" width="10" height="16" rx="2"/><path d="M13 15h2"/><path d="M3 14a8 8 0 0 0 7 7"/><path d="M3 18v-4h4"/>',
 } as const
 
