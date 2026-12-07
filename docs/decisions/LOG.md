@@ -308,3 +308,11 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - opravy z A: popisky nepřekrývají trajekty, menší mezery, výraznější čáry paluby.
 - **Důvod.** Psané zadání má přednost před výkladem poměru z obrázku. B dá asi 15–20 % políčka navíc a jde snadno vrátit.
 - **K potvrzení Petrem: ano.** Trajekt je vůči autu větší než v předloze (asi 4–5× místo 3×) a nahoře je ořezaný. Kdyby Petr chtěl poměr z předlohy před stejným měřítkem, stačí jeden faktor paluby (varianta C).
+
+## 7. 12. 2026 – Oprava kontroly celku v1.2: dílčí volby (vývojář, manažer)
+
+- Ořez trajektu je `HULL.crop = 0.2` v `layout.ts` (nejvýš 20 % výšky spritu nahoře, s přechodem do vody); `0` vrací variantu A. Vlajka vzhledu se přesunula ze stožáru na přední část můstku, a tedy i v náhledu „Můj přístav“.
+- Na úzkém kotvišti (390 × 844, 844 × 390, 320 × 568) se zobrazuje jen „Přednost“ / „Poté“. Vysvětlení „pokud se auto vejde“ zůstává v DOM.
+- Tip „Napřed levá loď“ a ukazatel přílivu jsou v pásu pod hranou mola, na nízkých oknech nad tlačítky.
+- Malá mřížka stojí vodorovně uprostřed těsně pod frontou. Volné místo na velkých oknech je nad tlačítky. „Vystředěná“ v Petrově zadání chápe manažer vodorovně. K potvrzení: ne.
+- Políčko (copenhagen/15) před → po: 1920 × 1080 51 → 57 px, 390 × 844 40 → 44 px, 2560 × 1440 70 → 78 px, 1366 × 768 35 → 38 px, 844 × 390 18 → 17 px, 568 × 320 13 → 12 px.
