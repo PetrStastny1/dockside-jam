@@ -151,7 +151,7 @@ test('a ferry: the hull sprite of the skin, the ramp in its colour, a place per 
   const left = page.locator('.berth[data-berth="0"]')
   const right = page.locator('.berth[data-berth="1"]')
   // The default skin has hull 2 (white with red); blue ferry of 2 places left, yellow of 1 place right.
-  await expect(left.locator('img.hull-sprite')).toHaveAttribute('src', /ferry-2\.webp/)
+  await expect(left.locator('.ship-picture img.hull-sprite')).toHaveAttribute('src', /ferry-2\.webp/)
   await expect(left.locator('.ferry-skin')).toBeVisible()
   const color = (name: string) => page.evaluate((token) => {
     const probe = document.createElement('span')
@@ -165,6 +165,9 @@ test('a ferry: the hull sprite of the skin, the ramp in its colour, a place per 
   await expect(right.locator('.ramp')).toHaveCSS('background-color', await color('--car-y'))
   await expect(left.locator('.ramp')).toBeVisible()
   await expect(left.locator('.ferry-info .patch[data-color="B"]')).toBeVisible()
+  // The next ferry on the left (red) is the same hull, small, with its ramp in its colour.
+  await expect(left.locator('.next-ferry img.hull-sprite')).toHaveAttribute('src', /ferry-2\.webp/)
+  await expect(left.locator('.next-ferry .next-ramp')).toHaveCSS('background-color', await color('--car-r'))
   await expect(left.locator('.deck-unit')).toHaveCount(2)
   await expect(right.locator('.deck-unit')).toHaveCount(1)
   await expect(left.locator('.deck-unit[data-filled]')).toHaveCount(0)
@@ -324,13 +327,21 @@ for (const viewport of VIEWPORTS) {
           .flatMap((selector) => [...document.querySelectorAll(selector)].map((element) => ({ selector, element })))
           .map(({ selector, element }) => {
             const rect = element.getBoundingClientRect()
-            return { selector, inBerths: !!element.closest('.berths') && selector !== '.berths', top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }
+            const berth = element.closest<HTMLElement>('.berth')?.dataset.berth
+            return { selector, berth, inBerths: !!element.closest('.berths') && selector !== '.berths', top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }
           }),
       )
       for (const [index, a] of boxes.entries()) {
         for (const b of boxes.slice(index + 1)) {
           // Parts of the sea zone lie inside it; among themselves they must not overlap.
           if (a.inBerths !== b.inBerths && (a.selector === '.berths' || b.selector === '.berths')) continue
+          const covered = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+          // The next ferry peeks out from behind its own ferry: at most 40 % of it is hidden.
+          if (a.berth === b.berth && [a.selector, b.selector].sort().join() === '.next-ferry:not([hidden]),.ship-wrap') {
+            const next = a.selector === '.ship-wrap' ? b : a
+            expect(covered / (next.right - next.left), `berth ${a.berth}: the next ferry shows`).toBeLessThanOrEqual(0.4)
+            continue
+          }
           const overlap = a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5
           expect(overlap, `${a.selector} overlaps ${b.selector}`).toBe(false)
         }

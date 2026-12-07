@@ -250,7 +250,11 @@
   --ship-h: min(100cqh, 80cqw / var(--ship-aspect));
   --ship-w: calc(var(--ship-h) * var(--ship-aspect));
   --ship-x: calc(98cqw - var(--ship-w));
-  --next-w: clamp(22px, 16cqw, 72px);
+  /* The next ferry: half the ship at most, two thirds of it beside the ship, and below the priority mark on top. */
+  --next-w: max(
+    0px,
+    min(var(--ship-w) * 0.5, (98cqw - var(--ship-w)) / 0.65, (100cqh - var(--ship-h) * 0.2 - 48px * var(--ui-scale)) * var(--ship-aspect))
+  );
 
   position: relative;
   container-type: size;
@@ -261,8 +265,10 @@
   --ship-x: 2cqw;
 }
 
+/* Above the next ferry, which peeks out from behind it. */
 .ship-wrap {
   position: absolute;
+  z-index: 1;
   bottom: 0;
   left: var(--ship-x);
   width: var(--ship-w);
@@ -404,27 +410,27 @@
   box-shadow: 0 0 12px 4px var(--color-focus);
 }
 
-/* The next ferry: a small ship in its colour with the symbol, right beside the stern of the active one on the outer
- * side, clear of the priority mark over the bow. */
+/* The next ferry: the hull at half size or less, its ramp in its colour with the symbol, peeking out from behind the
+ * stern of the active one on the outer side; about two thirds of it stays in view inside the berth. */
 .next-ferry {
   position: absolute;
-  bottom: calc(var(--ship-h) * 0.24);
-  left: calc(var(--ship-x) - var(--next-w) - 1cqw);
+  bottom: calc(var(--ship-h) * 0.2);
+  left: calc(var(--ship-x) - var(--next-w) * 0.65);
   display: grid;
-  place-items: center;
   width: var(--next-w);
-  aspect-ratio: 100 / 140;
+  aspect-ratio: 317 / 512;
   color: var(--patch-symbol);
 }
 
 .berth[data-berth='1'] .next-ferry {
-  left: calc(var(--ship-x) + var(--ship-w) + 1cqw);
+  left: calc(var(--ship-x) + var(--ship-w) - var(--next-w) * 0.35);
 }
 
 .next-ferry[hidden] {
   display: none;
 }
 
+.next-ferry .hull-sprite,
 .next-ship {
   grid-area: 1 / 1;
   width: 100%;
@@ -432,12 +438,32 @@
   filter: drop-shadow(var(--ship-shadow));
 }
 
+.next-ramp {
+  position: absolute;
+  top: 77.5%;
+  right: 28%;
+  bottom: 0;
+  left: 28%;
+  border-radius: 2px;
+  background: var(--patch);
+}
+
+/* The symbol on the deck, in the part not hidden behind the active ferry. */
 .next-ferry .symbol {
-  position: relative;
-  grid-area: 1 / 1;
-  width: 46%;
+  position: absolute;
+  top: 50%;
+  left: 40%;
+  width: 40%;
   min-width: 10px;
-  margin-top: 30%;
+  padding: 3%;
+  border: 1px solid var(--car-edge-light);
+  border-radius: 4px;
+  background: var(--patch);
+  transform: translate(-50%, -50%);
+}
+
+.berth[data-berth='1'] .next-ferry .symbol {
+  left: 60%;
 }
 
 .ferry-badge,
@@ -496,9 +522,10 @@
 }
 
 /* Colour, occupancy, pair and tide of the ferry, on its ramp. */
+/* On the top edge of the ramp, so the ramp below it stays in view. */
 .ferry-info {
   position: absolute;
-  top: 88%;
+  top: 77.5%;
   left: 50%;
   z-index: 1;
   display: flex;
@@ -584,21 +611,22 @@
 /* ---------------------------------------------------------------------------------------------------------------
  * Waiting row: the places side by side across the whole quay, as tall as the quay strip */
 
-/* A strip of asphalt along the quay, the places painted on it in white with a "P". */
+/* A strip of asphalt along the quay inside its stone kerb, the places painted on it in white with a "P". */
 .queue {
   container-type: size;
   display: grid;
   padding: var(--space-1);
   border-radius: var(--radius-card);
-  background: var(--asphalt);
-  box-shadow: var(--shadow-card);
+  background: var(--asphalt-sheen), var(--asphalt-grain), var(--asphalt);
+  /* The kerb is a shadow ring, so it takes no room from the places. */
+  box-shadow: var(--asphalt-inset), 0 0 0 3px var(--kerb), 0 3px 0 3px var(--kerb-edge), var(--shadow-card);
 }
 
-/* The free places sit on the quay edge between the two ramps. */
+/* The free places sit on the kerb at the right end, over the empty places: cars wait from the left. */
 .queue-free {
   position: absolute;
   top: 0;
-  left: 50%;
+  right: var(--space-2);
   z-index: 1;
   margin: 0;
   padding: 0 var(--space-2);
@@ -608,7 +636,7 @@
   font-size: calc(var(--font-size-small) * var(--ui-scale));
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
-  transform: translate(-50%, -50%);
+  transform: translateY(-60%);
 }
 
 /* The waiting row contains its own stacking; while a car drives in from the grid it is lifted above the grid. */
@@ -634,7 +662,7 @@
 .slot {
   display: grid;
   place-items: center;
-  border: var(--border-strong) solid var(--paint-line);
+  border: max(3px, 4cqh) solid var(--paint-line);
   border-radius: 6px;
   color: var(--paint-line);
 }
@@ -683,25 +711,34 @@
   grid-template-columns: repeat(var(--cols), var(--cell-w));
   grid-template-rows: repeat(var(--rows), var(--cell-h));
   gap: var(--grid-gap);
+  --lot-line: max(3px, calc(var(--cell) * 0.05));
+
   padding: var(--space-2);
   border-radius: var(--radius-card);
-  background: var(--asphalt);
-  box-shadow: var(--shadow-card);
+  background: var(--asphalt-sheen), var(--asphalt-grain), var(--asphalt);
+  /* The kerb is a shadow ring, so the grid keeps its size. */
+  box-shadow: var(--asphalt-inset), 0 0 0 4px var(--kerb), 0 4px 0 4px var(--kerb-edge), var(--shadow-card);
 }
 
 /* White lines between the bays: each lot draws its outline in the middle of the gap, so neighbours share one line. */
 .lot {
   display: grid;
   place-items: center;
-  outline: var(--border-strong) solid var(--paint-line);
-  outline-offset: calc(var(--grid-gap) / 2 - var(--border-strong) / 2);
+  outline: var(--lot-line) solid var(--paint-line);
+  outline-offset: calc(var(--grid-gap) / 2 - var(--lot-line) / 2);
   color: var(--paint-line);
 }
 
-/* Arrows painted on the lanes point to the quay: up to the waiting row, left of the grid in landscape. */
+/* Arrows painted on the free lanes point to the quay: up to the waiting row, left of the grid in landscape. */
 .lane-arrow {
+  display: none;
   width: calc(var(--cell) * 0.4);
   height: calc(var(--cell) * 0.4);
+}
+
+.lot[data-free] .lane-arrow {
+  display: block;
+  opacity: 0.6;
 }
 
 .game[data-orientation='landscape'] .lane-arrow {
@@ -784,12 +821,12 @@
   left: 6%;
   display: grid;
   place-items: center;
-  min-width: 18px;
-  height: 18px;
+  min-width: max(18px, calc(var(--cell) * 0.26));
+  height: max(18px, calc(var(--cell) * 0.26));
   border-radius: 4px;
   background: var(--berth-mark);
   color: var(--car-edge-light);
-  font-size: 13px;
+  font-size: max(13px, calc(var(--cell) * 0.2));
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
@@ -823,7 +860,7 @@
 
 /* The vehicle fills its cells (both for a van) and is never turned: its sheet shows the direction. */
 .car-body {
-  inset: 3%;
+  inset: -3%;
 }
 
 /* The arrow stands in a square on the head cell, turned by the arrow; a van's head is half a pitch ahead. */
@@ -950,11 +987,27 @@
   line-height: 1;
 }
 
+/* On the van, beside its colour patch towards the tail (the waiting row draws vans heading left). */
 .car-double {
-  top: 0;
-  left: 0;
+  --beside: calc(max(20px, var(--cell) * 0.3) / 2 + 3px);
+
+  top: 50%;
+  left: 50%;
   background: var(--color-panel-text);
   color: var(--color-panel);
+  transform: translate(var(--beside), -50%);
+}
+
+.board .car[data-dir='N'] .car-double {
+  transform: translate(-50%, var(--beside));
+}
+
+.board .car[data-dir='S'] .car-double {
+  transform: translate(-50%, calc(-100% - var(--beside)));
+}
+
+.board .car[data-dir='E'] .car-double {
+  transform: translate(calc(-100% - var(--beside)), -50%);
 }
 
 .car-switch {

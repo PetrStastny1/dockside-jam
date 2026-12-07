@@ -123,7 +123,7 @@ const SHUFFLE_TIMEOUT_MS = 2000
 /** How far the stock and gift badges stick out above the booster buttons (game.css `.tool-stock`). */
 const TOOL_BADGE_OVERHANG = 8
 /** Narrower booster zones put the four buttons in two rows (game.css `.tools[data-rows]`). */
-const TOOLS_ONE_ROW_WIDTH = 296
+const TOOLS_ONE_ROW_WIDTH = 248
 /** The smallest ferry and its ramp, in tap targets of height. */
 const FERRY_MIN_TARGETS = 2
 /** Window height at which the top bar, labels and buttons have their token size; taller windows scale them up. */
@@ -283,16 +283,18 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
   const directionName = (dir: Direction) => t(`game.car.directions.${dir}`)
 
-  // Painted arrows towards the quay only on lanes: cells empty at the start without gate or one-way lane. Shuffle
-  // keeps cars on their cells, so no car ever stands on a painted arrow and hides it behind its own.
+  // Every lot without gate or one-way lane has a painted arrow towards the quay; `sync` shows it only while the lot is
+  // free, so it never meets the arrow of a car standing there.
+  const lotEls: HTMLElement[] = []
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const cell = x + y * width
       const lot = document.createElement('span')
       lot.className = 'lot'
-      if (game.board.cellCar[cell] < 0 && game.rules.gateAt[cell] < 0 && game.rules.onewayAt[cell] === null) lot.innerHTML = laneArrowSvg()
+      if (game.rules.gateAt[cell] < 0 && game.rules.onewayAt[cell] === null) lot.innerHTML = laneArrowSvg()
       place(lot, [x, y])
       boardEl.append(lot)
+      lotEls[cell] = lot
     }
   }
   game.rules.gates.forEach((gate, index) => {
@@ -495,7 +497,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     }
     element.setAttribute('style', patchStyle(next.color))
     element.setAttribute('aria-label', t('game.berth.nextFerry', { color: colorName(t, next.color), capacity: t('game.berth.places', { count: next.capacity }) }))
-    element.innerHTML = `${miniFerrySvg()}${symbolSvg(next.color)}`
+    element.innerHTML = hullUrl
+      ? `${spriteImg(hullUrl, 'hull-sprite')}<span class="next-ramp"></span>${symbolSvg(next.color)}`
+      : `${miniFerrySvg()}${symbolSvg(next.color)}`
   }
 
   function renderBerth(berth: Berth, ferry: FerryRules | null, capacity: number, used: number, next: FerryRules | null) {
@@ -602,6 +606,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       if (cell >= 0) placeOnGrid(element, carId)
       else placeInQueue(element, start ?? 0, car.size)
     })
+    lotEls.forEach((lot, cell) => lot.toggleAttribute('data-free', board.cellCar[cell] < 0))
     renderQueue(board.queue, board.queueCapacity)
     for (const berth of BERTHS) {
       const view = berthView(game, berth)

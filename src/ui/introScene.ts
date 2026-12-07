@@ -4,8 +4,10 @@
 
 import type { ColorId, QuayEdgePicture, SkinLook, VehicleTypeId } from '../content/types.ts'
 import { ferrySvg } from '../game/render/ferry.ts'
-import { arrowSvg } from '../game/render/icons.ts'
-import { patchHtml } from '../game/render/symbols.ts'
+import { arrowSvg, parkingSvg } from '../game/render/icons.ts'
+import { DEFAULT_HULL } from '../game/render/spriteNames.ts'
+import { hullSprite, vehicleSprite } from '../game/render/sprites.ts'
+import { patchStyle, symbolSvg } from '../game/render/symbols.ts'
 import { vehicleSvg } from '../game/render/vehicles.ts'
 
 /** Moments of the scene in ms from its start (BRIEF §10). */
@@ -69,7 +71,17 @@ export function introTimeline({ exit, board, ferry }: SceneMotion): { at: number
 }
 
 /**
- * Where the title picture goes so its quay edge meets `frame.quayY`, centred. The picture is always whole in height
+ * The title picture at the full height of the frame, centred: a narrower frame cuts only its sides, a wider one shows
+ * the blurred continuation beside it. `quayY` is where its quay edge then lies; the scene is moved to meet it.
+ */
+export function introFullHeight(picture: QuayEdgePicture, frame: { width: number; height: number }) {
+  const width = (frame.height * picture.width) / picture.height
+  return { left: (frame.width - width) / 2, top: 0, width, height: frame.height, quayY: (frame.height * picture.quayEdgeY) / picture.height }
+}
+
+/**
+ * Where the title picture goes so its quay edge meets `frame.quayY`, centred, when the scene cannot move to the quay
+ * of the full-height picture. The picture is always whole in height
  * (BRIEF "Kulisa"): at most as tall as the frame allows above and below the quay edge, so a frame wider or taller than
  * it shows the blurred continuation around it instead of a crop.
  */
@@ -88,33 +100,49 @@ export interface IntroSceneOptions {
   label: string
 }
 
+const spriteImg = (url: string, className: string) => `<img class="${className}" src="${url}" alt="" draggable="false">`
+
+/** A car seen from behind, front up, or the drawn stand-in. */
+function vehicleHtml(type: VehicleTypeId, color: ColorId): string {
+  const sprite = vehicleSprite(type, 'N', color)
+  return sprite ? spriteImg(sprite.url, 'vehicle-sprite') : vehicleSvg(type)
+}
+
 const deckUnit = (actor: Actor, color: ColorId, unit: number) =>
-  `<span class="scene-unit" data-actor="${actor}" data-unit="${unit}" style="--patch: var(--car-${color.toLowerCase()})"></span>`
+  `<span class="scene-unit" data-actor="${actor}" data-unit="${unit}">${vehicleHtml('car', color)}</span>`
+
+/** The hull of the equipped skin, or the drawn ship if the sprite is missing. */
+function hullHtml(look: SkinLook): string {
+  const url = hullSprite(look.hullSprite ?? DEFAULT_HULL)
+  return url ? spriteImg(url, 'hull-sprite') : ferrySvg({ look, gold: null })
+}
 
 function shipHtml(actor: Actor, deck: Actor, color: ColorId, look: SkinLook) {
-  return `<div class="scene-ship" data-actor="${actor}" data-color="${color}">
-    ${ferrySvg({ look, gold: null })}
+  return `<div class="scene-ship" data-actor="${actor}" data-color="${color}" style="${patchStyle(color)}">
+    ${hullHtml(look)}
     <div class="scene-deck">${deckUnit(deck, color, 1)}${deckUnit(deck, color, 2)}</div>
-    <span class="scene-ship-patch">${patchHtml(color)}</span>
+    <span class="scene-ramp">${symbolSvg(color)}</span>
   </div>`
 }
 
 function carHtml(type: VehicleTypeId, color: ColorId, actor?: Actor) {
-  return `<span class="scene-car"${actor ? ` data-actor="${actor}"` : ''} style="--body: var(--car-${color.toLowerCase()})">${vehicleSvg(type)}<span class="scene-car-arrow">${arrowSvg()}</span></span>`
+  return `<span class="scene-car"${actor ? ` data-actor="${actor}"` : ''} style="--body: var(--car-${color.toLowerCase()})">${vehicleHtml(type, color)}<span class="scene-car-arrow">${arrowSvg()}</span></span>`
 }
 
-const nextHtml = (actor: Actor, color: ColorId) => `<span class="scene-next" data-actor="${actor}">${patchHtml(color)}<b>2</b></span>`
+/** The next ferry peeking out from behind the docked one: a small hull with its ramp in its colour and symbol. */
+const nextHtml = (actor: Actor, color: ColorId, look: SkinLook) =>
+  `<span class="scene-next" data-actor="${actor}" style="${patchStyle(color)}">${hullHtml(look)}<span class="scene-next-ramp"></span>${symbolSvg(color)}</span>`
 
 export function introSceneHtml({ look, vehicles, label }: IntroSceneOptions): string {
   const type = (index: number) => vehicles[index % vehicles.length]
   return `<div class="scene" role="img" aria-label="${label}">
     <div class="scene-berths">
-      <div class="scene-berth">${nextHtml('leftNext', 'B')}${shipHtml('redShip', 'leftDeck', 'R', look)}${shipHtml('blueShip', 'blueDeck', 'B', look)}</div>
-      <div class="scene-berth">${shipHtml('yellowShip', 'rightDeck', 'Y', look)}${shipHtml('greenShip', 'greenDeck', 'G', look)}${nextHtml('rightNext', 'G')}</div>
+      <div class="scene-berth">${nextHtml('leftNext', 'B', look)}${shipHtml('redShip', 'leftDeck', 'R', look)}${shipHtml('blueShip', 'blueDeck', 'B', look)}</div>
+      <div class="scene-berth">${nextHtml('rightNext', 'G', look)}${shipHtml('yellowShip', 'rightDeck', 'Y', look)}${shipHtml('greenShip', 'greenDeck', 'G', look)}</div>
     </div>
-    <div class="scene-ramps"><span class="scene-ramp" style="--patch: var(--car-r)"></span><span class="scene-ramp" style="--patch: var(--car-y)"></span></div>
+    <div class="scene-quay"></div>
     <div class="scene-queue" data-actor="queue">
-      ${[0, 1, 2, 3, 4].map((slot) => `<span class="scene-slot">${slot < 2 ? carHtml(type(slot), 'B') : ''}</span>`).join('')}
+      ${[0, 1, 2, 3, 4].map((slot) => `<span class="scene-slot">${slot < 2 ? carHtml(type(slot), 'B') : parkingSvg()}</span>`).join('')}
     </div>
     <div class="scene-lot">
       ${carHtml(type(2), 'G')}${carHtml(type(3), 'R', 'redCar')}${carHtml(type(4), 'O')}${carHtml(type(5), 'V')}${carHtml(type(6), 'Y', 'yellowCar')}${carHtml(type(7), 'T')}
