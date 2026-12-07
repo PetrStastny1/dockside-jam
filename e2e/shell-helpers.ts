@@ -156,10 +156,17 @@ export const LOSABLE_LEVEL: Level = {
 }
 export const LOSING_EXITS = [1, 2, 5, 6, 3]
 
+/**
+ * The level module of level `levelNumber` of the first port, as the game loads it. The game screen also reads the
+ * `grid` of every level for its scale through a module with a `grid` query (render/campaignGrid.ts); that one is left
+ * alone.
+ */
+export const levelModule = (levelNumber: number) => (url: URL) =>
+  url.pathname.endsWith(`/src/content/ports/${FIRST_PORT}/levels/${String(levelNumber).padStart(2, '0')}.json`) && !url.searchParams.has('grid')
+
 /** Serves `level` as level `levelNumber` of the first port (the level files are separate modules). */
 export async function serveLevel(page: Page, levelNumber: number, level: Level) {
-  const file = String(levelNumber).padStart(2, '0')
-  await page.route(`**/src/content/ports/${FIRST_PORT}/levels/${file}.json*`, (route) =>
+  await page.route(levelModule(levelNumber), (route) =>
     route.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify(level)}` }),
   )
 }
