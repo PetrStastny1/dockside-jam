@@ -66,6 +66,24 @@ test.describe('on a touch phone', () => {
     await expect(gameScreen(page)).not.toHaveAttribute('data-paused')
   })
 
+  test('a prompt closed without turning (Android Back) comes back, and turning still resumes the game', async ({ page }) => {
+    await openWith(page, playerProfile(0))
+    await openLevel(page, FIRST_PORT, 1)
+    await idle(page)
+    await page.setViewportSize(LANDSCAPE)
+    await expect(prompt(page)).toBeVisible()
+    await prompt(page).evaluate((element: HTMLDialogElement) => element.close())
+    await expect(prompt(page)).toBeVisible()
+    await expect(prompt(page)).toHaveJSProperty('open', true)
+    await expect(gameScreen(page)).toHaveAttribute('data-paused', 'true')
+    await page.setViewportSize(PORTRAIT)
+    await expect(prompt(page)).toBeHidden()
+    await expect(gameScreen(page)).not.toHaveAttribute('data-paused')
+    await expect.poll(() => calls(page)).toEqual(['loadingFinished', 'gameplayStart', 'gameplayStop', 'gameplayStart'])
+    await car(page).tap()
+    await expect(car(page)).toHaveCount(0)
+  })
+
   test('a game paused by hand stays paused after turning back', async ({ page }) => {
     await openWith(page, playerProfile(0))
     await openLevel(page, FIRST_PORT, 1)
