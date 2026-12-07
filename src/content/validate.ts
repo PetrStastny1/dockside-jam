@@ -6,6 +6,7 @@ import {
   BOOSTER_IDS,
   DAILY_TASK_IDS,
   ENTITLEMENTS,
+  FERRY_HULL_COUNT,
   FLEET_SKIN_SOURCES,
   OFFER_IDS,
   VEHICLE_TYPE_IDS,
@@ -243,11 +244,12 @@ export function validatePort(value: unknown, folderId: string): string[] {
   }
 
   const skin = value.ferrySkin
-  if (check.record(`${path} ferrySkin`, skin, ['id', 'name', 'hull', 'stripe', 'cabin', 'ornament', 'gold'])) {
+  if (check.record(`${path} ferrySkin`, skin, ['id', 'name', 'hull', 'stripe', 'cabin', 'ornament', 'gold'], ['hullSprite'])) {
     check.text(`${path} ferrySkin.id`, skin.id, ITEM_ID)
     check.localized(`${path} ferrySkin.name`, skin.name)
     for (const part of ['hull', 'stripe', 'cabin'] as const) check.hex(`${path} ferrySkin.${part}`, skin[part])
     check.oneOf(`${path} ferrySkin.ornament`, skin.ornament, ORNAMENTS)
+    if ('hullSprite' in skin) check.int(`${path} ferrySkin.hullSprite`, skin.hullSprite, 1, FERRY_HULL_COUNT)
     if (check.record(`${path} ferrySkin.gold`, skin.gold, ['trim', 'flag'])) {
       check.hex(`${path} ferrySkin.gold.trim`, skin.gold.trim)
       check.hex(`${path} ferrySkin.gold.flag`, skin.gold.flag)
@@ -773,13 +775,14 @@ export function validateFleet(value: unknown): string[] {
   if (!check.record(path, value, ['skins']) || !check.array(`${path} skins`, value.skins, 1)) return check.errors
   value.skins.forEach((skin, index) => {
     const at = `${path} skins[${index}]`
-    if (!check.record(at, skin, ['id', 'name', 'source', 'hidden', 'hull', 'stripe', 'cabin', 'ornament'])) return
+    if (!check.record(at, skin, ['id', 'name', 'source', 'hidden', 'hull', 'stripe', 'cabin', 'ornament'], ['hullSprite'])) return
     check.text(`${at}.id`, skin.id, ITEM_ID)
     check.localized(`${at}.name`, skin.name)
     check.oneOf(`${at}.source`, skin.source, FLEET_SKIN_SOURCES)
     if (typeof skin.hidden !== 'boolean') check.fail(`${at}.hidden`, 'must be a boolean')
     for (const part of ['hull', 'stripe', 'cabin'] as const) check.hex(`${at}.${part}`, skin[part])
     check.oneOf(`${at}.ornament`, skin.ornament, ORNAMENTS)
+    if ('hullSprite' in skin) check.int(`${at}.hullSprite`, skin.hullSprite, 1, FERRY_HULL_COUNT)
   })
   if (value.skins.filter((skin) => isRecord(skin) && skin.source === 'default').length !== 1) {
     check.fail(`${path} skins`, 'must have exactly one default skin')

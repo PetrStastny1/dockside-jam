@@ -108,7 +108,7 @@ test('the last ferry of a berth shows no next ferry', async ({ page }) => {
 test('cars, loaded cars and waiting cars are drawn with the delivered sprites, turned by their arrow', async ({ page }) => {
   await open(page, 'rovinj/1')
   // Car 1 points up and car 0 left (level 1 of docs/game/PROTOTYPE.md); both are blue cars.
-  await expect(car(page, 1).locator('img.vehicle-sprite')).toHaveAttribute('src', /car-b\.webp/)
+  await expect(car(page, 1).locator('img.vehicle-sprite')).toHaveAttribute('src', /car-up-b\.webp/)
   await expect(car(page, 1)).toHaveAttribute('data-dir', 'N')
   await expect(car(page, 0)).toHaveAttribute('data-dir', 'W')
   const turn = (carId: number) => car(page, carId).locator('.car-body').evaluate((element) => getComputedStyle(element).transform)

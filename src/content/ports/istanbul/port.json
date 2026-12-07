@@ -140,6 +140,7 @@
     "stripe": "#B8322F",
     "cabin": "#1F5E8C",
     "ornament": "stars",
+    "hullSprite": 2,
     "gold": {
       "trim": "#D4A72C",
       "flag": "#B8322F"

@@ -27,11 +27,10 @@ import type { Berth, Cell, ExitRejection, FerryRules, Game, GameEvent, GameStatu
 import { backdropSvg } from '../../game/render/backdrop.ts'
 import { backdropImageUrl } from '../../game/render/backdropImages.ts'
 import { cascadeDurations, type Step } from '../../game/render/cascade.ts'
-import { ferrySkinOverlaySvg, ferrySvg, miniFerrySvg, type FerryLook } from '../../game/render/ferry.ts'
+import { ferrySvg, miniFerrySvg, type FerryLook } from '../../game/render/ferry.ts'
 import { arrowSvg, coinSvg, iconSvg, parkingSvg, rampSvg } from '../../game/render/icons.ts'
 import { gameLayout, type Box } from '../../game/render/layout.ts'
-import { spriteUrl } from '../../game/render/spriteImages.ts'
-import { SLOT_COLOR, VEHICLE_SPRITES } from '../../game/render/sprites.ts'
+import { vehicleSprite } from '../../game/render/sprites.ts'
 import { patchHtml, patchStyle, symbolSvg, tarpPatchHtml } from '../../game/render/symbols.ts'
 import { vehicleSvg } from '../../game/render/vehicles.ts'
 import { createTranslator, type MessageKey } from '../../i18n/index.ts'
@@ -337,7 +336,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       element.dataset.key = key
       const type = vehicleType(carId)
       // A covered car shows the white sprite greyed under its tarp, so the picture never gives the colour away.
-      const sprite = spriteUrl(VEHICLE_SPRITES[type], covered ? 'W' : car.color)
+      const sprite = vehicleSprite(type, 'N', covered ? 'W' : car.color)?.url
       element.innerHTML = [
         `<span class="car-body">${sprite ? spriteImg(sprite, 'vehicle-sprite') : vehicleSvg(type)}</span>`,
         covered ? '<span class="car-cover"></span>' : '',
@@ -408,8 +407,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     return starts
   }
 
-  const slotSprite = spriteUrl('SLOT', SLOT_COLOR)
-  const slotPicture = slotSprite ? spriteImg(slotSprite, 'slot-sprite') : parkingSvg()
+  const slotPicture = parkingSvg()
 
   function renderQueue(queue: readonly number[], capacity: number) {
     const used = queue.reduce((sum, carId) => sum + game.rules.cars[carId].size, 0)
@@ -439,12 +437,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   // -------------------------------------------------------------------------------------------------------------
   // Berths and sea
 
-  const shipPicture = (color: ColorId | null) => {
-    const sprite = color === null ? null : spriteUrl('FERRY', color)
-    return sprite ? `${spriteImg(sprite, 'ship-sprite')}${ferrySkinOverlaySvg(options.skin)}` : ferrySvg(options.skin)
-  }
   const deckUnit = (color: ColorId) => {
-    const sprite = spriteUrl('CAR', color)
+    const sprite = vehicleSprite('car', 'N', color)?.url
     return `<span class="deck-unit" data-filled style="${patchStyle(color)}">${sprite ? spriteImg(sprite, 'deck-sprite') : ''}${symbolSvg(color)}</span>`
   }
 
@@ -457,10 +451,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       element.removeAttribute('style')
       return
     }
-    const sprite = spriteUrl('FERRY', next.color)
     element.setAttribute('style', patchStyle(next.color))
     element.setAttribute('aria-label', t('game.berth.nextFerry', { color: colorName(t, next.color), capacity: t('game.berth.places', { count: next.capacity }) }))
-    element.innerHTML = `${sprite ? spriteImg(sprite, 'next-sprite') : miniFerrySvg()}${symbolSvg(next.color)}`
+    element.innerHTML = `${miniFerrySvg()}${symbolSvg(next.color)}`
   }
 
   function renderBerth(berth: Berth, ferry: FerryRules | null, capacity: number, used: number, next: FerryRules | null) {
@@ -471,7 +464,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const color = ferry?.color ?? ''
     if (picture.dataset.color !== color) {
       picture.dataset.color = color
-      picture.innerHTML = shipPicture(ferry?.color ?? null)
+      picture.innerHTML = ferrySvg(options.skin)
     }
     const deck = part(berth, '.deck')
     deck.dataset.units = String(capacity)
@@ -481,12 +474,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const ship = part(berth, '.ship')
     ship.toggleAttribute('data-empty', ferry === null)
     const ramp = part(berth, '.ramp')
-    const rampSprite = ferry ? spriteUrl('RAMP', ferry.color) : null
     if (ramp.dataset.color !== color) {
       ramp.dataset.color = color
-      ramp.innerHTML = rampSprite ? spriteImg(rampSprite, 'ramp-sprite') : rampSvg()
+      ramp.innerHTML = rampSvg()
     }
-    ramp.toggleAttribute('data-sprite', rampSprite !== null)
     if (ferry) ramp.setAttribute('style', patchStyle(ferry.color))
     else ramp.removeAttribute('style')
     ramp.toggleAttribute('data-empty', ferry === null)

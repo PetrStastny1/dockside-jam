@@ -235,3 +235,41 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 - **Ústupky u přegenerovaných úrovní:** dřív bez ústupku 209, `1` 73, `1,2` 17, `1,3` 7, `1,3,3,4` 11; nyní bez ústupku 207, `1` 84, `1,2` 14, `1,3` 5, `1,3,3,4` 7 (širší meze P z 18 na 12 úrovní, o druh mechaniky méně z 11 na 7). Celkem s ústupky 170 z 480 (dřív 168). `levels:verify` 480/480. K potvrzení: ne.
 - **Pevná výuka 21 (Split 1)** upravená v `tools/generator/fixed.ts`: žluté auto o pole doprava, záď dodávky na uvolněném poli; řešení, P, K a cílová obsazenost stejné (20, 1, 0, 0). Ostatní pevné úrovně dodávku nemají. K potvrzení: ne.
 - **PROTOTYPE.md** byl ověřen s jednopolíčkovou dodávkou; jeho úrovně s dodávkou (21, 60, 80, 99, 100) se do nových pravidel nevejdou. Testy tabulek PROTOTYPE.md se omezily na úrovně bez dodávky a test výslovně ověřuje, že úrovně s dodávkou validace odmítne; případy s dodávkou testují uložené úrovně kampaně a nové testy mechanik. Samotný dokument je mimo hranice WP12 a zůstal beze změny. K potvrzení: ne.
+
+## 7. 12. 2026 – WP13: sprity ve WebP a `hullSprite` vzhledů trajektů
+
+- **Sprity.** `npm run art:sprites` (`tools/art/sprites.ts`, `slice.ts`) řeže archy `<TYP>-<UP|DOWN|LEFT>.png` a `FERRY.png` podle průhlednosti na souvislé oblasti (práh alfa 64), nepatrné odštěpky (pod 5 % největší oblasti) připojí k nejbližšímu spritu do 2 % delší strany archu, jinak zahodí, řadí po řádcích zleva doprava. Na archu musí být přesně 10 vozidel (5 × 2 na šířku, 2 × 5 na výšku), na `FERRY` přesně 5 trupů; jinak skončí chybou s názvem archu a počtem. Haló slabší než práh se kolem spritu maže (arch `CAR-LEFT` má široký poloprůhledný stín, který spojoval sprity). Soubory `src/game/render/sprites/<typ>-<up|down|left>-<barva>.webp` a `ferry-<1..5>.webp`; východ je zrcadlený `left`.
+- **Odchylka od zadání.** Dekódování PNG a kódování WebP dál běží v canvasu Chromia z Playwrightu (Node WebP kódovat neumí bez nové závislosti); hledání oblastí je čisté v Node.
+- **`hullSprite`.** Nepovinné pole 1–5 (výchozí 1) ve vzhledech (`fleet.json`, `ferrySkin` v `port.json`), zlaté varianty mají stejný trup. Pravidlo: světlý trup (všechny kanály nad 180) je 1 (pruh blíž modré) nebo 2 (pruh blíž červené); ostatní podle odstínu trupu: modrá a tyrkysová (190–270°) je 3, zelená (70–190°) 5, žlutá, oranžová, červená a hnědá 4. Vzhled, který žádný trup nepřipomíná (hnědé, červené trupy), dostal nejbližší podle odstínu.
+
+| Vzhled | Trup | Pruh | Sprite |
+|---|---|---|---|
+| default | #FFF4DD | #B34830 | 2 |
+| captain | #0A4254 | #F2CE3C | 3 |
+| gold-line | #122D37 | #D4A72C | 3 |
+| amsterdam-ferry | #1D3557 | #E07B24 | 3 |
+| athinios-ferry | #FFFFFF | #2A7DE1 | 1 |
+| barcelona-ferry | #FFFFFF | #D64541 | 2 |
+| copenhagen-ferry | #F2C14E | #C0392B | 4 |
+| dover-ferry | #FBFAF5 | #1F3F73 | 1 |
+| dublin-ferry | #F6F3EA | #2E8B57 | 1 |
+| gdansk-ferry | #5B3A29 | #E0A030 | 4 |
+| geiranger-ferry | #2F4F3A | #E9E2CF | 5 |
+| gibraltar-ferry | #FFFFFF | #C8102E | 2 |
+| hamburg-ferry | #23313F | #C0392B | 3 |
+| helsinki-ferry | #FFFFFF | #2B5F9E | 1 |
+| honfleur-ferry | #FFFDF7 | #3D5A99 | 1 |
+| istanbul-ferry | #F7F2E8 | #B8322F | 2 |
+| kotor-ferry | #FFFFFF | #3A6B4C | 1 |
+| lisbon-ferry | #F2B705 | #1E3A5F | 4 |
+| marseille-ferry | #F4F1EA | #2E86C1 | 1 |
+| naples-ferry | #FCF8EE | #D2553A | 2 |
+| porto-ferry | #7B2D26 | #F1E3C6 | 4 |
+| rovinj-ferry | #F7F3EA | #C8553D | 2 |
+| split-ferry | #F4EFE4 | #2C7DA0 | 1 |
+| stockholm-ferry | #1F5AA6 | #F2C53D | 3 |
+| tallinn-ferry | #E9F1F7 | #2D5A88 | 1 |
+| valletta-ferry | #C8102E | #FFFFFF | 4 |
+| venice-ferry | #1F2A44 | #C9A227 | 3 |
+
+- **K potvrzení Petrem.** Ne.

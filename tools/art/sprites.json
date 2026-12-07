@@ -1,4 +1,4 @@
 {
-  "maxBytes": 40000,
-  "maxSide": 320
+  "vehicle": { "maxSide": 256, "maxBytes": 20000 },
+  "hull": { "maxSide": 512, "maxBytes": 60000 }
 }

@@ -141,6 +141,7 @@
     "stripe": "#D2553A",
     "cabin": "#2E86AB",
     "ornament": "sun",
+    "hullSprite": 2,
     "gold": {
       "trim": "#D4A72C",
       "flag": "#D2553A"
