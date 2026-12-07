@@ -396,3 +396,21 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - u výjezdu z mřížky leží v okrajovém pruhu parkoviště.
   - Arbitrovo „při blokaci šipku vynechat“ tím nahrazuje Petrovo nové znění. K potvrzení: ne.
 - **Postup.** Nejdřív balíček WP20 jen pro náčrt rozložení (pásy sloupce, parkoviště přes celou šířku, velká auta, fronta P, tlačítka). Pak náčrt Petrovi přes ředitele. Zbytek (WP21) až po jeho OK.
+
+## 7. 12. 2026 – WP20 rozložení: dílčí volby (vývojář, manažer)
+
+- **Trajekty:**
+  - na telefonu se trajekt rozšíří nejvýš na 40 % šířky sloupce, aby sahal k 9 % výšky (při 35 % by horní hrana byla na 13,9 %); na 1920 × 1080 má 35 %;
+  - středy trajektů jsou na 28 % a 72 % šířky.
+- **Sloupec:**
+  - šířka je nejvýš 941 : 1672 (poměr předlohy) a sloupec je vystředěný;
+  - fronta a parkoviště mají okraj 8 px od hrany sloupce.
+- **Políčko:** šířka parkoviště / sloupce mřížky, u vysoké mřížky omezené výškou pásu. Úroveň 5: 86 px na 390 × 844, 118 px na 1920 × 1080.
+- **Fronta:** auta ve frontě jsou menší z políčka a místa (68 px na 390 × 844). Fronta je užší než parkoviště a mají jiný počet míst.
+- **Tlačítka:**
+  - velká kulatá tlačítka mají jen ikonu (název je v `aria-label`);
+  - malé tlačítko „Další“ otevírá panel s „+1 místo“ a „Rozpis“; po „+1 místo“ se panel nezavírá;
+  - připomínka přednosti jednou rozpulzuje tlačítko „Další“ místo tipu. Lekce úrovně 2 už tip nezobrazuje a vysvětlení je v Rozpisu.
+- **Paluba:** místa na palubě se zmenší na velikost paluby. Arbitrovo B je zrušené zadáním v1.4.
+- **Změna mimo hranici přijatá manažerem.** `campaign.spec.ts`, `ads.spec.ts`, `release-visual.spec.ts`, `shell.spec.ts` a `webkit-smoke.spec.ts` otevírají panel „Další“ před Rozpisem nebo „+1 místo“. `campaign.spec.ts` už nečeká odstraněné `.next-ferry` a `.ferry-info`.
+- K potvrzení: ne.

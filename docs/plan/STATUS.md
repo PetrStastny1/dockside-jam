@@ -7,8 +7,8 @@ Integrační větev `release/dockside-jam-v1.4` z `main` c398d0b. Plán: `docs/p
 | Krok | Stav |
 |---|---|
 | Arbitr: informace bez symbolů na autech | rozhodnuto (LOG) |
-| WP20 layout + náčrt | běží, `.worktrees/wp20-layout`, E2E_PORT 43480 |
-| Náčrt Petrovi (úroveň 5, 390 × 844 vedle předlohy) | čeká na WP20; pak STOP do Petrova OK |
+| WP20 layout + náčrt | hotovo, mergnuto lokálně (nepushnuto). Lokálně: lint, typecheck, test, build OK; e2e 195 prošlo |
+| Náčrt Petrovi (úroveň 5, 390 × 844 vedle předlohy) | odeslán řediteli: `docs/design/v14/sketch-l5-390x844.png`; ČEKÁ NA PETROVO OK, nic dalšího nedělat |
 | WP21 detail | čeká na OK náčrtu |
 | Kontrola celku, PR, CI | čeká |
 
