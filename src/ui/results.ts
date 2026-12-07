@@ -124,6 +124,7 @@ export function openLossWindow(shell: Shell, view: LossView, actions: LossAction
           <button type="button" class="button-primary" data-action="retry" data-autofocus>${shellIcon('restart')}<span>${t('shell.loss.retry')}</span></button>
           ${view.video ? `<button type="button" class="button-video" data-action="video">${shellIcon('video')}<span>${t('shell.loss.video')}</span></button>` : ''}
         </div>
+        <p class="video-wait" role="status"></p>
         ${boosters.length > 0 ? `<p class="section-title">${t('shell.loss.boosters')}</p><div class="loss-boosters">${boosters.join('')}</div>` : ''}`
     },
     onClose: actions.levels,

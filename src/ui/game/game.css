@@ -1308,3 +1308,8 @@ body:has(dialog[open]) .sea-notes,
 body:has(dialog[open]) .ferry-badge {
   visibility: hidden;
 }
+
+/* A vehicle of 2 lies across both places of its deck row. */
+.deck-unit[data-span='2'] {
+  grid-column: 1 / -1;
+}

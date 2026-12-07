@@ -271,6 +271,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const part = (berth: Berth, selector: string) => find(selector, berthEls[berth])
   const motion = createMotion(gameEl, find('.motion-timer'))
   const carEls = new Map<number, HTMLButtonElement>()
+  /** Car ID per `berth:ferry:deck unit` it boarded from (see `deckUnits`). */
+  const boarded = new Map<string, number>()
   const gateEls: HTMLElement[] = []
   const easing = (name: 'out' | 'in-out') => getComputedStyle(gameEl).getPropertyValue(`--ease-${name}`).trim()
 
@@ -475,6 +477,34 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     return `<span class="deck-unit" data-filled style="${patchStyle(color)}">${sprite ? spriteImg(sprite, 'deck-sprite') : ''}${symbolSvg(color)}</span>`
   }
 
+  /** A van, bus or truck lies across both places of a deck row, as in the waiting row, in one sprite. */
+  const deckWideUnit = (color: ColorId, type: VehicleTypeId) => {
+    const sprite = vehicleSprite(type, 'W', color)?.url
+    return `<span class="deck-unit" data-filled data-span="2" style="${patchStyle(color)}">${sprite ? spriteImg(sprite, 'deck-sprite') : ''}${symbolSvg(color)}</span>`
+  }
+
+  /**
+   * Who stands on the active ferry of `berth`: the boarding events remember the car at the unit it started from, so the
+   * deck is read back from there after Undo or Shuffle too. A vehicle of 2 that starts in the second place of a row
+   * has no room to lie across and is drawn as two single places.
+   */
+  function deckUnits(berth: Berth, ferryIndex: number, ferry: FerryRules | null, capacity: number, used: number): string[] {
+    if (!ferry) return []
+    const units: string[] = []
+    for (let slot = 0; slot < used; ) {
+      const carId = boarded.get(`${berth}:${ferryIndex}:${slot}`)
+      if (carId !== undefined && game.rules.cars[carId].size === 2 && slot % 2 === 0 && slot + 2 <= used) {
+        units.push(deckWideUnit(ferry.color, vehicleType(carId)))
+        slot += 2
+      } else {
+        units.push(deckUnit(ferry.color))
+        slot += 1
+      }
+    }
+    for (let slot = used; slot < capacity; slot++) units.push(deckUnit(null))
+    return units
+  }
+
   // The equipped skin: its hull sprite, with the pennant of the skin on the mast (gold-rimmed for the gold variant).
   const hullUrl = hullSprite(options.skin.look.hullSprite ?? DEFAULT_HULL)
   for (const berth of BERTHS) {
@@ -502,13 +532,13 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       : `${miniFerrySvg()}${symbolSvg(next.color)}`
   }
 
-  function renderBerth(berth: Berth, ferry: FerryRules | null, capacity: number, used: number, next: FerryRules | null) {
+  function renderBerth(berth: Berth, ferry: FerryRules | null, ferryIndex: number, capacity: number, used: number, next: FerryRules | null) {
     part(berth, '.ferry-info').innerHTML = ferryInfoHtml(t, ferry, capacity, used)
     berthEls[berth].setAttribute('aria-label', ferry ? berthName(berth) : `${berthName(berth)}, ${t('game.berth.none')}`)
     renderNextFerry(berth, next)
     const deck = part(berth, '.deck')
     deck.dataset.units = String(capacity)
-    deck.innerHTML = Array.from({ length: ferry ? capacity : 0 }, (_, unit) => deckUnit(ferry && unit < used ? ferry.color : null)).join('')
+    deck.innerHTML = deckUnits(berth, ferryIndex, ferry, capacity, used).join('')
     const ship = part(berth, '.ship')
     ship.toggleAttribute('data-empty', ferry === null)
     if (ferry) ship.setAttribute('style', patchStyle(ferry.color))
@@ -610,7 +640,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     renderQueue(board.queue, board.queueCapacity)
     for (const berth of BERTHS) {
       const view = berthView(game, berth)
-      renderBerth(berth, view.active, view.capacity, view.used, view.upcoming[0] ?? null)
+      renderBerth(berth, view.active, board.ferry[berth], view.capacity, view.used, view.upcoming[0] ?? null)
       part(berth, '.ship').removeAttribute('data-away')
       part(berth, '.ferry-waiting').hidden = !view.waitingForPartner
     }
@@ -765,7 +795,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           run(duration) {
             const element = carElement(event.carId)
             const size = game.rules.cars[event.carId].size
-            const units = [...part(event.berth, '.deck').children].slice(event.deckSlot, event.deckSlot + size)
+            // A vehicle of 2 already on the deck is one element, so the places it boards onto are the first empty ones.
+            const units = [...part(event.berth, '.deck').querySelectorAll('.deck-unit:not([data-filled])')].slice(0, size)
             const rects = units.map((unit) => unit.getBoundingClientRect())
             const target = new DOMRect(
               rects[0].x,
@@ -799,8 +830,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
                 element.remove()
                 carEls.delete(event.carId)
                 track.used[event.berth] += size
+                boarded.set(`${event.berth}:${event.ferry}:${event.deckSlot}`, event.carId)
                 const ferry = game.rules.schedules[event.berth][event.ferry]
-                renderBerth(event.berth, ferry, track.capacity[event.berth], track.used[event.berth], game.rules.schedules[event.berth][event.ferry + 1] ?? null)
+                renderBerth(event.berth, ferry, event.ferry, track.capacity[event.berth], track.used[event.berth], game.rules.schedules[event.berth][event.ferry + 1] ?? null)
               }),
             ])
           },
@@ -838,7 +870,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           run(duration) {
             track.capacity[event.berth] = event.capacity
             const schedule = game.rules.schedules[event.berth]
-            renderBerth(event.berth, schedule[event.ferry], event.capacity, 0, schedule[event.ferry + 1] ?? null)
+            renderBerth(event.berth, schedule[event.ferry], event.ferry, event.capacity, 0, schedule[event.ferry + 1] ?? null)
             const ship = part(event.berth, '.ship')
             ship.removeAttribute('data-away')
             return motion.animate(ship, [{ transform: 'translateY(-45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
@@ -851,7 +883,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
         return {
           step: step('fade', 0),
           run(duration) {
-            renderBerth(event.berth, null, 0, 0, null)
+            renderBerth(event.berth, null, 0, 0, 0, null)
             part(event.berth, '.ship').removeAttribute('data-away')
             return motion.animate(part(event.berth, '.ferry-info'), [{ opacity: 0 }, { opacity: 1 }], { duration }).finished
           },
@@ -1251,6 +1283,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       for (const element of gameEl.querySelectorAll('.ship-ghost')) element.remove()
       for (const element of carEls.values()) element.remove()
       carEls.clear()
+      boarded.clear()
       game = createGame(level, { levelNumber: options.levelNumber, spaceLimit: options.spaceLimit })
       if (externalPause || dialog.open) motion.pause()
       lessons.reset()

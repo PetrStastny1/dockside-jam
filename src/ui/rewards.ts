@@ -3,16 +3,14 @@
 
 import type { Shell, Unlock } from '../app/shell.ts'
 import { BOOSTER_IDS, type Grant, type VehicleTypeId } from '../content/types.ts'
-import { ferrySvg } from '../game/render/ferry.ts'
 import { coinSvg, iconSvg } from '../game/render/icons.ts'
-import { vehicleSvg } from '../game/render/vehicles.ts'
 import { rewardGrant } from '../game/meta/grant.ts'
 import { loginOffer } from '../game/meta/login.ts'
 import type { IntroId } from '../game/meta/types.ts'
 import { campaignPort, highestUnlockedPort } from '../game/meta/progress.ts'
 import { localize } from '../i18n/index.ts'
 import { shellIcon, type ShellIconName } from './icons.ts'
-import { lookOf, skinById } from './looks.ts'
+import { ferryPreviewHtml, lookOf, skinById, vehiclePreviewHtml } from './looks.ts'
 import { stampSvg } from './stamps.ts'
 
 /** The parts of a grant as list items: coins, boosters and ferry skins. */
@@ -165,8 +163,8 @@ export function openLoginWindow(shell: Shell, done: () => void): void {
 const INTRO_ICONS: Record<IntroId, ShellIconName> = { streak: 'anchor', chest: 'chest', upgrade: 'harbour', dailyTasks: 'tasks', login: 'gift' }
 
 function unlockPreview(shell: Shell, unlock: Unlock): string {
-  if (unlock.kind === 'vehicle') return `<span class="unlock-vehicle">${vehicleSvg(unlock.id as VehicleTypeId)}</span>`
-  if (unlock.kind === 'skin') return `<span class="unlock-ship">${ferrySvg(lookOf(skinById(shell, unlock.id), false))}</span>`
+  if (unlock.kind === 'vehicle') return `<span class="unlock-vehicle">${vehiclePreviewHtml(unlock.id as VehicleTypeId, 'B')}</span>`
+  if (unlock.kind === 'skin') return `<span class="unlock-ship">${ferryPreviewHtml(lookOf(skinById(shell, unlock.id), false))}</span>`
   if (unlock.kind === 'stamp') return `<span class="unlock-stamp">${stampSvg(campaignPort(shell.content, unlock.portId).port.stamp, 'port')}</span>`
   return `<span class="unlock-icon">${shellIcon(INTRO_ICONS[unlock.id])}</span>`
 }

@@ -209,6 +209,19 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     }
   }
 
+  /**
+   * A failed video is told inside the window that asked for it (its status line), so no second window opens over a
+   * chest or a result. The asking window redraws once this answer returns, so the text is set after that.
+   */
+  function videoFailed() {
+    const asking = windows[windows.length - 1]
+    if (!asking?.body.querySelector('.video-wait')) return notice(t('shell.common.videoFailed'), () => {})
+    setTimeout(() => {
+      const status = asking.body.querySelector('.video-wait')
+      if (status) status.textContent = t('shell.common.videoFailed')
+    })
+  }
+
   // Never two windows over each other (BRIEF revision 4. 12. 2026): a step opens its window only when nothing else is
   // open. Windows a player opens from a window (confirmations, Settings from the pause) open directly over it.
   function runSteps(steps: WindowStep[]) {
@@ -348,8 +361,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
       // Input waits for the final result of the request (BRIEF §10 "Video a nedostupnost").
       const result = await withAdRequest(() => platform.rewardedBreak({ requestId: `video-${videoRequests}`, sourceId, placement }))
       shell.track('ad_outcome', { ...fields, outcome: result.outcome })
-      // The answer to a tap in a window, so it opens over that window like a confirmation.
-      if (result.outcome === 'error') notice(t('shell.common.videoFailed'), () => {})
+      if (result.outcome === 'error') videoFailed()
       if (result.outcome !== 'completed') return false
       shell.track('ad_reward', fields)
       return true
