@@ -60,7 +60,6 @@
       "none": "Žádná další loď",
       "priority": "Přednost",
       "then": "Poté",
-      "ifFits": "pokud se auto vejde",
       "waitingPartner": "Čeká na druhou loď",
       "pair": "Dvojice {code}",
       "tideCapacity": "{high} za přílivu, {low} za odlivu",
@@ -109,10 +108,14 @@
       "gateClosed": "Závora mola {berth}, zavřená",
       "oneway": "Jednosměrka, jen {direction}"
     },
+    "rotate": {
+      "prompt": "Otoč telefon"
+    },
     "schedule": {
       "title": "Rozpis",
       "close": "Zpět do hry",
-      "now": "Teď"
+      "now": "Teď",
+      "priority": "Přednost a Poté: když mají obě lodě stejnou barvu, auto jede napřed na levou loď, pokud se na ni vejde. Jinak jede na pravou, pokud se vejde tam."
     },
     "tips": {
       "direction": "Ťukni na auto a vyjeď",

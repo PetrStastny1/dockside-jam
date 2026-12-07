@@ -18,7 +18,8 @@ import {
 
 // Release screenshots for the visual review of the whole game in 5 viewports in Czech, written to
 // docs/design/release/<screen>-<width>x<height>.jpg. The game is shot on level 3 (4 × 3, `game-l3`) and on
-// copenhagen/15 (5 × 5, `game-5x5`), and once on a 4 × 6 grid at 844 × 390 (`game-4x6`). Not part of the normal run:
+// copenhagen/15 (5 × 5, `game-5x5`), and once on a 4 × 6 grid at 844 × 390 (`game-4x6`); 844 × 390 on a touch phone
+// shows the rotate prompt (`rotate`). Not part of the normal run:
 //   SCREENS=1 E2E_PORT=43412 npx playwright test e2e/release-screens.spec.ts
 
 test.skip(!process.env.SCREENS, 'Set SCREENS=1 to take the release screenshots.')
@@ -112,6 +113,20 @@ test.describe('844x390 4 × 6', () => {
 
   test('game 4x6', async ({ page }) => {
     await shootGame(page, '4x6', 'athinios', 15)
+  })
+})
+
+// A touch phone held in landscape gets the rotate prompt instead of the game (`rotate-844x390`).
+test.describe('844x390 touch', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('rotate prompt', async ({ page }) => {
+    const errors = await openWith(page, profile(campaignWins(3, 2)))
+    await openLevel(page, campaign[0], 3)
+    await page.setViewportSize({ width: 844, height: 390 })
+    await expect(page.locator('dialog.rotate-prompt')).toBeVisible()
+    await shoot(page, 'rotate')
+    expect(errors).toEqual([])
   })
 })
 

@@ -10,6 +10,11 @@
 // the waiting row at its longest. A smaller grid is centred in the parking and never stretched. A window too low for the
 // boosters under the parking puts them beside the column, and the top bar too when it does not fit the band above the
 // sea.
+//
+// Compact quay (BRIEF, "Výzva k otočení a rozložení nábřeží s předností", 7 Dec 2026): the ferries, the waiting row,
+// the grid of the level and the boosters right under it form one block, and the height left over is shared evenly above
+// the ferries and below the boosters. The picture moves down with the block so the ramps stay on its quay edge; it never
+// moves up, so its top band is never cut, and the bottom of the picture (paving) is what goes out of view.
 
 import { BACKDROP_SIZE, BACKDROP_ZONES, type ZoneName } from './backdrop.ts'
 
@@ -59,8 +64,10 @@ export interface LayoutScreen {
 }
 
 export interface LayoutParts {
-  /** The largest grid of the campaign (`largestGrid`). */
+  /** The largest grid of the campaign (`largestGrid`): it sets the scale. */
   grid: GridSize
+  /** Rows of the grid of the level: they set only how tall the parking is, never the scale. */
+  levelRows: number
   /** Gap between cells, also between deck places and waiting places. */
   cellGap: number
   /** Padding of the parking around its cells and of the waiting row around its places. */
@@ -80,7 +87,7 @@ export interface LayoutParts {
 }
 
 export interface GameLayout {
-  /** The backdrop picture; its height is the window height. */
+  /** The backdrop picture; its height is the window height, its top moved down by the spare room above the ferries. */
   stage: Box
   /** Left and right offsets of the top bar: over the visible picture, or the whole window when it lies beside. */
   topBar: { left: number; right: number }
@@ -170,25 +177,40 @@ export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout
   }
   const boardPad = Math.max(pad, tapReach(cell, g, parts.target))
 
-  const quay = sea.top + sea.height
+  const shipHeight = shipHeightFor(cell, g)
+  // The compact block from the marks over the ferries to the boosters (or the grid when they stand beside), at the same
+  // scale and with the same part of the ferry in view as on the picture alone.
+  const visible = Math.min(shipHeight, sea.height - parts.marks)
+  const queueHeight = cell + 2 * pad
+  const boardHeight = parts.levelRows * cell + (parts.levelRows - 1) * g + 2 * boardPad
+  const block = parts.marks + visible + notesBelow + queueHeight + gap + boardHeight + (toolsBeside ? 0 : gap + toolsHeight)
+  const blockTop = barBeside ? inset.top : barBottom
+  const spare = Math.max(0, bottomEdge - blockTop - block)
+  // A window whose ferries have room above them on the picture keeps them there: moving the picture up would cut its
+  // top band, so the block then starts lower and the spare room is not shared evenly.
+  const pictureQuay = sea.top + sea.height
+  const quay = Math.max(pictureQuay, blockTop + spare / 2 + parts.marks + visible)
+  const shift = quay - pictureQuay
+  const seaBox = span(sea.left, sea.left + sea.width, quay - parts.marks - visible, quay)
+
   const notes = notesBeside
     ? span(inset.left, columnLeft - gap, Math.max(quay - parts.notes / 2, barBottom), Math.max(quay - parts.notes / 2, barBottom) + parts.notes)
     : span(queueAcross.left, queueAcross.right, quay, quay + parts.notes)
   // The waiting row under the notes, with room above it for its label.
-  const queue = span(queueAcross.left, queueAcross.right, quay + notesBelow, quay + notesBelow + cell + 2 * pad)
+  const queue = span(queueAcross.left, queueAcross.right, quay + notesBelow, quay + notesBelow + queueHeight)
   const boardTop = queue.top + queue.height + gap
-  const board = span(boardAcross.left, boardAcross.right, boardTop, boardTop + grid.rows * cell + (grid.rows - 1) * g + 2 * boardPad)
-  const tools = toolsBeside ? beside : span(toolsAcross.left, toolsAcross.right, bottomEdge - toolsHeight, bottomEdge)
-  const shipHeight = shipHeightFor(cell, g)
+  const board = span(boardAcross.left, boardAcross.right, boardTop, boardTop + boardHeight)
+  const toolsTop = boardTop + boardHeight + gap
+  const tools = toolsBeside ? beside : span(toolsAcross.left, toolsAcross.right, toolsTop, toolsTop + toolsHeight)
   return {
-    stage,
+    stage: { ...stage, top: shift },
     topBar,
-    zones: { sea, notes, queue, board, tools },
+    zones: { sea: seaBox, notes, queue, board, tools },
     toolsBeside,
     notesBeside,
     cell,
     tapRoom: boardPad - pad,
-    ship: { width: shipHeight * HULL.aspect, height: shipHeight, visible: Math.min(shipHeight, sea.height - parts.marks) },
+    ship: { width: shipHeight * HULL.aspect, height: shipHeight, visible },
   }
 }
 

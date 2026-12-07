@@ -58,7 +58,6 @@
       "none": "No more ferries",
       "priority": "Priority",
       "then": "Then",
-      "ifFits": "if the car fits",
       "waitingPartner": "Waiting for the other ferry",
       "pair": "Pair {code}",
       "tideCapacity": "{high} at high tide, {low} at low tide",
@@ -104,10 +103,14 @@
       "gateClosed": "Gate of berth {berth}, closed",
       "oneway": "One-way lane, only {direction}"
     },
+    "rotate": {
+      "prompt": "Rotate your phone"
+    },
     "schedule": {
       "title": "Schedule",
       "close": "Back to the game",
-      "now": "Now"
+      "now": "Now",
+      "priority": "Priority and Then: when both ferries take the same colour, a car boards the left ferry first if it fits there. Otherwise it boards the right one if it fits there."
     },
     "tips": {
       "direction": "Tap a car to drive",
