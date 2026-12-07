@@ -6,6 +6,10 @@
   /* Harbour */
   --color-sea: #137c93;
   --color-stone: #f4e4c8;
+  /* Stand-in for the title picture while it loads: sky, sea and quay in its composition. */
+  --placeholder-sky: #e9a56b;
+  --placeholder-sea: #2c8fb5;
+  --placeholder-quay: #d9a579;
   --color-terracotta: #b34830;
   --color-panel: #fff4dd;
   --color-panel-text: #122d37;
