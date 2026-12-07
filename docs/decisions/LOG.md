@@ -445,3 +445,17 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Okno širší než 16:9: scéna má stejné měřítko jako okno 16:9 téže výšky (kulisa oříznutá nahoře a dole o stejných ~8 %) a boky vyplní rozmazané pokračování (záloha podle D5).
   - Textury a obrázky tlačítek se nenahrazují přechodem barev. Náčrt je ukáže v nejlepší podobě bez nich a části, které čekají na obrázky, jsou v náčrtu a ve zprávě označené. Specifikace jsou v `docs/art/PROMPTY.md`, sekce „Herní plocha v1.4“.
 - **Postup.** Balíček WP21a „view-sketch“ ve worktree `.worktrees/wp21-view`: jednotný šikmý pohled, teplý asfalt, tlačítka podle B, rozložení na šířku podle kulisy L a cover. Kontrola náčrtu jedno kolo (visual reviewer, opravují se jen blocker), pak náčrt Petrovi a STOP do jeho OK.
+
+## 8. 12. 2026 – Verze 1.4: náčrt 2 (WP21a) a kontrola náčrtu
+
+- **Náčrt 2** je na větvi `wp/wp21-view` (commit `b79c9df`, worktree `.worktrees/wp21-view`), do `release/dockside-jam-v1.4` se mergne až po Petrově OK a po code review celého WP21. Kontroly manažera: lint, typecheck, test, build OK; e2e `game-screen` a `rotate-prompt` 78 prošlo.
+- **Měřítko auto : trajekt na šířku (C)** (rozhodnutí manažera, k potvrzení: ano). Předloha sama má auto na palubě 0,74× menší než na parkovišti, doplněk C ale chce stejnou velikost auta všude. Poměr k trajektu se proto bere podle auta na palubě (předloha 0,208 šířky trupu, náčrt 0,19, tj. −7 až −9 %). Proti autu na parkovišti předlohy (0,281) je auto o 31 % menší. Druhá možnost (poměr podle parkoviště) by zvětšila trajekty o 35 % a scéna by se musela celá zmenšit, aby se trajekty vešly do moře. Rozdíl dorovná hlubší paluba nových trupů (PROMPTY, FERRY-<n>-PAINT).
+- **Parkoviště na šířku je menší ostrov na náměstí** (důsledek C: jedno měřítko celé scény a políčko 122 px omezené velikostí trajektu; k potvrzení: ano).
+- **Stav na snímku úrovně 5:** rovinj/5 nedosáhne stavu 1 čekající + 1 na palubě (prohledáno do šířky), náčrt ukazuje 2 čekající + 1 na palubě. K potvrzení: ne.
+- **Největší mřížka kampaně:** kotor/15 (5 × 5).
+- **Kontrola náčrtu (visual reviewer, 1 kolo, Petr: jedno kolo stačí):** bez blockeru. Rampy na hraně nábřeží splněno (0 px), odstín asfaltu splněn (ΔE2000 0,4–0,6). Otevřené major, opraví se ve stavbě po OK a po dodání obrázků:
+  - jednotný pohled zatím nesplněn: místa na palubě jsou ploché obdélníky (na kotor/15 přesahují přes zábradlí), rampa je bez tloušťky, sklonu a stínu, parkoviště a fronta působí jako deska bez obrubníku s boční hranou, auta na parkovišti bez stínu;
+  - přechod asfaltu do dlažby je ostrý světlý rám bez prachu;
+  - fronta P má tmavé zaoblené rámečky míst (působí jako krabice);
+  - poměr auto : trajekt na šířku (viz výše).
+  - Minor: tlačítka na 1920 stojí na kamenném lemu kulisy; plaketa počtu na telefonu 18 px; v 5 × 5 auta přesahují čáry; auto na palubě na telefonu 29 px.
