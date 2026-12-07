@@ -3,6 +3,7 @@
 // screen (map, harbour, ship log, voyage), a window is a panel over it.
 
 import { shellIcon } from './icons.ts'
+import { installShellScale } from './shellScale.ts'
 
 export interface WindowLabels {
   close: string
@@ -34,6 +35,7 @@ export interface ShellWindow {
 }
 
 export function openWindow(host: HTMLElement, labels: () => WindowLabels, options: WindowOptions): ShellWindow {
+  installShellScale()
   const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const dialog = document.createElement('dialog')
   dialog.className = 'window'

@@ -12,11 +12,7 @@ import { solve } from './solver.ts'
 import type { Board, Game, Rules } from './types.ts'
 
 const prototype = readFileSync(new URL('../../../docs/game/PROTOTYPE.md', import.meta.url), 'utf8')
-const documented = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prototype)?.[1] ?? '') as Record<string, Level>
-// PROTOTYPE.md was verified with one-cell vans. Since vans cover two cells (decision Q1 (A) of 7 Dec 2026) its van
-// levels no longer fit their grids, so its tables hold only for the levels without a van.
-const hasVan = (level: Level) => level.cars.some(([, , , , size]) => size === 2)
-const levels = Object.fromEntries(Object.entries(documented).filter(([, level]) => !hasVan(level)))
+const levels = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prototype)?.[1] ?? '') as Record<string, Level>
 const ids = (letters: string): number[] => letters.split(', ').map((letter) => letter.charCodeAt(0) - 65)
 
 function play(game: Game, order: number[]): Game {
@@ -69,10 +65,9 @@ describe('fixed levels of PROTOTYPE.md', () => {
     for (const [number, level] of Object.entries(levels)) assert.deepEqual(validateLevel(level, number), [])
   })
 
-  test('the van levels are no longer valid: a van there stands on a cell taken by its tail', () => {
-    const vanLevels = Object.entries(documented).filter(([, level]) => hasVan(level))
+  test('the levels with a van cover two cells and are valid', () => {
+    const vanLevels = Object.entries(levels).filter(([, level]) => level.cars.some(([, , , , size]) => size === 2))
     assert.deepEqual(vanLevels.map(([number]) => number), ['21', '60', '80', '99', '100'])
-    for (const [number, level] of vanLevels) assert.notDeepEqual(validateLevel(level, number), [], number)
   })
 
   // Level | solutions | P (fraction) | K | visited states | minimum queue peak, from "Ověření řešičem".
@@ -87,9 +82,14 @@ describe('fixed levels of PROTOTYPE.md', () => {
     ['8', 35n, 43 / 192, 2, 46, 4],
     ['9', 238n, 7 / 36, 3, 122, 0],
     ['10', 2240n, 3757 / 331776, 7, 1501, 4],
+    ['21', 20n, 1, 0, 16, 0],
     ['41', 420n, 1, 0, 56, 0],
+    ['60', 8820n, 1153980359 / 83980800000, 4, 547, 3],
     ['61', 70n, 1, 0, 25, 0],
+    ['80', 32004n, 30043633 / 7464960000, 5, 899, 4],
     ['81', 126n, 1, 0, 30, 0],
+    ['99', 29849n, 7071641509 / 186624000000, 2, 906, 2],
+    ['100', 4620n, 35057969 / 4976640000, 9, 635, 4],
   ]
   for (const [number, solutions, p, k, states, peak] of table) {
     test(`level ${number}: the rules give the verified solutions, P, K, states and queue peak`, () => {
@@ -101,9 +101,17 @@ describe('fixed levels of PROTOTYPE.md', () => {
     })
   }
 
-  test('queue capacity comparison: 4 places give the table value', () => {
+  test('queue capacity comparison: 4 and 6 places give the table values', () => {
     const rows: [string, number, bigint, number | null][] = [
+      ['60', 4, 1518n, 8],
+      ['60', 6, 19516n, 4],
+      ['80', 4, 0n, null],
+      ['80', 6, 130072n, 0],
       ['81', 4, 125n, 0],
+      ['99', 4, 10562n, 3],
+      ['99', 6, 38631n, 1],
+      ['100', 4, 0n, null],
+      ['100', 6, 18144n, 0],
     ]
     for (const [number, capacity, solutions, k] of rows) {
       const rules = compileRules(levels[number])
@@ -155,9 +163,14 @@ describe('fixed levels of PROTOTYPE.md', () => {
 
   test('later levels: sample wins win and sample losses end in their last move', () => {
     const routes: [string, string, string | null][] = [
+      ['21', 'A, B, C, D, E, F', null],
       ['41', 'A, B, C, D, E, F, G', null],
+      ['60', 'F, H, I, K, C, B, O, D, A, J, L, M, E, G, N', 'F, J, K, C, L'],
       ['61', 'A, B, C, D, E, F, G, H', null],
+      ['80', 'A, D, F, G, H, K, L, N, C, E, B, I, J, M, O', 'A, C, D, F, H, K, L'],
       ['81', 'A, B, C, D, E, F, G, H, I', null],
+      ['99', 'C, J, K, G, B, A, E, I, N, L, F, H, D, O, M, P', 'C, K, G, B, A, F, I, J'],
+      ['100', 'C, E, K, I, G, B, A, F, P, N, L, H, D, J, O, M', 'C, J, K, I'],
     ]
     for (const [number, win, loss] of routes) {
       assert.deepEqual(play(start(number), ids(win)).status, { phase: 'won' }, number)

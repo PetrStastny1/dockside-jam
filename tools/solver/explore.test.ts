@@ -9,22 +9,15 @@ import { countRiskyStates, exactP, exploreBoard, exploreLevel, formatFraction, f
 import { solve } from '../../src/game/logic/solver.ts'
 
 const prototype = readFileSync(new URL('../../docs/game/PROTOTYPE.md', import.meta.url), 'utf8')
-// PROTOTYPE.md was verified with one-cell vans; since vans cover two cells (decision Q1 (A) of 7 Dec 2026) its table
-// holds only for the levels without a van.
-const levels = Object.fromEntries(
-  Object.entries(JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prototype)?.[1] ?? '') as Record<string, Level>).filter(
-    ([, level]) => level.cars.every(([, , , , size]) => size === 1),
-  ),
-)
+const levels = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prototype)?.[1] ?? '') as Record<string, Level>
 const table = prototype
   .slice(prototype.indexOf('## Ověření řešičem'), prototype.indexOf('## Průchod výherních cest'))
   .split('\n')
   .filter((line) => /^\| \d+ \|/.test(line))
   .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()))
-  .filter(([number]) => number in levels)
 
 describe('level solver on the fixed levels of PROTOTYPE.md', () => {
-  test('the table has a row for every prototype level without a van', () => {
+  test('the table has a row for every prototype level', () => {
     assert.deepEqual(table.map((row) => row[0]), Object.keys(levels))
   })
 
