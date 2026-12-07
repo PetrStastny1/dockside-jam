@@ -1,6 +1,18 @@
 # Stav stavby – Dockside Jam
 
-## Verze 1.3 (Petr, 7. 12. 2026) – hotovo, PR #5 (nemergovat, merguje ředitel)
+## Verze 1.4 (Petr, 7. 12. 2026) – běží
+
+Integrační větev `release/dockside-jam-v1.4` z `main` c398d0b. Plán: `docs/plan/PLAN.md`, „Verze 1.4“. Rozhodnutí: `docs/decisions/LOG.md`, „Verze 1.4“. **PR nemergovat (Petr).**
+
+| Krok | Stav |
+|---|---|
+| Arbitr: informace bez symbolů na autech | rozhodnuto (LOG) |
+| WP20 layout + náčrt | běží, `.worktrees/wp20-layout`, E2E_PORT 43480 |
+| Náčrt Petrovi (úroveň 5, 390 × 844 vedle předlohy) | čeká na WP20; pak STOP do Petrova OK |
+| WP21 detail | čeká na OK náčrtu |
+| Kontrola celku, PR, CI | čeká |
+
+## Verze 1.3 (Petr, 7. 12. 2026) – hotovo, PR #5 mergnut do main c398d0b
 
 Integrační větev `release/dockside-jam-v1.3` z `main` 4f00439. Rozhodnutí: `docs/decisions/LOG.md`, „Verze 1.3“ až „Kontrola celku v1.3“.
 
