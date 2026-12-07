@@ -161,10 +161,34 @@ test.describe('title picture', () => {
   })
 
 
+  test('after the wait limit the scene shows over the stand-in, never over a flat colour, and the picture still ends it', async ({ page }) => {
+    let release: () => void = () => undefined
+    const slow = new Promise<void>((resolve) => (release = resolve))
+    await page.route(/intro-(landscape|portrait)\.webp$/, async (route) => {
+      await slow
+      await route.continue()
+    })
+    await page.addInitScript(
+      ([key, value]) => localStorage.setItem(key, value),
+      [PROFILE_KEY, JSON.stringify(playerProfile(3))],
+    )
+    await page.goto(`/?now=${TEST_NOW}`, { waitUntil: 'commit' })
+    const home = page.locator('main.home')
+    await expect(home).toHaveAttribute('data-backdrop', 'late', { timeout: 6000 })
+    await expect(home.locator('.home-scene')).toHaveCSS('visibility', 'visible')
+    await expect(home).toHaveCSS('background-image', /linear-gradient/)
+    await page.waitForTimeout(500)
+    await expect(home).toHaveCSS('background-image', /linear-gradient/)
+    release()
+    await expect(home).toHaveAttribute('data-backdrop', 'ready')
+    await expect(home).toHaveCSS('background-image', 'none')
+  })
+
   test('the menu is shown within the wait limit when the picture never arrives', async ({ page }) => {
     await page.route(/intro-(landscape|portrait)\.webp$/, (route) => route.abort())
     await openWith(page, playerProfile(3))
-    await expect(page.locator('main.home')).toHaveAttribute('data-backdrop', 'ready')
+    await expect(page.locator('main.home')).toHaveAttribute('data-backdrop', 'late', { timeout: 6000 })
+    await expect(page.locator('main.home')).toHaveCSS('background-image', /linear-gradient/)
     await expect(page.locator('main.home [data-action="main"]')).toBeVisible()
   })
 })

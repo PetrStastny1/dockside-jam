@@ -109,13 +109,15 @@
 /* The picture is shown whole in height; the blurred continuation fills what it leaves free. */
 .home-fill {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  /* A quarter of the size, scaled up after the filter: WebKit does not paint a blurred layer as large as a 2560 px
+   * window on a 2x screen (the strips beside the picture stay the sea colour). */
+  inset: 37.5%;
+  width: 25%;
+  height: 25%;
   object-fit: cover;
   pointer-events: none;
-  filter: blur(var(--backdrop-blur)) saturate(0.55) brightness(0.8);
-  transform: scale(1.08);
+  filter: blur(calc(var(--backdrop-blur) / 4)) saturate(0.55) brightness(0.8);
+  transform: scale(4.32);
 }
 
 .home-picture {
@@ -125,10 +127,10 @@
   user-select: none;
 }
 
-/* Until the picture is decoded it and the scene are not drawn, and sky, sea and quay in its composition stand in for it
+/* Until the picture is decoded (or, after the wait limit, whatever happens) the stand-in is drawn, never a flat colour. Before the limit the picture and the scene are not drawn, and sky, sea and quay in its composition stand in for it
  * (the quay line is `--quay-y`, set in home.ts). The logo and the menu are usable at once; home.ts then sets
  * `data-backdrop="ready"`. */
-.home[data-backdrop='pending'] {
+.home:not([data-backdrop='ready']) {
   background: linear-gradient(
     var(--placeholder-sky) 0,
     var(--placeholder-sea) calc(var(--quay-y, 55%) * 0.4),

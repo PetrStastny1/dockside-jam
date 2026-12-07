@@ -1,8 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import campaign from '../src/content/campaign.json' with { type: 'json' }
+import type { Level } from '../src/content/types.ts'
+import { applyExit, compileRules, queueUnits, startBoard } from '../src/game/logic/rules.ts'
+import { solve } from '../src/game/logic/solver.ts'
 import { shellScaleFor } from '../src/ui/shellScale.ts'
-import { dialog, FIRST_PORT, idle, openLevel, openWith, playerProfile } from './shell-helpers.ts'
+import { campaignWins, dialog, FIRST_PORT, idle, openLevel, openWith, playerProfile } from './shell-helpers.ts'
 
 // Runs only in the `webkit` project (E2E_WEBKIT=1): the features Safari handles differently from Chromium. CSS `zoom`
 // of the title screen, the `mask` that tones the ramps, and `cqw` that sizes the labels of the buttons. Playwright's
@@ -10,6 +13,33 @@ import { dialog, FIRST_PORT, idle, openLevel, openWith, playerProfile } from './
 
 const SCREENS = process.env.SCREENS ? 'docs/design/release' : null
 const PROFILE = playerProfile(3, { settings: { language: 'cs', sound: true, music: true, vibration: true } })
+// The profile of `release-screens.spec.ts`, so the WebKit shot of the game shows the same state as `game-l3-390x844.jpg`.
+const SCREEN_PROFILE = playerProfile(0, {
+  levels: campaignWins(3, 2),
+  stamps: campaign.slice(0, 3),
+  coins: 740,
+  streak: 4,
+  settings: { language: 'cs', sound: true, music: true, vibration: true },
+})
+
+/** The leading moves of the winning order that show a car loaded on a deck and a van on the grid (as `release-screens.spec.ts`). */
+function movesToShow(portId: string, levelNumber: number) {
+  const level = JSON.parse(readFileSync(`src/content/ports/${portId}/levels/${String(levelNumber).padStart(2, '0')}.json`, 'utf8')) as Level
+  const rules = compileRules(level)
+  let board = startBoard(rules, level)
+  const solved = solve(rules, board, 2_000_000)
+  if (solved.result !== 'win') throw new Error(`level ${portId}:${levelNumber} is not solved: ${solved.result}`)
+  let loaded = 0
+  let shown = 0
+  for (const [index, carId] of solved.order.entries()) {
+    board = applyExit(rules, board, carId)
+    const vanOnGrid = board.carCell.some((cell, car) => cell >= 0 && rules.cars[car].size === 2)
+    if (!vanOnGrid || board.deck.every((used) => used === 0)) continue
+    if (loaded === 0) loaded = index + 1
+    if (shown === 0 && queueUnits(rules, board) > 0) shown = index + 1
+  }
+  return solved.order.slice(0, shown || loaded || 2)
+}
 
 interface Rect {
   x: number
@@ -53,6 +83,29 @@ test('title screen: CSS zoom grows the card by the shell scale and keeps it insi
   expect(at2560.x, 'the card does not hang over the picture').toBeGreaterThanOrEqual(picture.x - 0.5)
   expect(at2560.x + at2560.width).toBeLessThanOrEqual(picture.x + picture.width + 0.5)
   expect(layout.x + layout.width).toBeLessThanOrEqual(2560 + 0.5)
+  // The strips beside the picture are its blurred continuation, not the flat sea colour of `.home`: WebKit leaves a
+  // blurred layer as large as this window on a 2x screen unpainted.
+  const strip = await page.screenshot({ type: 'png' })
+  const sea = await page.evaluate(() => {
+    const probe = document.createElement('i')
+    probe.style.color = 'var(--color-sea)'
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color.match(/\d+/g)!.slice(0, 3).map(Number)
+  })
+  const edge = await page.evaluate(async ([png, y]) => {
+    const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob())
+    const canvas = document.createElement('canvas')
+    canvas.width = 1
+    canvas.height = 1
+    const context = canvas.getContext('2d')!
+    const scale = bitmap.width / window.innerWidth
+    context.drawImage(bitmap, Math.round(40 * scale), Math.round((y as number) * scale), 1, 1, 0, 0, 1, 1)
+    return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3))
+  }, [strip.toString('base64'), 700] as const)
+  expect(picture.x, 'the picture leaves a strip at the left edge').toBeGreaterThan(40)
+  expect(edge, 'the strip is the blurred picture, not the sea colour').not.toEqual(sea)
   await shoot(page, 'home')
 })
 
@@ -79,8 +132,13 @@ test('map: every port name is visible and apart from the others', async ({ page 
 
 test('game screen: the ramp is toned through the mask, its arrows stay readable and the button labels fit on one line', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  const errors = await openWith(page, PROFILE)
+  const errors = await openWith(page, SCREEN_PROFILE)
   await openLevel(page, FIRST_PORT, 3)
+  await idle(page)
+  for (const carId of movesToShow(FIRST_PORT, 3)) {
+    await idle(page)
+    await page.locator(`.board .car[data-car="${carId}"]`).click()
+  }
   await idle(page)
 
   const ship = page.locator('.ship-picture').first()
@@ -114,6 +172,8 @@ test('game screen: the ramp is toned through the mask, its arrows stay readable 
     return { deviation }
   }, toned.toString('base64'))
   expect(detail.deviation, 'the ramp keeps its chevrons and stripes').toBeGreaterThan(8)
+  // Shot before the tone is hidden below for the comparison, or the first ramp would be grey in the picture.
+  await shoot(page, 'game')
   await tint.evaluateAll((elements) => elements.forEach((element) => ((element as HTMLElement).style.display = 'none')))
   await ship.locator('.ramp-tint[data-blend="light"]').evaluate((element) => ((element as HTMLElement).style.display = 'none'))
   const plain = await ship.screenshot()
@@ -137,6 +197,5 @@ test('game screen: the ramp is toned through the mask, its arrows stay readable 
     expect(lines, 'label wraps').toBeLessThan(1.6)
     expect(fits, 'label inside its button').toBe(true)
   }
-  await shoot(page, 'game')
   expect(errors).toEqual([])
 })
