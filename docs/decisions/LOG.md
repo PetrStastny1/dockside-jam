@@ -299,8 +299,12 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
 - **PROTOTYPE.md (WP16).** Úrovně 21, 60, 80, 99 a 100 jsou upravené podle pravidla dvoupolíčkových vozidel (60 a 80 na mřížce 5 × 4, výhybka úrovně 80 na autě N), metriky jsou přepočítané a testy prototypu obnovené. K potvrzení: ne.
 - **Měřítko úvodu a oken (WP16).** `--shell-scale = min(šířka/900, výška/600)` v mezích 1 až 2,5 přes CSS `zoom` na úvodu a na `dialog.window`. Herní okna (pauza, výsledek) se zvětšují také, herní obrazovka měřítko z mřížky. Firefox podporuje `zoom` od verze 126. Ověřený je jen v Chromiu. K potvrzení: ne.
 
-## 7. 12. 2026 – Kontrola celku v1.2: měřítko paluby (arbitr, rozpracováno)
+## 7. 12. 2026 – Kontrola celku v1.2: měřítko paluby a trajektu (arbitr)
 
 - **Otázka.** Vizuální reviewer a Codex: auta jsou proti trajektům a sloupci mnohem menší než v předloze, protože paluba spritu trajektu tvoří jen asi 32 % jeho výšky a pojme vozidla v měřítku parkoviště jen při trajektu vysokém asi 5–6 políček. Možnosti: A) ponechat a opravit jen neefektivity rozložení, B) A a ořez horní části trajektu, C) paluba a vozidla na ní zmenšená asi 0,5× proti políčku jako v předloze.
 - **1. odpověď arbitra: C.** Faktor paluby je jedna pojmenovaná hodnota. Opraví se i popisky přes trajekty, mezery a slabé čáry paluby. 844 × 390 zůstává výjimkou podle Q1. K potvrzení: ano.
-- **Stav.** Manažer poslal arbitrovi doslovné Petrovo „stejné měřítko … na palubě“ a „Naložené vozidlo stojí v místě ve stejném měřítku“. Konečné rozhodnutí čeká.
+- **Konečné rozhodnutí arbitra: B (C zrušena).** Manažer arbitrovi doslovně předložil Petrovo „stejné měřítko … na palubě“ a „Naložené vozidlo stojí v místě ve stejném měřítku“. Arbitr pak C zrušil, protože obě věty porušuje doslovně. Platí stejné měřítko na parkovišti, ve frontě i na palubě a k tomu:
+  - ořez jen vrcholu spritu trajektu (stožár, anténa, horní část můstku); trup, paluba a rampa zůstávají celé, a když ořez vypadá uříznutě, zůstane A;
+  - opravy z A: popisky nepřekrývají trajekty, menší mezery, výraznější čáry paluby.
+- **Důvod.** Psané zadání má přednost před výkladem poměru z obrázku. B dá asi 15–20 % políčka navíc a jde snadno vrátit.
+- **K potvrzení Petrem: ano.** Trajekt je vůči autu větší než v předloze (asi 4–5× místo 3×) a nahoře je ořezaný. Kdyby Petr chtěl poměr z předlohy před stejným měřítkem, stačí jeden faktor paluby (varianta C).
