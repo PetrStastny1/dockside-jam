@@ -53,7 +53,7 @@ for (const viewport of [
     await idle(page)
 
     for (const berth of [0, 1]) {
-      for (const part of ['.ship-wrap', '.ferry-info', '.next-ferry']) {
+      for (const part of ['.ship-wrap', '.ramp']) {
         await expect(page.locator(`.berth[data-berth="${berth}"] ${part}`)).toBeInViewport({ ratio: 1 })
       }
     }
@@ -67,6 +67,7 @@ for (const viewport of [
     expect(shownTypes.length, 'more than the two default vehicle types drive').toBeGreaterThan(2)
     await testInfo.attach(`board-${viewport.width}x${viewport.height}`, { body: await page.screenshot(), contentType: 'image/png' })
 
+    await page.locator('[data-tool="more"]').click()
     await page.locator('[data-tool="schedule"]').click()
     const schedule = page.locator('dialog.schedule')
     await expect(schedule).toBeVisible()

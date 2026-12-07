@@ -405,6 +405,7 @@ test('a booster without stock opens the purchase window with price and wallet', 
   await openWith(page, playerProfile(1, { coins: 100 }))
   await openLevel(page, FIRST_PORT, 2)
   const space = page.getByRole('button', { name: /^\+1 space/ })
+  await page.getByRole('button', { name: 'More' }).click()
   await space.click()
   const booster = dialog(page, 'booster')
   await expectWindowChrome(booster)

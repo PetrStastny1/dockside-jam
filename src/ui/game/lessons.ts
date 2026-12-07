@@ -13,10 +13,9 @@ export type Lesson = 'direction' | 'queue' | 'lastSpace' | Mechanic
 export interface LessonView {
   root: HTMLElement
   car(carId: number): HTMLElement | undefined
-  /** The small icon of the next ferry behind the one at the berth. */
-  nextFerry(berth: Berth): HTMLElement
   queue: HTMLElement
-  scheduleButton: HTMLElement
+  /** The button that leads to the Schedule, where the next ferries and the priority are shown. */
+  scheduleOpener: HTMLElement
   sea: HTMLElement
   /** Dotted route from the car to the grid edge, `null` hides it. */
   showPath(carId: number | null): void
@@ -42,7 +41,6 @@ export function createLessons(view: LessonView, lesson: Lesson | null, remindPri
   let lastSpaceShown = false
   let priorityReminded = false
   let tideShown = false
-  let nextFerryTip = false
   /** Pulses started by an event of the move; they outlive the settle that follows it. */
   let eventPulses: Element[] = []
 
@@ -62,21 +60,14 @@ export function createLessons(view: LessonView, lesson: Lesson | null, remindPri
     view.showPath(shown)
   }
 
+  /** A car waiting for a later ferry: the waiting row and the way to the Schedule, which lists the next ferries. */
   function settleQueue(game: Game) {
-    if (!moved) view.showTip('game.tips.leftFirst', false)
     const waiting = game.board.queue[0]
     if (waiting === undefined) return
     pulse(view.queue)
     const color = game.rules.cars[waiting].color
     const berths: Berth[] = [0, 1]
-    const next = berths.find((berth) => berthView(game, berth).upcoming[0]?.color === color)
-    if (next !== undefined) {
-      pulse(view.nextFerry(next))
-      view.showTip('game.tips.nextFerry', true)
-      nextFerryTip = true
-    } else if (berths.some((berth) => berthView(game, berth).upcoming.some((ferry) => ferry.color === color))) {
-      pulse(view.scheduleButton)
-    }
+    if (berths.some((berth) => berthView(game, berth).upcoming.some((ferry) => ferry.color === color))) pulse(view.scheduleOpener)
   }
 
   return {
@@ -98,24 +89,19 @@ export function createLessons(view: LessonView, lesson: Lesson | null, remindPri
         mechanicPulse(lesson)
         view.showTip(`game.tips.mechanics.${lesson}`, false)
       }
+      // Priority is explained only in the Schedule (BRIEF v1.4): its button pulses once at the first shared colour.
       if (remindPriority && !priorityReminded && leftHasPriority(game)) {
         priorityReminded = true
-        view.showTip('game.tips.leftFirst', true)
+        pulse(view.scheduleOpener)
       }
     },
     accepted() {
       if (!moved && lesson !== null && lesson !== 'direction') view.showTip(null, false)
       moved = true
-      if (nextFerryTip) view.showTip(null, false)
-      nextFerryTip = false
       clearPulses()
       view.showPath(null)
     },
     event(event) {
-      if (event.type === 'depart' && nextFerryTip) {
-        nextFerryTip = false
-        view.showTip(null, false)
-      }
       if (event.type === 'tide' && lesson === 'tide' && !tideShown) {
         tideShown = true
         eventPulses.push(view.sea)
@@ -132,7 +118,6 @@ export function createLessons(view: LessonView, lesson: Lesson | null, remindPri
       lastSpaceShown = false
       priorityReminded = false
       tideShown = false
-      nextFerryTip = false
       eventPulses = []
       clearPulses()
       view.showTip(null, false)

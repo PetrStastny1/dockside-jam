@@ -40,7 +40,8 @@
         "undo": "Undo",
         "shuffle": "Shuffle",
         "space": "+1 space",
-        "schedule": "Schedule"
+        "schedule": "Schedule",
+        "more": "More"
       },
       "gifts": {
         "one": "{count} gift from your streak",
@@ -54,10 +55,7 @@
       "left": "1 · Left",
       "right": "2 · Right",
       "ferry": "{color} ferry, {used} of {capacity} places taken",
-      "nextFerry": "Next ferry: {color}, {capacity}",
       "none": "No more ferries",
-      "priority": "Priority",
-      "then": "Then",
       "waitingPartner": "Waiting for the other ferry",
       "pair": "Pair {code}",
       "tideCapacity": "{high} at high tide, {low} at low tide",
@@ -110,12 +108,10 @@
       "title": "Schedule",
       "close": "Back to the game",
       "now": "Now",
-      "priority": "Priority and Then: when both ferries take the same colour, a car boards the left ferry first if it fits there. Otherwise it boards the right one if it fits there."
+      "priority": "Left ferry first: when both ferries take the same colour, a car boards the left ferry first if it fits there. Otherwise it boards the right one if it fits there."
     },
     "tips": {
       "direction": "Tap a car to drive",
-      "leftFirst": "Left ferry first",
-      "nextFerry": "Next ferry",
       "lastSpace": "1 free place left",
       "mechanics": {
         "vans": "Vans take two places",

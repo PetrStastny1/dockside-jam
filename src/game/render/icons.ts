@@ -5,11 +5,11 @@ const PATHS = {
   shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/>',
   space: '<path d="M12 5v14"/><path d="M5 12h14"/>',
   schedule: '<path d="M9 6h12"/><path d="M9 12h12"/><path d="M9 18h12"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/>',
+  more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
   pause: '<path d="M9 5v14"/><path d="M15 5v14"/>',
   close: '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
   anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M5 13a7 7 0 0 0 14 0"/><path d="M8.5 11h7"/>',
   tide: '<path d="M2 10c2.5-3 5-3 7.5 0s5 3 7.5 0c1.5-1.8 3-2.2 5-1.5"/><path d="M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0c1.5-1.8 3-2.2 5-1.5"/>',
-  turn: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>',
   rotate: '<rect x="9" y="2" width="10" height="16" rx="2"/><path d="M13 15h2"/><path d="M3 14a8 8 0 0 0 7 7"/><path d="M3 18v-4h4"/>',
 } as const
 

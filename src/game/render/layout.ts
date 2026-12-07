@@ -1,22 +1,14 @@
-// Layout of the game screen (BRIEF, "Jeden sloupec a pevné měřítko s předností", 7 Dec 2026). One layout for every
-// window: the portrait backdrop at the full window height, centred, a blurred continuation at the sides of a wider
-// window and only the sides cut on a narrower one. The game is one column on that picture: the ferries on its sea with
-// their ramps on the quay edge, and under the quay edge, one close under another, the notes, the waiting row, the
-// parking and the boosters at the bottom. The column is as wide as the visible picture, so the window height limits
-// its width.
+// Layout of the game screen (BRIEF, "Přestavba herní obrazovky podle předlohy s předností", v1.4, and the reference
+// docs/game/reference/pristav-uroven.png). One centred column as tall as the window and at most as wide as the
+// reference (941 : 1672), cut into bands by shares of its height: the top bar, the ferries with their ramps on the quay
+// edge, the waiting row, the parking and the boosters. The portrait backdrop stands behind it at the window height, its
+// quay edge on the bottom of the ferry band, and shows around a narrower column.
 //
-// Fixed scale: one cell size for the whole campaign, from the largest grid width and height of all levels, the ferry
-// sprite whose deck holds two rows of cells (its top cut by the sea, docs/decisions/LOG.md "Kontrola celku v1.2") and
-// the waiting row at its longest. A smaller grid is centred in the parking and never stretched. A window too low for the
-// boosters under the parking puts them beside the column, and the top bar too when it does not fit the band above the
-// sea.
-//
-// Compact quay (BRIEF, "Výzva k otočení a rozložení nábřeží s předností", 7 Dec 2026): the ferries, the waiting row,
-// the grid of the level and the boosters right under it form one block, and the height left over is shared evenly above
-// the ferries and below the boosters. The picture moves down with the block so the ramps stay on its quay edge; it never
-// moves up, so its top band is never cut, and the bottom of the picture (paving) is what goes out of view.
+// The cell follows the grid of the level: the parking is always the width of the column (less a margin) and the cell
+// is its width over the columns of the grid, limited by the band height for a tall grid. A window too low for the
+// boosters in their band puts them right of the column, and the top bar across the window when it does not fit its band.
 
-import { BACKDROP_SIZE, BACKDROP_ZONES, type ZoneName } from './backdrop.ts'
+import { BACKDROP_SIZE } from './backdrop.ts'
 
 export interface Box {
   left: number
@@ -30,27 +22,31 @@ export interface GridSize {
   rows: number
 }
 
-/** The largest width and the largest height of the given grids `[width, height]`, which need not be one grid. */
-export function largestGrid(grids: Iterable<readonly [number, number]>): GridSize {
-  let cols = 0
-  let rows = 0
-  for (const [width, height] of grids) {
-    cols = Math.max(cols, width)
-    rows = Math.max(rows, height)
-  }
-  return { cols, rows }
-}
+/** Bands of the column from the reference, as `[top, bottom]` shares of its height. */
+export const BANDS = {
+  header: [0, 0.09],
+  sea: [0.09, 0.4],
+  queue: [0.41, 0.5],
+  board: [0.52, 0.87],
+  tools: [0.88, 1],
+} as const
+
+/** Width per height of the column (the reference picture, 941 × 1672). */
+export const COLUMN_ASPECT = 941 / 1672
+
+/**
+ * Each ferry is about `width` of the column wide, its middle at `centres` across the column. A column narrower than the
+ * reference (a phone) widens the ferries up to `widest` so they still reach up the ferry band.
+ */
+export const FERRY = { width: 0.35, widest: 0.4, centres: [0.28, 0.72] } as const
 
 /**
  * The ferry sprite `ferry-<n>.webp` (317 × 512): width per height, its open deck in fractions of the sprite and the
- * share of its height cut at the top. The deck holds two rows of cells, so its height sets the ferry size for a cell
- * size. The cut takes only the mast and the top of the bridge (arbiter B); 0 shows the whole ferry (arbiter A).
+ * largest share of its height the sea band may cut at the top (only the mast and the top of the bridge).
  */
 export const HULL = { aspect: 317 / 512, deck: { top: 0.43, bottom: 0.75, left: 0.23, right: 0.77 }, crop: 0.2 } as const
 /** Places on the deck one behind the other; the ferry capacity (at most 4) fills columns of this many. */
 export const DECK_ROWS = 2
-
-export const shipHeightFor = (cell: number, gap: number): number => (DECK_ROWS * cell + (DECK_ROWS - 1) * gap) / (HULL.deck.bottom - HULL.deck.top)
 
 export interface LayoutScreen {
   width: number
@@ -64,43 +60,35 @@ export interface LayoutScreen {
 }
 
 export interface LayoutParts {
-  /** The largest grid of the campaign (`largestGrid`): it sets the scale. */
+  /** The grid of the level: it sets the cell. */
   grid: GridSize
-  /** Rows of the grid of the level: they set only how tall the parking is, never the scale. */
-  levelRows: number
   /** Gap between cells, also between deck places and waiting places. */
   cellGap: number
-  /** Padding of the parking around its cells and of the waiting row around its places. */
+  /** Padding of the parking and of the waiting row around their places. */
   pad: number
-  /** The most waiting places an attempt can have (the start plus every +1 space). */
-  queuePlaces: number
-  /** Height the boosters need in a box of this width (they wrap into two rows when it is narrow). */
-  tools(width: number): number
-  /** Height of the band on top of the sea for the priority marks over the ferries. */
-  marks: number
-  /** Height of the band for the tip and the tide: under the quay edge, or left of the ramps on a low window. */
-  notes: number
-  /** How far the label of the waiting row rises above it. */
-  queueLabel: number
+  /** The smallest box the boosters fit in (the round buttons at the target size with their count badges). */
+  tools: { width: number; height: number }
   /** Smallest tap target; the parking keeps room around its grid for the tap areas of small cars (`tapReach`). */
   target: number
 }
 
 export interface GameLayout {
-  /** The backdrop picture; its height is the window height, its top moved down by the spare room above the ferries. */
+  /** The backdrop picture at the window height, in the middle of the window. */
   stage: Box
-  /** Left and right offsets of the top bar: over the visible picture, or the whole window when it lies beside. */
+  /** The column at the window height: the bands are shares of its height. */
+  column: Box
+  /** Left and right offsets of the top bar: over the column, or the whole window when it lies beside. */
   topBar: { left: number; right: number }
-  zones: Record<ZoneName | 'notes', Box>
-  /** The boosters stand right of the column because the band under the parking is too low for them. */
+  zones: { sea: Box; notes: Box; queue: Box; board: Box; tools: Box }
+  /** The part of each ferry in view (left, right), its bottom on the quay edge. */
+  ferries: [Box, Box]
+  /** The boosters stand right of the column because their band is too low for them. */
   toolsBeside: boolean
-  /** The tip and the tide stand left of the column at the quay edge, by the ramps, to leave the cells their height. */
-  notesBeside: boolean
-  /** Size of one square cell in CSS px; vehicles on the deck and in the waiting row have the same. */
+  /** Size of one square cell of the parking in CSS px. */
   cell: number
-  /** Room the parking keeps above (and below) the largest grid for the tap areas of small cars, beyond `pad`. */
-  tapRoom: number
-  /** The whole ferry sprite and the part of it in view under the marks: at most `HULL.crop` of it is cut at the top. */
+  /** Size of a place on a deck: the cell, smaller when the deck of the ferry is too small for it. */
+  deckCell: number
+  /** The whole ferry sprite and the part of it in view: at most `HULL.crop` of it is cut at the top. */
   ship: { width: number; height: number; visible: number }
 }
 
@@ -114,104 +102,88 @@ const span = (left: number, right: number, top: number, bottom: number): Box => 
 const fitCells = (length: number, count: number, gap: number, pad: number) => (length - 2 * pad - (count - 1) * gap) / count
 
 export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
-  const { inset, gap, topBar: bar } = screen
-  const size = BACKDROP_SIZE.portrait
-  const height = screen.height
-  const width = (height * size.width) / size.height
-  const stage = { left: (screen.width - width) / 2, top: 0, width, height }
-  const shares = BACKDROP_ZONES.portrait
-  const columnLeft = Math.max(stage.left + shares.sea.x0 * width, inset.left)
-  const columnRight = Math.min(stage.left + shares.sea.x1 * width, screen.width - inset.right)
+  const { inset, gap, topBar: bar, height } = screen
+  const picture = BACKDROP_SIZE.portrait
+  const stageWidth = (height * picture.width) / picture.height
+  const stage = { left: (screen.width - stageWidth) / 2, top: 0, width: stageWidth, height }
+  const columnWidth = Math.min(screen.width, height * COLUMN_ASPECT)
+  const column = { left: (screen.width - columnWidth) / 2, top: 0, width: columnWidth, height }
+  const columnRight = column.left + columnWidth
+  // The parts keep a margin from the column edges and from the window edges (with the safe areas).
+  const left = Math.max(column.left + gap, inset.left)
+  const right = Math.min(columnRight - gap, screen.width - inset.right)
+  const at = (share: number) => share * height
   const bottomEdge = height - inset.bottom
 
-  const across = (name: ZoneName) => {
-    const share = shares[name]
-    return { left: Math.max(stage.left + share.x0 * width, inset.left), right: Math.min(stage.left + share.x1 * width, screen.width - inset.right) }
-  }
-
-  // A window whose band under the parking in the picture is too low for the boosters has them right of the column, and
-  // then the top bar too when it is taller than the band above the sea and its parts fit beside the picture. Otherwise
-  // both stay in the column.
+  // A window too low for the boosters in their band has them right of the column, and then the top bar across the
+  // window too when its band is too low for it and its parts fit beside the column.
   const barBottom = inset.top + bar.height
-  const toolsAcross = across('tools')
-  const toolsBand = bottomEdge - Math.max(shares.tools.y0 * height, barBottom)
   const beside = span(columnRight + gap, screen.width - inset.right, barBottom, bottomEdge)
   const toolsBeside =
-    toolsBand < parts.tools(toolsAcross.right - toolsAcross.left) && beside.width > 0 && beside.height >= parts.tools(beside.width)
-  const band = shares.sea.y0 * height
+    bottomEdge - at(BANDS.tools[0]) < parts.tools.height && beside.width >= parts.tools.width && beside.height >= parts.tools.height
   const barBeside =
-    toolsBeside && barBottom > band && stage.left >= inset.left + bar.left + gap && stage.left >= inset.right + bar.right + gap
-  const topBar = barBeside
-    ? { left: inset.left, right: inset.right }
-    : { left: Math.max(stage.left, 0) + inset.left, right: Math.max(stage.left, 0) + inset.right }
-  const seaAcross = across('sea')
-  const sea = span(seaAcross.left, seaAcross.right, barBeside ? Math.max(band, inset.top) : Math.max(band, barBottom), shares.sea.y1 * height)
-  const queueAcross = across('queue')
-  const boardAcross = across('board')
-  const toolsHeight = toolsBeside ? 0 : parts.tools(toolsAcross.right - toolsAcross.left)
+    toolsBeside && barBottom > at(BANDS.header[1]) && column.left >= inset.left + bar.left + gap && column.left >= inset.right + bar.right + gap
+  const topBar = barBeside ? { left: inset.left, right: inset.right } : { left, right: screen.width - right }
+
+  const sea = span(column.left, columnRight, at(BANDS.sea[0]), at(BANDS.sea[1]))
+  const quay = sea.top + sea.height
+  // A top bar taller than its band (a small window) takes the top of the ferry band: the ferries stay under it.
+  const notesTop = barBeside ? sea.top : Math.max(sea.top, barBottom)
+  const room = quay - notesTop
+  // The ferry sprite at its share of the column width, or as tall as the room when that keeps it within `widest`; never
+  // so tall that more than its top is cut.
+  const heightAt = (share: number) => (share * columnWidth) / HULL.aspect
+  const shipHeight = Math.min(Math.max(heightAt(FERRY.width), Math.min(room, heightAt(FERRY.widest))), room / (1 - HULL.crop))
+  const ship = { width: shipHeight * HULL.aspect, height: shipHeight, visible: Math.min(shipHeight, room) }
+  const ferry = (centre: number): Box => ({
+    left: column.left + centre * columnWidth - ship.width / 2,
+    top: quay - ship.visible,
+    width: ship.width,
+    height: ship.visible,
+  })
+  // The tip and the tide lie over the top of the ferry band, under the top bar.
+  const notes = span(left, right, notesTop, quay)
+
+  const queue = span(left, right, at(BANDS.queue[0]), at(BANDS.queue[1]))
+  const board = span(left, right, at(BANDS.board[0]), at(BANDS.board[1]))
+  const tools = toolsBeside ? beside : span(left, right, at(BANDS.tools[0]), bottomEdge)
 
   const { cellGap: g, pad, grid } = parts
-  const deckShare = HULL.deck.bottom - HULL.deck.top
-  const shipFor = (visible: number) => (deckShare * visible) / (1 - HULL.crop)
-  // Under the quay edge: the notes, the waiting row, the parking and the boosters, a gap between each.
-  // A low window whose top bar spreads beside the picture also has room left of the column for the notes.
-  const notesBeside = barBeside
-  const notesBelow = (notesBeside ? 0 : parts.notes) + parts.queueLabel
-  const below = bottomEdge - sea.top - sea.height - notesBelow - (toolsBeside ? 0 : toolsHeight + gap) - gap
   const cellFor = (boardPad: number) =>
-    Math.floor(
-      Math.min(
-        fitCells(boardAcross.right - boardAcross.left, grid.cols, g, boardPad),
-        fitCells(queueAcross.right - queueAcross.left, parts.queuePlaces, g, pad),
-        (below - 2 * pad - 2 * boardPad - (grid.rows - 1) * g) / (grid.rows + 1),
-        // Two ferries side by side across the sea, in view under the marks.
-        (shipFor(sea.height - parts.marks) - (DECK_ROWS - 1) * g) / DECK_ROWS,
-        (deckShare * ((sea.width - gap) / 2 / HULL.aspect) - (DECK_ROWS - 1) * g) / DECK_ROWS,
-      ),
-    )
+    Math.floor(Math.min(fitCells(board.width, grid.cols, g, boardPad), fitCells(board.height, grid.rows, g, boardPad)))
   // Small cells take taps around them; the parking keeps that reach around its grid, which in turn makes cells smaller.
   let cell = cellFor(pad)
   for (let boardPad = pad; tapReach(cell, g, parts.target) > boardPad; ) {
     boardPad = tapReach(cell, g, parts.target)
     cell = cellFor(boardPad)
   }
-  const boardPad = Math.max(pad, tapReach(cell, g, parts.target))
+  const deck = HULL.deck
+  const deckCell = Math.floor(
+    Math.min(cell, fitCells((deck.bottom - deck.top) * ship.height, DECK_ROWS, g, 0), fitCells((deck.right - deck.left) * ship.width, 2, g, 0)),
+  )
 
-  const shipHeight = shipHeightFor(cell, g)
-  // The compact block from the marks over the ferries to the boosters (or the grid when they stand beside), at the same
-  // scale and with the same part of the ferry in view as on the picture alone.
-  const visible = Math.min(shipHeight, sea.height - parts.marks)
-  const queueHeight = cell + 2 * pad
-  const boardHeight = parts.levelRows * cell + (parts.levelRows - 1) * g + 2 * boardPad
-  const block = parts.marks + visible + notesBelow + queueHeight + gap + boardHeight + (toolsBeside ? 0 : gap + toolsHeight)
-  const blockTop = barBeside ? inset.top : barBottom
-  const spare = Math.max(0, bottomEdge - blockTop - block)
-  // A window whose ferries have room above them on the picture keeps them there: moving the picture up would cut its
-  // top band, so the block then starts lower and the spare room is not shared evenly.
-  const pictureQuay = sea.top + sea.height
-  const quay = Math.max(pictureQuay, blockTop + spare / 2 + parts.marks + visible)
-  const shift = quay - pictureQuay
-  const seaBox = span(sea.left, sea.left + sea.width, quay - parts.marks - visible, quay)
-
-  const notes = notesBeside
-    ? span(inset.left, columnLeft - gap, Math.max(quay - parts.notes / 2, barBottom), Math.max(quay - parts.notes / 2, barBottom) + parts.notes)
-    : span(queueAcross.left, queueAcross.right, quay, quay + parts.notes)
-  // The waiting row under the notes, with room above it for its label.
-  const queue = span(queueAcross.left, queueAcross.right, quay + notesBelow, quay + notesBelow + queueHeight)
-  const boardTop = queue.top + queue.height + gap
-  const board = span(boardAcross.left, boardAcross.right, boardTop, boardTop + boardHeight)
-  const toolsTop = boardTop + boardHeight + gap
-  const tools = toolsBeside ? beside : span(toolsAcross.left, toolsAcross.right, toolsTop, toolsTop + toolsHeight)
   return {
-    stage: { ...stage, top: shift },
+    stage,
+    column,
     topBar,
-    zones: { sea: seaBox, notes, queue, board, tools },
+    zones: { sea, notes, queue, board, tools },
+    ferries: [ferry(FERRY.centres[0]), ferry(FERRY.centres[1])],
     toolsBeside,
-    notesBeside,
     cell,
-    tapRoom: boardPad - pad,
-    ship: { width: shipHeight * HULL.aspect, height: shipHeight, visible },
+    deckCell,
+    ship,
   }
+}
+
+/**
+ * A waiting place for `places` places across the waiting row: the places share its width, as tall as a cell or less
+ * when the band is lower. A waiting vehicle is drawn at `size`, the cell or the place when the place is smaller (the
+ * band of the waiting row decides then).
+ */
+export function queuePlace(queue: Box, places: number, gap: number, pad: number, cell: number): { width: number; height: number; size: number } {
+  const width = Math.floor(fitCells(queue.width, places, gap, pad))
+  const height = Math.floor(Math.min(cell, queue.height - 2 * pad))
+  return { width, height, size: Math.min(width, height) }
 }
 
 /**

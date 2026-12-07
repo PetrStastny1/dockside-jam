@@ -42,10 +42,6 @@ export function ferrySvg({ look, gold }: FerryLook): string {
 </svg>`
 }
 
-/** The next ferry as a small ship in its colour (`--patch`), bow up; the screen puts the colour symbol on its deck. */
-export const miniFerrySvg = (): string =>
-  '<svg class="next-ship" viewBox="0 0 100 140" aria-hidden="true"><path d="M50 4C78 10 94 28 94 52v76q0 8-8 8H14q-8 0-8-8V52C6 28 22 10 50 4z" fill="var(--patch)" stroke="var(--car-edge-light)" stroke-width="6"/><rect x="28" y="20" width="44" height="18" rx="5" fill="var(--car-edge-light)"/></svg>'
-
 /**
  * The skin over a hull sprite (`ferry-<n>.webp`, in its pixel box): a swallow-tailed pennant on the front of the bridge,
  * between the lifebuoys, with the ornament, in the cabin and stripe colours, gold for the gold variant. Several skins

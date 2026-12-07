@@ -5,7 +5,7 @@ import type { FerrySkin, FleetSkin } from '../../content/types.ts'
 import { cascadeDurations, sequenceLength, type Step } from './cascade.ts'
 import { ferrySkinOverlaySvg } from './ferry.ts'
 import { deckPlaces } from './deck.ts'
-import { gameLayout, HULL, largestGrid, shipHeightFor, tapReach, type Box, type LayoutParts, type LayoutScreen } from './layout.ts'
+import { BANDS, FERRY, gameLayout, HULL, queuePlace, tapReach, type Box, type LayoutParts, type LayoutScreen } from './layout.ts'
 
 const exit: Step = { duration: 260, lead: 1, departure: false }
 const board: Step = { duration: 180, lead: 1, departure: false }
@@ -46,124 +46,87 @@ describe('cascade timing', () => {
   })
 })
 
-describe('one column at a fixed scale', () => {
+describe('one column in bands of its height, the cell from the grid of the level', () => {
   const inset = { top: 8, right: 8, bottom: 8, left: 8 }
   const screen = (width: number, height: number): LayoutScreen => ({ width, height, inset, topBar: { height: 60, left: 160, right: 140 }, gap: 8 })
-  const parts: LayoutParts = {
-    grid: { cols: 6, rows: 6 },
-    levelRows: 6,
-    cellGap: 4,
-    pad: 8,
-    queuePlaces: 6,
-    tools: (width) => (width >= 248 ? 60 : 124),
-    marks: 30,
-    notes: 30,
-    queueLabel: 10,
-    target: 44,
-  }
+  const parts = (cols: number, rows: number): LayoutParts => ({ grid: { cols, rows }, cellGap: 4, pad: 8, tools: { width: 148, height: 52 }, target: 44 })
   const right = (box: Box) => box.left + box.width
   const bottom = (box: Box) => box.top + box.height
-
-  test('the largest grid is the widest and the tallest grid, which need not be one level', () => {
-    assert.deepEqual(largestGrid([[4, 3], [6, 2], [3, 6], [5, 5]]), { cols: 6, rows: 6 })
-  })
-
-  test('the scale comes from the largest grid of every level of the campaign on disk', () => {
-    const portsDir = new URL('../../content/ports/', import.meta.url)
-    const grids = readdirSync(portsDir).flatMap((port) =>
-      readdirSync(new URL(`${port}/levels/`, portsDir)).map(
-        (file) => (JSON.parse(readFileSync(new URL(`${port}/levels/${file}`, portsDir), 'utf8')) as { grid: [number, number] }).grid,
-      ),
-    )
-    const largest = largestGrid(grids)
-    assert.ok(grids.every(([cols, rows]) => cols <= largest.cols && rows <= largest.rows), 'every grid fits')
-    assert.ok(grids.some(([cols]) => cols === largest.cols) && grids.some(([, rows]) => rows === largest.rows), 'both maxima are used')
-  })
+  const near = (a: number, b: number) => Math.abs(a - b) < 1e-6
 
   for (const [width, height] of [
-    [2560, 1440],
-    [1920, 1080],
-    [1366, 768],
     [390, 844],
+    [1920, 1080],
+    [2560, 1440],
+    [1366, 768],
     [320, 568],
   ]) {
-    test(`${width} × ${height}: the portrait picture at the window height in the middle, the parts one under another on it`, () => {
-      const layout = gameLayout(screen(width, height), parts)
-      assert.equal(layout.stage.height, height)
-      assert.ok(layout.stage.top >= 0, 'the picture never moves up, its top band stays whole')
-      assert.ok(Math.abs(layout.stage.width - (height * 2) / 3) < 1e-6)
-      assert.ok(Math.abs(2 * layout.stage.left + layout.stage.width - width) < 1e-6, 'centred')
-      const { sea, notes, queue, board, tools } = layout.zones
+    test(`${width} × ${height}: the bands are the shares of the column height, the column as wide as the reference allows`, () => {
+      const layout = gameLayout(screen(width, height), parts(4, 3))
+      const { column, zones } = layout
+      assert.ok(near(column.height, height) && near(column.width, Math.min(width, (height * 941) / 1672)), 'column')
+      assert.ok(near(2 * column.left + column.width, width), 'centred')
+      // The portrait picture stays at the window height in the middle, behind and around the column.
+      assert.ok(near(layout.stage.height, height) && near(layout.stage.width, (height * 2) / 3) && near(2 * layout.stage.left + layout.stage.width, width))
+      const share = (value: number) => value / height
+      assert.ok(near(share(zones.sea.top), BANDS.sea[0]) && near(share(bottom(zones.sea)), BANDS.sea[1]), 'ferries 9–40 %')
+      assert.ok(near(share(zones.queue.top), BANDS.queue[0]) && near(share(bottom(zones.queue)), BANDS.queue[1]), 'waiting row 41–50 %')
+      assert.ok(near(share(zones.board.top), BANDS.board[0]) && near(share(bottom(zones.board)), BANDS.board[1]), 'parking 52–87 %')
+      assert.ok(near(share(zones.tools.top), BANDS.tools[0]) && near(bottom(zones.tools), height - 8), 'boosters 88 % to the bottom')
       assert.equal(layout.toolsBeside, false)
-      assert.equal(layout.notesBeside, false)
-      assert.ok(bottom(sea) <= notes.top && bottom(notes) <= queue.top && bottom(queue) <= board.top && bottom(board) <= tools.top, 'top to bottom')
-      // Close under one another from the quay edge of the picture, which moves with them, the boosters under the parking.
-      const near = (a: number, b: number) => Math.abs(a - b) < 1e-6
-      assert.ok(near(bottom(sea), layout.stage.top + 0.4 * height) && near(notes.top, bottom(sea)) && near(notes.height, parts.notes), 'notes under the quay edge')
-      assert.ok(near(sea.height, parts.marks + layout.ship.visible), 'the marks right over the ferries')
-      assert.ok(near(queue.top, bottom(notes) + parts.queueLabel) && near(board.top, bottom(queue) + 8), 'waiting row and parking close under the notes')
-      assert.ok(near(tools.top, bottom(board) + 8), 'the boosters right under the parking')
-      assert.ok(bottom(tools) <= height - 8 + 1e-6)
-      const columnLeft = Math.max(layout.stage.left, 0)
-      const columnRight = Math.min(right(layout.stage), width)
-      for (const zone of [sea, notes, queue, board, tools]) assert.ok(zone.left >= columnLeft && right(zone) <= columnRight, 'inside the column')
-      assert.ok(sea.top >= 8 + 60, 'the top bar above the ferries')
-      assert.equal(layout.topBar.left, columnLeft + 8)
-      assert.equal(layout.topBar.right, width - columnRight + 8)
+      // The waiting row and the parking span the column less a margin of 8 px, also from the window edge.
+      const [left, edge] = [Math.max(column.left + 8, 8), Math.min(right(column) - 8, width - 8)]
+      for (const zone of [zones.queue, zones.board, zones.tools]) assert.ok(near(zone.left, left) && near(right(zone), edge), 'across the column')
+      assert.ok(near(layout.topBar.left, left) && near(layout.topBar.right, width - edge))
     })
   }
 
-  for (const [width, height] of [
-    [2560, 1440],
-    [1920, 1080],
-    [1366, 768],
-  ]) {
-    test(`${width} × ${height}: the room a smaller grid leaves is shared evenly above the ferries and below the boosters`, () => {
-      const largest = gameLayout(screen(width, height), parts)
-      for (const levelRows of [3, 5, 6]) {
-        const layout = gameLayout(screen(width, height), { ...parts, levelRows })
-        const { sea, board, tools } = layout.zones
-        assert.equal(layout.cell, largest.cell, 'the level never changes the scale')
-        assert.ok(Math.abs(board.height - (levelRows * layout.cell + (levelRows - 1) * 4 + 16 + 2 * layout.tapRoom)) < 1e-6, 'the parking as tall as the grid')
-        const above = sea.top - (8 + 60)
-        const below = height - 8 - bottom(tools)
-        assert.ok(Math.abs(above - below) < 1e-6 && above > 0, `${levelRows} rows: ${above} above, ${below} below`)
-        assert.ok(Math.abs(layout.stage.top - (bottom(sea) - 0.4 * height)) < 1e-6, 'the picture moved with the ramps')
-      }
-      assert.ok(gameLayout(screen(width, height), { ...parts, levelRows: 3 }).stage.top > largest.stage.top, 'a smaller grid moves the block down')
-    })
-  }
-
-  test('ferries with room above them on the picture keep it rather than move the picture up', () => {
-    const tall = { ...screen(390, 844), topBar: { height: 20, left: 160, right: 140 } }
-    const layout = gameLayout(tall, { ...parts, levelRows: 6 })
-    assert.equal(layout.stage.top, 0)
-    assert.ok(Math.abs(bottom(layout.zones.sea) - 0.4 * 844) < 1e-6)
-    assert.ok(layout.zones.sea.top - (8 + 20) >= 844 - 8 - bottom(layout.zones.tools))
-  })
-
-  test('the cell fits the largest grid in the parking, two ferries holding two rows of cells in the sea and the longest waiting row', () => {
+  test('each ferry is 35 % of the column wide with its ramp on the quay edge; a narrow column widens them up to 40 % to reach up the band', () => {
     for (const [width, height] of [
       [1920, 1080],
-      [390, 844],
-      [844, 390],
+      [2560, 1440],
     ]) {
-      const { cell, ship, zones } = gameLayout(screen(width, height), parts)
-      assert.equal(cell, Math.floor(cell))
-      assert.ok(6 * cell + 5 * 4 + 16 <= Math.min(zones.board.width, zones.board.height) + 1e-6, `${width}: grid`)
-      assert.ok(ship.visible + parts.marks <= zones.sea.height + 1e-6 && 2 * ship.width + 8 <= zones.sea.width + 1e-6, `${width}: ferries`)
-      // At most the top `HULL.crop` of the ferry is cut, and only as much as the sea needs.
-      assert.ok(ship.visible >= ship.height * (1 - HULL.crop) - 1e-9 && ship.visible <= ship.height, `${width}: cut top`)
-      assert.ok(Math.abs(ship.height - shipHeightFor(cell, 4)) < 1e-9 && Math.abs(ship.width / ship.height - HULL.aspect) < 1e-9)
-      assert.ok(6 * cell + 5 * 4 + 16 <= zones.queue.width && cell + 16 <= zones.queue.height, `${width}: waiting row`)
+      const { ferries, column, zones, ship } = gameLayout(screen(width, height), parts(4, 3))
+      for (const ferry of ferries) {
+        assert.ok(near(ferry.width / column.width, FERRY.width), `${width}: 35 %`)
+        assert.ok(near(bottom(ferry), bottom(zones.sea)) && ferry.top >= zones.sea.top - 1e-6, `${width}: on the quay edge, inside the band`)
+      }
+      assert.ok(ship.visible >= ship.height * (1 - HULL.crop) - 1e-9 && ship.visible <= ship.height, `${width}: at most the top is cut`)
+      assert.ok(right(ferries[0]) < ferries[1].left, 'side by side')
     }
-    // The deck of a ferry is two cells and a gap high.
-    assert.ok(Math.abs(shipHeightFor(50, 4) * (HULL.deck.bottom - HULL.deck.top) - 104) < 1e-9)
-    // Cutting the top of the ferry is what lets the cells grow on a window where the sea sets the scale.
-    const whole = gameLayout(screen(1920, 1080), parts)
-    assert.ok(whole.ship.visible < whole.ship.height && whole.cell > Math.floor((0.32 * (whole.zones.sea.height - parts.marks) - 4) / 2))
-    // A taller window gives larger cells, a level never changes them: the grid of the level is not an input.
-    assert.ok(gameLayout(screen(1920, 1080), parts).cell > gameLayout(screen(1366, 768), parts).cell)
+    const phone = gameLayout(screen(390, 844), parts(4, 3))
+    for (const ferry of phone.ferries) {
+      assert.ok(ferry.width / phone.column.width > FERRY.width && ferry.width / phone.column.width <= FERRY.widest + 1e-9, 'wider on a phone')
+      assert.ok(Math.abs(ferry.width / ferry.height - HULL.aspect) < 1e-9, 'the whole sprite in view')
+    }
+    assert.ok(right(phone.ferries[0]) < phone.ferries[1].left)
+    // A top bar taller than its band (68 px on a 568 px window, band 51 px) keeps the ferries and the notes under it.
+    const small = gameLayout(screen(320, 568), parts(4, 3))
+    for (const ferry of small.ferries) assert.ok(ferry.top >= 8 + 60 - 1e-6 && near(bottom(ferry), 0.4 * 568))
+    assert.ok(near(small.zones.notes.top, 68))
+    assert.ok(small.ship.visible >= small.ship.height * (1 - HULL.crop) - 1e-9)
+  })
+
+  test('the cell is the parking width over the columns of the grid, the band height over the rows for a tall grid', () => {
+    const [width, height] = [390, 844]
+    const wide = gameLayout(screen(width, height), parts(4, 3))
+    const board = wide.zones.board
+    assert.equal(wide.cell, Math.floor((board.width - 16 - 3 * 4) / 4), '4 × 3 fills the width')
+    const tall = gameLayout(screen(width, height), parts(4, 6))
+    assert.equal(tall.cell, Math.floor((board.height - 16 - 5 * 4) / 6), '4 × 6 fills the height')
+    assert.ok(tall.cell < wide.cell)
+    const five = gameLayout(screen(width, height), parts(5, 5))
+    assert.ok(five.cell < wide.cell && five.cell === Math.floor(Math.min(board.width - 16 - 16, board.height - 16 - 16) / 5), '5 × 5')
+    // The same window, the same level: one cell; a smaller grid has larger cells, never a campaign-wide scale.
+    assert.equal(gameLayout(screen(width, height), parts(3, 2)).cell, Math.floor((board.width - 16 - 2 * 4) / 3))
+    for (const layout of [wide, tall, five]) assert.ok(layout.deckCell <= layout.cell && layout.deckCell > 0)
+  })
+
+  test('the waiting places share the width of the row, as tall as a cell or the band; a waiting car is the smaller of them', () => {
+    const queue = { left: 8, top: 0, width: 374, height: 76 }
+    assert.deepEqual(queuePlace(queue, 5, 4, 4, 86), { width: 70, height: 68, size: 68 })
+    assert.deepEqual(queuePlace(queue, 6, 4, 4, 86), { width: 57, height: 68, size: 57 })
+    assert.deepEqual(queuePlace(queue, 5, 4, 4, 40), { width: 70, height: 40, size: 40 })
   })
 
   for (const [width, height] of [
@@ -171,29 +134,16 @@ describe('one column at a fixed scale', () => {
     [640, 360],
     [568, 320],
   ]) {
-    test(`${width} × ${height}: a low window keeps the column and puts the boosters and the top bar beside it`, () => {
-      const layout = gameLayout(screen(width, height), parts)
-      const { sea, queue, board, tools } = layout.zones
-      assert.equal(layout.stage.height, height)
+    test(`${width} × ${height}: a low window keeps the bands and puts the boosters and the top bar beside the column`, () => {
+      const layout = gameLayout(screen(width, height), parts(4, 6))
+      const { board, tools } = layout.zones
       assert.equal(layout.toolsBeside, true)
-      assert.ok(tools.left >= right(board) && right(tools) <= width - 8 && tools.height >= parts.tools(tools.width))
-      // The notes stand left of the column at the quay edge, by the ramps, so the waiting row comes right under the quay.
-      const { notes } = layout.zones
-      assert.equal(layout.notesBeside, true)
-      assert.ok(right(notes) <= sea.left - 8 + 1e-6 && notes.left >= 8 && notes.width > 0, 'left of the column')
-      assert.ok(notes.top < bottom(sea) && bottom(sea) < bottom(notes) && notes.top >= 8 + 60, 'at the quay edge, under the top bar')
-      assert.ok(Math.abs(queue.top - bottom(sea) - parts.queueLabel) < 1e-6)
-      assert.ok(bottom(sea) <= queue.top && bottom(queue) <= board.top)
+      assert.ok(tools.left >= right(layout.column) && right(tools) <= width - 8 && tools.height >= 52)
       assert.deepEqual(layout.topBar, { left: 8, right: 8 })
-      // The ferries, the waiting row and the parking are one block in the middle of the window height, the picture
-      // moved down with the ramps; it never moves up.
-      assert.ok(sea.top >= 0.07 * height + layout.stage.top - 1e-6, 'the sea starts at its band or lower')
-      assert.ok(Math.abs(bottom(sea) - layout.stage.top - 0.4 * height) < 1e-6, 'the ramps on the quay edge')
-      if (layout.stage.top > 0) assert.ok(Math.abs(sea.top - 8 - (height - 8 - bottom(board))) < 1e-6, 'the room left shared evenly')
+      assert.ok(near(board.top, 0.52 * height) && near(bottom(board), 0.87 * height))
       // The parking keeps room around the grid for the tap areas of its small cars.
       const room = (board.height - (6 * layout.cell + 5 * 4)) / 2
       assert.ok(layout.cell < 44 && room >= tapReach(layout.cell, 4, 44) - 1e-9 && room >= 8, `${width}: tap room ${room}`)
-      assert.ok(bottom(board) <= height - 8)
     })
   }
 
