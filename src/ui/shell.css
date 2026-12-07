@@ -125,8 +125,19 @@
   user-select: none;
 }
 
-/* Until the picture is decoded neither it nor the scene is drawn; home.ts then sets `data-backdrop="ready"`. */
-.home[data-backdrop='pending'] > * {
+/* Until the picture is decoded it and the scene are not drawn, and sky, sea and quay in its composition stand in for it
+ * (the quay line is `--quay-y`, set in home.ts). The logo and the menu are usable at once; home.ts then sets
+ * `data-backdrop="ready"`. */
+.home[data-backdrop='pending'] {
+  background: linear-gradient(
+    var(--placeholder-sky) 0,
+    var(--placeholder-sea) calc(var(--quay-y, 55%) * 0.4),
+    var(--placeholder-sea) var(--quay-y, 55%),
+    var(--placeholder-quay) var(--quay-y, 55%)
+  );
+}
+
+.home[data-backdrop='pending'] :is(.home-picture, .home-fill, .home-scene) {
   visibility: hidden;
 }
 

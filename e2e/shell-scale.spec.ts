@@ -146,13 +146,20 @@ test.describe('title picture', () => {
     await page.goto(`/?now=${TEST_NOW}`, { waitUntil: 'commit' })
     const home = page.locator('main.home')
     await expect(home).toHaveAttribute('data-backdrop', 'pending')
-    // The scene, the picture and the menu are not drawn while the picture is on its way: no flat sea colour with ferries on it.
-    for (const part of ['.home-layout', '.home-picture', '.home-fill', '.home-scene']) await expect(home.locator(part)).toHaveCSS('visibility', 'hidden')
+    // The picture and the scene wait for the picture, a stand-in of the same composition is drawn instead of a flat
+    // colour, and the menu is usable at once.
+    for (const part of ['.home-picture', '.home-fill', '.home-scene']) await expect(home.locator(part)).toHaveCSS('visibility', 'hidden')
+    await expect(home).toHaveCSS('background-image', /linear-gradient/)
+    await expect(home.locator('.home-logo')).toBeVisible()
+    await expect(home.locator('[data-action="main"]')).toBeVisible()
+    await home.locator('[data-action="settings"]').click({ timeout: 1000 })
+    await expect(dialog(page, 'settings')).toBeVisible()
     release()
     await expect(home).toHaveAttribute('data-backdrop', 'ready')
-    for (const part of ['.home-layout', '.home-picture', '.home-fill', '.home-scene']) await expect(home.locator(part)).toHaveCSS('visibility', 'visible')
-    await expect(home.locator('[data-action="main"]')).toBeVisible()
+    for (const part of ['.home-picture', '.home-fill', '.home-scene']) await expect(home.locator(part)).toHaveCSS('visibility', 'visible')
+    await expect(home).toHaveCSS('background-image', 'none')
   })
+
 
   test('the menu is shown within the wait limit when the picture never arrives', async ({ page }) => {
     await page.route(/intro-(landscape|portrait)\.webp$/, (route) => route.abort())

@@ -97,8 +97,8 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
   const actionsEl = find('.home-actions')
 
   /**
-   * The scene shows only with its picture decoded, so no flat colour flashes before it (shell.css `data-backdrop`). On a
-   * failed or very slow load it shows anyway after a moment, so the menu is never held back for good.
+   * The picture and the scene show only once the picture is decoded; until then a stand-in of the same composition is under the menu, which is usable at once (shell.css `data-backdrop`). On a
+   * failed or very slow load the scene shows anyway after a moment.
    */
   let revealTimer: ReturnType<typeof setTimeout> | undefined
   async function revealWhenDecoded() {
@@ -127,6 +127,7 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
     // The layout never grows wider than the picture, so the card does not hang over its edge on a wide window.
     const full = introFullHeight(intro[orientation], frame)
     homeEl.style.setProperty('--picture-width', `${full.width / currentShellScale()}px`)
+    homeEl.style.setProperty('--quay-y', `${(full.quayY / frame.height) * 100}%`)
     // The scene width in the units of the zoomed layout, for the ferry size (shell.css `.scene`): `cqw` under `zoom`
     // differs between WebKit and Chromium.
     sceneEl.style.setProperty('--scene-w', `${sceneEl.getBoundingClientRect().width / currentShellScale()}px`)
