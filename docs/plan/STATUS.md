@@ -1,16 +1,29 @@
 # Stav stavby – Dockside Jam
 
-## Verze 1.3 (Petr, 7. 12. 2026) – běží
+## Verze 1.3 (Petr, 7. 12. 2026) – hotovo lokálně, PR a CI viz níže
 
-Integrační větev `release/dockside-jam-v1.3` z `main` 4f00439. Plán: `docs/plan/PLAN.md`, „Verze 1.3“. Rozhodnutí: `docs/decisions/LOG.md`, „Verze 1.3“.
+Integrační větev `release/dockside-jam-v1.3` z `main` 4f00439. Rozhodnutí: `docs/decisions/LOG.md`, „Verze 1.3“ až „Kontrola celku v1.3“.
 
-| WP | Stav | Poznámka |
-|---|---|---|
-| WP18 game-v13 | běží | `.worktrees/wp18-game-v13`, E2E_PORT 43470 |
-| WP19 shell-webkit | běží | `.worktrees/wp19-shell-webkit`, E2E_PORT 43471 |
-| Kontrola celku v1.3 | čeká | |
+| Krok | Stav |
+|---|---|
+| WP18 game-v13, WP19 shell-webkit | hotovo, review 2 kola (1 major v každém, opraveno), mergnuto |
+| Kontrola celku (reviewer opus, QA, Codex, vizuální) | 4 major opraveny (`wp/release-v13-rotate`, `wp/release-v13-home`), opakovaná kontrola bez blocker/major |
+| Lokálně na integrační větvi | lint, typecheck, test, build OK; levels 480/480; e2e 194 prošlo, 22 přeskočeno; WebKit smoke 3/3 |
+| Push, PR, CI | probíhá |
 
-PR v1.3: zatím není.
+Otevřené minor v1.3:
+- Okno „video selhalo“ (`app.ts` `videoFailed`) se otevírá mimo frontu, a mohlo by tak být nad výzvou k otočení (okrajový případ).
+- Duplicitní `hold()` v callbacku výzvy (`play.ts`).
+- e2e výzvy ověřuje pauzu jen přes `data-paused` a `gameplayStop`.
+- `waitForTimeout(300)` v e2e výzvy.
+- Profil a tahy zkopírované ve `webkit-smoke.spec.ts` (druhý výskyt).
+- Zástupná kompozice úvodu je jen přechod barev, po načtení je vidět skok.
+- Osamělý oranžový objekt v nebi na `game-l3-2560x1440`.
+- Oříznuté tečky bočních trajektů na 390 × 844.
+- Tlačítka 5 × 5 těsně nad spodním okrajem na 1920 a 2560.
+- Hláška `ResizeObserver loop` na úvodu.
+- Ve WebKitu je ostřejší přechod mezi scénou a rozmazaným pruhem.
+- Otevřené minor v1.2 viz níže.
 
 ## Verze 1.2 (Petr, 7. 12. 2026) – hotovo, PR #4 mergnut do main 4f00439
 

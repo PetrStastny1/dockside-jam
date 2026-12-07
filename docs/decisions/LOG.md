@@ -347,3 +347,13 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - „Okraj scény“ je obdélník `.home-picture`. Šířku rozložení úvodu omezuje `--picture-width`.
   - Ve WebKitu `aspect-ratio` a `cqw` pod CSS `zoom` dávaly dvojnásobné měřítko. Scéna úvodu proto používá výslovnou výšku a `--scene-w`.
   - Projekt `webkit` v Playwrightu běží jen s `E2E_WEBKIT=1` (Desktop Safari) a pouští jen `webkit-smoke.spec.ts`. CI ho nespouští.
+
+## 7. 12. 2026 – Kontrola celku v1.3: nálezy a opravy (manažer)
+
+- **Codex (2 major, opraveno):**
+  - okna z fronty shellu se otevírala nad výzvou k otočení, teď čekají, dokud výzva nezmizí;
+  - zástupná kompozice úvodu mizela po 3 s i bez načtené kulisy, teď zůstává až do dekódování aktuálního obrázku.
+- **Vizuální reviewer (2 major, WebKit, opraveno):**
+  - Ve WebKitu se nevykreslila rozmazaná vrstva `.home-fill` velká jako okno 2560 na 2x displeji. Vrstva je teď čtvrtinová, s `blur/4` a zvětšená.
+  - Herní snímek WebKitu byl v jiném stavu (jiný profil). Je přefocený ve stavu snímků Chromia a rozdíl vykreslení se nenašel (`zoom`, `mask`, `cqw`).
+- **Štítky přednosti.** Na úrovni 3 se nezobrazují, protože trajekty mají různé barvy a přednost tam nerozhoduje. Je to dosavadní chování. „Všude stejný krátký text“ manažer chápe jako „kde se štítky zobrazují“. K potvrzení: ne.
