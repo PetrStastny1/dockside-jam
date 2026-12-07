@@ -124,6 +124,28 @@ Má přednost před vším výše i níže (včetně §9 a §10). Závazná pře
 - **Popisky a horní lišta.** Bez štítků mol a karet „Příští“; další loď jako malá ikona trajektu v její barvě za aktuálním trajektem (bez další lodi nic). Pořadí lodí dál ukazuje Rozpis a čtečky obrazovky dostanou popis z `aria-label`. Horní lišta: název hry a úroveň vlevo, mince vpravo, jako v předloze.
 - **Okna po úrovni.** Vždy jen jedno okno: nejdřív výsledek, po jeho zavření ve frontě truhla, odemčení, představení funkce a ostatní. Pod oknem je hrací plocha ztlumená a nic z ní nepřečnívá přes okno. Počítadlo mincí v liště se při zobrazení výsledku hned animovaně přičte.
 
+### Hotové sprity a revize grafiky 2 s předností (Petr, 7. 12. 2026)
+
+Má přednost před vším výše i níže, včetně předchozí revize ze 4. 12. 2026 (formát archů „jeden arch na druh, otáčení podle směru“ už neplatí). Závazná předloha herní obrazovky: [reference/pristav-uroven.png](reference/pristav-uroven.png).
+
+> Grafika a chování hry neodpovídají předloze docs/game/reference/pristav-uroven.png. Zapracuj to do stavby, zapiš do BRIEF a LOG a neptej se:
+>
+> Název: logo a titulek všude „Dockside Jam“, i v češtině. Název „Přístav“ nikde nepoužívej, ani v titulku záložky prohlížeče.
+> Sprity: auta, dodávky, karavany, autobusy, kamiony a trajekty jsou hotové kreslené obrázky ve stylu předlohy v ~/Documents/Projekty/hry/dockside-jam-obrazky/sprity/ (16 PNG s průhledným pozadím). Zapracuj je místo zástupných tvarů:
+> Vozidla: CAR, VAN, CARAVAN, BUS, TRUCK, každé ve třech směrech: <TYP>-UP (jede nahoru, vidíme záď), <TYP>-DOWN (jede dolů, vidíme předek), <TYP>-LEFT (jede doleva). Doprava = vodorovně zrcadlený LEFT. Vozidla jsou kreslená šikmo jako v předloze, proto je neotáčej, vyber arch podle směru. Každý arch má 10 vozidel v pořadí barev R, B, Y, G, O, V, P, T, W, K (po řádcích zleva doprava). Rozložení archů se liší (5 × 2 na šířku, 5 × 2 na výšku, VAN/BUS/TRUCK-LEFT 2 × 5 na výšku), proto je rozřež podle průhlednosti (souvislé oblasti), ne pevnou mřížkou, a ověř, že každý arch dá přesně 10 vozidel. VAN, BUS a TRUCK zabírají 2 políčka. Šipku, symbol barvy, ×2, plachtu, led a další značky kresli přes sprite.
+> Trajekty: FERRY.png je 1 řada s 5 vzhledy trupu (bílý s modrým pruhem, bílý s červeným, modrý, žlutý, zelený), příď nahoře, rampa dole. Paluba je prázdná a rampa šedá: na rampu kresli barvu aut, které trajekt bere, na palubu místa podle kapacity a naložená auta. Vzhled trupu je skin z flotily (výchozí = 1).
+> Parkoviště a čekací řada: kresli je sama jako v předloze: tmavý asfalt s bílými čarami, šipkami a „P“ na čekacích místech, přes kulisu.
+> Vše převeď na WebP se zachovanou průhledností.
+> Velikost: mřížka parkoviště musí vyplnit celou zónu parkoviště v kulise, čekací řada celou šířku nábřeží a trajekty zónu moře, jako v předloze. Herní prvky se škálují spolu s kulisou, ne pevnou velikostí v pixelech.
+> Ořez kulisy: na širokém monitoru (16:9, např. 2560 × 1440) se kulisa 3:2 ořízne nahoře i dole a památky zmizí. Kulisa musí být vždy vidět celá na výšku, horní pás s památkami se nikdy neořezává. Když je okno širší než obrázek, vyplň okraje vlevo a vpravo rozmazaným nebo zrcadleným pokračováním kulisy, ne ořezem.
+> Popisky: odstraň štítky „1 · Levé“, „2 · Pravé“ a karty „Příští / Žádná další loď“ na moři. Další loď ukazuj malou ikonou trajektu v její barvě za aktuálním trajektem. Když další loď není, nic nezobrazuj. Úroveň a mince patří do horní lišty jako v předloze.
+> Okna po konci úrovně: nikdy se neotevřou dvě přes sebe (teď se „Dobré vědět“ otevře přes „Úroveň dokončena“). Nejdřív jen výsledek, další okna (truhla, odemčení, představení funkce) až po jeho zavření, jedno po druhém. Pod oknem je hrací plocha jen tlumená, bez prvků přečnívajících přes okno.
+> Počítadlo mincí: mince se připíšou správně, ale lišta je ukáže až po zavření okna výsledku. Ať se aktualizuje hned při zobrazení výsledku, s animací přičtení.
+>
+> Ověření: pořiď snímky celé hry (úvod, hra, výsledek, truhla, mapa, deník) v 1920 × 1080, 2560 × 1440, 1366 × 768, 390 × 844 a 844 × 390. Porovnej je s předlohou a nech je zkontrolovat visual reviewera. Výsledek mi pošli až se snímky.
+>
+> Jinak platí původní zadání: neptej se, na konci PR mergni (povoluju) a pošli odkaz na github.io.
+
 ## 1. Shrnutí
 
 **Pitch.** Uvolňuj barevná auta po šipkách a plánuj dva trajektové jízdní řády, aby se ti mezi odjezdy nezaplnilo pět čekacích míst, a pluj jimi přes 15 evropských přístavů.
