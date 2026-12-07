@@ -217,3 +217,11 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 - Vizuální kontrola: ztlumení pod okny silnější (`--color-dim` 84 %), tip a značky přednosti pod oknem skryté, víčko truhly, tlumené boční okraje, kulisa úvodu celá na výšku s rozmazanou výplní (i pod obrázkem na 1920 × 1080 a 2560 × 1440), hvězdy v okně výsledku na nízkém okně, cíle bodů mapy 44 px ověřené e2e. K potvrzení: ne.
 - Nález „Rozpis přečnívá nad ztlumení“ změřen: průměrná barva tlačítka 53,96,107 bez okna, 16,36,44 s oknem, leží pod `::backdrop` modálního okna; je to jen tmavé plné tlačítko. Beze změny, hlídá e2e. K potvrzení: ne.
 - CI na Linuxu: popisky pomůcek se zalamovaly se širším systémovým písmem; písmo popisků v jedné řadě se teď zmenší s šířkou zóny (`cqw`), test beze změny. K potvrzení: ne.
+
+## 7. 12. 2026 – Hotové sprity a revize grafiky 2 (Petr)
+
+- **Zadání Petra** (přes ředitele, doslova v BRIEF, sekce „Hotové sprity a revize grafiky 2 s předností“): 16 hotových spritů (vozidla ve směrech UP, DOWN, LEFT, doprava zrcadlený LEFT, bez otáčení; FERRY s 5 trupy), VAN, BUS a TRUCK na 2 políčkách, trajekt s rampou v barvě aut a palubou podle kapacity, asfaltové parkoviště a čekací řada, WebP s průhledností, ostatní body revize ze 4. 12. trvají. Snímky 6 obrazovek × 5 rozlišení s vizuální kontrolou.
+- **Rozhodnutí arbitra Q1 (A).** Vozidlo velikosti 2 zabírá 2 políčka mřížky podél osy jízdy, hýbe se jako celek, blokuje obě políčka, dráha výjezdu začíná od čela. Pravidla, řešič, generátor, `levels:verify`, BRIEF §3 a `API.md` se upraví; dotčené úrovně se přegenerují a certifikují (číslo, seed jako vstup, mechaniky přístavu a výuky zůstávají; odchylky od seedu do reportu). Ve frontě a na palubě zůstávají 2 místa.
+- **Rozhodnutí arbitra Q2 (a).** Nepovinné pole `hullSprite` (1–5, výchozí 1) u vzhledů ve `fleet.json` a `port.json`, přiřazené podle nejbližší barvy trupu a pruhu; překryv (ornament, vlajka, zlatý lem) zůstává.
+- **Rozhodnutí arbitra Q3.** Plán v1.1 (WP12, WP13 souběžně, pak WP14) schválen s úpravami: WP12 a WP13 mění v `src/content/types.ts` a `validate.ts` jen svou sekci, WP12 se slučuje první; WP12 nejdřív zveřejní kontrakt logiky a sekci `API.md`; WP14 smí začít po kontraktu WP12 a spritech WP13.
+- **K potvrzení Petrem.** Ano: vozidlo na 2 políčkách dál bere 2 místa ve frontě i na palubě. Ostatní ne.

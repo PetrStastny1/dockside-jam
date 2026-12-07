@@ -1,4 +1,19 @@
-# Stav stavby – Dockside Jam v1
+# Stav stavby – Dockside Jam
+
+## Verze 1.1 (Petr, 7. 12. 2026) – běží
+
+Integrační větev `release/dockside-jam-v1.1` z `main` 07065bb. Plán: `docs/plan/PLAN.md`, sekce „Verze 1.1“. Rozhodnutí: `docs/decisions/LOG.md`, 7. 12.
+
+| WP | Stav | Poznámka |
+|---|---|---|
+| WP12 rules-2cell | běží | `.worktrees/wp12-rules-2cell`, E2E_PORT 43440 |
+| WP13 art-sprites | běží | `.worktrees/wp13-art-sprites`, E2E_PORT 43441 |
+| WP14 game-art | čeká na kontrakt WP12 a sprity WP13 | |
+| Kontrola celku v1.1 | čeká | reviewer opus, QA, Codex, 30 snímků + vizuální kontrola |
+
+PR v1.1: zatím není.
+
+## Verze 1 (hotovo, PR #2 mergnut do main 07065bb)
 
 Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 přístavů, 480 úrovní). PR do `main`: viz níže.
 
