@@ -23,15 +23,15 @@ import {
   undo,
 } from '../../game/logic/game.ts'
 import type { Berth, Cell, ExitRejection, FerryRules, Game, GameEvent, GameStatus, ShuffleResult } from '../../game/logic/types.ts'
-import { backdropSvg } from '../../game/render/backdrop.ts'
+import { backdropSvg, type Orientation } from '../../game/render/backdrop.ts'
 import { backdropImageUrl } from '../../game/render/backdropImages.ts'
 import { cascadeDurations, type Step } from '../../game/render/cascade.ts'
 import { ferrySkinOverlaySvg, ferrySvg, type FerryLook } from '../../game/render/ferry.ts'
 import { deckPlaces } from '../../game/render/deck.ts'
-import { coinSvg, iconSvg, parkingSvg } from '../../game/render/icons.ts'
-import { gameLayout, queuePlace, tapReach, type Box } from '../../game/render/layout.ts'
+import { chevronSvg, coinSvg, deckCarSvg, iconSvg, parkingSvg } from '../../game/render/icons.ts'
+import { DEPTH, gameLayout, queuePlace, tapReach, type Box } from '../../game/render/layout.ts'
 import { DEFAULT_HULL } from '../../game/render/spriteNames.ts'
-import { hullSprite, vehicleSprite } from '../../game/render/sprites.ts'
+import { hullSprite, paintedHullSprite, vehicleSprite } from '../../game/render/sprites.ts'
 import { patchStyle } from '../../game/render/symbols.ts'
 import { vehicleSvg } from '../../game/render/vehicles.ts'
 import { createTranslator, type MessageKey } from '../../i18n/index.ts'
@@ -131,6 +131,10 @@ const BOOSTERS: readonly BoosterId[] = ['undo', 'shuffle', 'space']
 /** Undo and Shuffle are the large round buttons; +1 space and the Schedule are in the panel of the small one. */
 const ROUND_TOOLS: readonly BoosterId[] = ['undo', 'shuffle']
 const TURN: Record<Direction, number> = { N: 0, E: 90, S: 180, W: 270 }
+const STEP: Record<Direction, Cell> = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }
+/** Sides of a cell, named as the CSS borders that paint them (game.css `.lot`). */
+const SIDE_OF: Record<Direction, string> = { N: 'top', E: 'right', S: 'bottom', W: 'left' }
+const OPPOSITE: Record<Direction, Direction> = { N: 'S', E: 'W', S: 'N', W: 'E' }
 const berthMark = (berth: Berth) => `var(--berth-${berth === 0 ? 'left' : 'right'})`
 
 interface Track {
@@ -194,7 +198,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           <div class="ship">
             <div class="ship-picture"></div>
             <div class="deck"></div>
-            <div class="ramp"></div>
+            <div class="ramp"><span class="ramp-shadow"></span><span class="ramp-plate">${chevronSvg(2)}</span><span class="ramp-rail" data-side="left"></span><span class="ramp-rail" data-side="right"></span></div>
             <div class="ferry-info visually-hidden"></div>
           </div>
           <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
@@ -283,6 +287,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const px = (name: string) => Number.parseFloat(getComputedStyle(gameEl).getPropertyValue(name))
   /** Cell size of the current layout in CSS px, and the box of the waiting row (`layoutScreen`). */
   let cellSize = 0
+  /** The shorter side of a cell, its depth: it sets how far the tap area of a small car reaches. */
+  let tapSize = 0
   let queueBox: Box | null = null
   let queueCapacity = game.board.queueCapacity
 
@@ -295,11 +301,40 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
   const directionName = (dir: Direction) => t(`game.car.directions.${dir}`)
 
-  // A free lot is only asphalt inside its white lines.
+  // Bays painted as in the reference: every vehicle starts in a bay lined on three sides and open towards its arrow (a
+  // van's bay covers both its cells), cells free at the start are lanes. The paint stays when cars leave or are
+  // shuffled. Each line is drawn once: a lot paints its top and left side, and its bottom and right side on the grid edge.
+  const lines = new Set<string>()
+  // A car facing a neighbour leaves the line between them out, so the chevron in that gap stays on bare asphalt.
+  const open = new Set<string>()
+  const sideKey = ([x, y]: Cell, side: string) => `${x},${y}:${side}`
+  for (const { id, cells } of gridCars()) {
+    const own = new Set(cells.map((cell) => cell.join(',')))
+    const front = arrowOf(game, id)
+    const [head] = cells
+    const [fx, fy] = STEP[front]
+    open.add(sideKey(head, SIDE_OF[front]))
+    open.add(sideKey([head[0] + fx, head[1] + fy], SIDE_OF[OPPOSITE[front]]))
+    for (const cell of cells) {
+      for (const dir of ['N', 'E', 'S', 'W'] as const) {
+        const [dx, dy] = STEP[dir]
+        if (dir !== front && !own.has(`${cell[0] + dx},${cell[1] + dy}`)) lines.add(sideKey(cell, SIDE_OF[dir]))
+      }
+    }
+  }
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const lot = document.createElement('span')
       lot.className = 'lot'
+      const shared = (side: string, cell: Cell, other: string) =>
+        (lines.has(sideKey([x, y], side)) || lines.has(sideKey(cell, other))) && !open.has(sideKey([x, y], side)) && !open.has(sideKey(cell, other))
+      const painted = [
+        shared('top', [x, y - 1], 'bottom') && 'top',
+        shared('left', [x - 1, y], 'right') && 'left',
+        y === height - 1 && lines.has(sideKey([x, y], 'bottom')) && 'bottom',
+        x === width - 1 && lines.has(sideKey([x, y], 'right')) && 'right',
+      ].filter(Boolean)
+      if (painted.length > 0) lot.dataset.paint = painted.join(' ')
       place(lot, [x, y])
       boardEl.append(lot)
     }
@@ -366,8 +401,25 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
 
   /**
-   * Only the vehicle sprite (and the tarp over a covered one): no arrow, colour mark or mechanic mark lies over it. The
-   * mechanics of the car are named in its label and in `data-mechanic`, where the lessons find them.
+   * Where the chevrons in front of a car are painted (LOG, v1.4 chevrons): in the cell ahead when it is free, small in
+   * the gap when a car, a gate or a one-way lane stands there, in the margin of the parking at the edge of the grid.
+   */
+  function frontOf(carId: number): 'free' | 'gap' | 'edge' {
+    const head = game.board.carCell[carId]
+    const [dx, dy] = STEP[arrowOf(game, carId)]
+    const [x, y] = [(head % width) + dx, Math.floor(head / width) + dy]
+    if (x < 0 || y < 0 || x >= width || y >= height) return 'edge'
+    const taken =
+      gridCars().some((car) => car.cells.some(([cx, cy]) => cx === x && cy === y)) ||
+      game.rules.gates.some((gate) => gate.cell[0] === x && gate.cell[1] === y) ||
+      game.rules.onewayAt[y * width + x] !== null
+    return taken ? 'gap' : 'free'
+  }
+
+  /**
+   * Only the vehicle sprite (and the tarp over a covered one): no arrow, colour mark or mechanic mark lies over it; its
+   * direction is painted on the asphalt in front of it (`frontOf`). The mechanics of the car are named in its label and
+   * in `data-mechanic`, where the lessons find them.
    */
   function renderCar(element: HTMLButtonElement, carId: number, legal: boolean, pose: Direction) {
     const car = game.rules.cars[carId]
@@ -376,7 +428,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     if (element.dataset.covered !== String(covered)) {
       element.dataset.covered = String(covered)
       delete element.dataset.pose
-      element.innerHTML = `<span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
+      element.innerHTML = `<span class="car-chevron">${chevronSvg(2)}${chevronSvg(1)}</span><span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
     }
     setPose(element, carId, pose)
     element.style.setProperty('--body', covered ? 'var(--tarp)' : `var(--car-${car.color.toLowerCase()})`)
@@ -387,6 +439,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     setTurn(element, dir)
     element.dataset.legal = String(legal)
     element.dataset.size = String(car.size)
+    element.dataset.color = covered ? 'W' : car.color
+    if (game.board.carCell[carId] >= 0) element.dataset.front = frontOf(carId)
     const direction = directionName(dir)
     const vehicle = t(`content.vehicles.${vehicleType(carId)}`)
     const parts = [covered ? t('game.car.covered', { direction }) : t('game.car.label', { vehicle, color: colorName(t, car.color), direction })]
@@ -482,9 +536,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   // Berths and sea
 
   /**
-   * The places on the active ferry of `berth` (render/deck.ts), painted as white outlines in the size of a car or, for
-   * a vehicle of 2, of both its cells. A loaded vehicle stands upright in its place at the scale of the parking, seen
-   * from behind in the ferry colour. The boarding events remember each vehicle at the unit it started from, so the
+   * The places on the active ferry of `berth` (render/deck.ts), painted on the deck as bays shortened into the depth like
+   * the parking, an empty one with the outline of a car, a vehicle of 2 in a bay of both its places. A loaded vehicle
+   * stands upright in its place, seen from behind in the ferry colour, with its shadow. The boarding events remember each vehicle at the unit it started from, so the
    * deck is read back from there after Undo or Shuffle too. `arriving` is drawn hidden: the boarding car drives there.
    */
   function deckHtml(berth: Berth, ferryIndex: number, ferry: FerryRules | null, capacity: number, used: number, arriving: number | null): string {
@@ -499,26 +553,29 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     return deckPlaces(capacity, sizes)
       .map(({ column, row, span, vehicle }) => {
         const grid = `grid-column: ${column + 1}; grid-row: ${row + 1} / span ${span}`
-        if (vehicle === null) return `<span class="deck-unit" style="${grid}"></span>`
+        if (vehicle === null) return `<span class="deck-unit" style="${grid}">${deckMark}</span>`
         const carId = vehicles[vehicle]
         const sprite = vehicleSprite(carId < 0 ? 'car' : vehicleType(carId), 'N', ferry.color)?.url
         const marks = `${span > 1 ? ' data-span="2"' : ''}${carId >= 0 && carId === arriving ? ' data-arriving' : ''}`
-        return `<span class="deck-unit" data-filled${marks} style="${grid}"><span class="deck-vehicle">${sprite ? spriteImg(sprite, 'deck-sprite') : ''}</span></span>`
+        return `<span class="deck-unit" data-filled${marks} style="${grid}"><span class="deck-vehicle" data-color="${ferry.color}">${sprite ? spriteImg(sprite, 'deck-sprite') : ''}</span></span>`
       })
       .join('')
   }
 
+  const deckMark = deckCarSvg()
+
   // The equipped skin: its hull sprite, with the pennant of the skin on the bridge (gold-rimmed for the gold variant).
-  const hullUrl = hullSprite(options.skin.look.hullSprite ?? DEFAULT_HULL)
-  // The ramp takes the colour of the cars by toning the grey ramp of the sprite: the tone is masked by the sprite
-  // itself and cut to the ramp between its striped edges, so chevrons, stripes and shadow stay in view. One layer gives
-  // the hue, the other the lightness, so a white and a black ramp differ too (game.css `.ramp-tint`).
-  const rampTint = hullUrl
-    ? ['hue', 'light'].map((blend) => `<span class="ramp-tint" data-blend="${blend}" style="--hull: url('${hullUrl}')"></span>`).join('')
+  // The hull is painted in the colour of the cars it carries: the painted hull sprite of that colour when it is
+  // delivered, else the plain one with its hull band toned (`.hull-paint`, set per ferry in `renderBerth`). The ramp of
+  // the sprite is covered by the ramp the screen draws (`.ramp`).
+  const hull = options.skin.look.hullSprite ?? DEFAULT_HULL
+  const hullUrl = hullSprite(hull)
+  const hullPaint = hullUrl
+    ? `<img class="hull-shade" src="${hullUrl}" alt="" draggable="false"><span class="hull-paint" style="--hull: url('${hullUrl}')"></span>`
     : ''
   for (const berth of BERTHS) {
     const picture = part(berth, '.ship-picture')
-    picture.innerHTML = hullUrl ? `${spriteImg(hullUrl, 'hull-sprite')}${rampTint}${ferrySkinOverlaySvg(options.skin)}` : ferrySvg(options.skin)
+    picture.innerHTML = hullUrl ? `${spriteImg(hullUrl, 'hull-sprite')}${hullPaint}${ferrySkinOverlaySvg(options.skin)}` : ferrySvg(options.skin)
     if (options.skin.gold) {
       picture.dataset.gold = ''
       picture.style.setProperty('--ship-rim', options.skin.gold.trim)
@@ -534,6 +591,11 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     ship.toggleAttribute('data-empty', ferry === null)
     if (ferry) ship.setAttribute('style', patchStyle(ferry.color))
     else ship.removeAttribute('style')
+    const painted = ferry && hullUrl ? paintedHullSprite(hull, ferry.color) : undefined
+    const picture = part(berth, '.ship-picture')
+    picture.toggleAttribute('data-painted', painted !== undefined)
+    const sprite = picture.querySelector<HTMLImageElement>('.hull-sprite')
+    if (sprite && hullUrl) sprite.src = painted ?? hullUrl
   }
 
   function renderSea(departed: number) {
@@ -555,6 +617,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       const { gift, stock } = boosters[booster]
       const allowed = booster === 'undo' ? canUndo(game) : booster === 'shuffle' ? canShuffle(game) : canAddSpace(game)
       button.disabled = !allowed
+      button.toggleAttribute('data-out', stock + gift === 0)
       find('.tool-stock', button).textContent = String(stock)
       const giftEl = find('.tool-gift', button)
       giftEl.hidden = gift === 0
@@ -672,7 +735,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     if (carId === null) return
     const cell = game.board.carCell[carId]
     const dir = arrowOf(game, carId)
-    const [dx, dy] = dir === 'N' ? [0, -1] : dir === 'S' ? [0, 1] : dir === 'E' ? [1, 0] : [-1, 0]
+    const [dx, dy] = STEP[dir]
     for (let x = (cell % width) + dx, y = Math.floor(cell / width) + dy; x >= 0 && x < width && y >= 0 && y < height; x += dx, y += dy) {
       const dot = document.createElement('span')
       dot.className = 'path-dot'
@@ -1041,7 +1104,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
    * cell, widened by the reach, holds the point. A tap on a car itself always goes to that car.
    */
   function carNear(x: number, y: number): number | null {
-    const reach = tapReach(cellSize, px('--grid-gap'), px('--target-min'))
+    const reach = tapReach(tapSize, px('--grid-gap'), px('--target-min'))
     let nearest: { carId: number; distance: number } | null = null
     for (const [carId, element] of carEls) {
       if (element.parentElement !== boardEl) continue
@@ -1136,14 +1199,22 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   })
 
   // -------------------------------------------------------------------------------------------------------------
-  // Layout (layout.ts): one column at the window height in bands of its height, the portrait picture behind it, the
-  // cell from the grid of the level.
+  // Layout (layout.ts): the backdrop of the window's orientation covers the window; on a portrait window one column in
+  // bands of the picture height, on a landscape one the free places of the landscape picture; the cell from the grid of
+  // the level.
 
   const systemReduced = matchMedia('(prefers-reduced-motion: reduce)')
   const zoneEls = { sea: berthsEl, notes: notesEl, queue: queueEl, board: boardArea, tools: toolsEl }
-  backdropEl.innerHTML = backdropSvg(port, { orientation: 'portrait', upgrades: options.upgrades, imageUrl: backdropImageUrl(port.id, 'portrait') })
-  backdropFill.innerHTML = backdropEl.innerHTML
-  backdropFill.querySelector('svg')?.setAttribute('preserveAspectRatio', 'xMidYMid slice')
+  let shownOrientation: Orientation | null = null
+
+  function showBackdrop(orientation: Orientation) {
+    if (orientation === shownOrientation) return
+    shownOrientation = orientation
+    backdropEl.innerHTML = backdropSvg(port, { orientation, upgrades: options.upgrades, imageUrl: backdropImageUrl(port.id, orientation) })
+    backdropFill.innerHTML = backdropEl.innerHTML
+    backdropFill.querySelector('svg')?.setAttribute('preserveAspectRatio', 'xMidYMid slice')
+    gameEl.dataset.orientation = orientation
+  }
 
   function layoutScreen() {
     const screenHeight = document.documentElement.clientHeight
@@ -1158,38 +1229,46 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       left: Number.parseFloat(style.paddingLeft),
     }
     const margin = px('--space-2')
-    const target = px('--target-min')
     const badge = px('--tool-badge')
     const screenWidth = gameEl.clientWidth
-    const [title, ...right] = [...topbarEl.children].map((element) => element.getBoundingClientRect().width)
     const layout = gameLayout(
       {
         width: screenWidth,
         height: screenHeight,
         inset: { top: safe.top + margin, right: safe.right + margin, bottom: safe.bottom + margin, left: safe.left + margin },
-        topBar: { height: topbarEl.offsetHeight + margin, left: title, right: right.reduce((sum, width) => sum + width + margin, 0) },
+        topBar: { height: topbarEl.offsetHeight + margin },
         gap: margin,
       },
       {
         grid: { cols: width, rows: height },
         cellGap: px('--grid-gap'),
         pad: px('--board-pad'),
-        // Two large round buttons and the small one at the target size, side by side under their count badges.
-        tools: { width: 3 * target + 2 * margin, height: target + badge },
-        target,
+        places: game.board.queueCapacity + options.spaceLimit,
+        badge,
+        target: px('--target-min'),
       },
     )
-    const { stage, zones, cell, ship } = layout
+    showBackdrop(layout.orientation)
+    const { stage, zones, cell, cellDepth, ship } = layout
     cellSize = cell
+    tapSize = cellDepth
     queueBox = zones.queue
     gameEl.style.height = `${screenHeight}px`
+    gameEl.style.setProperty('--depth', String(DEPTH))
     gameEl.style.setProperty('--cell', `${cell}px`)
+    gameEl.style.setProperty('--cell-h', `${cellDepth}px`)
+    // The asphalt reaches a little above and below the grid, as far as the band lets it, for the chevrons at its edge.
+    const slack = (zones.board.height - (height * cellDepth + (height - 1) * px('--grid-gap'))) / 2
+    gameEl.style.setProperty('--asphalt-y', `${Math.max(px('--board-pad'), Math.min(slack, cellDepth * 0.3))}px`)
     gameEl.style.setProperty('--deck-cell', `${layout.deckCell}px`)
+    gameEl.style.setProperty('--deck-cell-h', `${Math.round(layout.deckCell * DEPTH)}px`)
+    gameEl.style.setProperty('--deck-place', `${layout.deckPlace}px`)
     gameEl.style.setProperty('--ship-h', `${ship.height}px`)
     gameEl.style.setProperty('--ship-visible', `${ship.visible}px`)
+    gameEl.style.setProperty('--round-large', `${layout.button}px`)
     boxStyle(backdropEl, stage)
-    // The blurred copy fills the sides of a window wider than the picture.
-    backdropFill.hidden = stage.width >= screenWidth
+    // The blurred copy fills the sides of a window wider than the scene.
+    backdropFill.hidden = !layout.fill
     topbarEl.style.left = `${layout.topBar.left}px`
     topbarEl.style.right = `${layout.topBar.right}px`
     for (const [name, element] of Object.entries(zoneEls)) boxStyle(element, zones[name as keyof typeof zoneEls])
@@ -1198,7 +1277,6 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       boxStyle(berthEls[berth], { ...box, left: box.left - zones.sea.left, top: box.top - zones.sea.top })
     }
     sizeQueue(queueCapacity)
-    toolsEl.toggleAttribute('data-beside', layout.toolsBeside)
 
     // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the top bar or the
     // boosters is hidden.

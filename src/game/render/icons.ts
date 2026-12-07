@@ -29,3 +29,16 @@ export const arrowSvg = (): string =>
 /** Painted "P" of an empty waiting place. */
 export const parkingSvg = (): string =>
   '<svg class="parking-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4h5.5a4.5 4.5 0 0 1 0 9H8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+/**
+ * Chevrons of white paint pointing north, as on the ferry ramps: two on a ramp and on the asphalt in front of a car,
+ * one where there is only a narrow gap. The view turns them and shortens them into the depth.
+ */
+export const chevronSvg = (count: 1 | 2): string =>
+  count === 2
+    ? '<svg class="chevron-paint" data-count="2" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1 10.5 12 1l11 9.5v5.5L12 6.5 1 16zM1 18 12 8.5 23 18v5.5L12 14 1 23.5z" fill="currentColor"/></svg>'
+    : '<svg class="chevron-paint" data-count="1" viewBox="0 0 24 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 8.5 12 0l11 8.5V12L12 3.5 1 12z" fill="currentColor"/></svg>'
+
+/** Painted outline of a car seen from the front, in an empty place on a ferry deck (as in the reference). */
+export const deckCarSvg = (): string =>
+  '<svg class="deck-mark" viewBox="0 0 24 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7.5 7 3h10l2 4.5"/><path d="M2.5 7.5h19v5h-19z"/><path d="M4.5 12.5v2M19.5 12.5v2M9.5 10.5h5"/></g><g fill="currentColor"><circle cx="5.8" cy="10" r="1.1"/><circle cx="18.2" cy="10" r="1.1"/></g></svg>'

@@ -631,3 +631,93 @@ portrait 2:3, 1024 × 1536 px PNG illustrated nautical map of Europe for a harbo
 ```
 landscape 3:2, 1536 × 1024 px PNG illustrated nautical map of Europe for a harbour puzzle game, covering from Ireland and Portugal in the west to Turkey in the south-east and up to Norway, Sweden and Finland in the north: the Irish Sea and the English Channel, the Atlantic coast of France, Portugal and Spain, the Strait of Gibraltar, the western Mediterranean, the Adriatic, the Aegean, the Bosphorus, the North Sea and the Baltic. Hand-painted vintage sea chart look with the same rich colours as the reference: turquoise to deep blue sea with soft wave patterns, warm sand-coloured land with gentle green hills and mountains, tiny coastal towns as small rooftop clusters, a compass rose in one corner of the sea, a few small sailing ships far apart in open sea. Keep the coastline geographically recognisable. No borders, no country or city names, no route lines, no dots or pins, no flags – the game draws the route and the 24 harbour markers on top. Keep the land and sea around these harbours free of large drawings so markers stay readable: Rovinj, Split, Kotor, Venice, Santorini, Istanbul, Geiranger, Hamburg, Copenhagen, Stockholm, Helsinki, Tallinn, Gdańsk, Amsterdam, Dover, Dublin, Honfleur, Porto, Lisbon, Gibraltar, Barcelona, Marseille, Naples, Valletta. Top strip y 0–8% low detail (game UI). Style: richly detailed hand-painted mobile puzzle game background, exactly like the attached reference image: warm saturated colours, soft sunlight, crisp clean outlines, painterly sparkling water with white foam, detailed stone textures, cheerful and inviting. Take only the drawing style and colour richness from the reference – not its cars, ferries, parking lines, buttons or text. Camera: straight top-down map view. No text, no letters, no numbers, no logos, no UI, no frames, no watermark.
 ```
+
+# Herní plocha v1.4
+
+Obrázky herní plochy podle BRIEF v1.4 („jeden pohled“, doplňky A–D). Do jejich dodání kreslí hra zástupce: šum ve stejných tónech, ploché barvy a stíny, žádný přechod (gradient). Každý zástupce je v kódu jedna hodnota (`src/styles/tokens.css`, blok „TEXTURES WAITING FOR PETR“, a `src/ui/game/game.css` u tlačítek a trupů), výměna obrázku nemění rozměry ani řezy.
+
+Postup v ChatGPT je stejný jako u kulis: na začátku chatu nahraj `docs/game/reference/pristav-uroven.png` a napiš „Z tohoto obrázku vezmi jen styl kresby a barevnost. Zatím nic nekresli.“ Obrázek ulož jako `<ID>.png` do `~/Documents/Projekty/hry/dockside-jam-obrazky/hotove/`. Hra ho převede na WebP a uloží na cílovou cestu z tabulky.
+
+**Úhel pohledu, změřený na předloze:** parkoviště předlohy má políčko 211,5 px široké a 187 px hluboké, poměr hloubky k šířce 0,884, tedy pohled shora pod úhlem asi 62° (sin 62° = 0,883). Hra tímto poměrem (`DEPTH` 0,88 v `src/game/render/layout.ts`) zkracuje do hloubky všechno na zemi. Povrchy (asfalt, opotřebení, plech rampy) se proto kreslí **kolmo shora** a hra je zkrátí sama; obruba, trupy a tlačítka se kreslí **pod úhlem 62°** jako předloha.
+
+| ID | Cílový soubor | Rozměr z ChatGPT | Druh | Průhlednost | Stavy |
+|---|---|---|---|---|---|
+| ASPHALT | `src/game/render/surfaces/asphalt.webp` | 1024 × 1024, hra zmenší na 512 × 512 | dlaždice bez švu, kolmo shora | ne | jeden |
+| PAINT-WEAR | `src/game/render/surfaces/paint-wear.webp` | 1024 × 1024, hra zmenší na 256 × 256 | dlaždice bez švu, maska v alfa kanálu | ano | jeden |
+| CURB | `src/game/render/surfaces/curb.webp` | 1024 × 1024, hra zmenší na 512 × 512 | 9-slice, řezy 56 / 64 / 56 / 64 px (při 512 px) | ano, prostředek prázdný | jeden |
+| RAMP | `src/game/render/surfaces/ramp.webp` | 1024 × 1024, hra zmenší na 256 × 256 | dlaždice bez švu, kolmo shora, neutrálně šedá | ne | jeden |
+| FERRY-1-PAINT … FERRY-5-PAINT | `src/game/render/sprites/ferry-<n>-<barva>.webp` (např. `ferry-1-r.webp`) | 1536 × 1024, arch 10 trupů | arch jako `FERRY.png`, pohled 62° | ano | 10 barev nákladu |
+| BUTTON-ROUND | `src/ui/game/buttons/round.webp`, `round-pressed.webp`, `plaque.webp` | 1024 × 1024 | samostatné obrázky, pohled 62° | ano | normální, stisknuté; štítek počtu |
+
+Šedé „vypotřebované“ tlačítko a malé tlačítko „…“ obrázek nepotřebují: šedé hra udělá filtrem z normálního, malé je tentýž obrázek menší.
+
+## ASPHALT · Asfalt parkoviště a čekací řady
+
+- Formát: PNG 1024 × 1024 px, dlaždice, která navazuje na všech čtyřech stranách.
+- Obsah (cz): teplý prašný asfalt předlohy, jemné zrno, světlejší prach, pár měkkých skvrn, žádné čáry ani předměty.
+- Barva: průměr má odpovídat asfaltu předlohy, změřený tón `#907f79` (`oklch(61.1% 0.023 39.9)`); hra kontroluje odchylku odstínu do 15° a ΔE2000 do 8.
+- Zástupce teď: tři vrstvy šumu (`--asphalt-texture`) přes `--quay-asphalt`.
+
+```
+seamless tileable texture, 1024 × 1024 px PNG, seen exactly straight from above (orthographic top view, no perspective, no horizon). Warm, slightly dusty sun-baked asphalt of a Mediterranean harbour parking lot, in the same hand-painted style and colour as the parking surface of the attached reference image: average colour warm grey-taupe close to #907f79, fine grain, light sandy dust in soft patches, a few faint darker oil stains and small cracks, very low contrast so cars on top stay readable. The texture must tile perfectly on all four edges with no visible seams and no repeating landmarks. Even lighting, no cast shadows, no vignette, no gradient across the tile. Strictly no painted lines, no markings, no letters, no 'P', no arrows, no cars, no objects, no curb, no frame, no text, no watermark.
+```
+
+## PAINT-WEAR · Opotřebení bílých čar
+
+- Formát: PNG 1024 × 1024 px s průhledností, dlaždice bez švu.
+- Obsah (cz): bílá plocha s průhlednými místy, kde je barva čar ošoupaná. Hra jí maskuje bílé čáry, šipky ramp a „P“.
+- Zástupce teď: šum jako maska (`--paint-wear`).
+
+```
+seamless tileable alpha mask texture, 1024 × 1024 px PNG with transparency, straight top view. Pure white paint that is about 75% opaque overall, with irregular worn-off spots, tiny chips and scuffs where the paint is fully transparent, like old road paint on asphalt in the attached reference image. Only white and transparency, no other colour, no shading, no shapes or letters. Must tile perfectly on all four edges with no visible seams. No text, no watermark.
+```
+
+## CURB · Obruba parkoviště a čekací řady
+
+- Formát: PNG 1024 × 1024 px s průhledností; hra zmenší na 512 × 512 px a použije jako 9-slice s řezy **nahoře 56, vpravo 64, dole 56, vlevo 64 px** (při 512 px; v obrázku 1024 px tedy 112 / 128 / 112 / 128).
+- Obsah (cz): rám z kamenných obrubníků kolem asfaltu, viděný pod úhlem 62°: nahoře horní plocha 44 px a pod ní vnitřní svislá stěna 12 px, dole horní plocha 44 px a pod ní vnější svislá stěna 12 px (v hloubce se stěny ukazují jen na straně k divákovi), po stranách jen horní plocha 64 px. Prostředek je průhledný, rohy jsou celé kameny. Spáry pravidelně.
+- Zástupce teď: tytéž pásy v barvě kamene se šumem a spárami (`--curb-image`), prach přechází na dlažbu měkkým stínem.
+
+```
+1024 × 1024 px PNG with transparent background, a rectangular frame of pale warm limestone curb stones around an empty transparent centre, drawn in the hand-painted style of the curbs of the attached reference image and seen from the same high three-quarter view (about 62 degrees from the ground). Exact band widths in pixels: top band 112 px (88 px top face of the stones and below it 24 px of the inner vertical face in shade), bottom band 112 px (88 px top face and below it 24 px of the outer vertical face in shade), left and right bands 128 px of top face only. Square corner stones, joints every 128 px along the bands, slight wear and a little sand dust on the inner edge. Everything outside the frame and the whole centre are fully transparent. No asphalt, no lines, no objects, no text, no watermark.
+```
+
+## RAMP · Plech nájezdové rampy
+
+- Formát: PNG 1024 × 1024 px, dlaždice bez švu, neutrálně světle šedá (hra ji násobí barvou nákladu trajektu, takže nesmí mít vlastní barvu).
+- Obsah (cz): slzičkový plech rampy předlohy, kolmo shora. Šipky a pruhy po stranách kreslí hra.
+- Zástupce teď: zrno asfaltu (`--ramp-texture`) přes barvu nákladu.
+
+```
+seamless tileable texture, 1024 × 1024 px PNG, straight top view, no perspective. Steel diamond tread plate of a ferry loading ramp in the hand-painted style of the ramps in the attached reference image, rendered in neutral light grey only (around #d8d8d8, no colour tint) so it can be tinted later, soft highlights on the raised diamonds, light scuffs. Must tile perfectly on all four edges with no visible seams. Even lighting, no shadows, no arrows, no stripes, no markings, no text, no watermark.
+```
+
+## FERRY-<n>-PAINT · Trupy v barvě nákladu
+
+- Formát: pro každý z 5 trupů jeden arch PNG 1536 × 1024 px s průhledností, 10 trupů v řadách zleva doprava v pořadí barev R, B, Y, G, O, V, P, T, W, K (BRIEF §9), jako arch `FERRY.png`. Hra je ořízne na 317 × 512 px (poměr trupu 317 : 512) a uloží jako `ferry-<n>-<barva>.webp`.
+- Obsah (cz): stejný trup jako `ferry-<n>.webp` (`src/game/render/sprites/`), pohled 62° zezadu shora, příď nahoře; spodní pás trupu kolem rampy (u současného spritu 68,5–84 % výšky) je natřený barvou nákladu, nástavba zůstává. Paluba současného spritu je 39–76,5 % jeho výšky a 20–80 % šířky (`HULL.deck` v `layout.ts`); hra na ni kreslí dvě řady aut. Auto na palubě předlohy má 0,208 šířky trupu, u současného spritu jen 0,19–0,193 (o 7–9 % menší, `docs/design/v14/measure2-*.json`), protože paluba nepojme hlubší místa. Nový trup má mít palubu o něco hlubší (asi 35–78 % výšky), aby auto dosáhlo poměru předlohy. Rampa na zádi zůstane prázdná (kreslí ji hra) a paluba bez aut a bez čar.
+- Zástupce teď: šedý pás spritu násobený barvou nákladu (`.hull-paint` v `game.css`).
+- Pozor: nástroj `npm run art:sprites` zatím archy `FERRY-<n>-PAINT.png` neumí (zná jen `FERRY.png`); rozšíření je mimo náčrt WP21a.
+
+```
+1536 × 1024 px PNG sprite sheet with fully transparent background: the same car ferry drawn 10 times, each one separate with clear transparent space around it, in two rows of five, left to right: red, blue, yellow, green, orange, violet, pink, teal, white, black. Use the attached ferry sprite (ferry-<n>) as the exact model of the hull and superstructure and keep them identical; only the lower hull band around the stern is painted in the listed colour, glossy, with the same shading and outlines. View: from behind and above at about 62 degrees, bow at the top, open stern at the bottom, like the ferries in the attached reference image. The open car deck is empty, dark grey, without lines or markings, and a little deeper than on the model: from about 35% to 78% of the sprite height, between 20% and 80% of its width. No ramp at the stern (the game draws it), no cars, no people, no water, no shadow on the ground, no text, no numbers, no flags with names, no watermark.
+```
+
+## BUTTON-ROUND · Kulaté tlačítko pomůcek
+
+- Formát: PNG 1024 × 1024 px s průhledností, tři samostatné obrázky: `BUTTON-ROUND.png` (normální), `BUTTON-ROUND-PRESSED.png` (stisknuté), `BUTTON-PLAQUE.png` (štítek počtu). Hra je zmenší na 256 × 256 px.
+- Obsah (cz): sytě modré tlačítko (`#205b95` změřeno na předloze, token `--button-blue`) v silném krémovém lemu (`#f8ddbf`, `--button-cream`), shora lesk, pod lemem jeho vlastní hrana a měkký stín na kameni. Stisknuté: tlačítko o kus níž, stín menší. Uprostřed prázdno: ikonu (zpět, zamíchat, „…“) kreslí hra. Štítek: malý krémový oválek s tmavší hranou, prázdný, číslo píše hra modře.
+- Stavy: normální, stisknuté; vypotřebované šedé a malé „…“ hra odvodí. Cíl tlačítka ve hře je nejméně 44 × 44 CSS px.
+- Zástupce teď: plochá modrá a krémová barva, vnitřní stíny a rozmazaný lesk (`.tool-round` v `game.css`), bez přechodu.
+
+```
+1024 × 1024 px PNG with transparent background, a single round mobile game button in the hand-painted style of the round undo and shuffle buttons of the attached reference image, seen from slightly above at the same angle. Saturated medium blue face (#205b95) with a soft glossy highlight at the top, set in a thick cream rim (#f8ddbf) with its own darker edge below, and a soft contact shadow on the ground under it. The blue face is completely empty: no icon, no symbol, no letter, no number. The button fills about 90% of the image, centred. No text, no watermark.
+```
+
+```
+1024 × 1024 px PNG with transparent background, the same round button as the previous image in its pressed state: the same blue face and cream rim, but sunk lower by about 6% of its height, with a smaller and tighter contact shadow and a weaker gloss. Same size and position of the rim's outer edge at the bottom so the two images can swap. Empty face, no icon, no text, no watermark.
+```
+
+```
+1024 × 1024 px PNG with transparent background, a small rounded cream plaque (#f8ddbf) with a slightly darker warm edge and a soft shadow, in the hand-painted style of the attached reference image, the kind of badge that shows a count on a game button. It fills about 80% of the image width, centred, height about 60% of its width. Completely empty: no number, no text, no icon, no watermark.
+```

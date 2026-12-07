@@ -149,7 +149,8 @@ test('a desktop with a mouse and a low window gets no prompt and keeps playing',
   await expect(prompt(page)).toBeHidden()
   await expect(gameScreen(page)).not.toHaveAttribute('data-paused')
   await expect.poll(() => calls(page)).toEqual(['loadingFinished', 'gameplayStart'])
-  await expect(page.locator('.tools')).toHaveAttribute('data-beside', '')
+  // The landscape scene of add-on C, on the landscape picture.
+  await expect(gameScreen(page)).toHaveAttribute('data-orientation', 'landscape')
   await car(page).click()
   await expect(car(page)).toHaveCount(0)
 })

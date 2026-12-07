@@ -2,13 +2,14 @@
 
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { createSpriteLookup, hullSpriteFile, vehicleSheetFile, vehicleSpriteFile } from './spriteNames.ts'
+import { createSpriteLookup, hullSpriteFile, paintedHullFile, vehicleSheetFile, vehicleSpriteFile } from './spriteNames.ts'
 
 const lookup = createSpriteLookup({
   './sprites/car-up-b.webp': '/up-b.webp',
   './sprites/car-down-b.webp': '/down-b.webp',
   './sprites/car-left-b.webp': '/left-b.webp',
   './sprites/ferry-3.webp': '/hull-3.webp',
+  './sprites/ferry-3-y.webp': '/hull-3-y.webp',
 })
 
 describe('sprite lookup', () => {
@@ -24,11 +25,14 @@ describe('sprite lookup', () => {
     assert.equal(lookup.vehicle('bus', 'N', 'B'), undefined)
     assert.equal(lookup.hull(1), undefined)
     assert.equal(lookup.hull(3), '/hull-3.webp')
+    assert.equal(lookup.paintedHull(3, 'Y'), '/hull-3-y.webp')
+    assert.equal(lookup.paintedHull(3, 'B'), undefined)
   })
 
   test('file and sheet names', () => {
     assert.equal(vehicleSpriteFile('caravan', 'left', 'K'), 'caravan-left-k.webp')
     assert.equal(hullSpriteFile(5), 'ferry-5.webp')
+    assert.equal(paintedHullFile(5, 'O'), 'ferry-5-o.webp')
     assert.equal(vehicleSheetFile('caravan', 'left'), 'CARAVAN-LEFT.png')
   })
 })

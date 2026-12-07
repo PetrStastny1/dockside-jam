@@ -20,6 +20,11 @@ const SHEET_OF_DIRECTION: Record<Direction, { sprite: SpriteDirection; mirrored:
 
 export const vehicleSpriteFile = (type: VehicleTypeId, direction: SpriteDirection, color: ColorId): string => `${type}-${direction}-${color.toLowerCase()}.webp`
 export const hullSpriteFile = (hull: number): string => `ferry-${hull}.webp`
+/**
+ * The hull with its paint in the colour of the cargo (docs/art/PROMPTY.md, "Herní plocha v1.4", FERRY-<n>-PAINT).
+ * Optional: until it is delivered the screen tones the plain hull.
+ */
+export const paintedHullFile = (hull: number, color: ColorId): string => `ferry-${hull}-${color.toLowerCase()}.webp`
 /** Sheet in the art folder, e.g. `CAR-UP.png`; the ferry sheet is `FERRY.png`. */
 export const vehicleSheetFile = (type: VehicleTypeId, direction: SpriteDirection): string => `${type.toUpperCase()}-${direction.toUpperCase()}.png`
 export const HULL_SHEET_FILE = 'FERRY.png'
@@ -41,6 +46,7 @@ export interface VehicleSprite {
 export interface SpriteLookup {
   vehicle(type: VehicleTypeId, direction: Direction, color: ColorId): VehicleSprite | undefined
   hull(hull: number): string | undefined
+  paintedHull(hull: number, color: ColorId): string | undefined
 }
 
 /** Lookup over the sprite files by path (as `import.meta.glob` returns them); a missing sprite gives `undefined`. */
@@ -54,5 +60,6 @@ export function createSpriteLookup(urlsByPath: Record<string, string>): SpriteLo
       return url === undefined ? undefined : { url, mirrored }
     },
     hull: (hull) => urls.get(hullSpriteFile(hull)),
+    paintedHull: (hull, color) => urls.get(paintedHullFile(hull, color)),
   }
 }

@@ -53,7 +53,7 @@ export function ferrySkinOverlaySvg({ look, gold }: FerryLook): string {
   const edge = gold ? gold.trim : look.stripe
   const field = gold ? gold.flag : look.cabin
   return `<svg class="ferry-skin" viewBox="0 0 ${HULL_BOX[0]} ${HULL_BOX[1]}" preserveAspectRatio="none" style="position: relative" aria-hidden="true">
-  <path d="M125 178h66l-13 18 13 18h-66z" fill="${field}" stroke="${edge}" stroke-width="${gold ? 6 : 4}" stroke-linejoin="round"/>
-  <g transform="translate(150 196) scale(1.5)" fill="${edge}" stroke="${edge}">${ORNAMENTS[look.ornament]}</g>
+  <path d="M128 160h61l-11 15 11 15h-61z" fill="${field}" stroke="${edge}" stroke-width="${gold ? 6 : 4}" stroke-linejoin="round"/>
+  <g transform="translate(152 175) scale(1.25)" fill="${edge}" stroke="${edge}">${ORNAMENTS[look.ornament]}</g>
 </svg>`
 }

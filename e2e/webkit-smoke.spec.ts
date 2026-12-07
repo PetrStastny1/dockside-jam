@@ -130,7 +130,7 @@ test('map: every port name is visible and apart from the others', async ({ page 
   names.forEach((name, index) => names.slice(index + 1).forEach((other, offset) => expect(apart(name, other), `labels ${index} and ${index + offset + 1}`).toBe(true)))
 })
 
-test('game screen: the ramp is toned through the mask, its arrows stay readable and the button labels fit on one line', async ({ page }) => {
+test('game screen: the hull is toned through the mask, the ramp arrows stay readable and the button labels fit on one line', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const errors = await openWith(page, SCREEN_PROFILE)
   await openLevel(page, FIRST_PORT, 3)
@@ -142,42 +142,39 @@ test('game screen: the ramp is toned through the mask, its arrows stay readable 
   await idle(page)
 
   const ship = page.locator('.ship-picture').first()
-  const tint = ship.locator('.ramp-tint[data-blend="hue"]')
-  await expect(tint).toHaveCSS('mix-blend-mode', 'color')
-  // WebKit takes `mask` as `-webkit-mask-image`; without it the tone would cover the whole hull as a flat rectangle.
-  const mask = await tint.evaluate((element) => {
+  const paint = ship.locator('.hull-paint')
+  await expect(paint).toHaveCSS('mix-blend-mode', 'multiply')
+  // WebKit takes `mask` as `-webkit-mask-image`; without it the cargo colour would cover the hull band as a flat rectangle.
+  const mask = await paint.evaluate((element) => {
     const style = getComputedStyle(element)
     return style.maskImage || style.webkitMaskImage
   })
   expect(mask).toContain('url(')
   expect((await rectOf(ship.locator('.hull-sprite'))).width).toBeGreaterThan(0)
 
-  // The tone is on the ramp: the picture of the ship differs with and without it, and the toned ramp still shows the
-  // chevrons and stripes of the sprite (its lightness varies) instead of one flat colour.
-  const toned = await ship.screenshot()
-  const detail = await ship.evaluate(async (_element, png) => {
+  // The ramp in the cargo colour still shows its chevrons with their dark edge (its lightness varies), not one flat colour.
+  const ramp = await page.locator('.berth[data-berth="0"] .ramp-plate').screenshot()
+  const detail = await page.evaluate(async (png) => {
     const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob())
     const canvas = document.createElement('canvas')
     canvas.width = bitmap.width
     canvas.height = bitmap.height
     const context = canvas.getContext('2d')!
     context.drawImage(bitmap, 0, 0)
-    const { width, height } = bitmap
-    // The ramp is the lower middle of the picture (game.css `.ramp-tint` clip: 76.5 % down, 30.5 % in from the sides).
-    const { data } = context.getImageData(Math.round(width * 0.31), Math.round(height * 0.77), Math.round(width * 0.38), Math.round(height * 0.2))
+    const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height)
     const lightness: number[] = []
     for (let i = 0; i < data.length; i += 4) lightness.push((data[i] + data[i + 1] + data[i + 2]) / 3)
     const mean = lightness.reduce((sum, value) => sum + value, 0) / lightness.length
     const deviation = Math.sqrt(lightness.reduce((sum, value) => sum + (value - mean) ** 2, 0) / lightness.length)
     return { deviation }
-  }, toned.toString('base64'))
-  expect(detail.deviation, 'the ramp keeps its chevrons and stripes').toBeGreaterThan(8)
-  // Shot before the tone is hidden below for the comparison, or the first ramp would be grey in the picture.
+  }, ramp.toString('base64'))
+  expect(detail.deviation, 'the ramp keeps its chevrons').toBeGreaterThan(8)
+  // Shot before the tone is hidden below for the comparison.
   await shoot(page, 'game')
-  await tint.evaluateAll((elements) => elements.forEach((element) => ((element as HTMLElement).style.display = 'none')))
-  await ship.locator('.ramp-tint[data-blend="light"]').evaluate((element) => ((element as HTMLElement).style.display = 'none'))
+  const toned = await ship.screenshot()
+  await ship.locator(':is(.hull-paint, .hull-shade)').evaluateAll((elements) => elements.forEach((element) => ((element as HTMLElement).style.display = 'none')))
   const plain = await ship.screenshot()
-  expect(Buffer.compare(toned, plain), 'the tone changes the picture of the ramp').not.toBe(0)
+  expect(Buffer.compare(toned, plain), 'the tone changes the picture of the hull').not.toBe(0)
 
   // `cqw` sizes the button labels: not zero, and every label is one line inside its button.
   await page.locator('[data-tool="more"]').click()

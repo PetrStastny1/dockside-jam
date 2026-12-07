@@ -70,6 +70,62 @@
   --asphalt-inset: inset 0 2px 6px rgb(16 25 35 / 50%);
   --kerb: #eadcc0;
   --kerb-edge: #b49e78;
+  /*
+   * Ground of the game screen in one view with the backdrop (BRIEF v1.4, "jeden pohled" and add-on A;
+   * docs/art/PROMPTY.md, "Herní plocha v1.4"). The asphalt of the parking and the waiting row is the warm, dusty tone
+   * of the reference (sampled there, e2e/layout-sketch.spec.ts), with sand blown onto its edge; the paint a worn warm
+   * white; the soft shadow of the low sun at the top right of the backdrops (as fractions of a cell); the shade of the
+   * front edge of a ramp.
+   */
+  --quay-asphalt: #8a7877;
+  --quay-dust: rgb(214 186 140 / 60%);
+  --paint: #efe4d3;
+  --paint-edge: rgb(16 25 35 / 60%);
+  --ground-shadow: rgb(40 28 18 / 42%);
+  --sun-shadow-x: -0.06;
+  --sun-shadow-y: 0.13;
+  --sun-shadow-blur: 0.05;
+  --ramp-edge-shade: #101923;
+  /*
+   * Filters over the orange, red and yellow vehicle sprites, so the three read apart on a phone (BRIEF v1.4, point 8):
+   * measured on 390 × 844, hue 24° / 351° / 52° and CIE L* 61 / 42 / 82 (before 22° / 0° / 42°, L* 58 / 49 / 75).
+   */
+  --sprite-tone-o: hue-rotate(5deg) brightness(1.06);
+  --sprite-tone-r: hue-rotate(-10deg) brightness(0.84);
+  --sprite-tone-y: hue-rotate(10deg) brightness(1.12);
+  /* Stripes of the raised edges of a ramp, a pattern drawn in code (a mask: black is painted). */
+  --rail-stripes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 16 16 0H8L0 8zM16 8v8H8z'/%3E%3C/svg%3E");
+  /*
+   * Round buttons of the game (BRIEF v1.4 add-on B, sampled on the reference: blue #205b95, rim #f8ddbf): saturated blue
+   * in a thick cream rim, lit from above, standing on the stone; the pause button and the coins take the same colours.
+   */
+  --button-blue: #1f5ea3;
+  --button-blue-light: #5c97d6;
+  --button-blue-deep: #123c6b;
+  --button-cream: #f6e2c4;
+  --button-cream-edge: #b9956a;
+  --button-gloss: rgb(255 255 255 / 42%);
+  --button-shadow: rgb(46 30 12 / 45%);
+  /*
+   * TEXTURES WAITING FOR PETR: each token below is a stand-in (flat colour or SVG noise, no gradient) until the picture
+   * of docs/art/PROMPTY.md, "Herní plocha v1.4", is delivered. Swapping it is this one value, e.g.
+   * --asphalt-texture: url('../game/render/surfaces/asphalt.webp'); the sizes and slices stay.
+   */
+  /* ASPHALT (asphalt.webp, tile 512 × 512 seen from straight above): warm grain, dust and soft stains over
+   * --quay-asphalt; the stand-in is three layers of noise in the tones of the asphalt. */
+  --asphalt-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.19 0 0 0 0 0.15 0 0 -2.6 0 1.25'/%3E%3C/filter%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.84 0 0 0 0 0.76 0 0 0 0 0.71 -3.2 0 0 0 1.45'/%3E%3C/filter%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.16 0 0 0 0 0.13 3.2 0 0 0 -1.75'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23s)'/%3E%3Crect width='256' height='256' filter='url(%23d)'/%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
+  --asphalt-tile: 256px;
+  /* PAINT-WEAR (paint-wear.webp, tile 256 × 256, alpha mask): worn spots of the white paint. */
+  --paint-wear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.11' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -3 0 0 0 2.75'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23w)'/%3E%3C/svg%3E");
+  --paint-wear-tile: 128px;
+  /* CURB (curb.webp, 9-slice 512 × 512, transparent middle): bands top 56 (44 top face + 12 inner face), sides 64,
+   * bottom 56 (44 top face + 12 outer face). The stand-in has the same bands in the colours of the stone, with
+   * noise and joints. */
+  --curb-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3CclipPath id='r'%3E%3Cpath clip-rule='evenodd' d='M0 0H512V500H0zM64 56H448V456H64z'/%3E%3C/clipPath%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.33 0 0 0 0 0.2 0.7 0 0 0 -0.2'/%3E%3C/filter%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='512' height='512' fill='%23e3d2b0'/%3E%3Crect width='512' height='512' filter='url(%23n)'/%3E%3Cpath d='M64 0V44M128 0V44M192 0V44M256 0V44M320 0V44M384 0V44M448 0V44M32 456V500M96 456V500M160 456V500M224 456V500M288 456V500M352 456V500M416 456V500M480 456V500M0 120H64M448 120H512M0 184H64M448 184H512M0 248H64M448 248H512M0 312H64M448 312H512M0 376H64M448 376H512M0 440H64M448 440H512' stroke='%23b39c74' stroke-width='3'/%3E%3Cpath fill='%23a48a62' d='M64 44H448V56H64zM0 500H512V512H0z'/%3E%3C/g%3E%3C/svg%3E");
+  --curb-slice: 56 64 56 64;
+  /* RAMP (ramp.webp, tile 256 × 256, neutral light grey): tread plate of a ramp, multiplied with the ferry colour. */
+  --ramp-texture: var(--asphalt-grain);
+  --ramp-tile: 96px;
   --path-dot: #ffffff;
   --slot-line: rgb(18 45 55 / 60%);
   --ferry-deck: #59636d;
