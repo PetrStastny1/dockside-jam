@@ -180,8 +180,9 @@ test('game screen: the ramp is toned through the mask, its arrows stay readable 
   expect(Buffer.compare(toned, plain), 'the tone changes the picture of the ramp').not.toBe(0)
 
   // `cqw` sizes the button labels: not zero, and every label is one line inside its button.
-  const labels = page.locator('.tools .tool')
-  expect(await labels.count()).toBeGreaterThanOrEqual(4)
+  await page.locator('[data-tool="more"]').click()
+  const labels = page.locator('.tool-panel .tool')
+  expect(await labels.count()).toBe(2)
   for (const tool of await labels.all()) {
     const { size, lines, fits } = await tool.evaluate((element) => {
       const label = element.querySelector<HTMLElement>('.tool-label')!

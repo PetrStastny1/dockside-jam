@@ -363,6 +363,7 @@ test('the open Schedule stops gameplay for the portal, closing it starts it agai
   await openLevel(page, FIRST_PORT, 1)
   const calls = async () => (await platformLog(page)).sdkCalls
   await expect.poll(calls).toEqual(['loadingFinished', 'gameplayStart'])
+  await page.locator('[data-tool="more"]').click()
   await page.locator('[data-tool="schedule"]').click()
   await expect(page.locator('dialog.schedule')).toBeVisible()
   await expect.poll(calls).toEqual(['loadingFinished', 'gameplayStart', 'gameplayStop'])

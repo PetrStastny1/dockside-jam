@@ -80,7 +80,7 @@ test('the controls under an open result window lie under its dimming', async ({ 
   await openWith(page, null)
   await home(page).getByRole('button', { name: 'Play' }).click()
   await expect(gameScreen(page)).toBeVisible()
-  const button = gameScreen(page).getByRole('button', { name: 'Schedule' })
+  const button = gameScreen(page).getByRole('button', { name: 'More' })
   const box = (await button.boundingBox())!
   const clip = { x: box.x, y: box.y, width: box.width, height: box.height }
   const before = await colourOf(page, await page.screenshot({ clip }))
