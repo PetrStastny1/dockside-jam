@@ -6,11 +6,15 @@ Integrační větev `release/dockside-jam-v1.2` z `main` b646915. Plán: `docs/p
 
 | WP | Stav | Poznámka |
 |---|---|---|
-| WP15 game-column | běží | `.worktrees/wp15-game-column`, E2E_PORT 43460 |
-| WP16 shell-scale (+ PROTOTYPE) | běží | `.worktrees/wp16-shell-scale`, E2E_PORT 43461 |
+| WP15 game-column | oprava po review (1 major: oslabený e2e nízkých oken) | `.worktrees/wp15-game-column`, E2E_PORT 43460 |
+| WP16 shell-scale (+ PROTOTYPE) | hotovo, mergnuto | review bez blocker/major; minor níže |
 | Kontrola celku v1.2 | čeká | |
 
 PR v1.2: zatím není.
+
+Otevřené minor v1.2:
+- WP16: velikosti značek mapy 20/26/30 px na třech místech (`mapLabels.ts`, `shell.css`, `shell-scale.spec.ts`), `TARGET = 44` zdvojuje `--target-min`; `.map-label` dvakrát v `shell.css`; práh 11 px v testu zdvojuje token; rozmístění názvů se nepřepočítá po změně šířky textu bez nového vykreslení; `zoom` neověřen ve Firefoxu.
+- WP15: `tapArea` v e2e opisuje vzorec s čísly 4 a 44 místo computed style; modul `CAMPAIGN_GRID` nemá přímý test.
 
 ## Verze 1.1 (Petr, 7. 12. 2026) – hotovo, PR #3 mergnut do main b646915
 
