@@ -158,7 +158,11 @@ export interface Port {
 // ---------------------------------------------------------------------------------------------------------------
 // ports/<portId>/levels/NN.json
 
-/** `[x, y, dir, color, size]`. The car ID is its index in `cars`. Size 2 is a van: two queue and deck units. */
+/**
+ * `[x, y, dir, color, size]`. The car ID is its index in `cars`. Size 2 is a van: two grid cells, two queue places
+ * and two deck units. `[x, y]` is its head; the second cell lies right behind it against `dir` (for `N` at
+ * `[x, y + 1]`). A van never has a switch.
+ */
 export type CarData = [x: number, y: number, dir: Direction, color: ColorId, size: 1 | 2]
 
 /**
