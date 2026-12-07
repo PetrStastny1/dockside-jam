@@ -367,3 +367,32 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - kompaktní nábřeží v1.3 tam, kde se rozchází s pásy podle podílu výšky.
 - **Nově:** políčko = šířka parkoviště / počet sloupců mřížky úrovně, při vysoké mřížce omezené výškou pásu.
 - **PR se nemerguje.** Petr to říká výslovně a platí to i pro ředitele. Po dokončení se PR jen převede z konceptu.
+- **Upravené zadání (Petr, týž den).** Původní text v BRIEF nahradilo upravené znění:
+  - bod 2: směr ukazují bílé chevrony na asfaltu těsně před přední částí auta a nesmí auto překrývat;
+  - nový bod 6: nejdřív náčrt rozložení (úroveň 5, 390 × 844 vedle předlohy) a pokračovat až po Petrově OK.
+- **Arbitr: zobrazení informací bez symbolů na autech.**
+  1. Směr: sprite podle směru. Chevrony viz upřesnění manažera níže.
+  2. „Symboly barev“: malý tvar v rohu auta jen při zapnutém nastavení, výchozí stav vypnuto. Nastavení je v pauze i v nastavení úvodu. K potvrzení: ano.
+  3. Mechaniky:
+     - ×2 odpadá, dodávka je přes 2 políčka;
+     - plachta je kreslená přes auto;
+     - led je námraza přes auto s malým číslem zbývajících klepnutí přímo v ledu;
+     - výhybka: zahnutý chevron na asfaltu před autem s číslem cílového trajektu v malém bílém kolečku na asfaltu;
+     - páry: namalovaná čára na asfaltu mezi auty;
+     - brány a jednosměrky zůstávají jako malba na asfaltu.
+     - Riziko čitelnosti (led a výhybka na největší mřížce 390 × 844) ověří vizuální reviewer.
+  4. Pořadí trajektů: pozdější trajekt je ztlumený a jeho rampa je zavřená pruhovanou zábranou. Bez čísel a štítků. U různobarevných trajektů se nezdůrazňuje nic.
+  5. Příští trajekty jsou jen v okně Rozpis, žádná vlajka. K potvrzení: ano, hráč ztrácí přehled o příštím trajektu na hlavní obrazovce.
+  6. Obsazenost a volná místa ukazují samotná namalovaná místa. Texty „N volných míst“ a „0/1“ jsou pryč.
+  7. Tlačítka:
+     - Zpět a Zamíchat jsou velká kulatá;
+     - menší kulaté tlačítko otevře panel s „+1 místo“ a „Rozpis“;
+     - pauza zůstává v záhlaví;
+     - příliv je malá vlnka v záhlaví (jen v přístavech s `tide`), fáze moře se ukáže na kulise;
+     - tip „Napřed levá loď“ je jen v Rozpisu.
+- **Upřesnění manažera k chevronům (podle upraveného bodu 2).** Chevrony začínají hned za přední hranou auta ve směru jízdy:
+  - když je políčko před autem prázdné, leží v něm;
+  - když je obsazené, zmenší se do mezery mezi políčky a nikdy nepřekryjí žádné auto;
+  - u výjezdu z mřížky leží v okrajovém pruhu parkoviště.
+  - Arbitrovo „při blokaci šipku vynechat“ tím nahrazuje Petrovo nové znění. K potvrzení: ne.
+- **Postup.** Nejdřív balíček WP20 jen pro náčrt rozložení (pásy sloupce, parkoviště přes celou šířku, velká auta, fronta P, tlačítka). Pak náčrt Petrovi přes ředitele. Zbytek (WP21) až po jeho OK.

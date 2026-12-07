@@ -140,11 +140,12 @@ Je nadřazená všem dřívějším pravidlům rozložení herní obrazovky vý�
 > - tlačítka: 88–100 %, velká kulatá jako v předloze (Zpět, Zamíchat); ostatní posilovače do jednoho menšího tlačítka nebo do pauzy
 >
 > Vzhled:
-> 1. Auta kresli velká, pootočená sprity ze sprity/ (šikmý pohled), auto vyplní políčko s malým okrajem. Žádné symboly ani šipky na autech.
-> 2. Směr jízdy ukazuj namalovanou bílou šipkou na asfaltu u auta, jako v předloze. Barvoslepé: tvar barvy jen malý v rohu auta, nebo jen v nastavení jako volba „Symboly barev“.
+> 1. Auta kresli velká, pootočená sprity ze sprity/ (šikmý pohled), auto vyplní políčko s malým okrajem. Žádné symboly ani šipky přes auto.
+> 2. Směr jízdy ukazují bílé chevrony (stejný tvar jako na rampách) namalované na asfaltu těsně před přední částí auta, ve směru jízdy. Nesmí auto překrývat. Barvoslepé: tvar barvy jen malý v rohu auta, nebo jen v nastavení jako volba „Symboly barev“.
 > 3. Trajekty v barvě, kterou vezou (trup i rampa), paluba s namalovanými místy ve tvaru auta. Naložené auto má na palubě stejnou velikost jako v mřížce; pokud se nevejde, zmenši ho na palubě, ne v mřížce.
 > 4. Boční čekající trajekty a štítky „Přednost/Poté“, „N volných míst“, „0/1“ odstraň z hlavní obrazovky. Pořadí trajektů a obsazenost ukaž jen nenápadně (třeba počet aut na palubě je vidět sám).
 > 5. Fronta P jako v předloze: velká namalovaná místa s P.
+> 6. Než začneš kódovat celé kolo, pošli mi náčrt rozložení: jeden snímek úrovně 5 na 390 × 844 vedle předlohy. Pokračuj až po mém OK.
 >
 > Ověření: snímky úrovně 1, 5 a největší mřížky na 390 × 844 a 1920 × 1080 vedle předlohy ve stejném měřítku. Visual reviewer hodnotí shodu s předlohou bod po bodu podle seznamu výše a uvede procento odchylky rozměrů pásů. PR nemerguj, pošli mi snímky.
 
