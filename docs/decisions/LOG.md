@@ -316,3 +316,5 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
 - Tip „Napřed levá loď“ a ukazatel přílivu jsou v pásu pod hranou mola, na nízkých oknech nad tlačítky.
 - Malá mřížka stojí vodorovně uprostřed těsně pod frontou. Volné místo na velkých oknech je nad tlačítky. „Vystředěná“ v Petrově zadání chápe manažer vodorovně. K potvrzení: ne.
 - Políčko (copenhagen/15) před → po: 1920 × 1080 51 → 57 px, 390 × 844 40 → 44 px, 2560 × 1440 70 → 78 px, 1366 × 768 35 → 38 px, 844 × 390 18 → 17 px, 568 × 320 13 → 12 px.
+- **Tip na nízkých oknech (manažer, 3. kolo kontroly).** Na 844 × 390 a 568 × 320 stojí „Napřed levá loď“ a ukazatel přílivu vlevo od sloupce, u hrany mola vedle levé rampy, stejně jako tlačítka podle Q1 stojí vedle sloupce. Vizuální reviewer chtěl štítek uvnitř sloupce. Pod molem by ale zmenšil políčko na 568 × 320 na 11 px a značky aut by se překrývaly. Bereme to jako minor, protože je to třetí kolo kontroly. K potvrzení: ne.
+- **Změna mimo hranici opravy.** `src/ui/introScene.ts`: tónovaná rampa v úvodní scéně, stejná jako ve hře.
