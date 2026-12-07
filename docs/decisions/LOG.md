@@ -282,3 +282,12 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
 - Codex: opraveno zapisování profilu z neaktuální karty (změna se aplikuje na nejnovější uložený profil), signály `gameplayStart`/`gameplayStop` až po inicializaci SDK a `loadingFinished`, chyba videa uvnitř otevřeného okna (nikdy dvě okna přes sebe), výchozí vzhled trajektu s trupem 1 podle Petrova zadání. K potvrzení: ne.
 - QA: 28 scénářů prošlo, včetně profilu z verze 1.0. Vozidlo velikosti 2 na palubě se kreslí jako jeden sprite přes 2 místa (na lichém místě paluby jako dvě auta). K potvrzení: ne.
 - Pages z `release/dockside-jam-v1.1`: prostředí `github-pages` větev odmítá (povolené `main` a `release/dockside-jam-v1`). Nastavení dělá Petr; ředitel ověří github.io po merge do `main`.
+
+## 7. 12. 2026 – Verze 1.2: jeden sloupec a pevné měřítko (Petr)
+
+- **Zadání Petra** (doslova v BRIEF, sekce „Jeden sloupec a pevné měřítko s předností“): jeden vystředěný sloupec na všech oknech (trajekty, fronta, parkoviště, tlačítka), pevné měřítko políčka z největší mřížky kampaně, paluba s namalovanými místy v rozměru vozidla, rampa tónovaná barvou aut, bez šipek na prázdných políčkách, úvod a okna úměrně velkému monitoru, názvy přístavů na mapě, `PROTOTYPE.md` podle pravidla dodávek. **Ruší** rozhodnutí „Kontrola celku: rozložení na šířku“ (arbitr A, v1) a „WP10: nízká okna na šířku“ (rozhodnutí 1 B).
+- **Arbitr Q1 (B).** Rozložení a pevné měřítko všude podle Petra; na nízkých oknech na šířku (844 × 390, 640 × 360, 568 × 320) jsou políčka menší než 44 px, auta dostanou neviditelnou zásahovou plochu nejvýš do poloviny sousedního políčka, tlačítka pomůcek zůstávají ≥ 44 px (vedle sloupce jen když se pod něj nevejdou). Vědomá výjimka z BRIEF §15 bod 11 s přesnými rozměry v předávací zprávě.
+- **Arbitr Q2.** Ve hře se používá kulisa na výšku na plnou výšku uprostřed s rozmazaným pokračováním po stranách; kulisy na šířku zůstávají v repozitáři, ve hře se nenačítají.
+- **Arbitr Q3.** Měřítko z dat kampaně: největší šířka a výška mřížky přes všechny úrovně (dnes 6 a 6, žádná mřížka 6 × 6 neexistuje), bez čísla v kódu. Snímky: úroveň 3 (4 × 3) a copenhagen/15 (5 × 5), navíc jedna mřížka 4 × 6 na 844 × 390.
+- **Arbitr Q4.** Plán v1.2 schválen s úpravami; manažer spojil WP17 (PROTOTYPE) s WP16.
+- **K potvrzení Petrem.** Ano: cíle aut menší než 44 px na nízkých oknech na šířku (výjimka z §15.11). Ostatní ne; „největší mřížka“ ve snímcích je 5 × 5, protože 6 × 6 v kampani není.
