@@ -49,7 +49,17 @@ describe('cascade timing', () => {
 describe('one column at a fixed scale', () => {
   const inset = { top: 8, right: 8, bottom: 8, left: 8 }
   const screen = (width: number, height: number): LayoutScreen => ({ width, height, inset, topBar: { height: 60, left: 160, right: 140 }, gap: 8 })
-  const parts: LayoutParts = { grid: { cols: 6, rows: 6 }, cellGap: 4, pad: 8, queuePlaces: 6, tools: (width) => (width >= 248 ? 60 : 124) }
+  const parts: LayoutParts = {
+    grid: { cols: 6, rows: 6 },
+    cellGap: 4,
+    pad: 8,
+    queuePlaces: 6,
+    tools: (width) => (width >= 248 ? 60 : 124),
+    marks: 30,
+    notes: 30,
+    queueLabel: 10,
+    target: 44,
+  }
   const right = (box: Box) => box.left + box.width
   const bottom = (box: Box) => box.top + box.height
 
@@ -82,12 +92,17 @@ describe('one column at a fixed scale', () => {
       assert.equal(layout.stage.top, 0)
       assert.ok(Math.abs(layout.stage.width - (height * 2) / 3) < 1e-6)
       assert.ok(Math.abs(2 * layout.stage.left + layout.stage.width - width) < 1e-6, 'centred')
-      const { sea, queue, board, tools } = layout.zones
+      const { sea, notes, queue, board, tools } = layout.zones
       assert.equal(layout.toolsBeside, false)
-      assert.ok(bottom(sea) <= queue.top && bottom(queue) <= board.top && bottom(board) <= tools.top, 'top to bottom')
+      assert.ok(bottom(sea) <= notes.top && bottom(notes) <= queue.top && bottom(queue) <= board.top && bottom(board) <= tools.top, 'top to bottom')
+      // Close under one another from the quay edge of the picture, the boosters at the bottom.
+      const near = (a: number, b: number) => Math.abs(a - b) < 1e-6
+      assert.ok(near(bottom(sea), 0.4 * height) && near(notes.top, bottom(sea)) && near(notes.height, parts.notes), 'notes under the quay edge')
+      assert.ok(near(queue.top, bottom(notes) + parts.queueLabel) && near(board.top, bottom(queue) + 8), 'waiting row and parking close under the notes')
+      assert.ok(near(bottom(tools), height - 8))
       const columnLeft = Math.max(layout.stage.left, 0)
       const columnRight = Math.min(right(layout.stage), width)
-      for (const zone of [sea, queue, board, tools]) assert.ok(zone.left >= columnLeft && right(zone) <= columnRight, 'inside the column')
+      for (const zone of [sea, notes, queue, board, tools]) assert.ok(zone.left >= columnLeft && right(zone) <= columnRight, 'inside the column')
       assert.ok(sea.top >= 8 + 60, 'the top bar above the ferries')
       assert.equal(layout.topBar.left, columnLeft + 8)
       assert.equal(layout.topBar.right, width - columnRight + 8)
@@ -103,12 +118,17 @@ describe('one column at a fixed scale', () => {
       const { cell, ship, zones } = gameLayout(screen(width, height), parts)
       assert.equal(cell, Math.floor(cell))
       assert.ok(6 * cell + 5 * 4 + 16 <= Math.min(zones.board.width, zones.board.height) + 1e-6, `${width}: grid`)
-      assert.ok(ship.height <= zones.sea.height + 1e-6 && 2 * ship.width + 8 <= zones.sea.width + 1e-6, `${width}: ferries`)
+      assert.ok(ship.visible + parts.marks <= zones.sea.height + 1e-6 && 2 * ship.width + 8 <= zones.sea.width + 1e-6, `${width}: ferries`)
+      // At most the top `HULL.crop` of the ferry is cut, and only as much as the sea needs.
+      assert.ok(ship.visible >= ship.height * (1 - HULL.crop) - 1e-9 && ship.visible <= ship.height, `${width}: cut top`)
       assert.ok(Math.abs(ship.height - shipHeightFor(cell, 4)) < 1e-9 && Math.abs(ship.width / ship.height - HULL.aspect) < 1e-9)
       assert.ok(6 * cell + 5 * 4 + 16 <= zones.queue.width && cell + 16 <= zones.queue.height, `${width}: waiting row`)
     }
     // The deck of a ferry is two cells and a gap high.
     assert.ok(Math.abs(shipHeightFor(50, 4) * (HULL.deck.bottom - HULL.deck.top) - 104) < 1e-9)
+    // Cutting the top of the ferry is what lets the cells grow on a window where the sea sets the scale.
+    const whole = gameLayout(screen(1920, 1080), parts)
+    assert.ok(whole.ship.visible < whole.ship.height && whole.cell > Math.floor((0.32 * (whole.zones.sea.height - parts.marks) - 4) / 2))
     // A taller window gives larger cells, a level never changes them: the grid of the level is not an input.
     assert.ok(gameLayout(screen(1920, 1080), parts).cell > gameLayout(screen(1366, 768), parts).cell)
   })
@@ -123,10 +143,18 @@ describe('one column at a fixed scale', () => {
       const { sea, queue, board, tools } = layout.zones
       assert.equal(layout.stage.height, height)
       assert.equal(layout.toolsBeside, true)
-      assert.ok(tools.left >= right(board) && right(tools) <= width - 8 && tools.height >= parts.tools(tools.width))
+      assert.ok(tools.left >= right(board) && right(tools) <= width - 8 && tools.height >= parts.notes + parts.tools(tools.width))
+      // The notes stand on top of the boosters beside the column, so the waiting row comes right under the quay edge.
+      const { notes } = layout.zones
+      assert.ok(notes.left === tools.left && notes.top === tools.top && notes.height === parts.notes)
+      assert.ok(Math.abs(queue.top - bottom(sea) - parts.queueLabel) < 1e-6)
       assert.ok(bottom(sea) <= queue.top && bottom(queue) <= board.top)
       assert.deepEqual(layout.topBar, { left: 8, right: 8 })
       assert.ok(Math.abs(sea.top - 0.07 * height) < 1e-6, 'the sea starts at its band')
+      // The parking keeps room around the grid for the tap areas of its small cars.
+      const room = (board.height - (6 * layout.cell + 5 * 4)) / 2
+      assert.ok(layout.cell < 44 && room >= tapReach(layout.cell, 4, 44) && room >= 8, `${width}: tap room ${room}`)
+      assert.ok(bottom(board) <= height - 8)
     })
   }
 

@@ -340,9 +340,12 @@
 /* ---------------------------------------------------------------------------------------------------------------
  * Title scene. Each actor has a `data-state`; the moves are transitions between the states. */
 
+/* A ferry is at most 30 % of the scene wide, so the next ferry peeking out on the outer side stays inside the scene and
+ * never runs under the actions beside it (`cqw` of the scene). */
 .scene {
-  --ship-w: clamp(56px, min(18vw, 13dvh), 190px);
+  --ship-w: clamp(56px, min(18vw, 13dvh, 30cqw), 190px);
   --car: clamp(26px, min(8vw, 5.5dvh), 68px);
+  container-type: inline-size;
   display: grid;
   width: min(100%, 480px);
   margin-inline: auto;

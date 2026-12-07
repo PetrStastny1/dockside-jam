@@ -88,6 +88,10 @@ for (const viewport of VIEWPORTS) {
       expect(layout.width).toBeLessThanOrEqual(viewport.width + 0.5)
       expect(layout.height).toBeGreaterThanOrEqual(viewport.height - 0.5)
       expect(layout.height).toBeLessThanOrEqual(viewport.height + 1)
+      // The card of the actions stands apart from the ferries of the scene, the next ferries peeking out included.
+      for (const ship of await rects(page.locator('main.home .scene-ship, main.home .scene-next:not([data-state="none"])'))) {
+        expect(apart(box, ship), `the actions over a ferry at ${JSON.stringify(ship)}`).toBe(true)
+      }
 
       for (const [action, name] of [['settings', 'settings'], ['harbour', 'harbour'], ['logbook', 'logbook']] as const) {
         await page.locator(`main.home [data-action="${action}"]`).click()
