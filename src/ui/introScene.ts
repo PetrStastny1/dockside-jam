@@ -111,10 +111,15 @@ function vehicleHtml(type: VehicleTypeId, color: ColorId): string {
 const deckUnit = (actor: Actor, color: ColorId, unit: number) =>
   `<span class="scene-unit" data-actor="${actor}" data-unit="${unit}">${vehicleHtml('car', color)}</span>`
 
-/** The hull of the equipped skin, or the drawn ship if the sprite is missing. */
+/**
+ * The hull of the equipped skin with its grey ramp toned in the ferry colour as in the game (a hue and a lightness
+ * layer, shell.css `.scene .ramp-tint`), or the drawn ship if the sprite is missing.
+ */
 function hullHtml(look: SkinLook): string {
   const url = hullSprite(look.hullSprite ?? DEFAULT_HULL)
-  return url ? spriteImg(url, 'hull-sprite') : ferrySvg({ look, gold: null })
+  if (!url) return ferrySvg({ look, gold: null })
+  const tint = ['hue', 'light'].map((blend) => `<span class="ramp-tint" data-blend="${blend}" style="--hull: url('${url}')"></span>`).join('')
+  return `${spriteImg(url, 'hull-sprite')}${tint}`
 }
 
 function shipHtml(actor: Actor, deck: Actor, color: ColorId, look: SkinLook) {
@@ -131,7 +136,7 @@ function carHtml(type: VehicleTypeId, color: ColorId, actor?: Actor) {
 
 /** The next ferry peeking out from behind the docked one: a small hull with its ramp in its colour and symbol. */
 const nextHtml = (actor: Actor, color: ColorId, look: SkinLook) =>
-  `<span class="scene-next" data-actor="${actor}" style="${patchStyle(color)}">${hullHtml(look)}<span class="scene-next-ramp"></span>${symbolSvg(color)}</span>`
+  `<span class="scene-next" data-actor="${actor}" style="${patchStyle(color)}">${hullHtml(look)}${symbolSvg(color)}</span>`
 
 export function introSceneHtml({ look, vehicles, label }: IntroSceneOptions): string {
   const type = (index: number) => vehicles[index % vehicles.length]

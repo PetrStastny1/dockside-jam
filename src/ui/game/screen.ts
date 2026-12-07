@@ -200,7 +200,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
         </div>
         <div class="next-ferry" role="img" hidden></div>
-        <p class="ferry-badge" data-kind="${berth === 0 ? 'priority' : 'then'}" hidden>${t(berth === 0 ? 'game.berth.priority' : 'game.berth.then')}<small>${t('game.berth.ifFits')}</small></p>
+        <p class="ferry-badge" data-kind="${berth === 0 ? 'priority' : 'then'}" hidden><b>${t(berth === 0 ? 'game.berth.priority' : 'game.berth.then')}</b><small>${t('game.berth.ifFits')}</small></p>
       </div>
     </section>`
 
@@ -217,12 +217,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
         <p class="coins">${coinSvg()}<span class="coin-count" aria-hidden="true"></span><span class="visually-hidden"></span></p>
         <button type="button" class="icon-button pause-button" aria-label="${t('game.screen.pause')}">${iconSvg('pause')}</button>
       </header>
-      <div class="berths zone">
-        <div class="sea-notes">
-          <p class="tip" role="status" hidden></p>
-          <p class="sea" data-mechanic="tide" hidden></p>
-        </div>
-        ${BERTHS.map(berthHtml).join('')}
+      <div class="berths zone">${BERTHS.map(berthHtml).join('')}</div>
+      <div class="sea-notes zone">
+        <p class="tip" role="status" hidden></p>
+        <p class="sea" data-mechanic="tide" hidden></p>
       </div>
       <section class="queue zone" aria-label="${t('game.queue.label')}">
         <p class="queue-free"></p>
@@ -258,6 +256,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const boardArea = find('.board-area')
   const toolsEl = find('.tools')
   const berthsEl = find('.berths')
+  const notesEl = find('.sea-notes')
   const queueEl = find('.queue')
   const queueSlots = find('.queue-slots')
   const queueFree = find('.queue-free')
@@ -495,11 +494,14 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       .join('')
   }
 
-  // The equipped skin: its hull sprite, with the pennant of the skin on the mast (gold-rimmed for the gold variant).
+  // The equipped skin: its hull sprite, with the pennant of the skin on the bridge (gold-rimmed for the gold variant).
   const hullUrl = hullSprite(options.skin.look.hullSprite ?? DEFAULT_HULL)
   // The ramp takes the colour of the cars by toning the grey ramp of the sprite: the tone is masked by the sprite
-  // itself and cut to the ramp between its striped edges, so chevrons, stripes and shadow stay in view.
-  const rampTint = hullUrl ? `<span class="ramp-tint" style="--hull: url('${hullUrl}')"></span>` : ''
+  // itself and cut to the ramp between its striped edges, so chevrons, stripes and shadow stay in view. One layer gives
+  // the hue, the other the lightness, so a white and a black ramp differ too (game.css `.ramp-tint`).
+  const rampTint = hullUrl
+    ? ['hue', 'light'].map((blend) => `<span class="ramp-tint" data-blend="${blend}" style="--hull: url('${hullUrl}')"></span>`).join('')
+    : ''
   for (const berth of BERTHS) {
     const picture = part(berth, '.ship-picture')
     picture.innerHTML = hullUrl ? `${spriteImg(hullUrl, 'hull-sprite')}${rampTint}${ferrySkinOverlaySvg(options.skin)}` : ferrySvg(options.skin)
@@ -1160,7 +1162,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   // places, one cell size for the whole campaign.
 
   const systemReduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const zoneEls = { sea: berthsEl, board: boardArea, tools: toolsEl }
+  const zoneEls = { sea: berthsEl, notes: notesEl, board: boardArea, tools: toolsEl }
   /** Every +1 space of the attempt lengthens the waiting row, so the scale leaves room for the longest. */
   const queuePlaces = game.board.queueCapacity + options.spaceLimit
   backdropEl.innerHTML = backdropSvg(port, { orientation: 'portrait', upgrades: options.upgrades, imageUrl: backdropImageUrl(port.id, 'portrait') })
@@ -1186,6 +1188,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const toolRows = (zoneWidth: number) => (zoneWidth >= TOOLS_ONE_ROW_WIDTH * uiScale ? 1 : 2)
     const screenWidth = gameEl.clientWidth
     const [title, ...right] = [...topbarEl.children].map((element) => element.getBoundingClientRect().width)
+    // One-line labels: the priority marks over the ferries, and the tip under the quay with the same height (game.css
+    // `.ferry-badge`, `.tip`), above the label of the waiting row that rises over its kerb. A hidden mark keeps its box.
+    const label = part(0, '.ferry-badge').getBoundingClientRect().height + px('--space-1')
+    const queueLabelRise = queueEl.getBoundingClientRect().top - queueFree.getBoundingClientRect().top
     const layout = gameLayout(
       {
         width: screenWidth,
@@ -1200,6 +1206,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
         pad: margin,
         queuePlaces,
         tools: (zoneWidth) => toolRows(zoneWidth) * toolHeight + (toolRows(zoneWidth) - 1) * toolRowGap + TOOL_BADGE_OVERHANG,
+        marks: label,
+        notes: label,
+        queueLabel: Math.max(0, queueLabelRise),
+        target: px('--target-min'),
       },
     )
     const { stage, zones, cell, ship } = layout
@@ -1207,15 +1217,20 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     gameEl.style.height = `${stage.height}px`
     gameEl.style.setProperty('--cell', `${cell}px`)
     gameEl.style.setProperty('--ship-h', `${ship.height}px`)
+    gameEl.style.setProperty('--ship-visible', `${ship.visible}px`)
+    gameEl.style.setProperty('--marks', `${label}px`)
     boxStyle(backdropEl, stage)
     backdropFill.hidden = stage.width >= screenWidth
     topbarEl.style.left = `${layout.topBar.left}px`
     topbarEl.style.right = `${layout.topBar.right}px`
     for (const [name, element] of Object.entries(zoneEls)) boxStyle(element, zones[name as keyof typeof zoneEls])
+    // The grid of the level stands right under the waiting row; a smaller grid leaves the spare room above the boosters.
+    boardArea.style.paddingTop = `${layout.tapRoom}px`
     // The waiting row is as long as its places and stands in the middle of the quay.
     Object.assign(queueEl.style, { left: `${zones.queue.left + zones.queue.width / 2}px`, top: `${zones.queue.top + zones.queue.height / 2}px` })
     toolsEl.dataset.rows = String(toolRows(zones.tools.width))
     toolsEl.toggleAttribute('data-beside', layout.toolsBeside)
+    notesEl.toggleAttribute('data-beside', layout.notesBeside)
 
     // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the top bar or the
     // boosters is hidden.

@@ -14,6 +14,10 @@
   /* Marks over a vehicle keep a readable size, but never more than about half a small cell. */
   --patch-w: max(min(var(--size-symbol-min), calc(var(--cell) * 0.55)), calc(var(--cell) * 0.3));
   --mark-h: max(min(15px, calc(var(--cell) * 0.5)), calc(var(--cell) * 0.26));
+  /* Painted white lines of the parking bays and of the places on the deck. */
+  --lot-line: max(2px, calc(var(--cell) * 0.05));
+  /* The cut top of a ferry fades into the sea over this length. */
+  --ship-fade: calc(var(--ship-h) * 0.03);
 
   position: relative;
   /* Clips the backdrop; the height is the window's (screen.ts). */
@@ -199,34 +203,35 @@
   gap: var(--space-2);
 }
 
+/* The tip and the tide on the quay between the ramps and the waiting row, one line as tall as a priority mark (screen.ts
+ * reserves that band), so they never stand over a ferry. */
 .sea-notes {
-  position: absolute;
-  top: 0;
-  left: 50%;
   z-index: 2;
-  display: grid;
-  justify-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
   gap: var(--space-1);
-  width: max-content;
-  max-width: 100%;
-  transform: translateX(-50%);
+  min-width: 0;
   pointer-events: none;
 }
 
-/* Shown priority marks keep the top of the sea; the tip and the tide then stand just below them. */
-.berths:has(.ferry-badge:not([hidden])) .sea-notes {
-  top: calc((2 * 1.2 * var(--font-size-small) + 4px + 2 * var(--border-strong)) * var(--ui-scale) + var(--space-1));
+/* On a low window the band stands left of the column at the quay edge, its labels against the left ramp. */
+.sea-notes[data-beside] {
+  justify-content: flex-end;
 }
 
 .sea {
   display: flex;
   align-items: center;
+  flex: none;
   gap: var(--space-2);
   margin: 0;
-  padding: 2px var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-strong) solid var(--color-stone);
   border-radius: 999px;
   background: var(--color-panel);
   font-size: var(--font-size-small);
+  line-height: var(--label-line);
 }
 
 .sea[hidden] {
@@ -249,15 +254,16 @@
   min-height: 0;
 }
 
-/* The ferry sprite (hull, deck and ramp in one picture, 317 × 512) stands on the quay edge. */
+/* The ferry sprite (hull, deck and ramp in one picture, 317 × 512) stands on the quay edge, its top cut under the band
+ * of the priority marks (screen.ts `--ship-visible`, layout.ts `HULL.crop`). */
 .dock {
   --ship-aspect: 0.619;
   --ship-w: calc(var(--ship-h) * var(--ship-aspect));
   --ship-x: calc(98cqw - var(--ship-w));
-  /* The next ferry: half the ship at most, two thirds of it beside the ship, and below the priority mark on top. */
+  /* The next ferry: half the ship at most, two thirds of it beside the ship, and below the priority marks on top. */
   --next-w: max(
     0px,
-    min(var(--ship-w) * 0.5, (98cqw - var(--ship-w)) / 0.65, (100cqh - var(--ship-h) * 0.2 - 48px * var(--ui-scale)) * var(--ship-aspect))
+    min(var(--ship-w) * 0.5, (98cqw - var(--ship-w)) / 0.65, (100cqh - var(--ship-h) * 0.2 - var(--marks)) * var(--ship-aspect))
   );
 
   position: relative;
@@ -269,20 +275,24 @@
   --ship-x: 2cqw;
 }
 
-/* Above the next ferry, which peeks out from behind it. */
+/* Above the next ferry, which peeks out from behind it. The box is the part of the ferry in view; the mask cuts the
+ * mast and the top of the bridge above it with a short fade into the sea, and leaves room for shadows and the ramp
+ * outline at the sides and below. */
 .ship-wrap {
   position: absolute;
   z-index: 1;
   bottom: 0;
   left: var(--ship-x);
   width: var(--ship-w);
-  height: var(--ship-h);
+  height: var(--ship-visible);
+  mask: linear-gradient(transparent, #000 var(--ship-fade)) top center / 300% 300% no-repeat no-clip;
 }
 
 .ship,
 .ship-ghost {
   position: absolute;
-  inset: 0;
+  inset: auto 0 0;
+  height: var(--ship-h);
 }
 
 .ship[data-away],
@@ -359,7 +369,7 @@
 .deck-unit::before {
   position: absolute;
   inset: calc(var(--cell) * 0.02) calc(var(--cell) * 0.12);
-  border: max(2px, calc(var(--cell) * 0.04)) solid var(--paint-line);
+  border: var(--lot-line) solid var(--paint-line);
   border-radius: calc(var(--cell) * 0.08);
   content: '';
 }
@@ -402,12 +412,18 @@
 }
 
 /* The grey ramp of the sprite toned in the colour of the cars the ferry takes: masked by the sprite, cut to the ramp
- * between its striped edges, blended so the white chevrons, the stripes and the shadow stay. */
+ * between its striped edges. The hue layer keeps the lightness of the sprite, so the white chevrons, the stripes and the
+ * shadow stay; the soft light layer then lightens it for white and light cars and darkens it for black without washing
+ * the chevrons out. */
 .ramp-tint {
   background: var(--patch);
   clip-path: inset(76.5% 30.5% 0 30.5%);
   mask: var(--hull) center / 100% 100% no-repeat;
-  mix-blend-mode: overlay;
+  mix-blend-mode: color;
+}
+
+.ramp-tint[data-blend='light'] {
+  mix-blend-mode: soft-light;
 }
 
 .ramp[data-ready] {
@@ -484,14 +500,26 @@
   text-align: center;
 }
 
+/* One line in the band on top of the sea, over the cut top of its ferry. On a berth too narrow for the whole mark the
+ * explanation wraps to a second line, which the mark leaves out of view, so only "Priority" or "Then" shows. */
 .ferry-badge {
   position: absolute;
   top: 0;
   left: 50%;
   z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  /* The row gap keeps a wrapped explanation below the padding, out of view. */
+  gap: var(--space-2) var(--space-1);
+  overflow: hidden;
+  box-sizing: content-box;
   width: max-content;
-  max-width: calc(100cqw / var(--ui-scale));
-  padding-inline: var(--space-1);
+  max-width: calc(100cqw / var(--ui-scale) - 2 * var(--space-2) - 2 * var(--border-strong));
+  height: calc(1em * var(--label-line));
+  padding: var(--space-1) var(--space-2);
+  line-height: var(--label-line);
+  white-space: nowrap;
   transform: translateX(-50%);
 }
 
@@ -517,7 +545,11 @@
 }
 
 
-.ferry-badge[hidden],
+/* A hidden priority mark keeps its box: screen.ts measures the band of the marks from it. */
+.ferry-badge[hidden] {
+  visibility: hidden;
+}
+
 .ferry-waiting[hidden],
 .tool-gift[hidden] {
   display: none;
@@ -625,10 +657,11 @@
   translate: -50% -50%;
 }
 
-/* The free places sit on the kerb at the right end, over the empty places: cars wait from the left. */
+/* The free places stand on the kerb at the right end, above the places and clear of them: cars wait from the left.
+ * screen.ts keeps room above the waiting row for it. */
 .queue-free {
   position: absolute;
-  top: 0;
+  bottom: calc(100% + 3px);
   right: var(--space-2);
   z-index: 1;
   margin: 0;
@@ -639,7 +672,6 @@
   font-size: calc(var(--font-size-small) * var(--ui-scale));
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
-  transform: translateY(-60%);
 }
 
 /* The waiting row contains its own stacking; while a car drives in from the grid it is lifted above the grid. */
@@ -690,18 +722,16 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Parking grid: square cells of the campaign scale, the grid of the level in the middle of the parking zone, never
- * stretched. Below 44 px cells screen.ts widens the tap area of each car (layout.ts `tapReach`). */
+ * Parking grid: square cells of the campaign scale, the grid of the level centred across the parking zone and at its
+ * top right under the waiting row, never stretched. Below 44 px cells screen.ts widens the tap area of each car (layout.ts `tapReach`). */
 
 .board-area {
   display: grid;
-  place-items: center;
+  place-items: start center;
   touch-action: manipulation;
 }
 
 .board {
-  --lot-line: max(2px, calc(var(--cell) * 0.05));
-
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--cell));
   grid-template-rows: repeat(var(--rows), var(--cell));
@@ -1067,11 +1097,13 @@
   animation: none;
 }
 
-/* The tip lies over the top of the sea, so it never moves the ferries. */
+/* The tip in its band under the quay edge (`.sea-notes`), one line as tall as a priority mark. */
 .tip {
-  max-width: 100%;
+  min-width: 0;
   margin: 0;
   padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-small);
+  line-height: var(--label-line);
   border: var(--border-strong) solid var(--color-stone);
   border-radius: 999px;
   background: var(--color-button-dark);
