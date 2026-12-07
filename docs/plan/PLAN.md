@@ -116,3 +116,27 @@ Zadání: BRIEF, sekce „Hotové sprity a revize grafiky 2 s předností“. In
 | WP14 game-art | Herní obrazovka: vozidla ze spritů podle směru a přes 2 políčka, trajekty z trupů s rampou a palubou, asfaltové parkoviště a čekací řada, ikona další lodi; `src/game/render/`, `src/ui/game/`; snímky | WP12, WP13 | opus |
 
 WP12 a WP13 běží souběžně (jiné soubory, společný je jen `src/content/types.ts` v různých sekcích; manažer sloučí). WP14 až po obou. Pak kontrola celku (reviewer opus, QA, Codex, vizuální kontrola 30 snímků).
+
+## Verze 1.2 – jeden sloupec a pevné měřítko (Petr, 7. 12. 2026)
+
+Zadání: BRIEF, sekce „Jeden sloupec a pevné měřítko s předností“. Integrační větev `release/dockside-jam-v1.2` z `main` (b646915), PR do `main`. Ruší rozložení s parkovištěm vpravo a rozhodnutí o nízkých oknech na šířku.
+
+**Akceptační kritéria celku v1.2**
+1. Herní obrazovka má na všech oknech jeden vystředěný sloupec: trajekty, pod nimi fronta, pod ní parkoviště, pod ním tlačítka. Na širokém okně má sloupec šířku omezenou výškou okna a kulisa (na výšku) kolem pokračuje rozmazaně, celá na výšku.
+2. Pevné měřítko: velikost políčka z největší šířky a výšky mřížky v kampani (dnes 6 sloupců a 6 řádků, počítá se z dat), menší mřížka vystředěná, nikdy roztažená, políčka čtvercová; vozidlo v políčku (dvou) s okrajem; auto na parkovišti, ve frontě i na palubě ve stejném měřítku; trajekt vůči autu jako v předloze.
+3. Paluba: místa jako bílé namalované čáry v rozměru vozidla; naložené vozidlo v místě ve stejném měřítku; dodávka nikdy jako dvě auta.
+4. Rampa tónovaná barvou aut (šipky, pruhované okraje a stín zachované).
+5. Prázdná políčka bez šipek.
+6. Úvod a okna se na velkém monitoru zvětšují úměrně oknu; na mapě jsou u bodů názvy přístavů.
+7. `docs/game/PROTOTYPE.md` odpovídá pravidlu dvoupolíčkových vozidel.
+8. Snímky hry v 5 rozlišeních × 2 úrovně (malá mřížka úroveň 3, největší mřížka 5 × 5) plus dotčené obrazovky (úvod, okna, mapa), vizuální kontrola proti předloze bez blocker/major; CI zelené.
+
+**Balíčky**
+
+| WP | Obsah, hranice | Závisí na | Model |
+|---|---|---|---|
+| WP15 game-column | `src/game/render/` (rozložení, měřítko, kulisa), `src/ui/game/` (paluba, rampa, asfalt bez šipek, dodávka na palubě), sekce Herní obrazovka v `API.md`, e2e herní obrazovky, snímkovací spec (hra: 5 rozlišení × úrovně 3 a 5 × 5) | – | opus |
+| WP16 shell-scale | `src/ui/` mimo `game/`, `src/ui/shell.css`: úvod a okna úměrně velkému oknu, názvy přístavů na mapě; e2e shellu | – | sonnet |
+| WP17 prototype | `docs/game/PROTOTYPE.md` (úrovně s dodávkou podle nového pravidla) a návrat jejich případů do `prototype.test.ts`/`explore.test.ts` | – | sonnet |
+
+WP15 a WP16 souběžně (jiné soubory; snímkovací spec mění jen WP15). WP17 po WP16 (malý). Pak kontrola celku (reviewer opus, QA, Codex, vizuální kontrola snímků).

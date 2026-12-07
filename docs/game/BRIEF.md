@@ -124,6 +124,21 @@ Má přednost před vším výše i níže (včetně §9 a §10). Závazná pře
 - **Popisky a horní lišta.** Bez štítků mol a karet „Příští“; další loď jako malá ikona trajektu v její barvě za aktuálním trajektem (bez další lodi nic). Pořadí lodí dál ukazuje Rozpis a čtečky obrazovky dostanou popis z `aria-label`. Horní lišta: název hry a úroveň vlevo, mince vpravo, jako v předloze.
 - **Okna po úrovni.** Vždy jen jedno okno: nejdřív výsledek, po jeho zavření ve frontě truhla, odemčení, představení funkce a ostatní. Pod oknem je hrací plocha ztlumená a nic z ní nepřečnívá přes okno. Počítadlo mincí v liště se při zobrazení výsledku hned animovaně přičte.
 
+### Jeden sloupec a pevné měřítko s předností (Petr, 7. 12. 2026, verze 1.2)
+
+Má přednost před vším výše i níže, včetně předchozích revizí. Ruší rozložení s parkovištěm vpravo na šířku a rozhodnutí o nízkých oknech na šířku (LOG, WP10 rozhodnutí 1 B a kontrola celku v1). Závazná předloha: [reference/pristav-uroven.png](reference/pristav-uroven.png).
+
+> Verze 1.1 na desktopu pořád neodpovídá předloze (snímek úrovně 3 na 2560 × 1440: parkoviště 4 × 3 roztažené přes celý pravý sloupec, auta 3× větší než trajekty). Oprav v novém kole, zapiš do BRIEF a LOG a neptej se:
+>
+> Jedno rozložení pro všechny obrazovky jako v předloze a na telefonu: nahoře trajekty, pod nimi fronta, pod ní parkoviště, vše v jednom vystředěném sloupci. Rozložení s parkovištěm vpravo zruš. Na širokém okně má sloupec omezenou šířku podle výšky okna a kulisa kolem něj pokračuje (rozmazaně nebo zrcadleně) podle bodu 4 předchozího zadání. Tlačítka jsou pod parkovištěm.
+> Pevné měřítko: velikost políčka se počítá z největší mřížky v kampani (6 × 6), ne z mřížky aktuální úrovně. Menší mřížka je vystředěná a nikdy se neroztahuje. Políčka jsou čtvercová. Vozidlo se vejde do svého políčka (nebo dvou) s okrajem a nikdy ho nepřesahuje. Auto na parkovišti, ve frontě i na palubě má stejné měřítko a trajekt je vůči autu velký jako v předloze (paluba pojme vozidla v jejich skutečné velikosti).
+> Paluba: místa na palubě kresli jako namalované bílé čáry na palubě v rozměru vozidla, jako v předloze, ne jako malé čtverečky. Naložené vozidlo stojí v místě ve stejném měřítku.
+> Rampa: barvu aut na rampu přenášej tónováním šedé rampy ze spritu (zachovej šipky, pruhované okraje a stín), ne plným obdélníkem přes ni.
+> Šipky na prázdných políčkách parkoviště odstraň. Prázdné políčko je jen asfalt s čarami.
+> Drobnosti z reportu: dodávka na lichém místě paluby se nesmí kreslit jako dvě auta; na velkém monitoru zvětši úvod a okna úměrně oknu; na mapě ukaž názvy přístavů u bodů; uprav PROTOTYPE.md podle nového pravidla dodávek.
+>
+> Ověření: snímky hry v 1920 × 1080, 2560 × 1440, 1366 × 768, 390 × 844 a 844 × 390, vždy pro úroveň s malou mřížkou (např. 3) a s největší mřížkou. Porovnej je s předlohou docs/game/reference/pristav-uroven.png a nech zkontrolovat visual reviewera. Výsledek mi pošli se snímky. Na konci PR mergni (povoluju) a pošli odkaz na github.io.
+
 ### Hotové sprity a revize grafiky 2 s předností (Petr, 7. 12. 2026)
 
 Má přednost před vším výše i níže, včetně předchozí revize ze 4. 12. 2026 (formát archů „jeden arch na druh, otáčení podle směru“ už neplatí). Závazná předloha herní obrazovky: [reference/pristav-uroven.png](reference/pristav-uroven.png).
