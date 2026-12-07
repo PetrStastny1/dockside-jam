@@ -6,11 +6,11 @@ Integrační větev `release/dockside-jam-v1.2` z `main` b646915. Plán: `docs/p
 
 | WP | Stav | Poznámka |
 |---|---|---|
-| WP15 game-column | oprava po review (1 major: oslabený e2e nízkých oken) | `.worktrees/wp15-game-column`, E2E_PORT 43460 |
+| WP15 game-column | major opraven v 26fef2c, čeká opakovaná kontrola opravy; pak merge | `.worktrees/wp15-game-column`, E2E_PORT 43460 |
 | WP16 shell-scale (+ PROTOTYPE) | hotovo, mergnuto | review bez blocker/major; minor níže |
 | Kontrola celku v1.2 | čeká | |
 
-PR v1.2: zatím není.
+PR v1.2: zatím není. Zbývá: merge WP15, vizuální kontrola snímků proti předloze, kontrola celku (reviewer opus, QA, Codex, `.handoff/TASK.md` připraven), push, PR, CI, popis PR s reportem.
 
 Otevřené minor v1.2:
 - WP16: velikosti značek mapy 20/26/30 px na třech místech (`mapLabels.ts`, `shell.css`, `shell-scale.spec.ts`), `TARGET = 44` zdvojuje `--target-min`; `.map-label` dvakrát v `shell.css`; práh 11 px v testu zdvojuje token; rozmístění názvů se nepřepočítá po změně šířky textu bez nového vykreslení; `zoom` neověřen ve Firefoxu.
