@@ -56,9 +56,16 @@
   /* Game screen (WP05): parking, ferries, berth marks, gates, vehicles and the drawn backdrop. */
   --asphalt: #4a525b;
   --asphalt-line: rgb(255 255 255 / 55%);
+  /* White paint on the asphalt: bay lines, lane arrows, the waiting places and their "P", the ramp edges. */
+  --paint-line: rgb(255 255 255 / 85%);
+  /* Asphalt grain (fractal noise, grey at low opacity over --asphalt), a soft sheen and the stone kerb around it. */
+  --asphalt-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncG type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncB type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncA type='linear' slope='0' intercept='0.32'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='0.16'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23b)'/%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E");
+  --asphalt-sheen: linear-gradient(160deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 0%) 45%, rgb(16 25 35 / 14%));
+  --asphalt-inset: inset 0 2px 6px rgb(16 25 35 / 50%);
+  --kerb: #eadcc0;
+  --kerb-edge: #b49e78;
   --path-dot: #ffffff;
   --slot-line: rgb(18 45 55 / 60%);
-  --slot-fill: rgb(255 255 255 / 55%);
   --ferry-deck: #59636d;
   --ramp-idle: #8a8f98;
   --berth-left: #b34830;

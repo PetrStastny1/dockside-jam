@@ -340,8 +340,8 @@
  * Title scene. Each actor has a `data-state`; the moves are transitions between the states. */
 
 .scene {
-  --ship-w: clamp(52px, min(16vw, 11dvh), 112px);
-  --car: clamp(26px, min(8vw, 5.5dvh), 48px);
+  --ship-w: clamp(56px, min(18vw, 13dvh), 190px);
+  --car: clamp(26px, min(8vw, 5.5dvh), 68px);
   display: grid;
   width: min(100%, 480px);
   margin-inline: auto;
@@ -354,9 +354,10 @@
   width: 100%;
 }
 
+/* A ferry is the hull sprite (317 × 512) with its ramp down on the quay edge, as in the game. */
 .scene-berth {
   position: relative;
-  height: calc(var(--ship-w) * 1.4);
+  height: calc(var(--ship-w) * 512 / 317);
 }
 
 .scene-ship {
@@ -364,16 +365,19 @@
   bottom: 0;
   left: calc(50% - var(--ship-w) / 2);
   width: var(--ship-w);
-  aspect-ratio: 100 / 140;
+  aspect-ratio: 317 / 512;
   transition:
     transform var(--motion-ferry) var(--ease-in-out),
     opacity var(--motion-ferry) var(--ease-in-out);
 }
 
-.scene-ship .ferry-ship {
+.scene-ship .hull-sprite,
+.scene-ship .ferry-ship,
+.scene-next .hull-sprite {
   display: block;
   width: 100%;
   height: 100%;
+  filter: drop-shadow(var(--ship-shadow));
 }
 
 .scene-ship[data-state='away'],
@@ -384,86 +388,121 @@
 
 .scene-deck {
   position: absolute;
-  top: 31%;
-  left: 22%;
+  top: 45%;
+  left: 23%;
   display: grid;
-  width: 56%;
-  height: 58%;
-  gap: 3px;
+  grid-template-columns: 1fr 1fr;
+  width: 54%;
+  height: 26%;
+  gap: 6%;
 }
 
 .scene-unit {
-  border: 2px dashed var(--slot-line);
-  border-radius: 4px;
-  transition: background-color var(--motion-board) var(--ease-in-out) var(--motion-exit);
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border: var(--border-strong) solid var(--paint-line);
+  border-radius: 3px;
 }
 
-.scene-unit[data-state='half'][data-unit='1'],
-.scene-unit[data-state='full'] {
-  border-style: solid;
-  border-color: var(--car-edge-dark);
-  background: var(--patch);
+.scene-unit .vehicle-sprite,
+.scene-unit .vehicle-body {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity var(--motion-board) var(--ease-in-out) var(--motion-exit);
 }
 
-.scene-ship-patch {
+.scene-unit[data-state='half'][data-unit='1'] > *,
+.scene-unit[data-state='full'] > * {
+  opacity: 1;
+}
+
+/* The ramp of the sprite painted in the ferry colour, with its symbol. */
+.scene-ramp {
   position: absolute;
-  top: 8%;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 77.5%;
+  right: 28%;
+  bottom: 0;
+  left: 28%;
+  display: grid;
+  place-items: center;
+  border-inline: var(--border-strong) solid var(--paint-line);
+  border-radius: 2px;
+  background: var(--patch);
+  color: var(--patch-symbol);
 }
 
-.scene-ship-patch .patch,
-.scene-next .patch {
-  width: 20px;
+.scene-ramp .symbol {
+  width: min(60%, 18px);
 }
 
+/* The next ferry peeks out from behind the docked one, on the outer side. */
 .scene-next {
   position: absolute;
-  bottom: var(--space-1);
-  display: grid;
-  justify-items: center;
-  padding: 2px var(--space-1);
-  border-radius: 8px;
-  background: var(--color-panel);
-  font-size: var(--font-size-small);
+  bottom: calc(var(--ship-w) * 0.3);
+  width: calc(var(--ship-w) * 0.5);
+  aspect-ratio: 317 / 512;
+  color: var(--patch-symbol);
   transition: opacity var(--motion-fade) var(--ease-in-out);
 }
 
 .scene-berth:first-child .scene-next {
-  left: 0;
+  left: calc(50% - var(--ship-w) / 2 - var(--ship-w) * 0.32);
 }
 
 .scene-berth:last-child .scene-next {
-  right: 0;
+  left: calc(50% + var(--ship-w) / 2 - var(--ship-w) * 0.18);
+}
+
+.scene-next-ramp {
+  position: absolute;
+  top: 77.5%;
+  right: 28%;
+  bottom: 0;
+  left: 28%;
+  background: var(--patch);
+}
+
+.scene-next .symbol {
+  position: absolute;
+  top: 50%;
+  left: 40%;
+  width: 40%;
+  padding: 3%;
+  border-radius: 3px;
+  background: var(--patch);
+  transform: translate(-50%, -50%);
+}
+
+.scene-berth:last-child .scene-next .symbol {
+  left: 60%;
 }
 
 .scene-next[data-state='none'] {
   opacity: 0;
 }
 
-.scene-ramps {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+/* The quay edge: the ramps end on it and the title picture is placed by it (home.ts). */
+.scene-quay {
   width: 100%;
-  justify-items: center;
+  height: 0;
 }
 
-.scene-ramp {
-  width: calc(var(--ship-w) * 0.7);
-  height: 14px;
-  border: var(--border-strong) solid var(--car-edge-dark);
-  border-top: 0;
-  border-radius: 0 0 6px 6px;
-  background: var(--patch);
+/* The waiting row and the parking on asphalt in a stone kerb, painted like the game. */
+.scene-queue,
+.scene-lot {
+  border-radius: var(--radius-card);
+  background: var(--asphalt-sheen), var(--asphalt-grain), var(--asphalt);
+  box-shadow: var(--asphalt-inset), 0 0 0 3px var(--kerb), 0 3px 0 3px var(--kerb-edge);
 }
 
 .scene-queue {
   display: flex;
   gap: var(--space-1);
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
   padding: var(--space-1);
-  border-radius: var(--radius-card);
-  background: var(--color-scrim);
 }
 
 .scene-slot {
@@ -471,8 +510,14 @@
   place-items: center;
   width: calc(var(--car) + 6px);
   height: calc(var(--car) + 6px);
-  border: 2px dashed var(--slot-line);
+  border: var(--border-strong) solid var(--paint-line);
   border-radius: 6px;
+  color: var(--paint-line);
+}
+
+.scene-slot .parking-mark {
+  width: 60%;
+  height: 60%;
 }
 
 .scene-queue .scene-car {
@@ -490,10 +535,8 @@
   display: grid;
   grid-template-columns: repeat(3, var(--car));
   gap: var(--space-1);
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
   padding: var(--space-1);
-  border-radius: 8px;
-  background: var(--asphalt);
 }
 
 .scene-car {
@@ -506,15 +549,21 @@
     transform var(--motion-exit) var(--ease-out);
 }
 
+.scene-car .vehicle-sprite,
 .scene-car .vehicle-body {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(var(--vehicle-shadow));
 }
 
 .scene-car-arrow {
   position: absolute;
-  inset: 30%;
+  top: -8%;
+  left: 32%;
+  width: 36%;
+  height: 36%;
 }
 
 .scene-car-arrow .arrow-shape {
@@ -1387,6 +1436,36 @@ dialog[data-window='voyage'] .window-head {
 @keyframes star-in {
   from {
     transform: scale(0);
+  }
+}
+
+/* The actions of a result stay at the bottom of the window while the rewards scroll above them, so a low window
+ * always shows the stars at the top and Next and Replay at the bottom. */
+dialog.window:is([data-window='win'], [data-window='loss']) .window-body > .window-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--space-4));
+  z-index: 1;
+  margin: auto calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  border-top: var(--border-strong) solid var(--color-stone);
+  background: var(--color-panel);
+}
+
+@media (max-height: 480px) {
+  dialog.window:is([data-window='win'], [data-window='loss']) .window-body {
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+  }
+
+  dialog.window:is([data-window='win'], [data-window='loss']) .window-body > .window-actions {
+    bottom: calc(-1 * var(--space-2));
+    margin-bottom: calc(-1 * var(--space-2));
+    padding-bottom: var(--space-2);
+  }
+
+  .result-star .icon {
+    width: 36px;
+    height: 36px;
   }
 }
 
