@@ -6,12 +6,14 @@ Integrační větev `release/dockside-jam-v1.1` z `main` 07065bb. Plán: `docs/p
 
 | WP | Stav | Poznámka |
 |---|---|---|
-| WP12 rules-2cell | běží | `.worktrees/wp12-rules-2cell`, E2E_PORT 43440 |
-| WP13 art-sprites | běží | `.worktrees/wp13-art-sprites`, E2E_PORT 43441 |
-| WP14 game-art | čeká na kontrakt WP12 a sprity WP13 | |
+| WP12 rules-2cell | hotovo, mergnuto | 316 úrovní přegenerováno, 480/480; review opus bez blocker/major |
+| WP13 art-sprites | hotovo, mergnuto | 155 spritů WebP (2,05 MB), `hullSprite`; review bez blocker/major |
+| WP14 game-art | běží | `.worktrees/wp14-game-art`, E2E_PORT 43442 |
 | Kontrola celku v1.1 | čeká | reviewer opus, QA, Codex, 30 snímků + vizuální kontrola |
 
-PR v1.1: zatím není.
+PR v1.1: viz níže.
+
+Otevřené body v1.1 (minor): `art:sprites` tiše přeskočí chybějící arch; Kotor a Dublin (zelený pruh) mají trup 1; pořadí barev spritů hlídá jen třídění; klávesnicová navigace u dodávky počítá jen s čelem (předáno WP14); `PROTOTYPE.md` popisuje dodávky podle starého pravidla; generování všech úrovní trvá hodiny.
 
 ## Verze 1 (hotovo, PR #2 mergnut do main 07065bb)
 
