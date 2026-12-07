@@ -29,6 +29,9 @@ export function continueLevel(shell: Shell): { portId: string; levelNumber: numb
   return null
 }
 
+/** How long the title screen waits for its picture before it shows without it. */
+const BACKDROP_WAIT_MS = 3000
+
 export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void } {
   installShellScale()
   const { content, session, t } = shell
@@ -59,7 +62,7 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
   ].join('')
 
   root.innerHTML = `
-    <main class="home" data-state="ready">
+    <main class="home" data-state="ready" data-backdrop="pending">
       <img class="home-fill" alt="" decoding="async">
       <img class="home-picture" alt="" decoding="async">
       <div class="home-layout">
@@ -94,17 +97,40 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
   const actionsEl = find('.home-actions')
 
   /**
+   * The scene shows only with its picture decoded, so no flat colour flashes before it (shell.css `data-backdrop`). On a
+   * failed or very slow load it shows anyway after a moment, so the menu is never held back for good.
+   */
+  let revealTimer: ReturnType<typeof setTimeout> | undefined
+  async function revealWhenDecoded() {
+    revealTimer = setTimeout(reveal, BACKDROP_WAIT_MS)
+    await Promise.allSettled([picture.decode(), fill.decode()])
+    reveal()
+  }
+  function reveal() {
+    clearTimeout(revealTimer)
+    homeEl.dataset.backdrop = 'ready'
+  }
+
+  /**
    * The picture at full height when the scene can move down or up to its quay edge without leaving the screen or
    * running into the actions; otherwise the picture is fitted to the quay of the scene where it stands.
    */
   function place() {
     const orientation: Orientation = landscape.matches ? 'landscape' : 'portrait'
     const url = screenPictureUrl('intro', orientation)
-    if (url && picture.getAttribute('src') !== url) picture.src = fill.src = url
+    if (url && picture.getAttribute('src') !== url) {
+      picture.src = fill.src = url
+      if (homeEl.dataset.backdrop === 'pending') void revealWhenDecoded()
+    }
     sceneBox.style.translate = ''
     const frame = homeEl.getBoundingClientRect()
-    const quayY = quay.getBoundingClientRect().bottom - frame.top
+    // The layout never grows wider than the picture, so the card does not hang over its edge on a wide window.
     const full = introFullHeight(intro[orientation], frame)
+    homeEl.style.setProperty('--picture-width', `${full.width / currentShellScale()}px`)
+    // The scene width in the units of the zoomed layout, for the ferry size (shell.css `.scene`): `cqw` under `zoom`
+    // differs between WebKit and Chromium.
+    sceneEl.style.setProperty('--scene-w', `${sceneEl.getBoundingClientRect().width / currentShellScale()}px`)
+    const quayY = quay.getBoundingClientRect().bottom - frame.top
     // The scene is zoomed with the layout, so its translation is in zoomed pixels.
     const shift = full.quayY - quayY
     const scene = sceneEl.getBoundingClientRect()
@@ -146,6 +172,7 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
   return {
     destroy() {
       scene.stop()
+      clearTimeout(revealTimer)
       observer.disconnect()
       landscape.removeEventListener('change', place)
     },

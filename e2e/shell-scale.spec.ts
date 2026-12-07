@@ -1,7 +1,8 @@
 import { expect, test, type Locator } from '@playwright/test'
 import campaign from '../src/content/campaign.json' with { type: 'json' }
 import { readFileSync } from 'node:fs'
-import { dialog, openWith, playerProfile } from './shell-helpers.ts'
+import { PROFILE_KEY } from '../src/game/meta/types.ts'
+import { dialog, openWith, playerProfile, TEST_NOW } from './shell-helpers.ts'
 import { shellScaleFor } from '../src/ui/shellScale.ts'
 
 // Shell scale and the port names on the map (WP16): the title screen and the windows grow with a large window, and
@@ -74,6 +75,17 @@ for (const viewport of VIEWPORTS) {
       })
     })
 
+    test('the card of the menu stays inside the picture of the title screen', async ({ page }) => {
+      await openWith(page, playerProfile(3))
+      await expect(page.locator('main.home')).toHaveAttribute('data-backdrop', 'ready')
+      const card = (await rects(page.locator('main.home .home-actions')))[0]
+      const picture = (await rects(page.locator('main.home .home-picture')))[0]
+      const logo = (await rects(page.locator('main.home .home-logo')))[0]
+      expect(card.x, 'card against the left edge of the picture').toBeGreaterThanOrEqual(picture.x - 0.5)
+      expect(logo.x, 'logo against the left edge of the picture').toBeGreaterThanOrEqual(picture.x - 0.5)
+      expect(card.x + card.width).toBeLessThanOrEqual(viewport.width + 0.5)
+    })
+
     test('the title screen and the windows grow with the window and stay inside it', async ({ page }) => {
       await openWith(page, playerProfile(3))
       const main = page.locator('main.home .home-actions')
@@ -116,3 +128,36 @@ for (const viewport of VIEWPORTS) {
     })
   })
 }
+
+test.describe('title picture', () => {
+  test.use({ viewport: { width: 1366, height: 768 } })
+
+  test('no flat colour shows before the picture of the title screen is loaded', async ({ page }) => {
+    let release: () => void = () => undefined
+    const slow = new Promise<void>((resolve) => (release = resolve))
+    await page.route(/intro-(landscape|portrait)\.webp$/, async (route) => {
+      await slow
+      await route.continue()
+    })
+    await page.addInitScript(
+      ([key, value]) => localStorage.setItem(key, value),
+      [PROFILE_KEY, JSON.stringify(playerProfile(3))],
+    )
+    await page.goto(`/?now=${TEST_NOW}`, { waitUntil: 'commit' })
+    const home = page.locator('main.home')
+    await expect(home).toHaveAttribute('data-backdrop', 'pending')
+    // The scene, the picture and the menu are not drawn while the picture is on its way: no flat sea colour with ferries on it.
+    for (const part of ['.home-layout', '.home-picture', '.home-fill', '.home-scene']) await expect(home.locator(part)).toHaveCSS('visibility', 'hidden')
+    release()
+    await expect(home).toHaveAttribute('data-backdrop', 'ready')
+    for (const part of ['.home-layout', '.home-picture', '.home-fill', '.home-scene']) await expect(home.locator(part)).toHaveCSS('visibility', 'visible')
+    await expect(home.locator('[data-action="main"]')).toBeVisible()
+  })
+
+  test('the menu is shown within the wait limit when the picture never arrives', async ({ page }) => {
+    await page.route(/intro-(landscape|portrait)\.webp$/, (route) => route.abort())
+    await openWith(page, playerProfile(3))
+    await expect(page.locator('main.home')).toHaveAttribute('data-backdrop', 'ready')
+    await expect(page.locator('main.home [data-action="main"]')).toBeVisible()
+  })
+})
