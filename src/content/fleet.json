@@ -8,7 +8,8 @@
       "hull": "#FFF4DD",
       "stripe": "#B34830",
       "cabin": "#0A4254",
-      "ornament": "anchor"
+      "ornament": "anchor",
+      "hullSprite": 1
     },
     {
       "id": "captain",
@@ -18,7 +19,8 @@
       "hull": "#0A4254",
       "stripe": "#F2CE3C",
       "cabin": "#FFF4DD",
-      "ornament": "stars"
+      "ornament": "stars",
+      "hullSprite": 3
     },
     {
       "id": "gold-line",
@@ -28,7 +30,8 @@
       "hull": "#122D37",
       "stripe": "#D4A72C",
       "cabin": "#F4E4C8",
-      "ornament": "crown"
+      "ornament": "crown",
+      "hullSprite": 3
     }
   ]
 }

@@ -217,3 +217,68 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 - Vizuální kontrola: ztlumení pod okny silnější (`--color-dim` 84 %), tip a značky přednosti pod oknem skryté, víčko truhly, tlumené boční okraje, kulisa úvodu celá na výšku s rozmazanou výplní (i pod obrázkem na 1920 × 1080 a 2560 × 1440), hvězdy v okně výsledku na nízkém okně, cíle bodů mapy 44 px ověřené e2e. K potvrzení: ne.
 - Nález „Rozpis přečnívá nad ztlumení“ změřen: průměrná barva tlačítka 53,96,107 bez okna, 16,36,44 s oknem, leží pod `::backdrop` modálního okna; je to jen tmavé plné tlačítko. Beze změny, hlídá e2e. K potvrzení: ne.
 - CI na Linuxu: popisky pomůcek se zalamovaly se širším systémovým písmem; písmo popisků v jedné řadě se teď zmenší s šířkou zóny (`cqw`), test beze změny. K potvrzení: ne.
+
+## 7. 12. 2026 – Hotové sprity a revize grafiky 2 (Petr)
+
+- **Zadání Petra** (přes ředitele, doslova v BRIEF, sekce „Hotové sprity a revize grafiky 2 s předností“): 16 hotových spritů (vozidla ve směrech UP, DOWN, LEFT, doprava zrcadlený LEFT, bez otáčení; FERRY s 5 trupy), VAN, BUS a TRUCK na 2 políčkách, trajekt s rampou v barvě aut a palubou podle kapacity, asfaltové parkoviště a čekací řada, WebP s průhledností, ostatní body revize ze 4. 12. trvají. Snímky 6 obrazovek × 5 rozlišení s vizuální kontrolou.
+- **Rozhodnutí arbitra Q1 (A).** Vozidlo velikosti 2 zabírá 2 políčka mřížky podél osy jízdy, hýbe se jako celek, blokuje obě políčka, dráha výjezdu začíná od čela. Pravidla, řešič, generátor, `levels:verify`, BRIEF §3 a `API.md` se upraví; dotčené úrovně se přegenerují a certifikují (číslo, seed jako vstup, mechaniky přístavu a výuky zůstávají; odchylky od seedu do reportu). Ve frontě a na palubě zůstávají 2 místa.
+- **Rozhodnutí arbitra Q2 (a).** Nepovinné pole `hullSprite` (1–5, výchozí 1) u vzhledů ve `fleet.json` a `port.json`, přiřazené podle nejbližší barvy trupu a pruhu; překryv (ornament, vlajka, zlatý lem) zůstává.
+- **Rozhodnutí arbitra Q3.** Plán v1.1 (WP12, WP13 souběžně, pak WP14) schválen s úpravami: WP12 a WP13 mění v `src/content/types.ts` a `validate.ts` jen svou sekci, WP12 se slučuje první; WP12 nejdřív zveřejní kontrakt logiky a sekci `API.md`; WP14 smí začít po kontraktu WP12 a spritech WP13.
+- **K potvrzení Petrem.** Ano: vozidlo na 2 políčkách dál bere 2 místa ve frontě i na palubě. Ostatní ne.
+
+## 7. 12. 2026 – WP12 Pravidla dvoupolíčkových vozidel
+
+- **Kontrakt.** `src/game/logic/types.ts`, `CarData` v `src/content/types.ts` a sekce Logika a Úrovně v `docs/plan/API.md`: `[x, y]` je čelo, záď leží hned za ním proti směru šipky; `board.carCell` drží čelo, `cellCar` obě pole; dráha výjezdu od čela, záď se zvlášť nekontroluje (jede jen po polích, která čelo projelo). Mechaniky: závory a jednosměrky jen na prázdných polích (ani na zádi), dvojice, příliv, plachta a led beze změny. K potvrzení: ne.
+- **Směrovka na dodávce je vyloučená** (validace i generátor): otočením by záď vjela do pole, které nemusí být volné. Žádná dosavadní úroveň ji neměla. K potvrzení: ne.
+- **Zamíchat s dodávkami** míchá zvlášť auta mezi svými poli, svislé dodávky mezi svislými dvojicemi a vodorovné mezi vodorovnými; dodávka si nechává šipku. Úroveň bez dodávek se míchá stejně jako dřív. K potvrzení: ne.
+- **Přegenerování.** Generátor dává dodávky na mřížku před auty (čelo, losovaný směr, při neúspěchu další směry a pole) a počítá s jejich dvěma poli při volbě mřížky; kandidát bez dodávky se losuje přesně jako dřív (test „regenerates a stored level byte for byte“). Přegenerovalo se všech 316 generovaných úrovní s dodávkou v 16 přístavech, standardním postupem od kandidáta 0 se stejným číslem úrovně a vzorcem seedu; zachovat původní seed nešlo, protože dodávka na dvou polích mění volbu mřížky, a tím celý zbytek losu. Všech 316 má tedy jiný kandidát (seed) než ve verzi 1.0, seznam po úrovních v `tools/report/levels.md` (sekce „Přegenerování pro dvoupolíčková vozidla“), původní hodnoty v `tools/report/vans-v1.json`. Úrovně bez dodávek se nezměnily. Výuka mechanik i mechaniky přístavů zůstaly. K potvrzení: ne.
+- **Ústupky u přegenerovaných úrovní:** dřív bez ústupku 209, `1` 73, `1,2` 17, `1,3` 7, `1,3,3,4` 11; nyní bez ústupku 207, `1` 84, `1,2` 14, `1,3` 5, `1,3,3,4` 7 (širší meze P z 18 na 12 úrovní, o druh mechaniky méně z 11 na 7). Celkem s ústupky 170 z 480 (dřív 168). `levels:verify` 480/480. K potvrzení: ne.
+- **Pevná výuka 21 (Split 1)** upravená v `tools/generator/fixed.ts`: žluté auto o pole doprava, záď dodávky na uvolněném poli; řešení, P, K a cílová obsazenost stejné (20, 1, 0, 0). Ostatní pevné úrovně dodávku nemají. K potvrzení: ne.
+- **PROTOTYPE.md** byl ověřen s jednopolíčkovou dodávkou; jeho úrovně s dodávkou (21, 60, 80, 99, 100) se do nových pravidel nevejdou. Testy tabulek PROTOTYPE.md se omezily na úrovně bez dodávky a test výslovně ověřuje, že úrovně s dodávkou validace odmítne; případy s dodávkou testují uložené úrovně kampaně a nové testy mechanik. Samotný dokument je mimo hranice WP12 a zůstal beze změny. K potvrzení: ne.
+
+## 7. 12. 2026 – WP13: sprity ve WebP a `hullSprite` vzhledů trajektů
+
+- **Sprity.** `npm run art:sprites` (`tools/art/sprites.ts`, `slice.ts`) řeže archy `<TYP>-<UP|DOWN|LEFT>.png` a `FERRY.png` podle průhlednosti na souvislé oblasti (práh alfa 64), nepatrné odštěpky (pod 5 % největší oblasti) připojí k nejbližšímu spritu do 2 % delší strany archu, jinak zahodí, řadí po řádcích zleva doprava. Na archu musí být přesně 10 vozidel (5 × 2 na šířku, 2 × 5 na výšku), na `FERRY` přesně 5 trupů; jinak skončí chybou s názvem archu a počtem. Haló slabší než práh se kolem spritu maže (arch `CAR-LEFT` má široký poloprůhledný stín, který spojoval sprity). Soubory `src/game/render/sprites/<typ>-<up|down|left>-<barva>.webp` a `ferry-<1..5>.webp`; východ je zrcadlený `left`.
+- **Odchylka od zadání.** Dekódování PNG a kódování WebP dál běží v canvasu Chromia z Playwrightu (Node WebP kódovat neumí bez nové závislosti); hledání oblastí je čisté v Node.
+- **`hullSprite`.** Nepovinné pole 1–5 (výchozí 1) ve vzhledech (`fleet.json`, `ferrySkin` v `port.json`), zlaté varianty mají stejný trup. Pravidlo: světlý trup (všechny kanály nad 180) je 1 (pruh blíž modré) nebo 2 (pruh blíž červené); ostatní podle odstínu trupu: modrá a tyrkysová (190–270°) je 3, zelená (70–190°) 5, žlutá, oranžová, červená a hnědá 4. Vzhled, který žádný trup nepřipomíná (hnědé, červené trupy), dostal nejbližší podle odstínu.
+
+| Vzhled | Trup | Pruh | Sprite |
+|---|---|---|---|
+| default | #FFF4DD | #B34830 | 1 |
+| captain | #0A4254 | #F2CE3C | 3 |
+| gold-line | #122D37 | #D4A72C | 3 |
+| amsterdam-ferry | #1D3557 | #E07B24 | 3 |
+| athinios-ferry | #FFFFFF | #2A7DE1 | 1 |
+| barcelona-ferry | #FFFFFF | #D64541 | 2 |
+| copenhagen-ferry | #F2C14E | #C0392B | 4 |
+| dover-ferry | #FBFAF5 | #1F3F73 | 1 |
+| dublin-ferry | #F6F3EA | #2E8B57 | 1 |
+| gdansk-ferry | #5B3A29 | #E0A030 | 4 |
+| geiranger-ferry | #2F4F3A | #E9E2CF | 5 |
+| gibraltar-ferry | #FFFFFF | #C8102E | 2 |
+| hamburg-ferry | #23313F | #C0392B | 3 |
+| helsinki-ferry | #FFFFFF | #2B5F9E | 1 |
+| honfleur-ferry | #FFFDF7 | #3D5A99 | 1 |
+| istanbul-ferry | #F7F2E8 | #B8322F | 2 |
+| kotor-ferry | #FFFFFF | #3A6B4C | 1 |
+| lisbon-ferry | #F2B705 | #1E3A5F | 4 |
+| marseille-ferry | #F4F1EA | #2E86C1 | 1 |
+| naples-ferry | #FCF8EE | #D2553A | 2 |
+| porto-ferry | #7B2D26 | #F1E3C6 | 4 |
+| rovinj-ferry | #F7F3EA | #C8553D | 2 |
+| split-ferry | #F4EFE4 | #2C7DA0 | 1 |
+| stockholm-ferry | #1F5AA6 | #F2C53D | 3 |
+| tallinn-ferry | #E9F1F7 | #2D5A88 | 1 |
+| valletta-ferry | #C8102E | #FFFFFF | 4 |
+| venice-ferry | #1F2A44 | #C9A227 | 3 |
+
+Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle BRIEFu („výchozí = 1“); tabulka byla zkontrolována proti `fleet.json` a všem `port.json`, všech 27 řádků odpovídá datům.
+
+- **K potvrzení Petrem.** Ne.
+
+## 7. 12. 2026 – Kontrola celku v1.1 (manažer)
+
+- Reviewer (opus): major „deník a okna odemčení kreslí zástupné tvary“ opraven (náhledy ze spritů). BRIEF §3 doplněn o míchání ve skupinách (auta, svislá a vodorovná dvoupolíčková vozidla). K potvrzení: ne.
+- Codex: opraveno zapisování profilu z neaktuální karty (změna se aplikuje na nejnovější uložený profil), signály `gameplayStart`/`gameplayStop` až po inicializaci SDK a `loadingFinished`, chyba videa uvnitř otevřeného okna (nikdy dvě okna přes sebe), výchozí vzhled trajektu s trupem 1 podle Petrova zadání. K potvrzení: ne.
+- QA: 28 scénářů prošlo, včetně profilu z verze 1.0. Vozidlo velikosti 2 na palubě se kreslí jako jeden sprite přes 2 místa (na lichém místě paluby jako dvě auta). K potvrzení: ne.
+- Pages z `release/dockside-jam-v1.1`: prostředí `github-pages` větev odmítá (povolené `main` a `release/dockside-jam-v1`). Nastavení dělá Petr; ředitel ověří github.io po merge do `main`.

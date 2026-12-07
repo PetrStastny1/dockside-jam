@@ -94,3 +94,25 @@ Balíček: `check.sh` v worktree + relevantní e2e, `reviewer` na diff, u UI `vi
 - `levels:verify` v CI musí doběhnout v rozumném čase (cíl do 10 min); pokud ne, vývojář navrhne paralelizaci nebo limit, rozhodnutí do `LOG.md`.
 - Co nejde ověřit, se nepíše jako splněné (WP08 a REPORT.md): 60 fps na skutečném Pixelu 6 (§14) jen emulací, čitelnost na skutečném mobilu a test s lidmi (§18) dělá Petr, skutečné reklamy a SDK portálů jen přes lokální testovací adaptér. Název a slug jsou k potvrzení Petrem před vydáním (§17).
 - E2E dohrání úrovně 300 závisí na řešení z řešiče – test ho dostane z nástroje, ne natvrdo.
+
+## Verze 1.1 – hotové sprity a revize grafiky 2 (Petr, 7. 12. 2026)
+
+Zadání: BRIEF, sekce „Hotové sprity a revize grafiky 2 s předností“. Integrační větev `release/dockside-jam-v1.1` z `main` (07065bb), PR do `main`.
+
+**Akceptační kritéria celku v1.1**
+1. Vozidla (CAR, VAN, CARAVAN, BUS, TRUCK) se kreslí z archů podle směru (UP, DOWN, LEFT; doprava zrcadlený LEFT), bez otáčení; značky přes sprite. Archy rozřezané podle průhlednosti, každý přesně 10 vozidel, WebP s průhledností.
+2. Vozidla velikosti 2 (dodávka, autobus, kamion) zabírají 2 políčka mřížky podle rozhodnutí arbitra; pravidla, řešič, generátor, `levels:verify` a úrovně tomu odpovídají (480/480 certifikováno).
+3. Trajekty z `FERRY.png` (5 trupů, vzhled z flotily), rampa v barvě aut, která loď bere, místa na palubě podle kapacity a naložená auta; další loď jako malá ikona v její barvě.
+4. Parkoviště a čekací řada kreslené jako tmavý asfalt s bílými čarami, šipkami a „P“ na čekacích místech, přes kulisu, vyplňují své zóny.
+5. Body revize 4. 12. (název, kulisa celá na výšku, bez štítků mol a karet „Příští“, lišta s úrovní a mincemi, jedno okno po úrovni, mince hned při výsledku) zůstávají splněné.
+6. Snímky 6 obrazovek × 5 rozlišení (`docs/design/release/`), vizuální kontrola bez blocker/major; `lint`, `typecheck`, `test`, `build`, `levels:verify`, `test:e2e` lokálně i v CI zelené; Pages z `release/dockside-jam-v1.1` ověřené.
+
+**Balíčky**
+
+| WP | Obsah, hranice | Závisí na | Model |
+|---|---|---|---|
+| WP12 rules-2cell | Vozidlo velikosti 2 na 2 políčkách: `src/game/logic/` (vlastník `types.ts`), význam `CarData` a validace v `src/content/` (`types.ts` jen sekce úrovní, `validate.ts`), `tools/solver`, `tools/generator`, `tools/report`, přegenerování a certifikace dotčených úrovní, `API.md` sekce logiky a úrovní; e2e/fixtury, které na rozmístění závisí | – | opus |
+| WP13 art-sprites | `tools/art/`: řezání 15 archů vozidel a `FERRY.png` podle souvislých oblastí, kontrola 10 / 5 kusů, WebP; načítání spritů podle druhu, směru a barvy (`src/game/render/sprites.ts`), mapování vzhledů flotily na 5 trupů (data `fleet.json`, `port.json`, `src/content/types.ts` sekce vzhledů, `validate.ts`); `docs/ASSETS.md` | – | sonnet |
+| WP14 game-art | Herní obrazovka: vozidla ze spritů podle směru a přes 2 políčka, trajekty z trupů s rampou a palubou, asfaltové parkoviště a čekací řada, ikona další lodi; `src/game/render/`, `src/ui/game/`; snímky | WP12, WP13 | opus |
+
+WP12 a WP13 běží souběžně (jiné soubory, společný je jen `src/content/types.ts` v různých sekcích; manažer sloučí). WP14 až po obou. Pak kontrola celku (reviewer opus, QA, Codex, vizuální kontrola 30 snímků).

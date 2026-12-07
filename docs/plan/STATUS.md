@@ -1,4 +1,21 @@
-# Stav stavby – Dockside Jam v1
+# Stav stavby – Dockside Jam
+
+## Verze 1.1 (Petr, 7. 12. 2026) – hotovo, PR #3 ready for review
+
+Integrační větev `release/dockside-jam-v1.1` z `main` 07065bb. Plán: `docs/plan/PLAN.md`, sekce „Verze 1.1“. Rozhodnutí: `docs/decisions/LOG.md`, 7. 12.
+
+| WP | Stav | Poznámka |
+|---|---|---|
+| WP12 rules-2cell | hotovo, mergnuto | 316 úrovní přegenerováno, 480/480; review opus bez blocker/major |
+| WP13 art-sprites | hotovo, mergnuto | 155 spritů WebP (2,05 MB), `hullSprite`; review bez blocker/major |
+| WP14 game-art | hotovo, mergnuto | 2 kola; review bez blocker/major; vizuální kontrola 30 snímků prošla |
+| Kontrola celku v1.1 | hotovo | reviewer opus, QA (28 scénářů), Codex, vizuální kontrola 30 snímků; opravy v11-robust a v11-ui mergnuty bez blocker/major | reviewer opus, QA, Codex, 30 snímků + vizuální kontrola |
+
+PR v1.1: #3, ready for review, merguje ředitel. CI zelené na eeac8b8 (běh 47798173827). Předávací zpráva je v popisu PR (nástroj Write subagentovi zapsání `REPORT.md` odmítá). Pages z `release/dockside-jam-v1.1` odmítnuté: „Branch "release/dockside-jam-v1.1" is not allowed to deploy to github-pages due to environment protection rules.“ (povolené jen `main` a `release/dockside-jam-v1`; nastavení prostředí dělá Petr).
+
+Otevřené body v1.1 (minor): `videoFailed` má nepoužitou větev `notice`; zlatý lem trupu v CSS dvakrát; test Shuffle po naložení dodávky chybí; dodávka na lichém místě paluby jako dvě auta; profil `newer` z jiné karty se při dalším zápisu přepíše; pravidlo zádě zapsané na třech místech (validace, logika, generátor); úvod: scéna se nekontroluje proti logu, `introFullHeight` bez unit testu, na 844 × 390 trajekt přes lucernu, menu a okna na velkých monitorech drobná; hra 844 × 390: malé trajekty, odznak „2/3“ přes spodek rampy; mapa: drobné tečky na 2560, prázdné pruhy na 390 × 844; deník na velkých monitorech drobný; test překryvu další lodi může dělit nulou; `art:sprites` tiše přeskočí chybějící arch; Kotor a Dublin (zelený pruh) mají trup 1; pořadí barev spritů hlídá jen třídění; klávesnicová navigace u dodávky počítá jen s čelem (předáno WP14); `PROTOTYPE.md` popisuje dodávky podle starého pravidla; generování všech úrovní trvá hodiny.
+
+## Verze 1 (hotovo, PR #2 mergnut do main 07065bb)
 
 Integrační větev: `release/dockside-jam-v1`. Plán: `docs/plan/PLAN.md` (24 přístavů, 480 úrovní). PR do `main`: viz níže.
 

@@ -3,8 +3,8 @@
 Vytváří `npm run levels:verify` z uložených úrovní. P je přesná pravděpodobnost výhry při náhodné volbě legálních výjezdů, K nejmenší počet rizikových stavů na výherní cestě, cílová obsazenost nejmenší dosažitelné maximum fronty (práh třetí hvězdy). Ústupky podle BRIEF §5: 1 další kandidáti, 2 o barvu méně, 3 meze P širší o 0,05, 4 o druh mechaniky méně.
 
 - Úrovní: 480, certifikováno: 480
-- S ústupky: 168
-- Nejvíc stavů řešiče: 156514
+- S ústupky: 170
+- Nejvíc stavů řešiče: 120646
 
 ## Průběh P podle čísla úrovně
 
@@ -13,51 +13,51 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 ```text
   1–20  rovinj      ███▇▆█▇▇▇▃▇▇██▃██▇█▃
                     VVBBTOOBBTOOBBTOBBBF
- 21–40  split       ██▇▇▃██▇▆▄██▆▆▂█▆▅▆▁
+ 21–40  split       ██▆▇▁██▆▇▅▇█▇▇▄▇▆▆▆▃
                     VOBBTOOBBTOOBBTOBBBF
- 41–60  kotor       █▇▆▅▃▇▇▆▆▃██▆▇▂█▆▅▆▁
+ 41–60  kotor       ██▆▆▄█▇▅▆▂██▆▆▃▇▆▆▅▁
                     VOBBTOOBBTOOBBTOBBBF
- 61–80  venice      ██▅▄▅▇▇▆▆▃▇▇▅▅▃▇▄▆▆▁
+ 61–80  venice      █▇▇▄▂▇█▅▆▄█▇▅▅▂▇▅▆▄▁
                     VOBBTOOBBTOOBBTOBBBF
- 81–100 athinios    █▇▅▄▂▇▇▆▄▁▇▇▄▄▄▇▄▅▇▁
+ 81–100 athinios    █▇▅▅▂█▇▅▅▁▇▇▅▇▁▇▆▄▅▂
                     VOBBTOOBBTOOBBTOBBBF
-101–120 istanbul    ▇█▆▄▁▇▇▄▅▁▇▇▆▅▁█▅▅▅▁
+101–120 istanbul    ▇█▄▆▂█▇▄▄▃▇▇▄▄▁█▄▅▄▁
                     OOBBTOOBBTOOBBTOBBBF
-121–140 geiranger   ▇▇▅▅▁▇█▅▄▃█▇▅▅▂▇▅▄▅▁
+121–140 geiranger   ▇▇▅▄▂▇▇▇▆▂▇▇▄▆▂▇▄▄▄▁
                     OOBBTOOBBTOOBBTOBBBF
-141–160 hamburg     ▇▇▅▆▁██▆▅▁▇▇▅▆▁▇▅▇▅▁
+141–160 hamburg     █▇▇▅▁▇▇▄▆▂▇▇▅▅▁▇▅▅▅▁
                     OOBBTOOBBTOOBBTOBBBF
-161–180 copenhagen  █▇▇▆▂▇█▅▄▃▇█▆▅▁▇▅▆▆▁
+161–180 copenhagen  █▇▅▅▂█▇▄▄▂▇▇▄▄▂▇▄▆▄▁
                     VOBBTOOBBTOOBBTOBBBF
-181–200 stockholm   ▇▇▅▅▂▇▇▄▅▁▇▇▅▅▄▇▅▅▆▁
+181–200 stockholm   █▇▄▅▂▇█▅▆▂▇█▄▄▂▇▅▅▅▁
                     OOBBTOOBBTOOBBTOBBBF
 201–220 helsinki    ▇█▅▅▃█▇▅▄▁█▇▄▄▁█▅▄▃▁
                     OOBBTOOBBTOOBBTOBBBF
-221–240 tallinn     █▇▆▄▁█▇▆█▁▇▇▄▄▂█▆▅▄▁
+221–240 tallinn     █▇▅▄▂▇▇▄▅▂█▇▇▄▁▇▅▅▅▁
                     VOBBTOOBBTOOBBTOBBBF
 241–260 gdansk      ▇▇▄▆▃▇█▅▅▁▇█▅▄▁█▆▆▄▁
                     OOBBTOOBBTOOBBTOBBBF
-261–280 amsterdam   █▇▅▅▁▇▇▄▅▂▇▇▄▅▄▇▅▄▆▁
+261–280 amsterdam   █▇▅▅▁▇▇▅▄▂▇▇▅▄▃▇▄▆▄▁
                     VOBBTOOBBTOOBBTOBBBF
 281–300 dover       ▇▇▄▅▂█▇▆▅▅▇▇▅▆▃▇▅▄▅▁
                     OOBBTOOBBTOOBBTOBBBF
-301–320 dublin      ▇▇▄▅▁▇▇▆▄▁▇█▅▇▂▇▅▅▅▁
+301–320 dublin      ▇▇▄▇▁▇▇▅▅▁█▇▄▅▁▇▄▅▅▁
                     OOBBTOOBBTOOBBTOBBBF
 321–340 honfleur    ▇▇▅▄▃▇▇▄▅▂▇▇▆▅▁▇▅▄▅▁
                     OOBBTOOBBTOOBBTOBBBF
-341–360 porto       ▇█▄▅▂▇▇▅▆▁▇▇▄▅▂▇▅▆▅▁
+341–360 porto       ▇▇▄▆▁▇▇▆▇▁▇█▅▄▂▇▄▅▅▁
                     OOBBTOOBBTOOBBTOBBBF
 361–380 lisbon      ▇▇▆▅▂▇█▅▅▂▇▇▄▄▂▇▄▆▆▁
                     OOBBTOOBBTOOBBTOBBBF
-381–400 gibraltar   ▇▇▅▅▁▇█▄▅▂▇█▄▅▃▇▆▅▅▁
+381–400 gibraltar   ▇▇▄▅▅▇▇▅▄▃▇▇▅▄▃▇▅▇▅▁
                     OOBBTOOBBTOOBBTOBBBF
 401–420 barcelona   █▆▅▆▁▆▇▆▅▁█▇▅▄▁▇▄▅▆▁
                     VOBBTOOBBTOOBBTOBBBF
-421–440 marseille   ▇▇▅▄▁▇▇▄▆▁▇▇▅▅▂█▄▄▅▁
+421–440 marseille   ▇▇▄▆▁█▇▅▅▁▇▇▄▅▂▇▅▅▄▁
                     OOBBTOOBBTOOBBTOBBBF
 441–460 naples      ▇▇▄▄▄▇▇▄▄▄█▇▅▄▁▇▄▆▆▁
                     OOBBTOOBBTOOBBTOBBBF
-461–480 valletta    ▇▇▅▄▁▇▇▄▄▁▇▇▅▄▁▇▄▄▄▁
+461–480 valletta    ▇▇▄▄▁█▇▅▅▁▇▇▆▄▁▇▄▄▅▁
                     OOBBTOOBBTOOBBTOBBBF
 ```
 
@@ -66,75 +66,75 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | # | Přístav | Úroveň | Tier | Ústupky |
 |---:|---|---:|---|---|
 | 18 | rovinj | 18 | běžná | 1 |
-| 59 | kotor | 19 | běžná | 1 |
-| 65 | venice | 5 | těžká | 1 |
-| 69 | venice | 9 | běžná | 1 |
-| 74 | venice | 14 | běžná | 1, 2 |
-| 82 | athinios | 2 | oddech | 1 |
-| 83 | athinios | 3 | běžná | 1 |
-| 85 | athinios | 5 | těžká | 1, 3, 3, 4 |
-| 88 | athinios | 8 | běžná | 1 |
-| 89 | athinios | 9 | běžná | 1 |
-| 90 | athinios | 10 | těžká | 1, 3 |
+| 44 | kotor | 4 | běžná | 1 |
+| 64 | venice | 4 | běžná | 1 |
+| 74 | venice | 14 | běžná | 1 |
+| 83 | athinios | 3 | běžná | 1, 2 |
+| 84 | athinios | 4 | běžná | 1, 2 |
+| 85 | athinios | 5 | těžká | 1 |
+| 86 | athinios | 6 | oddech | 1 |
+| 87 | athinios | 7 | oddech | 1 |
+| 90 | athinios | 10 | těžká | 1, 3, 3, 4 |
 | 91 | athinios | 11 | oddech | 1 |
-| 92 | athinios | 12 | oddech | 1 |
-| 93 | athinios | 13 | běžná | 1 |
-| 94 | athinios | 14 | běžná | 1, 2 |
+| 93 | athinios | 13 | běžná | 1, 2 |
+| 94 | athinios | 14 | běžná | 1 |
 | 95 | athinios | 15 | těžká | 1, 3, 3, 4 |
-| 96 | athinios | 16 | oddech | 1 |
-| 102 | istanbul | 2 | oddech | 1 |
-| 103 | istanbul | 3 | běžná | 1, 2 |
+| 97 | athinios | 17 | běžná | 1 |
+| 98 | athinios | 18 | běžná | 1 |
+| 99 | athinios | 19 | běžná | 1 |
+| 103 | istanbul | 3 | běžná | 1 |
 | 104 | istanbul | 4 | běžná | 1 |
-| 105 | istanbul | 5 | těžká | 1, 3, 3, 4 |
-| 107 | istanbul | 7 | oddech | 1 |
-| 109 | istanbul | 9 | běžná | 1, 2 |
-| 110 | istanbul | 10 | těžká | 1, 3 |
+| 105 | istanbul | 5 | těžká | 1 |
+| 108 | istanbul | 8 | běžná | 1 |
+| 110 | istanbul | 10 | těžká | 1 |
 | 111 | istanbul | 11 | oddech | 1 |
-| 112 | istanbul | 12 | oddech | 1 |
-| 114 | istanbul | 14 | běžná | 1 |
-| 115 | istanbul | 15 | těžká | 1, 3, 3, 4 |
-| 116 | istanbul | 16 | oddech | 1 |
-| 117 | istanbul | 17 | běžná | 1 |
-| 118 | istanbul | 18 | běžná | 1, 2 |
+| 113 | istanbul | 13 | běžná | 1, 2 |
+| 115 | istanbul | 15 | těžká | 1, 3 |
 | 119 | istanbul | 19 | běžná | 1 |
-| 124 | geiranger | 4 | běžná | 1, 2 |
-| 125 | geiranger | 5 | těžká | 1, 3 |
+| 123 | geiranger | 3 | běžná | 1 |
 | 126 | geiranger | 6 | oddech | 1 |
 | 127 | geiranger | 7 | oddech | 1 |
-| 128 | geiranger | 8 | běžná | 1, 2 |
-| 129 | geiranger | 9 | běžná | 1, 2 |
+| 129 | geiranger | 9 | běžná | 1 |
 | 130 | geiranger | 10 | těžká | 1 |
 | 133 | geiranger | 13 | běžná | 1 |
+| 134 | geiranger | 14 | běžná | 1 |
+| 135 | geiranger | 15 | těžká | 1 |
 | 137 | geiranger | 17 | běžná | 1 |
+| 138 | geiranger | 18 | běžná | 1 |
+| 139 | geiranger | 19 | běžná | 1, 2 |
 | 141 | hamburg | 1 | oddech | 1 |
+| 143 | hamburg | 3 | běžná | 1, 2 |
+| 144 | hamburg | 4 | běžná | 1, 2 |
 | 145 | hamburg | 5 | těžká | 1, 3 |
 | 146 | hamburg | 6 | oddech | 1 |
-| 148 | hamburg | 8 | běžná | 1, 2 |
+| 147 | hamburg | 7 | oddech | 1 |
+| 148 | hamburg | 8 | běžná | 1 |
 | 149 | hamburg | 9 | běžná | 1, 2 |
 | 150 | hamburg | 10 | těžká | 1 |
-| 151 | hamburg | 11 | oddech | 1 |
-| 152 | hamburg | 12 | oddech | 1 |
 | 153 | hamburg | 13 | běžná | 1, 2 |
-| 154 | hamburg | 14 | běžná | 1, 2 |
-| 155 | hamburg | 15 | těžká | 1, 3, 3, 4 |
-| 158 | hamburg | 18 | běžná | 1, 2 |
-| 159 | hamburg | 19 | běžná | 1 |
+| 154 | hamburg | 14 | běžná | 1 |
+| 155 | hamburg | 15 | těžká | 1, 3 |
+| 156 | hamburg | 16 | oddech | 1 |
+| 157 | hamburg | 17 | běžná | 1 |
+| 158 | hamburg | 18 | běžná | 1 |
 | 162 | copenhagen | 2 | oddech | 1 |
-| 168 | copenhagen | 8 | běžná | 1 |
-| 169 | copenhagen | 9 | běžná | 1 |
-| 174 | copenhagen | 14 | běžná | 1 |
-| 175 | copenhagen | 15 | těžká | 1 |
+| 163 | copenhagen | 3 | běžná | 1 |
+| 167 | copenhagen | 7 | oddech | 1 |
+| 170 | copenhagen | 10 | těžká | 1 |
+| 172 | copenhagen | 12 | oddech | 1 |
+| 173 | copenhagen | 13 | běžná | 1 |
 | 177 | copenhagen | 17 | běžná | 1 |
+| 183 | stockholm | 3 | běžná | 1 |
 | 184 | stockholm | 4 | běžná | 1 |
 | 188 | stockholm | 8 | běžná | 1 |
 | 189 | stockholm | 9 | běžná | 1 |
-| 190 | stockholm | 10 | těžká | 1, 3 |
+| 190 | stockholm | 10 | těžká | 1 |
+| 191 | stockholm | 11 | oddech | 1 |
 | 193 | stockholm | 13 | běžná | 1 |
-| 194 | stockholm | 14 | běžná | 1 |
-| 195 | stockholm | 15 | těžká | 1 |
-| 197 | stockholm | 17 | běžná | 1 |
-| 198 | stockholm | 18 | běžná | 1 |
-| 199 | stockholm | 19 | běžná | 1 |
+| 194 | stockholm | 14 | běžná | 1, 2 |
+| 196 | stockholm | 16 | oddech | 1 |
+| 197 | stockholm | 17 | běžná | 1, 2 |
+| 198 | stockholm | 18 | běžná | 1, 2 |
 | 202 | helsinki | 2 | oddech | 1 |
 | 203 | helsinki | 3 | běžná | 1 |
 | 204 | helsinki | 4 | běžná | 1 |
@@ -151,52 +151,53 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 217 | helsinki | 17 | běžná | 1 |
 | 218 | helsinki | 18 | běžná | 1 |
 | 219 | helsinki | 19 | běžná | 1, 2, 3 |
-| 223 | tallinn | 3 | běžná | 1, 2 |
+| 223 | tallinn | 3 | běžná | 1 |
 | 224 | tallinn | 4 | běžná | 1, 2 |
-| 225 | tallinn | 5 | těžká | 1, 3, 3, 4 |
-| 228 | tallinn | 8 | běžná | 1 |
-| 230 | tallinn | 10 | těžká | 1, 3 |
-| 233 | tallinn | 13 | běžná | 1 |
-| 235 | tallinn | 15 | těžká | 1 |
-| 237 | tallinn | 17 | běžná | 1 |
-| 238 | tallinn | 18 | běžná | 1, 2 |
-| 239 | tallinn | 19 | běžná | 1 |
+| 225 | tallinn | 5 | těžká | 1 |
+| 230 | tallinn | 10 | těžká | 1 |
+| 233 | tallinn | 13 | běžná | 1, 2 |
+| 234 | tallinn | 14 | běžná | 1 |
+| 235 | tallinn | 15 | těžká | 1, 3 |
+| 236 | tallinn | 16 | oddech | 1 |
+| 238 | tallinn | 18 | běžná | 1 |
 | 242 | gdansk | 2 | oddech | 1 |
 | 247 | gdansk | 7 | oddech | 1 |
 | 251 | gdansk | 11 | oddech | 1 |
 | 252 | gdansk | 12 | oddech | 1 |
 | 261 | amsterdam | 1 | výuka | 1, 3 |
-| 265 | amsterdam | 5 | těžká | 1 |
+| 265 | amsterdam | 5 | těžká | 1, 3, 3, 4 |
 | 267 | amsterdam | 7 | oddech | 1 |
-| 270 | amsterdam | 10 | těžká | 1, 3, 3, 4 |
-| 272 | amsterdam | 12 | oddech | 1, 2 |
+| 270 | amsterdam | 10 | těžká | 1 |
+| 272 | amsterdam | 12 | oddech | 1 |
+| 275 | amsterdam | 15 | těžká | 1 |
+| 276 | amsterdam | 16 | oddech | 1 |
 | 281 | dover | 1 | oddech | 1 |
 | 282 | dover | 2 | oddech | 1 |
 | 285 | dover | 5 | těžká | 1, 3, 3, 4 |
 | 290 | dover | 10 | těžká | 1 |
 | 295 | dover | 15 | těžká | 1, 3, 3, 4 |
 | 300 | dover | 20 | finále | 1 |
-| 301 | dublin | 1 | oddech | 1 |
-| 302 | dublin | 2 | oddech | 1 |
 | 305 | dublin | 5 | těžká | 1 |
-| 306 | dublin | 6 | oddech | 1 |
-| 310 | dublin | 10 | těžká | 1, 3, 3, 4 |
-| 315 | dublin | 15 | těžká | 1, 3, 3, 4 |
+| 310 | dublin | 10 | těžká | 1 |
+| 311 | dublin | 11 | oddech | 1 |
+| 312 | dublin | 12 | oddech | 1 |
+| 315 | dublin | 15 | těžká | 1 |
+| 316 | dublin | 16 | oddech | 1 |
 | 321 | honfleur | 1 | oddech | 1 |
 | 327 | honfleur | 7 | oddech | 1 |
 | 331 | honfleur | 11 | oddech | 1, 2 |
 | 341 | porto | 1 | oddech | 1 |
 | 345 | porto | 5 | těžká | 1 |
+| 350 | porto | 10 | těžká | 1 |
 | 351 | porto | 11 | oddech | 1 |
-| 352 | porto | 12 | oddech | 1 |
+| 355 | porto | 15 | těžká | 1 |
 | 365 | lisbon | 5 | těžká | 1 |
 | 366 | lisbon | 6 | oddech | 1 |
 | 367 | lisbon | 7 | oddech | 1, 2 |
 | 375 | lisbon | 15 | těžká | 1 |
-| 385 | gibraltar | 5 | těžká | 1 |
+| 385 | gibraltar | 5 | těžká | 1, 3, 3, 4 |
 | 386 | gibraltar | 6 | oddech | 1 |
-| 390 | gibraltar | 10 | těžká | 1 |
-| 395 | gibraltar | 15 | těžká | 1 |
+| 392 | gibraltar | 12 | oddech | 1 |
 | 396 | gibraltar | 16 | oddech | 1 |
 | 402 | barcelona | 2 | oddech | 1, 2, 3, 3 |
 | 403 | barcelona | 3 | běžná | 1 |
@@ -213,12 +214,12 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 417 | barcelona | 17 | běžná | 1 |
 | 419 | barcelona | 19 | běžná | 1 |
 | 420 | barcelona | 20 | finále | 1 |
-| 422 | marseille | 2 | oddech | 1 |
+| 425 | marseille | 5 | těžká | 1, 3, 3, 4 |
+| 426 | marseille | 6 | oddech | 1 |
 | 427 | marseille | 7 | oddech | 1 |
 | 430 | marseille | 10 | těžká | 1, 3, 3, 4 |
-| 431 | marseille | 11 | oddech | 1 |
 | 435 | marseille | 15 | těžká | 1, 3, 3, 4 |
-| 438 | marseille | 18 | běžná | 1 |
+| 436 | marseille | 16 | oddech | 1 |
 | 440 | marseille | 20 | finále | 1 |
 | 441 | naples | 1 | oddech | 1 |
 | 442 | naples | 2 | oddech | 1 |
@@ -233,6 +234,334 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 460 | naples | 20 | finále | 1 |
 | 465 | valletta | 5 | těžká | 1 |
 | 467 | valletta | 7 | oddech | 1 |
+| 471 | valletta | 11 | oddech | 1 |
+
+## Přegenerování pro dvoupolíčková vozidla (7. 12. 2026)
+
+Od rozhodnutí arbitra Q1 (A) zabírá vozidlo velikosti 2 dvě políčka. Každá úroveň, která měla dodávku, se znovu vygenerovala ze svého čísla v kampani (seed `(20261126 + číslo × 65537 + kandidát) >>> 0`, kandidáti od 0 jako vždy) a certifikovala; pevná výuka 21 se upravila ručně (`tools/generator/fixed.ts`). Kandidát a ústupky před změnou jsou v `tools/report/vans-v1.json`.
+
+- Přegenerováno: 317, jiný kandidát (odchylka od původního seedu): 316, stejný kandidát: 1
+- Změněné ústupky: 113
+
+| # | Přístav | Úr. | Kandidát dřív | Kandidát nyní | Ústupky dřív | Ústupky nyní |
+|---:|---|---:|---:|---:|---|---|
+| 21 | split | 1 | pevná | pevná | – | – |
+| 22 | split | 2 | 2185 | 528 | – | – |
+| 23 | split | 3 | 286 | 1729 | – | – |
+| 24 | split | 4 | 1630 | 99 | – | – |
+| 25 | split | 5 | 3 | 45 | – | – |
+| 26 | split | 6 | 1094 | 2871 | – | – |
+| 27 | split | 7 | 1023 | 2014 | – | – |
+| 28 | split | 8 | 14 | 1078 | – | – |
+| 29 | split | 9 | 61 | 58 | – | – |
+| 30 | split | 10 | 238 | 205 | – | – |
+| 31 | split | 11 | 452 | 238 | – | – |
+| 32 | split | 12 | 2342 | 371 | – | – |
+| 33 | split | 13 | 306 | 641 | – | – |
+| 34 | split | 14 | 944 | 669 | – | – |
+| 35 | split | 15 | 82 | 39 | – | – |
+| 36 | split | 16 | 1823 | 2587 | – | – |
+| 37 | split | 17 | 963 | 114 | – | – |
+| 38 | split | 18 | 74 | 440 | – | – |
+| 39 | split | 19 | 511 | 1559 | – | – |
+| 40 | split | 20 | 158 | 143 | – | – |
+| 42 | kotor | 2 | 7813 | 5629 | – | – |
+| 43 | kotor | 3 | 4638 | 1257 | – | – |
+| 44 | kotor | 4 | 5789 | 21687 | – | 1 |
+| 45 | kotor | 5 | 4833 | 1990 | – | – |
+| 46 | kotor | 6 | 5281 | 4187 | – | – |
+| 47 | kotor | 7 | 984 | 6556 | – | – |
+| 48 | kotor | 8 | 3064 | 7541 | – | – |
+| 49 | kotor | 9 | 3109 | 3906 | – | – |
+| 50 | kotor | 10 | 115 | 7182 | – | – |
+| 51 | kotor | 11 | 3101 | 7101 | – | – |
+| 52 | kotor | 12 | 9375 | 4530 | – | – |
+| 53 | kotor | 13 | 4310 | 2686 | – | – |
+| 54 | kotor | 14 | 198 | 3144 | – | – |
+| 55 | kotor | 15 | 1281 | 2241 | – | – |
+| 56 | kotor | 16 | 9325 | 6019 | – | – |
+| 57 | kotor | 17 | 5796 | 128 | – | – |
+| 58 | kotor | 18 | 6933 | 7013 | – | – |
+| 59 | kotor | 19 | 13735 | 2243 | 1 | – |
+| 60 | kotor | 20 | 38 | 77 | – | – |
+| 62 | venice | 2 | 3951 | 128 | – | – |
+| 63 | venice | 3 | 8519 | 5198 | – | – |
+| 64 | venice | 4 | 7774 | 22958 | – | 1 |
+| 65 | venice | 5 | 10037 | 3325 | 1 | – |
+| 66 | venice | 6 | 1533 | 7390 | – | – |
+| 67 | venice | 7 | 6774 | 1377 | – | – |
+| 68 | venice | 8 | 1344 | 6602 | – | – |
+| 69 | venice | 9 | 16165 | 7756 | 1 | – |
+| 70 | venice | 10 | 1308 | 2825 | – | – |
+| 71 | venice | 11 | 5991 | 4124 | – | – |
+| 72 | venice | 12 | 4017 | 4106 | – | – |
+| 73 | venice | 13 | 4421 | 6140 | – | – |
+| 74 | venice | 14 | 768 | 10601 | 1, 2 | 1 |
+| 75 | venice | 15 | 4634 | 7254 | – | – |
+| 76 | venice | 16 | 2388 | 2454 | – | – |
+| 77 | venice | 17 | 1325 | 7110 | – | – |
+| 78 | venice | 18 | 127 | 2300 | – | – |
+| 79 | venice | 19 | 964 | 4066 | – | – |
+| 80 | venice | 20 | 551 | 295 | – | – |
+| 82 | athinios | 2 | 16445 | 6516 | 1 | – |
+| 83 | athinios | 3 | 15230 | 14194 | 1 | 1, 2 |
+| 84 | athinios | 4 | 5136 | 5965 | – | 1, 2 |
+| 85 | athinios | 5 | 10194 | 10887 | 1, 3, 3, 4 | 1 |
+| 86 | athinios | 6 | 7792 | 30515 | – | 1 |
+| 87 | athinios | 7 | 2734 | 10501 | – | 1 |
+| 88 | athinios | 8 | 48244 | 9039 | 1 | – |
+| 89 | athinios | 9 | 10942 | 8134 | 1 | – |
+| 90 | athinios | 10 | 14747 | 25449 | 1, 3 | 1, 3, 3, 4 |
+| 91 | athinios | 11 | 10360 | 23379 | 1 | 1 |
+| 92 | athinios | 12 | 36837 | 4063 | 1 | – |
+| 93 | athinios | 13 | 30231 | 165 | 1 | 1, 2 |
+| 94 | athinios | 14 | 3646 | 30630 | 1, 2 | 1 |
+| 95 | athinios | 15 | 21907 | 3435 | 1, 3, 3, 4 | 1, 3, 3, 4 |
+| 96 | athinios | 16 | 17673 | 3801 | 1 | – |
+| 97 | athinios | 17 | 6035 | 30424 | – | 1 |
+| 98 | athinios | 18 | 5761 | 13074 | – | 1 |
+| 99 | athinios | 19 | 2511 | 18584 | – | 1 |
+| 100 | athinios | 20 | 5671 | 4311 | – | – |
+| 101 | istanbul | 1 | 2790 | 7864 | – | – |
+| 102 | istanbul | 2 | 17504 | 7268 | 1 | – |
+| 103 | istanbul | 3 | 16970 | 10414 | 1, 2 | 1 |
+| 104 | istanbul | 4 | 33892 | 48964 | 1 | 1 |
+| 105 | istanbul | 5 | 11341 | 13012 | 1, 3, 3, 4 | 1 |
+| 106 | istanbul | 6 | 1759 | 6599 | – | – |
+| 107 | istanbul | 7 | 22447 | 49 | 1 | – |
+| 108 | istanbul | 8 | 5835 | 40856 | – | 1 |
+| 109 | istanbul | 9 | 5586 | 3922 | 1, 2 | – |
+| 110 | istanbul | 10 | 573 | 30097 | 1, 3 | 1 |
+| 111 | istanbul | 11 | 12531 | 20809 | 1 | 1 |
+| 112 | istanbul | 12 | 17231 | 6810 | 1 | – |
+| 113 | istanbul | 13 | 1239 | 16637 | – | 1, 2 |
+| 114 | istanbul | 14 | 47615 | 4414 | 1 | – |
+| 115 | istanbul | 15 | 856 | 49994 | 1, 3, 3, 4 | 1, 3 |
+| 116 | istanbul | 16 | 16488 | 7782 | 1 | – |
+| 117 | istanbul | 17 | 12163 | 6436 | 1 | – |
+| 118 | istanbul | 18 | 6789 | 201 | 1, 2 | – |
+| 119 | istanbul | 19 | 22105 | 41801 | 1 | 1 |
+| 120 | istanbul | 20 | 1326 | 1939 | – | – |
+| 121 | geiranger | 1 | 9487 | 9850 | – | – |
+| 122 | geiranger | 2 | 3404 | 3541 | – | – |
+| 123 | geiranger | 3 | 1082 | 10520 | – | 1 |
+| 124 | geiranger | 4 | 4202 | 4492 | 1, 2 | – |
+| 125 | geiranger | 5 | 26199 | 8398 | 1, 3 | – |
+| 126 | geiranger | 6 | 16757 | 10199 | 1 | 1 |
+| 127 | geiranger | 7 | 23139 | 10530 | 1 | 1 |
+| 128 | geiranger | 8 | 19869 | 7875 | 1, 2 | – |
+| 129 | geiranger | 9 | 4751 | 29310 | 1, 2 | 1 |
+| 130 | geiranger | 10 | 18735 | 16461 | 1 | 1 |
+| 131 | geiranger | 11 | 1962 | 2406 | – | – |
+| 132 | geiranger | 12 | 1246 | 4157 | – | – |
+| 133 | geiranger | 13 | 25951 | 30611 | 1 | 1 |
+| 134 | geiranger | 14 | 3146 | 12912 | – | 1 |
+| 135 | geiranger | 15 | 8864 | 21435 | – | 1 |
+| 136 | geiranger | 16 | 5836 | 2048 | – | – |
+| 137 | geiranger | 17 | 46142 | 31311 | 1 | 1 |
+| 138 | geiranger | 18 | 1744 | 27945 | – | 1 |
+| 139 | geiranger | 19 | 3034 | 14055 | – | 1, 2 |
+| 140 | geiranger | 20 | 671 | 164 | – | – |
+| 141 | hamburg | 1 | 13130 | 10611 | 1 | 1 |
+| 142 | hamburg | 2 | 7394 | 314 | – | – |
+| 143 | hamburg | 3 | 8348 | 2807 | – | 1, 2 |
+| 144 | hamburg | 4 | 8298 | 8953 | – | 1, 2 |
+| 145 | hamburg | 5 | 10783 | 39176 | 1, 3 | 1, 3 |
+| 146 | hamburg | 6 | 14169 | 11126 | 1 | 1 |
+| 147 | hamburg | 7 | 6212 | 10601 | – | 1 |
+| 148 | hamburg | 8 | 39750 | 22275 | 1, 2 | 1 |
+| 149 | hamburg | 9 | 5315 | 14626 | 1, 2 | 1, 2 |
+| 150 | hamburg | 10 | 21605 | 27000 | 1 | 1 |
+| 151 | hamburg | 11 | 10690 | 4684 | 1 | – |
+| 152 | hamburg | 12 | 11612 | 1912 | 1 | – |
+| 153 | hamburg | 13 | 4332 | 10535 | 1, 2 | 1, 2 |
+| 154 | hamburg | 14 | 16083 | 41732 | 1, 2 | 1 |
+| 155 | hamburg | 15 | 45938 | 6039 | 1, 3, 3, 4 | 1, 3 |
+| 156 | hamburg | 16 | 5880 | 14255 | – | 1 |
+| 157 | hamburg | 17 | 8896 | 32818 | – | 1 |
+| 158 | hamburg | 18 | 8869 | 13976 | 1, 2 | 1 |
+| 159 | hamburg | 19 | 12976 | 5736 | 1 | – |
+| 160 | hamburg | 20 | 5213 | 916 | – | – |
+| 161 | copenhagen | 1 | 1689 | 3270 | – | – |
+| 162 | copenhagen | 2 | 13300 | 16421 | 1 | 1 |
+| 163 | copenhagen | 3 | 4512 | 16560 | – | 1 |
+| 164 | copenhagen | 4 | 2877 | 1609 | – | – |
+| 165 | copenhagen | 5 | 588 | 4593 | – | – |
+| 166 | copenhagen | 6 | 3342 | 3698 | – | – |
+| 167 | copenhagen | 7 | 1415 | 13118 | – | 1 |
+| 168 | copenhagen | 8 | 13106 | 1811 | 1 | – |
+| 169 | copenhagen | 9 | 11636 | 1323 | 1 | – |
+| 170 | copenhagen | 10 | 4009 | 12977 | – | 1 |
+| 171 | copenhagen | 11 | 3047 | 1214 | – | – |
+| 172 | copenhagen | 12 | 7806 | 18506 | – | 1 |
+| 173 | copenhagen | 13 | 2645 | 11352 | – | 1 |
+| 174 | copenhagen | 14 | 19166 | 966 | 1 | – |
+| 175 | copenhagen | 15 | 11170 | 8741 | 1 | – |
+| 176 | copenhagen | 16 | 2635 | 1001 | – | – |
+| 177 | copenhagen | 17 | 16058 | 13918 | 1 | 1 |
+| 178 | copenhagen | 18 | 8791 | 5335 | – | – |
+| 179 | copenhagen | 19 | 471 | 9000 | – | – |
+| 180 | copenhagen | 20 | 251 | 580 | – | – |
+| 181 | stockholm | 1 | 838 | 4731 | – | – |
+| 182 | stockholm | 2 | 1400 | 5856 | – | – |
+| 183 | stockholm | 3 | 8359 | 14432 | – | 1 |
+| 184 | stockholm | 4 | 10304 | 23937 | 1 | 1 |
+| 185 | stockholm | 5 | 3262 | 302 | – | – |
+| 186 | stockholm | 6 | 6356 | 6538 | – | – |
+| 187 | stockholm | 7 | 1852 | 9142 | – | – |
+| 188 | stockholm | 8 | 11979 | 33936 | 1 | 1 |
+| 189 | stockholm | 9 | 10948 | 21028 | 1 | 1 |
+| 190 | stockholm | 10 | 27967 | 14431 | 1, 3 | 1 |
+| 191 | stockholm | 11 | 2764 | 18373 | – | 1 |
+| 192 | stockholm | 12 | 645 | 2491 | – | – |
+| 193 | stockholm | 13 | 33447 | 30683 | 1 | 1 |
+| 194 | stockholm | 14 | 37463 | 32051 | 1 | 1, 2 |
+| 195 | stockholm | 15 | 14450 | 617 | 1 | – |
+| 196 | stockholm | 16 | 6667 | 23350 | – | 1 |
+| 197 | stockholm | 17 | 18684 | 4202 | 1 | 1, 2 |
+| 198 | stockholm | 18 | 24503 | 30270 | 1 | 1, 2 |
+| 199 | stockholm | 19 | 17968 | 539 | 1 | – |
+| 200 | stockholm | 20 | 543 | 796 | – | – |
+| 221 | tallinn | 1 | 1377 | 183 | – | – |
+| 222 | tallinn | 2 | 5836 | 4151 | – | – |
+| 223 | tallinn | 3 | 42920 | 18768 | 1, 2 | 1 |
+| 224 | tallinn | 4 | 20603 | 4291 | 1, 2 | 1, 2 |
+| 225 | tallinn | 5 | 10733 | 11652 | 1, 3, 3, 4 | 1 |
+| 226 | tallinn | 6 | 5911 | 716 | – | – |
+| 227 | tallinn | 7 | 5195 | 1874 | – | – |
+| 228 | tallinn | 8 | 23284 | 3334 | 1 | – |
+| 229 | tallinn | 9 | 9032 | 8255 | – | – |
+| 230 | tallinn | 10 | 42430 | 47601 | 1, 3 | 1 |
+| 231 | tallinn | 11 | 906 | 4358 | – | – |
+| 232 | tallinn | 12 | 7915 | 3028 | – | – |
+| 233 | tallinn | 13 | 27323 | 19733 | 1 | 1, 2 |
+| 234 | tallinn | 14 | 8931 | 15263 | – | 1 |
+| 235 | tallinn | 15 | 41036 | 1909 | 1 | 1, 3 |
+| 236 | tallinn | 16 | 4238 | 16253 | – | 1 |
+| 237 | tallinn | 17 | 39545 | 9210 | 1 | – |
+| 238 | tallinn | 18 | 7372 | 22662 | 1, 2 | 1 |
+| 239 | tallinn | 19 | 10994 | 7352 | 1 | – |
+| 240 | tallinn | 20 | 648 | 5220 | – | – |
+| 261 | amsterdam | 1 | 36289 | 48355 | 1, 3 | 1, 3 |
+| 262 | amsterdam | 2 | 1305 | 207 | – | – |
+| 263 | amsterdam | 3 | 419 | 2977 | – | – |
+| 264 | amsterdam | 4 | 1952 | 2614 | – | – |
+| 265 | amsterdam | 5 | 30547 | 554 | 1 | 1, 3, 3, 4 |
+| 266 | amsterdam | 6 | 5675 | 9846 | – | – |
+| 267 | amsterdam | 7 | 25699 | 15211 | 1 | 1 |
+| 268 | amsterdam | 8 | 4854 | 138 | – | – |
+| 269 | amsterdam | 9 | 487 | 4669 | – | – |
+| 270 | amsterdam | 10 | 993 | 27645 | 1, 3, 3, 4 | 1 |
+| 271 | amsterdam | 11 | 9820 | 8992 | – | – |
+| 272 | amsterdam | 12 | 1359 | 15146 | 1, 2 | 1 |
+| 273 | amsterdam | 13 | 215 | 312 | – | – |
+| 274 | amsterdam | 14 | 1947 | 2108 | – | – |
+| 275 | amsterdam | 15 | 110 | 31764 | – | 1 |
+| 276 | amsterdam | 16 | 7676 | 10590 | – | 1 |
+| 277 | amsterdam | 17 | 4230 | 4896 | – | – |
+| 278 | amsterdam | 18 | 1717 | 1425 | – | – |
+| 279 | amsterdam | 19 | 4867 | 3883 | – | – |
+| 280 | amsterdam | 20 | 486 | 733 | – | – |
+| 301 | dublin | 1 | 12261 | 51 | 1 | – |
+| 302 | dublin | 2 | 12964 | 1782 | 1 | – |
+| 303 | dublin | 3 | 2050 | 6688 | – | – |
+| 304 | dublin | 4 | 1809 | 108 | – | – |
+| 305 | dublin | 5 | 26275 | 15025 | 1 | 1 |
+| 306 | dublin | 6 | 10652 | 2050 | 1 | – |
+| 307 | dublin | 7 | 5325 | 882 | – | – |
+| 308 | dublin | 8 | 1996 | 1354 | – | – |
+| 309 | dublin | 9 | 3188 | 145 | – | – |
+| 310 | dublin | 10 | 842 | 31913 | 1, 3, 3, 4 | 1 |
+| 311 | dublin | 11 | 3743 | 46115 | – | 1 |
+| 312 | dublin | 12 | 3525 | 14484 | – | 1 |
+| 313 | dublin | 13 | 1863 | 2438 | – | – |
+| 314 | dublin | 14 | 485 | 4041 | – | – |
+| 315 | dublin | 15 | 2397 | 17488 | 1, 3, 3, 4 | 1 |
+| 316 | dublin | 16 | 1455 | 12260 | – | 1 |
+| 317 | dublin | 17 | 2831 | 550 | – | – |
+| 318 | dublin | 18 | 185 | 1571 | – | – |
+| 319 | dublin | 19 | 1781 | 441 | – | – |
+| 320 | dublin | 20 | 1824 | 7151 | – | – |
+| 341 | porto | 1 | 29694 | 25329 | 1 | 1 |
+| 342 | porto | 2 | 9173 | 499 | – | – |
+| 343 | porto | 3 | 3688 | 314 | – | – |
+| 344 | porto | 4 | 180 | 241 | – | – |
+| 345 | porto | 5 | 23288 | 45109 | 1 | 1 |
+| 346 | porto | 6 | 8971 | 4670 | – | – |
+| 347 | porto | 7 | 2224 | 328 | – | – |
+| 348 | porto | 8 | 69 | 1626 | – | – |
+| 349 | porto | 9 | 2249 | 350 | – | – |
+| 350 | porto | 10 | 3772 | 14428 | – | 1 |
+| 351 | porto | 11 | 13549 | 27700 | 1 | 1 |
+| 352 | porto | 12 | 13140 | 7349 | 1 | – |
+| 353 | porto | 13 | 3424 | 506 | – | – |
+| 354 | porto | 14 | 884 | 684 | – | – |
+| 355 | porto | 15 | 6184 | 10919 | – | 1 |
+| 356 | porto | 16 | 1113 | 2734 | – | – |
+| 357 | porto | 17 | 2005 | 910 | – | – |
+| 358 | porto | 18 | 1476 | 2 | – | – |
+| 359 | porto | 19 | 801 | 1773 | – | – |
+| 360 | porto | 20 | 328 | 756 | – | – |
+| 381 | gibraltar | 1 | 3935 | 4686 | – | – |
+| 382 | gibraltar | 2 | 6368 | 903 | – | – |
+| 383 | gibraltar | 3 | 2748 | 2723 | – | – |
+| 384 | gibraltar | 4 | 3210 | 20 | – | – |
+| 385 | gibraltar | 5 | 28228 | 1786 | 1 | 1, 3, 3, 4 |
+| 386 | gibraltar | 6 | 12632 | 10894 | 1 | 1 |
+| 387 | gibraltar | 7 | 2133 | 926 | – | – |
+| 388 | gibraltar | 8 | 3802 | 301 | – | – |
+| 389 | gibraltar | 9 | 1369 | 1676 | – | – |
+| 390 | gibraltar | 10 | 32609 | 4256 | 1 | – |
+| 391 | gibraltar | 11 | 6901 | 8016 | – | – |
+| 392 | gibraltar | 12 | 1347 | 16599 | – | 1 |
+| 393 | gibraltar | 13 | 4405 | 2665 | – | – |
+| 394 | gibraltar | 14 | 562 | 4631 | – | – |
+| 395 | gibraltar | 15 | 16058 | 8259 | 1 | – |
+| 396 | gibraltar | 16 | 16061 | 29130 | 1 | 1 |
+| 397 | gibraltar | 17 | 1434 | 992 | – | – |
+| 398 | gibraltar | 18 | 715 | 1535 | – | – |
+| 399 | gibraltar | 19 | 1108 | 246 | – | – |
+| 400 | gibraltar | 20 | 5772 | 255 | – | – |
+| 421 | marseille | 1 | 5666 | 4237 | – | – |
+| 422 | marseille | 2 | 29710 | 5300 | 1 | – |
+| 423 | marseille | 3 | 81 | 3107 | – | – |
+| 424 | marseille | 4 | 3345 | 5265 | – | – |
+| 425 | marseille | 5 | 5013 | 4339 | – | 1, 3, 3, 4 |
+| 426 | marseille | 6 | 1788 | 29571 | – | 1 |
+| 427 | marseille | 7 | 15353 | 21327 | 1 | 1 |
+| 428 | marseille | 8 | 1202 | 6869 | – | – |
+| 429 | marseille | 9 | 741 | 4963 | – | – |
+| 430 | marseille | 10 | 4174 | 3538 | 1, 3, 3, 4 | 1, 3, 3, 4 |
+| 431 | marseille | 11 | 18566 | 4992 | 1 | – |
+| 432 | marseille | 12 | 2637 | 4356 | – | – |
+| 433 | marseille | 13 | 1860 | 1115 | – | – |
+| 434 | marseille | 14 | 3199 | 1331 | – | – |
+| 435 | marseille | 15 | 2574 | 3632 | 1, 3, 3, 4 | 1, 3, 3, 4 |
+| 436 | marseille | 16 | 5472 | 10440 | – | 1 |
+| 437 | marseille | 17 | 3754 | 209 | – | – |
+| 438 | marseille | 18 | 10223 | 6416 | 1 | – |
+| 439 | marseille | 19 | 879 | 675 | – | – |
+| 440 | marseille | 20 | 16376 | 18838 | 1 | 1 |
+| 461 | valletta | 1 | 9956 | 82 | – | – |
+| 462 | valletta | 2 | 1564 | 2957 | – | – |
+| 463 | valletta | 3 | 39 | 3945 | – | – |
+| 464 | valletta | 4 | 36 | 2109 | – | – |
+| 465 | valletta | 5 | 18995 | 33973 | 1 | 1 |
+| 466 | valletta | 6 | 798 | 3699 | – | – |
+| 467 | valletta | 7 | 14134 | 15336 | 1 | 1 |
+| 468 | valletta | 8 | 2647 | 2548 | – | – |
+| 469 | valletta | 9 | 2302 | 213 | – | – |
+| 470 | valletta | 10 | 9702 | 4550 | – | – |
+| 471 | valletta | 11 | 3049 | 24271 | – | 1 |
+| 472 | valletta | 12 | 1280 | 5119 | – | – |
+| 473 | valletta | 13 | 3145 | 3415 | – | – |
+| 474 | valletta | 14 | 5720 | 1224 | – | – |
+| 475 | valletta | 15 | 4832 | 5281 | – | – |
+| 476 | valletta | 16 | 1131 | 2992 | – | – |
+| 477 | valletta | 17 | 1183 | 1726 | – | – |
+| 478 | valletta | 18 | 2991 | 127 | – | – |
+| 479 | valletta | 19 | 224 | 2929 | – | – |
+| 480 | valletta | 20 | 409 | 285 | – | – |
 
 ## Všechny úrovně
 
@@ -259,185 +588,185 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 19 | rovinj | 19 | běžná | 3×4 | 10 | 5 | 3/3 | – | 72 | 49.704 % | 1 | 9 | 56 | 4 | 325 | 326 | – |
 | 20 | rovinj | 20 | finále | 6×3 | 16 | 5 | 6/3 | – | 752172 | 1.179 % | 3 | 983 | 3130 | 4 | 885 | 886 | – |
 | 21 | split | 1 | výuka | 4×2 | 6 | 6 | 3/3 | dodávky 1 | 20 | 100.000 % | 0 | 0 | 16 | 0 | pevná | – | – |
-| 22 | split | 2 | oddech | 3×5 | 14 | 5 | 3/5 | dodávky 1 | 301966 | 47.332 % | 1 | 645 | 1403 | 1 | 2185 | 2186 | – |
-| 23 | split | 3 | běžná | 5×2 | 8 | 6 | 1/7 | dodávky 1 | 2784 | 34.778 % | 1 | 176 | 532 | 0 | 286 | 287 | – |
-| 24 | split | 4 | běžná | 5×2 | 8 | 6 | 4/2 | dodávky 2 | 672 | 17.871 % | 2 | 159 | 363 | 2 | 1630 | 1631 | – |
-| 25 | split | 5 | těžká | 4×4 | 14 | 6 | 2/7 | dodávky 3 | 34386 | 1.247 % | 5 | 157 | 337 | 3 | 3 | 4 | – |
-| 26 | split | 6 | oddech | 3×5 | 14 | 5 | 4/4 | dodávky 1 | 571620 | 44.428 % | 1 | 216 | 985 | 1 | 1094 | 1095 | – |
-| 27 | split | 7 | oddech | 3×5 | 14 | 5 | 6/3 | dodávky 1 | 713872 | 42.792 % | 1 | 573 | 2232 | 1 | 1023 | 1024 | – |
-| 28 | split | 8 | běžná | 6×2 | 10 | 6 | 1/6 | dodávky 2 | 431760 | 37.452 % | 1 | 2028 | 5384 | 0 | 14 | 15 | – |
-| 29 | split | 9 | běžná | 2×4 | 8 | 6 | 1/6 | dodávky 2 | 84 | 17.130 % | 4 | 80 | 203 | 3 | 61 | 62 | – |
-| 30 | split | 10 | těžká | 3×5 | 15 | 6 | 7/2 | dodávky 2 | 100334 | 1.385 % | 5 | 504 | 1335 | 3 | 238 | 239 | – |
-| 31 | split | 11 | oddech | 3×5 | 14 | 5 | 5/4 | dodávky 1 | 10060 | 43.171 % | 1 | 36 | 197 | 2 | 452 | 453 | – |
-| 32 | split | 12 | oddech | 2×5 | 8 | 5 | 4/2 | dodávky 1 | 336 | 50.000 % | 1 | 168 | 364 | 2 | 2342 | 2343 | – |
-| 33 | split | 13 | běžná | 5×2 | 9 | 6 | 1/5 | dodávky 2 | 1296 | 8.883 % | 5 | 168 | 214 | 3 | 306 | 307 | – |
-| 34 | split | 14 | běžná | 5×4 | 17 | 6 | 3/4 | dodávky 1 | 88873320 | 8.399 % | 3 | 2188 | 5659 | 3 | 944 | 945 | – |
-| 35 | split | 15 | těžká | 4×4 | 15 | 6 | 4/2 | dodávky 2 | 11006 | 0.488 % | 8 | 83 | 143 | 4 | 82 | 83 | – |
-| 36 | split | 16 | oddech | 3×4 | 12 | 5 | 3/2 | dodávky 1 | 460 | 48.785 % | 1 | 10 | 59 | 4 | 1823 | 1824 | – |
-| 37 | split | 17 | běžná | 4×4 | 13 | 6 | 4/3 | dodávky 2 | 252190 | 8.479 % | 3 | 607 | 1271 | 3 | 963 | 964 | – |
-| 38 | split | 18 | běžná | 4×5 | 18 | 6 | 3/7 | dodávky 1 | 1407736896 | 7.163 % | 2 | 6698 | 27406 | 3 | 74 | 75 | – |
-| 39 | split | 19 | běžná | 2×4 | 8 | 6 | 5/1 | dodávky 1 | 336 | 7.986 % | 5 | 350 | 558 | 4 | 511 | 512 | – |
-| 40 | split | 20 | finále | 3×5 | 14 | 6 | 7/1 | dodávky 2 | 1260 | 0.001 % | 6 | 4221 | 15599 | 3 | 158 | 159 | – |
+| 22 | split | 2 | oddech | 2×6 | 10 | 5 | 7/1 | dodávky 1 | 32520 | 46.712 % | 1 | 469 | 1157 | 0 | 528 | 529 | – |
+| 23 | split | 3 | běžná | 3×5 | 10 | 6 | 1/5 | dodávky 2 | 300 | 11.535 % | 4 | 114 | 160 | 4 | 1729 | 1730 | – |
+| 24 | split | 4 | běžná | 5×2 | 8 | 6 | 2/4 | dodávky 2 | 40 | 25.000 % | 2 | 24 | 64 | 3 | 99 | 100 | – |
+| 25 | split | 5 | těžká | 6×3 | 12 | 6 | 2/4 | dodávky 3 | 17010 | 0.223 % | 8 | 962 | 2485 | 4 | 45 | 46 | – |
+| 26 | split | 6 | oddech | 4×3 | 10 | 5 | 3/3 | dodávky 1 | 35874 | 43.958 % | 1 | 270 | 917 | 1 | 2871 | 2872 | – |
+| 27 | split | 7 | oddech | 3×4 | 9 | 5 | 1/4 | dodávky 1 | 15 | 48.438 % | 1 | 2 | 18 | 4 | 2014 | 2015 | – |
+| 28 | split | 8 | běžná | 5×4 | 18 | 6 | 4/3 | dodávky 2 | 4509360 | 15.956 % | 1 | 1444 | 4055 | 3 | 1078 | 1079 | – |
+| 29 | split | 9 | běžná | 2×6 | 10 | 6 | 4/3 | dodávky 2 | 6624 | 22.198 % | 1 | 268 | 560 | 2 | 58 | 59 | – |
+| 30 | split | 10 | těžká | 4×5 | 16 | 6 | 6/1 | dodávky 3 | 30366 | 4.222 % | 5 | 178 | 309 | 3 | 205 | 206 | – |
+| 31 | split | 11 | oddech | 3×5 | 14 | 5 | 6/1 | dodávky 1 | 21376 | 36.073 % | 1 | 87 | 314 | 4 | 238 | 239 | – |
+| 32 | split | 12 | oddech | 3×6 | 14 | 5 | 2/4 | dodávky 1 | 13104 | 47.093 % | 1 | 82 | 359 | 4 | 371 | 372 | – |
+| 33 | split | 13 | běžná | 4×3 | 8 | 6 | 2/4 | dodávky 2 | 22 | 24.691 % | 2 | 9 | 26 | 3 | 641 | 642 | – |
+| 34 | split | 14 | běžná | 4×5 | 18 | 6 | 5/5 | dodávky 1 | 341275894 | 35.023 % | 1 | 4620 | 14383 | 2 | 669 | 670 | – |
+| 35 | split | 15 | těžká | 3×6 | 13 | 6 | 1/6 | dodávky 3 | 11616 | 1.708 % | 4 | 444 | 1156 | 3 | 39 | 40 | – |
+| 36 | split | 16 | oddech | 5×3 | 14 | 5 | 5/3 | dodávky 1 | 787044 | 40.807 % | 1 | 425 | 891 | 0 | 2587 | 2588 | – |
+| 37 | split | 17 | běžná | 4×4 | 11 | 6 | 6/1 | dodávky 2 | 4180 | 8.070 % | 2 | 121 | 258 | 3 | 114 | 115 | – |
+| 38 | split | 18 | běžná | 2×5 | 8 | 6 | 3/3 | dodávky 2 | 6 | 12.500 % | 3 | 29 | 66 | 2 | 440 | 441 | – |
+| 39 | split | 19 | běžná | 3×3 | 8 | 6 | 5/1 | dodávky 1 | 15 | 7.870 % | 5 | 57 | 129 | 3 | 1559 | 1560 | – |
+| 40 | split | 20 | finále | 5×3 | 12 | 6 | 3/3 | dodávky 2 | 294 | 0.866 % | 7 | 246 | 462 | 4 | 143 | 144 | – |
 | 41 | kotor | 1 | výuka | 5×2 | 7 | 7 | 4/3 | závory 1 | 420 | 100.000 % | 0 | 0 | 56 | 0 | pevná | – | – |
-| 42 | kotor | 2 | oddech | 5×3 | 14 | 6 | 4/2 | dodávky 1, závory 1 | 4042 | 39.410 % | 1 | 17 | 110 | 2 | 7813 | 7814 | – |
-| 43 | kotor | 3 | běžná | 2×5 | 9 | 7 | 2/5 | dodávky 2, závory 1 | 81 | 10.069 % | 2 | 35 | 71 | 3 | 4638 | 4639 | – |
-| 44 | kotor | 4 | běžná | 3×5 | 12 | 7 | 4/3 | dodávky 2, závory 2 | 420 | 6.764 % | 2 | 267 | 604 | 3 | 5789 | 5790 | – |
-| 45 | kotor | 5 | těžká | 5×3 | 12 | 7 | 6/3 | dodávky 2, závory 2 | 5468 | 1.188 % | 7 | 395 | 874 | 1 | 4833 | 4834 | – |
-| 46 | kotor | 6 | oddech | 6×3 | 14 | 6 | 6/3 | dodávky 1, závory 1 | 145622424 | 38.232 % | 1 | 20043 | 83506 | 0 | 5281 | 5282 | – |
-| 47 | kotor | 7 | oddech | 3×6 | 14 | 6 | 3/5 | dodávky 1, závory 1 | 1153268 | 37.340 % | 1 | 837 | 1834 | 3 | 984 | 985 | – |
-| 48 | kotor | 8 | běžná | 6×3 | 14 | 7 | 3/5 | dodávky 1, závory 1 | 26850 | 8.023 % | 1 | 354 | 731 | 3 | 3064 | 3065 | – |
-| 49 | kotor | 9 | běžná | 4×4 | 13 | 7 | 5/2 | dodávky 1, závory 1 | 2592 | 14.010 % | 2 | 480 | 1354 | 3 | 3109 | 3110 | – |
-| 50 | kotor | 10 | těžká | 5×3 | 13 | 7 | 3/4 | dodávky 2, závory 2 | 13818 | 0.649 % | 9 | 467 | 980 | 3 | 115 | 116 | – |
-| 51 | kotor | 11 | oddech | 3×4 | 10 | 6 | 4/2 | dodávky 1, závory 1 | 48 | 50.000 % | 1 | 11 | 37 | 3 | 3101 | 3102 | – |
-| 52 | kotor | 12 | oddech | 3×4 | 9 | 6 | 4/2 | dodávky 1, závory 1 | 2274 | 45.667 % | 1 | 117 | 275 | 1 | 9375 | 9376 | – |
-| 53 | kotor | 13 | běžná | 2×6 | 10 | 7 | 3/5 | dodávky 2, závory 1 | 672 | 11.420 % | 3 | 79 | 139 | 2 | 4310 | 4311 | – |
-| 54 | kotor | 14 | běžná | 3×5 | 12 | 7 | 3/5 | dodávky 2, závory 1 | 2640 | 33.591 % | 1 | 107 | 252 | 2 | 198 | 199 | – |
-| 55 | kotor | 15 | těžká | 6×3 | 13 | 7 | 4/5 | dodávky 3, závory 2 | 162 | 0.294 % | 9 | 77 | 114 | 4 | 1281 | 1282 | – |
-| 56 | kotor | 16 | oddech | 3×5 | 11 | 6 | 4/2 | dodávky 1, závory 1 | 25620 | 45.701 % | 1 | 106 | 342 | 2 | 9325 | 9326 | – |
-| 57 | kotor | 17 | běžná | 4×3 | 10 | 7 | 6/1 | dodávky 1, závory 1 | 10360 | 17.349 % | 2 | 141 | 352 | 1 | 5796 | 5797 | – |
-| 58 | kotor | 18 | běžná | 4×3 | 10 | 7 | 3/4 | dodávky 2, závory 1 | 339 | 6.937 % | 1 | 49 | 120 | 3 | 6933 | 6934 | – |
-| 59 | kotor | 19 | běžná | 4×3 | 10 | 7 | 2/5 | dodávky 1, závory 1 | 1215 | 8.346 % | 5 | 324 | 714 | 3 | 13735 | 13736 | 1 |
-| 60 | kotor | 20 | finále | 4×6 | 19 | 7 | 3/6 | dodávky 2, závory 2 | 533400 | 0.001 % | 16 | 2140 | 4980 | 3 | 38 | 39 | – |
+| 42 | kotor | 2 | oddech | 4×4 | 14 | 6 | 2/7 | dodávky 1, závory 1 | 32759 | 50.000 % | 1 | 98 | 298 | 3 | 5629 | 5630 | – |
+| 43 | kotor | 3 | běžná | 5×4 | 14 | 7 | 5/3 | dodávky 2, závory 1 | 167118 | 7.808 % | 2 | 252 | 514 | 3 | 1257 | 1258 | – |
+| 44 | kotor | 4 | běžná | 4×5 | 14 | 7 | 3/4 | dodávky 2, závory 2 | 3843 | 8.513 % | 3 | 90 | 268 | 4 | 21687 | 21688 | 1 |
+| 45 | kotor | 5 | těžká | 5×4 | 12 | 7 | 7/2 | dodávky 3, závory 2 | 2122 | 1.901 % | 5 | 387 | 683 | 3 | 1990 | 1991 | – |
+| 46 | kotor | 6 | oddech | 6×2 | 10 | 6 | 1/5 | dodávky 1, závory 1 | 1040 | 47.700 % | 1 | 120 | 272 | 4 | 4187 | 4188 | – |
+| 47 | kotor | 7 | oddech | 6×3 | 14 | 6 | 5/4 | dodávky 1, závory 1 | 1044309 | 41.098 % | 1 | 2651 | 7547 | 3 | 6556 | 6557 | – |
+| 48 | kotor | 8 | běžná | 3×5 | 11 | 7 | 5/2 | dodávky 2, závory 2 | 1212 | 7.410 % | 3 | 268 | 437 | 1 | 7541 | 7542 | – |
+| 49 | kotor | 9 | běžná | 3×4 | 8 | 7 | 1/6 | dodávky 2, závory 1 | 930 | 16.580 % | 2 | 124 | 218 | 1 | 3906 | 3907 | – |
+| 50 | kotor | 10 | těžká | 6×3 | 12 | 7 | 1/7 | dodávky 3, závory 2 | 1470 | 0.550 % | 8 | 290 | 771 | 3 | 7182 | 7183 | – |
+| 51 | kotor | 11 | oddech | 3×6 | 14 | 6 | 5/3 | dodávky 1, závory 1 | 28800 | 48.962 % | 1 | 4 | 92 | 1 | 7101 | 7102 | – |
+| 52 | kotor | 12 | oddech | 3×6 | 14 | 6 | 4/4 | dodávky 1, závory 1 | 33540528 | 47.959 % | 1 | 266 | 1394 | 1 | 4530 | 4531 | – |
+| 53 | kotor | 13 | běžná | 5×3 | 9 | 7 | 5/4 | dodávky 2, závory 2 | 618 | 10.513 % | 2 | 168 | 276 | 1 | 2686 | 2687 | – |
+| 54 | kotor | 14 | běžná | 3×5 | 10 | 7 | 2/5 | dodávky 2, závory 1 | 138 | 15.985 % | 2 | 47 | 111 | 3 | 3144 | 3145 | – |
+| 55 | kotor | 15 | těžká | 5×5 | 20 | 7 | 5/4 | dodávky 3, závory 2 | 5863500 | 1.100 % | 7 | 382 | 898 | 4 | 2241 | 2242 | – |
+| 56 | kotor | 16 | oddech | 5×3 | 12 | 6 | 4/2 | dodávky 1, závory 1 | 3314 | 41.551 % | 1 | 26 | 123 | 2 | 6019 | 6020 | – |
+| 57 | kotor | 17 | běžná | 3×6 | 13 | 7 | 6/2 | dodávky 2, závory 1 | 70836 | 13.503 % | 2 | 735 | 1672 | 2 | 128 | 129 | – |
+| 58 | kotor | 18 | běžná | 6×3 | 13 | 7 | 3/5 | dodávky 1, závory 2 | 8176 | 12.219 % | 2 | 429 | 858 | 2 | 7013 | 7014 | – |
+| 59 | kotor | 19 | běžná | 3×6 | 15 | 7 | 6/5 | dodávky 1, závory 1 | 580772 | 6.150 % | 3 | 466 | 1136 | 1 | 2243 | 2244 | – |
+| 60 | kotor | 20 | finále | 4×5 | 15 | 7 | 2/5 | dodávky 3, závory 2 | 39300 | 0.093 % | 5 | 442 | 1152 | 3 | 77 | 78 | – |
 | 61 | venice | 1 | výuka | 6×2 | 8 | 8 | 4/4 | směrovky 1 | 70 | 100.000 % | 0 | 0 | 25 | 0 | pevná | – | – |
-| 62 | venice | 2 | oddech | 4×4 | 14 | 7 | 7/4 | dodávky 1, směrovky 1 | 108633808 | 50.555 % | 1 | 6965 | 25470 | 0 | 3951 | 3952 | – |
-| 63 | venice | 3 | běžná | 5×3 | 12 | 8 | 6/3 | dodávky 2, závory 1, směrovky 2 | 39115 | 5.599 % | 1 | 774 | 1888 | 1 | 8519 | 8520 | – |
-| 64 | venice | 4 | běžná | 3×4 | 11 | 8 | 7/1 | dodávky 2, závory 1, směrovky 1 | 3442 | 2.586 % | 4 | 200 | 466 | 2 | 7774 | 7775 | – |
-| 65 | venice | 5 | těžká | 6×3 | 13 | 8 | 4/4 | dodávky 3, závory 2, směrovky 3 | 1441254 | 3.958 % | 3 | 4635 | 12294 | 2 | 10037 | 10038 | 1 |
-| 66 | venice | 6 | oddech | 5×3 | 14 | 7 | 6/2 | dodávky 1, směrovky 1 | 22018392 | 34.423 % | 1 | 4703 | 15643 | 1 | 1533 | 1534 | – |
-| 67 | venice | 7 | oddech | 4×4 | 14 | 7 | 6/3 | dodávky 1, směrovky 1 | 13488174 | 34.272 % | 1 | 2624 | 8147 | 1 | 6774 | 6775 | – |
-| 68 | venice | 8 | běžná | 3×5 | 13 | 8 | 4/4 | dodávky 1, závory 2, směrovky 2 | 65234 | 11.808 % | 1 | 461 | 1058 | 1 | 1344 | 1345 | – |
-| 69 | venice | 9 | běžná | 3×6 | 13 | 8 | 3/5 | dodávky 1, závory 2, směrovky 2 | 2115 | 13.694 % | 1 | 271 | 618 | 3 | 16165 | 16166 | 1 |
-| 70 | venice | 10 | těžká | 5×5 | 20 | 8 | 5/6 | dodávky 2, závory 2, směrovky 2 | 946811632 | 0.989 % | 7 | 15340 | 34284 | 3 | 1308 | 1309 | – |
-| 71 | venice | 11 | oddech | 4×4 | 14 | 7 | 3/6 | dodávky 1, směrovky 1 | 943296 | 37.869 % | 1 | 671 | 1704 | 2 | 5991 | 5992 | – |
-| 72 | venice | 12 | oddech | 3×4 | 10 | 7 | 2/5 | dodávky 1, směrovky 1 | 1580 | 40.956 % | 1 | 108 | 365 | 3 | 4017 | 4018 | – |
-| 73 | venice | 13 | běžná | 4×4 | 12 | 8 | 2/6 | dodávky 2, závory 1, směrovky 2 | 7455 | 7.496 % | 1 | 148 | 397 | 1 | 4421 | 4422 | – |
-| 74 | venice | 14 | běžná | 6×3 | 15 | 7 | 2/5 | dodávky 2, závory 1, směrovky 2 | 3143516 | 7.261 % | 2 | 1000 | 1832 | 2 | 768 | 50769 | 1, 2 |
-| 75 | venice | 15 | těžká | 6×4 | 20 | 8 | 3/7 | dodávky 3, závory 2, směrovky 3 | 1878033 | 0.707 % | 4 | 897 | 2612 | 3 | 4634 | 4635 | – |
-| 76 | venice | 16 | oddech | 3×5 | 14 | 7 | 7/4 | dodávky 1, směrovky 1 | 58956 | 41.757 % | 1 | 527 | 1323 | 1 | 2388 | 2389 | – |
-| 77 | venice | 17 | běžná | 6×4 | 20 | 8 | 5/5 | dodávky 1, závory 1, směrovky 1 | 6046032722 | 3.124 % | 1 | 7774 | 23426 | 1 | 1325 | 1326 | – |
-| 78 | venice | 18 | běžná | 4×4 | 14 | 8 | 6/2 | dodávky 1, závory 1, směrovky 2 | 12600 | 7.936 % | 1 | 269 | 805 | 3 | 127 | 128 | – |
-| 79 | venice | 19 | běžná | 6×4 | 20 | 8 | 6/5 | dodávky 2, závory 1, směrovky 1 | 4672224 | 7.584 % | 1 | 894 | 2385 | 3 | 964 | 965 | – |
-| 80 | venice | 20 | finále | 5×5 | 20 | 8 | 7/4 | dodávky 2, závory 2, směrovky 2 | 2311920 | 0.002 % | 13 | 4140 | 13518 | 4 | 551 | 552 | – |
+| 62 | venice | 2 | oddech | 3×6 | 14 | 7 | 5/4 | dodávky 1, směrovky 1 | 8565888 | 36.397 % | 1 | 1451 | 4616 | 1 | 128 | 129 | – |
+| 63 | venice | 3 | běžná | 3×5 | 11 | 8 | 4/4 | dodávky 2, závory 2, směrovky 1 | 168 | 25.000 % | 2 | 180 | 285 | 2 | 5198 | 5199 | – |
+| 64 | venice | 4 | běžná | 5×3 | 11 | 8 | 4/4 | dodávky 2, závory 1, směrovky 1 | 2378 | 2.220 % | 5 | 174 | 361 | 3 | 22958 | 22959 | 1 |
+| 65 | venice | 5 | těžká | 5×4 | 15 | 8 | 5/4 | dodávky 2, závory 2, směrovky 3 | 420 | 0.241 % | 10 | 152 | 190 | 4 | 3325 | 3326 | – |
+| 66 | venice | 6 | oddech | 3×6 | 14 | 7 | 4/6 | dodávky 1, směrovky 1 | 53926908 | 36.177 % | 1 | 3698 | 10660 | 0 | 7390 | 7391 | – |
+| 67 | venice | 7 | oddech | 3×5 | 14 | 7 | 6/5 | dodávky 1, směrovky 1 | 531312 | 45.224 % | 1 | 309 | 1116 | 2 | 1377 | 1378 | – |
+| 68 | venice | 8 | běžná | 5×5 | 20 | 8 | 7/4 | dodávky 1, závory 1, směrovky 2 | 1284897978 | 3.613 % | 2 | 16670 | 48301 | 1 | 6602 | 6603 | – |
+| 69 | venice | 9 | běžná | 5×4 | 17 | 8 | 4/7 | dodávky 1, závory 1, směrovky 1 | 9646328 | 8.460 % | 2 | 1594 | 4842 | 4 | 7756 | 7757 | – |
+| 70 | venice | 10 | těžká | 4×5 | 15 | 8 | 5/3 | dodávky 3, závory 2, směrovky 3 | 51926 | 2.314 % | 3 | 1406 | 2471 | 3 | 2825 | 2826 | – |
+| 71 | venice | 11 | oddech | 5×3 | 14 | 7 | 4/7 | dodávky 1, směrovky 1 | 6720 | 49.904 % | 1 | 6 | 174 | 4 | 4124 | 4125 | – |
+| 72 | venice | 12 | oddech | 3×5 | 14 | 7 | 3/6 | dodávky 1, směrovky 1 | 83821 | 31.698 % | 1 | 255 | 738 | 2 | 4106 | 4107 | – |
+| 73 | venice | 13 | běžná | 4×6 | 18 | 8 | 4/7 | dodávky 2, závory 1, směrovky 2 | 133290748 | 3.489 % | 1 | 1980 | 6613 | 2 | 6140 | 6141 | – |
+| 74 | venice | 14 | běžná | 4×5 | 16 | 8 | 4/4 | dodávky 2, závory 1, směrovky 1 | 477522 | 6.789 % | 2 | 454 | 1184 | 3 | 10601 | 10602 | 1 |
+| 75 | venice | 15 | těžká | 4×6 | 20 | 8 | 6/6 | dodávky 2, závory 2, směrovky 2 | 236954460 | 0.242 % | 8 | 4721 | 11777 | 4 | 7254 | 7255 | – |
+| 76 | venice | 16 | oddech | 5×3 | 14 | 7 | 6/5 | dodávky 1, směrovky 1 | 31460 | 37.672 % | 1 | 120 | 672 | 4 | 2454 | 2455 | – |
+| 77 | venice | 17 | běžná | 5×5 | 20 | 8 | 6/6 | dodávky 2, závory 1, směrovky 1 | 29277844 | 3.472 % | 2 | 848 | 2583 | 2 | 7110 | 7111 | – |
+| 78 | venice | 18 | běžná | 4×6 | 20 | 8 | 5/5 | dodávky 2, závory 2, směrovky 2 | 5094261 | 7.710 % | 3 | 130 | 380 | 4 | 2300 | 2301 | – |
+| 79 | venice | 19 | běžná | 4×3 | 10 | 8 | 3/6 | dodávky 1, závory 1, směrovky 2 | 24 | 2.713 % | 5 | 68 | 98 | 3 | 4066 | 4067 | – |
+| 80 | venice | 20 | finále | 5×5 | 20 | 8 | 5/7 | dodávky 3, závory 2, směrovky 3 | 13337430 | 0.109 % | 7 | 3755 | 8073 | 3 | 295 | 296 | – |
 | 81 | athinios | 1 | výuka | 5×2 | 9 | 9 | 5/4 | dvojice 1 | 126 | 100.000 % | 0 | 0 | 30 | 0 | pevná | – | – |
-| 82 | athinios | 2 | oddech | 3×5 | 14 | 8 | 7/1 | dodávky 1, dvojice 1 | 9570 | 30.033 % | 1 | 160 | 446 | 4 | 16445 | 16446 | 1 |
-| 83 | athinios | 3 | běžná | 5×4 | 20 | 9 | 7/6 | dodávky 2, směrovky 1, dvojice 1 | 944167704 | 6.760 % | 1 | 8257 | 29684 | 2 | 15230 | 15231 | 1 |
-| 84 | athinios | 4 | běžná | 4×4 | 13 | 9 | 6/3 | dodávky 2, závory 1, dvojice 1 | 284466 | 2.270 % | 4 | 1231 | 2214 | 1 | 5136 | 5137 | – |
-| 85 | athinios | 5 | těžká | 6×3 | 15 | 10 | 6/5 | dodávky 2, směrovky 2, dvojice 1 | 449096 | 0.359 % | 6 | 1006 | 2558 | 4 | 10194 | 160195 | 1, 3, 3, 4 |
-| 86 | athinios | 6 | oddech | 5×3 | 14 | 8 | 4/6 | dodávky 1, dvojice 1 | 2788 | 41.915 % | 1 | 87 | 267 | 3 | 7792 | 7793 | – |
-| 87 | athinios | 7 | oddech | 4×4 | 14 | 8 | 6/5 | dodávky 1, dvojice 1 | 19602 | 32.316 % | 1 | 470 | 1110 | 4 | 2734 | 2735 | – |
-| 88 | athinios | 8 | běžná | 3×5 | 12 | 9 | 5/4 | dodávky 1, závory 2, dvojice 1 | 11760 | 8.572 % | 2 | 548 | 1112 | 1 | 48244 | 48245 | 1 |
-| 89 | athinios | 9 | běžná | 4×5 | 20 | 9 | 6/7 | dodávky 2, směrovky 2, dvojice 1 | 9941092 | 2.537 % | 3 | 1888 | 5329 | 3 | 10942 | 10943 | 1 |
-| 90 | athinios | 10 | těžká | 5×5 | 20 | 10 | 6/7 | dodávky 3, závory 2, směrovky 2, dvojice 2 | 3035924254 | 0.141 % | 3 | 6360 | 19518 | 3 | 14747 | 64748 | 1, 3 |
-| 91 | athinios | 11 | oddech | 5×3 | 14 | 8 | 7/5 | dodávky 1, dvojice 1 | 9144 | 33.737 % | 1 | 151 | 492 | 4 | 10360 | 10361 | 1 |
-| 92 | athinios | 12 | oddech | 4×4 | 14 | 8 | 6/6 | dodávky 1, dvojice 1 | 895727 | 31.317 % | 1 | 618 | 1754 | 2 | 36837 | 36838 | 1 |
-| 93 | athinios | 13 | běžná | 4×6 | 20 | 9 | 7/4 | dodávky 1, závory 2, dvojice 1 | 111639823 | 2.916 % | 1 | 4198 | 12283 | 1 | 30231 | 30232 | 1 |
-| 94 | athinios | 14 | běžná | 6×4 | 20 | 8 | 5/5 | dodávky 2, závory 1, dvojice 1 | 7719545526 | 2.266 % | 1 | 18703 | 56622 | 2 | 3646 | 53647 | 1, 2 |
-| 95 | athinios | 15 | těžká | 4×5 | 20 | 10 | 6/6 | dodávky 3, směrovky 3, dvojice 1 | 288259710 | 1.885 % | 3 | 4699 | 17371 | 3 | 21907 | 171908 | 1, 3, 3, 4 |
-| 96 | athinios | 16 | oddech | 4×4 | 14 | 8 | 7/4 | dodávky 1, dvojice 1 | 72239088 | 36.114 % | 1 | 7371 | 24583 | 0 | 17673 | 17674 | 1 |
-| 97 | athinios | 17 | běžná | 4×5 | 20 | 9 | 6/3 | dodávky 2, směrovky 1, dvojice 1 | 95401128 | 2.244 % | 2 | 2787 | 8419 | 3 | 6035 | 6036 | – |
-| 98 | athinios | 18 | běžná | 4×6 | 20 | 9 | 6/6 | dodávky 1, závory 1, dvojice 1 | 7698053394 | 6.908 % | 2 | 8479 | 27596 | 2 | 5761 | 5762 | – |
-| 99 | athinios | 19 | běžná | 4×4 | 13 | 9 | 6/3 | dodávky 2, závory 1, dvojice 1 | 45 | 24.844 % | 2 | 10 | 50 | 4 | 2511 | 2512 | – |
-| 100 | athinios | 20 | finále | 4×6 | 20 | 10 | 7/6 | dodávky 2, závory 2, směrovky 3, dvojice 1 | 1454814 | 0.001 % | 6 | 3004 | 11784 | 4 | 5671 | 5672 | – |
-| 101 | istanbul | 1 | oddech | 3×6 | 14 | 8 | 6/6 | dodávky 1, závory 1 | 5775 | 41.544 % | 1 | 63 | 272 | 2 | 2790 | 2791 | – |
-| 102 | istanbul | 2 | oddech | 3×5 | 14 | 8 | 4/6 | dodávky 1, závory 1 | 13020 | 42.322 % | 1 | 17 | 120 | 3 | 17504 | 17505 | 1 |
-| 103 | istanbul | 3 | běžná | 2×6 | 11 | 8 | 5/3 | dodávky 2, závory 1, dvojice 1 | 1308 | 8.262 % | 4 | 136 | 351 | 3 | 16970 | 66971 | 1, 2 |
-| 104 | istanbul | 4 | běžná | 4×4 | 13 | 9 | 6/3 | dodávky 2, závory 1, dvojice 1 | 350990 | 2.292 % | 1 | 1553 | 3787 | 2 | 33892 | 33893 | 1 |
-| 105 | istanbul | 5 | těžká | 3×6 | 16 | 10 | 6/4 | dodávky 3, dvojice 1 | 24716 | 0.126 % | 4 | 584 | 1353 | 3 | 11341 | 161342 | 1, 3, 3, 4 |
-| 106 | istanbul | 6 | oddech | 5×3 | 14 | 8 | 6/6 | dodávky 1, dvojice 1 | 306170 | 31.401 % | 1 | 1900 | 5349 | 4 | 1759 | 1760 | – |
-| 107 | istanbul | 7 | oddech | 5×3 | 14 | 8 | 3/7 | dodávky 1, dvojice 1 | 7320 | 35.469 % | 1 | 79 | 415 | 3 | 22447 | 22448 | 1 |
-| 108 | istanbul | 8 | běžná | 4×6 | 20 | 9 | 7/6 | dodávky 1, závory 2, dvojice 1 | 54608109072 | 2.763 % | 1 | 32284 | 94617 | 3 | 5835 | 5836 | – |
-| 109 | istanbul | 9 | běžná | 3×5 | 12 | 8 | 2/6 | dodávky 1, závory 1, dvojice 1 | 13348 | 4.172 % | 1 | 308 | 636 | 4 | 5586 | 55587 | 1, 2 |
-| 110 | istanbul | 10 | těžká | 4×6 | 20 | 10 | 7/6 | dodávky 3, závory 2, dvojice 1 | 7895401736 | 0.194 % | 5 | 8956 | 33591 | 3 | 573 | 50574 | 1, 3 |
-| 111 | istanbul | 11 | oddech | 5×3 | 14 | 8 | 6/4 | dodávky 1, dvojice 1 | 141816 | 40.744 % | 1 | 525 | 2004 | 1 | 12531 | 12532 | 1 |
-| 112 | istanbul | 12 | oddech | 3×6 | 14 | 8 | 5/6 | dodávky 1, závory 1 | 78948 | 39.731 % | 1 | 141 | 598 | 2 | 17231 | 17232 | 1 |
-| 113 | istanbul | 13 | běžná | 6×3 | 16 | 9 | 5/4 | dodávky 2, závory 2, dvojice 1 | 126388680 | 15.066 % | 1 | 7831 | 26164 | 1 | 1239 | 1240 | – |
-| 114 | istanbul | 14 | běžná | 4×4 | 15 | 9 | 5/4 | dodávky 2, závory 1, dvojice 1 | 146305 | 3.473 % | 3 | 1261 | 2678 | 3 | 47615 | 47616 | 1 |
-| 115 | istanbul | 15 | těžká | 5×4 | 20 | 10 | 5/7 | dodávky 3, dvojice 1 | 6639579736 | 0.105 % | 11 | 54758 | 156514 | 3 | 856 | 150857 | 1, 3, 3, 4 |
-| 116 | istanbul | 16 | oddech | 5×3 | 14 | 8 | 6/6 | dodávky 1, dvojice 1 | 112 | 50.000 % | 1 | 4 | 48 | 4 | 16488 | 16489 | 1 |
-| 117 | istanbul | 17 | běžná | 3×6 | 15 | 9 | 5/4 | dodávky 2, závory 1, dvojice 1 | 14040 | 4.761 % | 1 | 94 | 258 | 3 | 12163 | 12164 | 1 |
-| 118 | istanbul | 18 | běžná | 4×4 | 13 | 8 | 4/6 | dodávky 2, závory 1, dvojice 1 | 2025976 | 3.186 % | 1 | 2987 | 9374 | 2 | 6789 | 56790 | 1, 2 |
-| 119 | istanbul | 19 | běžná | 6×3 | 14 | 9 | 5/4 | dodávky 1, závory 1, dvojice 1 | 1340208 | 5.220 % | 1 | 2801 | 7497 | 2 | 22105 | 22106 | 1 |
-| 120 | istanbul | 20 | finále | 4×5 | 17 | 10 | 4/7 | dodávky 2, závory 2, dvojice 1 | 188103 | 0.011 % | 14 | 933 | 2469 | 3 | 1326 | 1327 | – |
-| 121 | geiranger | 1 | oddech | 5×3 | 14 | 8 | 7/4 | dodávky 1, směrovky 1 | 44155 | 30.500 % | 1 | 164 | 415 | 2 | 9487 | 9488 | – |
-| 122 | geiranger | 2 | oddech | 3×5 | 14 | 8 | 6/4 | dodávky 1, směrovky 1 | 298956 | 36.316 % | 1 | 491 | 1209 | 2 | 3404 | 3405 | – |
-| 123 | geiranger | 3 | běžná | 5×4 | 20 | 9 | 6/7 | dodávky 1, směrovky 1, dvojice 1 | 11627556 | 7.339 % | 1 | 914 | 2473 | 3 | 1082 | 1083 | – |
-| 124 | geiranger | 4 | běžná | 5×2 | 10 | 8 | 4/4 | dodávky 1, směrovky 2, dvojice 1 | 1992 | 7.352 % | 2 | 686 | 1293 | 3 | 4202 | 54203 | 1, 2 |
-| 125 | geiranger | 5 | těžká | 5×4 | 20 | 10 | 6/4 | dodávky 3, směrovky 2, dvojice 1 | 2757012 | 0.113 % | 5 | 315 | 489 | 4 | 26199 | 76200 | 1, 3 |
-| 126 | geiranger | 6 | oddech | 4×4 | 14 | 8 | 5/5 | dodávky 1, směrovky 1 | 36311616 | 30.443 % | 1 | 2969 | 8118 | 1 | 16757 | 16758 | 1 |
-| 127 | geiranger | 7 | oddech | 3×5 | 14 | 8 | 5/4 | dodávky 1, dvojice 1 | 18000 | 50.000 % | 1 | 9 | 301 | 3 | 23139 | 23140 | 1 |
-| 128 | geiranger | 8 | běžná | 3×4 | 12 | 8 | 2/6 | dodávky 2, směrovky 2, dvojice 1 | 55342 | 4.497 % | 2 | 680 | 1620 | 2 | 19869 | 69870 | 1, 2 |
-| 129 | geiranger | 9 | běžná | 3×4 | 11 | 8 | 3/7 | dodávky 2, směrovky 2, dvojice 1 | 816 | 2.510 % | 2 | 263 | 656 | 3 | 4751 | 54752 | 1, 2 |
-| 130 | geiranger | 10 | těžká | 6×3 | 18 | 10 | 7/6 | dodávky 3, směrovky 3, dvojice 1 | 16206680 | 1.156 % | 3 | 2096 | 5050 | 1 | 18735 | 18736 | 1 |
-| 131 | geiranger | 11 | oddech | 5×3 | 14 | 8 | 4/7 | dodávky 1, dvojice 1 | 8736 | 47.629 % | 1 | 42 | 148 | 2 | 1962 | 1963 | – |
-| 132 | geiranger | 12 | oddech | 5×3 | 14 | 8 | 4/7 | dodávky 1, dvojice 1 | 8802647 | 30.427 % | 1 | 2463 | 9823 | 1 | 1246 | 1247 | – |
-| 133 | geiranger | 13 | běžná | 4×4 | 14 | 9 | 5/5 | dodávky 2, směrovky 2, dvojice 1 | 1314408 | 6.650 % | 1 | 463 | 1368 | 4 | 25951 | 25952 | 1 |
-| 134 | geiranger | 14 | běžná | 5×4 | 20 | 9 | 6/7 | dodávky 2, směrovky 2, dvojice 1 | 650960084 | 4.901 % | 1 | 1872 | 5106 | 4 | 3146 | 3147 | – |
-| 135 | geiranger | 15 | těžká | 4×5 | 20 | 10 | 7/7 | dodávky 2, směrovky 2, dvojice 1 | 41915840 | 0.503 % | 3 | 10121 | 31411 | 3 | 8864 | 8865 | – |
-| 136 | geiranger | 16 | oddech | 5×3 | 14 | 8 | 4/7 | dodávky 1, směrovky 1 | 12866189 | 35.242 % | 1 | 923 | 4205 | 0 | 5836 | 5837 | – |
-| 137 | geiranger | 17 | běžná | 6×3 | 18 | 9 | 6/3 | dodávky 1, směrovky 2, dvojice 1 | 127394491 | 3.675 % | 6 | 3432 | 9035 | 3 | 46142 | 46143 | 1 |
-| 138 | geiranger | 18 | běžná | 5×4 | 20 | 9 | 7/5 | dodávky 2, směrovky 1, dvojice 1 | 437734576 | 2.677 % | 2 | 6637 | 22868 | 1 | 1744 | 1745 | – |
-| 139 | geiranger | 19 | běžná | 4×4 | 13 | 9 | 4/5 | dodávky 2, směrovky 2, dvojice 1 | 12777 | 4.646 % | 2 | 288 | 670 | 3 | 3034 | 3035 | – |
-| 140 | geiranger | 20 | finále | 4×5 | 20 | 10 | 4/7 | dodávky 3, směrovky 2, dvojice 1 | 13797540 | 0.001 % | 10 | 3215 | 10579 | 3 | 671 | 672 | – |
-| 141 | hamburg | 1 | oddech | 5×3 | 14 | 8 | 7/3 | dodávky 1, závory 1 | 105186 | 34.252 % | 1 | 741 | 1764 | 3 | 13130 | 13131 | 1 |
-| 142 | hamburg | 2 | oddech | 5×3 | 14 | 8 | 5/7 | dodávky 1, směrovky 1 | 103146 | 39.674 % | 1 | 160 | 504 | 2 | 7394 | 7395 | – |
-| 143 | hamburg | 3 | běžná | 4×5 | 20 | 9 | 6/7 | dodávky 1, směrovky 2, dvojice 1 | 331136263 | 4.257 % | 2 | 4171 | 11885 | 2 | 8348 | 8349 | – |
-| 144 | hamburg | 4 | běžná | 6×2 | 11 | 9 | 7/2 | dodávky 2, směrovky 2, dvojice 1 | 1527 | 10.869 % | 1 | 191 | 445 | 4 | 8298 | 8299 | – |
-| 145 | hamburg | 5 | těžká | 5×5 | 20 | 10 | 6/6 | dodávky 2, závory 2, směrovky 3, dvojice 1 | 1378286274 | 0.148 % | 3 | 45969 | 150558 | 4 | 10783 | 60784 | 1, 3 |
-| 146 | hamburg | 6 | oddech | 3×6 | 14 | 8 | 5/5 | dodávky 1, závory 1 | 2254814 | 44.949 % | 1 | 868 | 2507 | 1 | 14169 | 14170 | 1 |
-| 147 | hamburg | 7 | oddech | 5×3 | 14 | 8 | 6/5 | dodávky 1, závory 1 | 31056 | 57.960 % | 1 | 176 | 514 | 4 | 6212 | 6213 | – |
-| 148 | hamburg | 8 | běžná | 6×3 | 15 | 8 | 6/2 | dodávky 2, závory 1, směrovky 2 | 102468 | 9.849 % | 1 | 402 | 872 | 3 | 39750 | 89751 | 1, 2 |
-| 149 | hamburg | 9 | běžná | 6×3 | 16 | 8 | 4/5 | dodávky 2, směrovky 1, dvojice 1 | 25024 | 4.010 % | 3 | 90 | 224 | 4 | 5315 | 55316 | 1, 2 |
-| 150 | hamburg | 10 | těžká | 6×3 | 15 | 10 | 4/6 | dodávky 3, závory 2, směrovky 3, dvojice 1 | 57972 | 0.223 % | 10 | 1903 | 4013 | 3 | 21605 | 21606 | 1 |
-| 151 | hamburg | 11 | oddech | 5×3 | 14 | 8 | 7/5 | dodávky 1, směrovky 1 | 393386 | 34.118 % | 1 | 1138 | 3287 | 3 | 10690 | 10691 | 1 |
-| 152 | hamburg | 12 | oddech | 5×3 | 14 | 8 | 5/7 | dodávky 1, závory 1 | 577552 | 37.487 % | 1 | 1250 | 3975 | 1 | 11612 | 11613 | 1 |
-| 153 | hamburg | 13 | běžná | 5×3 | 14 | 8 | 3/5 | dodávky 1, směrovky 2, dvojice 1 | 259356 | 3.404 % | 1 | 547 | 1528 | 2 | 4332 | 54333 | 1, 2 |
-| 154 | hamburg | 14 | běžná | 3×4 | 10 | 8 | 3/5 | dodávky 2, směrovky 1, dvojice 1 | 2686 | 7.862 % | 2 | 266 | 642 | 2 | 16083 | 66084 | 1, 2 |
-| 155 | hamburg | 15 | těžká | 5×5 | 20 | 10 | 7/6 | dodávky 3, závory 2, směrovky 2 | 12403858 | 0.131 % | 5 | 1648 | 3942 | 2 | 45938 | 195939 | 1, 3, 3, 4 |
-| 156 | hamburg | 16 | oddech | 4×4 | 14 | 8 | 6/6 | dodávky 1, směrovky 1 | 2228726 | 37.523 % | 1 | 1017 | 3906 | 1 | 5880 | 5881 | – |
-| 157 | hamburg | 17 | běžná | 6×4 | 20 | 9 | 7/6 | dodávky 1, závory 2, směrovky 2 | 250859595 | 6.646 % | 1 | 1905 | 5243 | 3 | 8896 | 8897 | – |
-| 158 | hamburg | 18 | běžná | 3×6 | 14 | 8 | 7/2 | dodávky 2, závory 1, směrovky 1 | 252066 | 32.619 % | 1 | 832 | 1562 | 1 | 8869 | 58870 | 1, 2 |
-| 159 | hamburg | 19 | běžná | 3×6 | 15 | 9 | 3/6 | dodávky 2, závory 1, dvojice 1 | 6120 | 3.252 % | 2 | 418 | 899 | 4 | 12976 | 12977 | 1 |
-| 160 | hamburg | 20 | finále | 6×4 | 20 | 10 | 7/7 | dodávky 3, závory 2, směrovky 3, dvojice 1 | 1097056 | 0.000 % | 5 | 4356 | 19094 | 3 | 5213 | 5214 | – |
-| 161 | copenhagen | 1 | výuka | 5×3 | 12 | 9 | 6/6 | dodávky 1, plachty 1 | 35310 | 100.000 % | 0 | 0 | 174 | 0 | 1689 | 1690 | – |
-| 162 | copenhagen | 2 | oddech | 3×5 | 14 | 8 | 5/7 | dodávky 1, plachty 2 | 2155856 | 38.259 % | 1 | 915 | 2862 | 1 | 13300 | 13301 | 1 |
-| 163 | copenhagen | 3 | běžná | 3×6 | 15 | 9 | 5/4 | dodávky 2, směrovky 2, plachty 4 | 45960 | 18.247 % | 1 | 220 | 688 | 3 | 4512 | 4513 | – |
-| 164 | copenhagen | 4 | běžná | 4×5 | 20 | 9 | 7/6 | dodávky 2, směrovky 1, plachty 4 | 3426684 | 7.753 % | 2 | 3953 | 8021 | 4 | 2877 | 2878 | – |
-| 165 | copenhagen | 5 | těžká | 4×5 | 20 | 10 | 4/6 | dodávky 3, směrovky 3, plachty 5 | 14682434 | 0.362 % | 5 | 1868 | 5102 | 3 | 588 | 589 | – |
-| 166 | copenhagen | 6 | oddech | 5×3 | 14 | 8 | 6/6 | dodávky 1, plachty 2 | 820831 | 33.617 % | 1 | 732 | 2291 | 1 | 3342 | 3343 | – |
-| 167 | copenhagen | 7 | oddech | 4×4 | 14 | 8 | 4/6 | dodávky 1, plachty 2 | 3880 | 44.395 % | 1 | 41 | 160 | 4 | 1415 | 1416 | – |
-| 168 | copenhagen | 8 | běžná | 3×5 | 14 | 9 | 5/7 | dodávky 1, směrovky 1, plachty 2 | 14033 | 4.098 % | 2 | 288 | 850 | 4 | 13106 | 13107 | 1 |
-| 169 | copenhagen | 9 | běžná | 5×4 | 20 | 9 | 6/7 | dodávky 2, směrovky 2, plachty 3 | 343140 | 2.899 % | 2 | 294 | 704 | 4 | 11636 | 11637 | 1 |
-| 170 | copenhagen | 10 | těžká | 3×6 | 17 | 10 | 6/5 | dodávky 3, směrovky 2, plachty 4 | 1573341 | 0.904 % | 3 | 788 | 1397 | 3 | 4009 | 4010 | – |
-| 171 | copenhagen | 11 | oddech | 5×3 | 14 | 8 | 5/5 | dodávky 1, plachty 2 | 2508414 | 41.437 % | 1 | 4541 | 12768 | 1 | 3047 | 3048 | – |
-| 172 | copenhagen | 12 | oddech | 5×3 | 14 | 8 | 7/5 | dodávky 1, plachty 2 | 36713 | 44.414 % | 1 | 273 | 847 | 4 | 7806 | 7807 | – |
-| 173 | copenhagen | 13 | běžná | 5×4 | 17 | 9 | 5/5 | dodávky 1, směrovky 1, plachty 2 | 248592 | 10.483 % | 1 | 87 | 454 | 3 | 2645 | 2646 | – |
-| 174 | copenhagen | 14 | běžná | 5×4 | 20 | 9 | 6/6 | dodávky 1, směrovky 1, plachty 2 | 64437288 | 4.390 % | 6 | 7862 | 19439 | 2 | 19166 | 19167 | 1 |
-| 175 | copenhagen | 15 | těžká | 4×5 | 20 | 10 | 7/7 | dodávky 3, směrovky 2, plachty 4 | 551464232 | 0.228 % | 7 | 949 | 2491 | 3 | 11170 | 11171 | 1 |
-| 176 | copenhagen | 16 | oddech | 5×3 | 14 | 8 | 4/7 | dodávky 1, plachty 2 | 19795009 | 32.562 % | 1 | 3672 | 12477 | 0 | 2635 | 2636 | – |
-| 177 | copenhagen | 17 | běžná | 4×3 | 11 | 9 | 6/3 | dodávky 2, směrovky 2, plachty 4 | 320 | 5.367 % | 5 | 91 | 220 | 3 | 16058 | 16059 | 1 |
-| 178 | copenhagen | 18 | běžná | 4×5 | 20 | 9 | 6/7 | dodávky 2, směrovky 2, plachty 3 | 3192520 | 9.199 % | 1 | 127 | 310 | 3 | 8791 | 8792 | – |
-| 179 | copenhagen | 19 | běžná | 3×6 | 16 | 9 | 4/7 | dodávky 2, směrovky 1, plachty 4 | 2156932 | 9.181 % | 1 | 1542 | 4180 | 2 | 471 | 472 | – |
-| 180 | copenhagen | 20 | finále | 5×4 | 20 | 10 | 7/7 | dodávky 2, směrovky 3, plachty 6 | 8553606 | 0.011 % | 8 | 1614 | 5243 | 3 | 251 | 252 | – |
-| 181 | stockholm | 1 | oddech | 4×4 | 14 | 8 | 6/4 | dodávky 1, plachty 2 | 163172 | 33.531 % | 1 | 500 | 1342 | 3 | 838 | 839 | – |
-| 182 | stockholm | 2 | oddech | 5×3 | 14 | 8 | 5/4 | dodávky 1, plachty 2 | 1347287 | 32.404 % | 1 | 404 | 1250 | 2 | 1400 | 1401 | – |
-| 183 | stockholm | 3 | běžná | 5×5 | 20 | 9 | 7/5 | dodávky 2, závory 2, plachty 3 | 16963878 | 3.618 % | 1 | 4110 | 8580 | 1 | 8359 | 8360 | – |
-| 184 | stockholm | 4 | běžná | 6×4 | 20 | 9 | 3/6 | dodávky 2, závory 1, plachty 4 | 281642439 | 5.462 % | 1 | 3585 | 11309 | 3 | 10304 | 10305 | 1 |
-| 185 | stockholm | 5 | těžká | 4×6 | 20 | 10 | 7/7 | dodávky 2, závory 2, plachty 4 | 9805422 | 0.284 % | 6 | 2124 | 6394 | 4 | 3262 | 3263 | – |
-| 186 | stockholm | 6 | oddech | 3×5 | 14 | 8 | 5/6 | dodávky 1, plachty 2 | 33518 | 33.654 % | 1 | 135 | 445 | 2 | 6356 | 6357 | – |
-| 187 | stockholm | 7 | oddech | 4×4 | 14 | 8 | 6/2 | dodávky 1, plachty 2 | 520320 | 31.423 % | 1 | 596 | 2087 | 4 | 1852 | 1853 | – |
-| 188 | stockholm | 8 | běžná | 4×6 | 20 | 9 | 4/6 | dodávky 1, závory 1, plachty 4 | 1112630244 | 2.014 % | 2 | 5816 | 19869 | 4 | 11979 | 11980 | 1 |
-| 189 | stockholm | 9 | běžná | 3×6 | 14 | 9 | 4/5 | dodávky 2, závory 1, plachty 4 | 996833 | 3.323 % | 8 | 1738 | 5112 | 3 | 10948 | 10949 | 1 |
-| 190 | stockholm | 10 | těžká | 4×6 | 20 | 10 | 6/6 | dodávky 3, závory 2, plachty 6 | 293159848 | 0.124 % | 5 | 5348 | 15395 | 3 | 27967 | 77968 | 1, 3 |
-| 191 | stockholm | 11 | oddech | 3×5 | 14 | 8 | 5/7 | dodávky 1, plachty 2 | 64879512 | 30.951 % | 1 | 4226 | 13934 | 1 | 2764 | 2765 | – |
-| 192 | stockholm | 12 | oddech | 6×3 | 14 | 8 | 6/6 | dodávky 1, závory 1 | 38634 | 31.417 % | 1 | 693 | 2203 | 3 | 645 | 646 | – |
-| 193 | stockholm | 13 | běžná | 6×4 | 20 | 9 | 4/6 | dodávky 2, závory 2, plachty 3 | 36176964 | 7.466 % | 1 | 744 | 2444 | 3 | 33447 | 33448 | 1 |
-| 194 | stockholm | 14 | běžná | 6×4 | 20 | 9 | 7/6 | dodávky 2, závory 1, plachty 3 | 87602158 | 5.140 % | 3 | 1509 | 3942 | 2 | 37463 | 37464 | 1 |
-| 195 | stockholm | 15 | těžká | 4×5 | 16 | 10 | 5/7 | dodávky 3, závory 2, plachty 6 | 10856862 | 2.995 % | 3 | 2370 | 5685 | 1 | 14450 | 14451 | 1 |
-| 196 | stockholm | 16 | oddech | 3×5 | 14 | 8 | 7/5 | dodávky 1, plachty 2 | 44625 | 34.474 % | 1 | 248 | 946 | 3 | 6667 | 6668 | – |
-| 197 | stockholm | 17 | běžná | 3×6 | 16 | 9 | 3/7 | dodávky 2, závory 1, plachty 4 | 94347 | 5.226 % | 2 | 112 | 341 | 3 | 18684 | 18685 | 1 |
-| 198 | stockholm | 18 | běžná | 4×4 | 14 | 9 | 3/6 | dodávky 1, závory 1, plachty 2 | 6712 | 5.114 % | 1 | 103 | 261 | 4 | 24503 | 24504 | 1 |
-| 199 | stockholm | 19 | běžná | 4×4 | 15 | 9 | 5/4 | dodávky 1, závory 1, plachty 2 | 372704 | 9.773 % | 1 | 736 | 1946 | 2 | 17968 | 17969 | 1 |
-| 200 | stockholm | 20 | finále | 6×4 | 20 | 10 | 5/7 | dodávky 2, závory 2, plachty 5 | 182611600 | 0.000 % | 17 | 18638 | 72882 | 4 | 543 | 544 | – |
+| 82 | athinios | 2 | oddech | 3×6 | 14 | 8 | 6/5 | dodávky 1, dvojice 1 | 11428347 | 32.667 % | 1 | 3317 | 10735 | 1 | 6516 | 6517 | – |
+| 83 | athinios | 3 | běžná | 4×4 | 11 | 8 | 4/4 | dodávky 1, závory 2, dvojice 1 | 1316 | 5.929 % | 3 | 476 | 1063 | 4 | 14194 | 64195 | 1, 2 |
+| 84 | athinios | 4 | běžná | 4×5 | 16 | 8 | 3/5 | dodávky 2, závory 2, dvojice 1 | 170985 | 4.187 % | 6 | 657 | 1611 | 2 | 5965 | 55966 | 1, 2 |
+| 85 | athinios | 5 | těžká | 5×4 | 15 | 10 | 6/5 | dodávky 2, závory 2, směrovky 2, dvojice 1 | 122669 | 0.408 % | 3 | 1586 | 3720 | 3 | 10887 | 10888 | 1 |
+| 86 | athinios | 6 | oddech | 4×4 | 14 | 8 | 6/6 | dodávky 1, dvojice 1 | 534000 | 48.112 % | 1 | 940 | 3280 | 0 | 30515 | 30516 | 1 |
+| 87 | athinios | 7 | oddech | 3×6 | 14 | 8 | 6/6 | dodávky 1, dvojice 1 | 23039036 | 31.445 % | 1 | 4353 | 14566 | 1 | 10501 | 10502 | 1 |
+| 88 | athinios | 8 | běžná | 3×6 | 13 | 9 | 6/3 | dodávky 2, závory 1, dvojice 1 | 30852 | 5.973 % | 1 | 393 | 936 | 3 | 9039 | 9040 | – |
+| 89 | athinios | 9 | běžná | 5×3 | 12 | 9 | 6/3 | dodávky 1, závory 1, dvojice 1 | 8760 | 6.236 % | 5 | 570 | 850 | 3 | 8134 | 8135 | – |
+| 90 | athinios | 10 | těžká | 5×4 | 15 | 10 | 6/5 | dodávky 3, závory 2, dvojice 2 | 282068 | 0.186 % | 3 | 2041 | 5312 | 4 | 25449 | 175450 | 1, 3, 3, 4 |
+| 91 | athinios | 11 | oddech | 4×4 | 14 | 8 | 7/3 | dodávky 1, dvojice 1 | 48720 | 36.685 % | 1 | 134 | 833 | 4 | 23379 | 23380 | 1 |
+| 92 | athinios | 12 | oddech | 5×3 | 14 | 8 | 6/6 | dodávky 1, dvojice 1 | 2181888 | 37.953 % | 1 | 1673 | 6114 | 0 | 4063 | 4064 | – |
+| 93 | athinios | 13 | běžná | 3×6 | 14 | 8 | 4/4 | dodávky 1, závory 1, dvojice 1 | 3975 | 6.371 % | 3 | 279 | 777 | 4 | 165 | 50166 | 1, 2 |
+| 94 | athinios | 14 | běžná | 6×2 | 10 | 9 | 7/3 | dodávky 2, směrovky 1, dvojice 1 | 1860 | 22.545 % | 1 | 154 | 440 | 2 | 30630 | 30631 | 1 |
+| 95 | athinios | 15 | těžká | 4×6 | 20 | 10 | 7/5 | dodávky 3, směrovky 3, dvojice 2 | 118964484 | 0.224 % | 5 | 3411 | 7110 | 4 | 3435 | 153436 | 1, 3, 3, 4 |
+| 96 | athinios | 16 | oddech | 5×3 | 14 | 8 | 5/3 | dodávky 1, dvojice 1 | 10860 | 35.077 % | 1 | 98 | 322 | 4 | 3801 | 3802 | – |
+| 97 | athinios | 17 | běžná | 5×3 | 11 | 9 | 2/7 | dodávky 2, směrovky 2, dvojice 1 | 5768 | 10.388 % | 1 | 271 | 576 | 3 | 30424 | 30425 | 1 |
+| 98 | athinios | 18 | běžná | 4×6 | 20 | 9 | 5/7 | dodávky 1, závory 1, dvojice 1 | 21388608701 | 3.161 % | 1 | 14576 | 60334 | 1 | 13074 | 13075 | 1 |
+| 99 | athinios | 19 | běžná | 4×5 | 15 | 9 | 7/2 | dodávky 1, závory 2, dvojice 1 | 1312530 | 4.415 % | 6 | 2356 | 8220 | 3 | 18584 | 18585 | 1 |
+| 100 | athinios | 20 | finále | 4×5 | 15 | 10 | 7/3 | dodávky 3, závory 2, směrovky 3, dvojice 1 | 113054 | 0.259 % | 6 | 2013 | 4478 | 4 | 4311 | 4312 | – |
+| 101 | istanbul | 1 | oddech | 4×4 | 14 | 8 | 5/5 | dodávky 1, dvojice 1 | 326232 | 36.926 % | 1 | 942 | 3072 | 1 | 7864 | 7865 | – |
+| 102 | istanbul | 2 | oddech | 3×6 | 14 | 8 | 5/5 | dodávky 1, dvojice 1 | 97800 | 44.470 % | 1 | 394 | 1307 | 2 | 7268 | 7269 | – |
+| 103 | istanbul | 3 | běžná | 6×3 | 11 | 9 | 2/7 | dodávky 2, závory 2, dvojice 1 | 400 | 2.851 % | 3 | 348 | 796 | 4 | 10414 | 10415 | 1 |
+| 104 | istanbul | 4 | běžná | 5×5 | 20 | 9 | 6/6 | dodávky 1, závory 2, dvojice 1 | 152163660 | 15.074 % | 2 | 1477 | 4946 | 4 | 48964 | 48965 | 1 |
+| 105 | istanbul | 5 | těžká | 5×5 | 20 | 10 | 5/7 | dodávky 2, závory 2, dvojice 1 | 17208288 | 0.262 % | 11 | 3326 | 8807 | 4 | 13012 | 13013 | 1 |
+| 106 | istanbul | 6 | oddech | 4×4 | 14 | 8 | 6/6 | dodávky 1, závory 1 | 2090 | 68.750 % | 1 | 83 | 392 | 3 | 6599 | 6600 | – |
+| 107 | istanbul | 7 | oddech | 5×3 | 14 | 8 | 4/7 | dodávky 1, dvojice 1 | 6839592 | 36.147 % | 1 | 772 | 2899 | 2 | 49 | 50 | – |
+| 108 | istanbul | 8 | běžná | 4×6 | 20 | 9 | 6/7 | dodávky 2, závory 1, dvojice 1 | 13496751860 | 2.004 % | 1 | 10410 | 34363 | 4 | 40856 | 40857 | 1 |
+| 109 | istanbul | 9 | běžná | 4×4 | 11 | 9 | 3/6 | dodávky 2, závory 1, dvojice 1 | 942 | 2.608 % | 3 | 80 | 237 | 3 | 3922 | 3923 | – |
+| 110 | istanbul | 10 | těžká | 5×5 | 20 | 10 | 7/6 | dodávky 3, závory 2, dvojice 2 | 41694984 | 1.072 % | 3 | 1520 | 4647 | 4 | 30097 | 30098 | 1 |
+| 111 | istanbul | 11 | oddech | 4×4 | 14 | 8 | 3/7 | dodávky 1, závory 1 | 2190 | 31.644 % | 1 | 37 | 183 | 4 | 20809 | 20810 | 1 |
+| 112 | istanbul | 12 | oddech | 4×4 | 14 | 8 | 2/7 | dodávky 1, závory 1 | 27210 | 36.638 % | 1 | 234 | 638 | 4 | 6810 | 6811 | – |
+| 113 | istanbul | 13 | běžná | 6×3 | 15 | 8 | 6/2 | dodávky 1, závory 2, dvojice 1 | 2549610 | 2.920 % | 2 | 2094 | 5511 | 3 | 16637 | 66638 | 1, 2 |
+| 114 | istanbul | 14 | běžná | 5×5 | 20 | 9 | 4/5 | dodávky 1, závory 2, dvojice 1 | 622572 | 2.559 % | 3 | 632 | 1797 | 4 | 4414 | 4415 | – |
+| 115 | istanbul | 15 | těžká | 6×4 | 20 | 10 | 6/7 | dodávky 2, závory 2, dvojice 2 | 92608 | 0.141 % | 3 | 735 | 1777 | 3 | 49994 | 99995 | 1, 3 |
+| 116 | istanbul | 16 | oddech | 6×3 | 14 | 8 | 5/6 | dodávky 1, dvojice 1 | 85074 | 46.703 % | 1 | 342 | 1303 | 2 | 7782 | 7783 | – |
+| 117 | istanbul | 17 | běžná | 3×5 | 10 | 9 | 4/5 | dodávky 2, závory 2, dvojice 1 | 581 | 2.808 % | 7 | 226 | 507 | 3 | 6436 | 6437 | – |
+| 118 | istanbul | 18 | běžná | 4×6 | 20 | 9 | 6/7 | dodávky 2, závory 1, dvojice 1 | 195926295 | 3.649 % | 1 | 4070 | 10077 | 2 | 201 | 202 | – |
+| 119 | istanbul | 19 | běžná | 5×5 | 20 | 9 | 6/7 | dodávky 2, závory 1, dvojice 1 | 14248335970 | 2.296 % | 1 | 14978 | 53330 | 1 | 41801 | 41802 | 1 |
+| 120 | istanbul | 20 | finále | 4×6 | 20 | 10 | 7/7 | dodávky 2, závory 2, dvojice 1 | 502081440 | 0.019 % | 9 | 15530 | 58187 | 3 | 1939 | 1940 | – |
+| 121 | geiranger | 1 | oddech | 3×5 | 14 | 8 | 5/7 | dodávky 1, směrovky 1 | 422906 | 41.345 % | 1 | 1466 | 3834 | 2 | 9850 | 9851 | – |
+| 122 | geiranger | 2 | oddech | 6×3 | 14 | 8 | 7/5 | dodávky 1, směrovky 1 | 912513 | 31.478 % | 1 | 1664 | 4624 | 3 | 3541 | 3542 | – |
+| 123 | geiranger | 3 | běžná | 6×4 | 20 | 9 | 6/6 | dodávky 1, směrovky 2, dvojice 1 | 514130170 | 3.369 % | 2 | 1968 | 5453 | 2 | 10520 | 10521 | 1 |
+| 124 | geiranger | 4 | běžná | 4×6 | 20 | 9 | 7/6 | dodávky 1, směrovky 1, dvojice 1 | 2512271476 | 2.541 % | 1 | 3831 | 12900 | 3 | 4492 | 4493 | – |
+| 125 | geiranger | 5 | těžká | 6×3 | 13 | 10 | 6/4 | dodávky 3, směrovky 2, dvojice 1 | 134954 | 0.495 % | 5 | 631 | 1759 | 3 | 8398 | 8399 | – |
+| 126 | geiranger | 6 | oddech | 3×5 | 14 | 8 | 5/7 | dodávky 1, směrovky 1 | 373352 | 31.346 % | 1 | 1222 | 3028 | 3 | 10199 | 10200 | 1 |
+| 127 | geiranger | 7 | oddech | 3×6 | 14 | 8 | 7/4 | dodávky 1, směrovky 1 | 5294 | 39.236 % | 1 | 33 | 249 | 4 | 10530 | 10531 | 1 |
+| 128 | geiranger | 8 | běžná | 6×4 | 20 | 9 | 6/7 | dodávky 2, směrovky 1, dvojice 1 | 1371328 | 18.433 % | 2 | 194 | 1204 | 4 | 7875 | 7876 | – |
+| 129 | geiranger | 9 | běžná | 4×4 | 14 | 9 | 4/5 | dodávky 2, směrovky 1, dvojice 1 | 54600 | 14.036 % | 3 | 366 | 943 | 4 | 29310 | 29311 | 1 |
+| 130 | geiranger | 10 | těžká | 5×5 | 20 | 10 | 6/6 | dodávky 3, směrovky 3, dvojice 1 | 355080 | 0.275 % | 4 | 203 | 619 | 4 | 16461 | 16462 | 1 |
+| 131 | geiranger | 11 | oddech | 5×3 | 14 | 8 | 6/6 | dodávky 1, směrovky 1 | 10826220 | 36.099 % | 1 | 2521 | 8484 | 2 | 2406 | 2407 | – |
+| 132 | geiranger | 12 | oddech | 5×3 | 14 | 8 | 7/5 | dodávky 1, směrovky 1 | 13152 | 35.533 % | 1 | 125 | 469 | 3 | 4157 | 4158 | – |
+| 133 | geiranger | 13 | běžná | 6×3 | 14 | 9 | 7/3 | dodávky 2, směrovky 2, dvojice 1 | 54863 | 2.761 % | 7 | 463 | 1125 | 3 | 30611 | 30612 | 1 |
+| 134 | geiranger | 14 | běžná | 4×5 | 18 | 9 | 4/6 | dodávky 2, směrovky 1, dvojice 1 | 485542552 | 11.795 % | 1 | 1566 | 5286 | 3 | 12912 | 12913 | 1 |
+| 135 | geiranger | 15 | těžká | 4×6 | 20 | 10 | 6/7 | dodávky 3, směrovky 2, dvojice 1 | 1122212 | 0.421 % | 3 | 1420 | 3722 | 3 | 21435 | 21436 | 1 |
+| 136 | geiranger | 16 | oddech | 5×3 | 14 | 8 | 6/6 | dodávky 1, dvojice 1 | 11475 | 33.084 % | 1 | 86 | 283 | 1 | 2048 | 2049 | – |
+| 137 | geiranger | 17 | běžná | 3×6 | 13 | 9 | 4/5 | dodávky 2, směrovky 1, dvojice 1 | 2880 | 2.139 % | 4 | 133 | 270 | 4 | 31311 | 31312 | 1 |
+| 138 | geiranger | 18 | běžná | 3×6 | 14 | 9 | 3/6 | dodávky 2, směrovky 2, dvojice 1 | 2016 | 2.545 % | 3 | 356 | 625 | 3 | 27945 | 27946 | 1 |
+| 139 | geiranger | 19 | běžná | 5×3 | 10 | 8 | 7/1 | dodávky 2, směrovky 2, dvojice 1 | 1440 | 2.651 % | 6 | 176 | 360 | 3 | 14055 | 64056 | 1, 2 |
+| 140 | geiranger | 20 | finále | 6×4 | 20 | 10 | 7/7 | dodávky 2, směrovky 3, dvojice 1 | 566960 | 0.000 % | 13 | 1460 | 4411 | 4 | 164 | 165 | – |
+| 141 | hamburg | 1 | oddech | 5×3 | 14 | 8 | 5/7 | dodávky 1, směrovky 1 | 860 | 47.753 % | 1 | 4 | 53 | 4 | 10611 | 10612 | 1 |
+| 142 | hamburg | 2 | oddech | 3×5 | 14 | 8 | 5/6 | dodávky 1, dvojice 1 | 792 | 31.340 % | 1 | 18 | 78 | 4 | 314 | 315 | – |
+| 143 | hamburg | 3 | běžná | 4×4 | 13 | 8 | 3/7 | dodávky 2, závory 1, směrovky 1 | 980020 | 32.487 % | 1 | 1344 | 3868 | 3 | 2807 | 52808 | 1, 2 |
+| 144 | hamburg | 4 | běžná | 4×5 | 16 | 8 | 6/2 | dodávky 2, směrovky 2, dvojice 1 | 16030950 | 5.014 % | 1 | 2728 | 6772 | 4 | 8953 | 58954 | 1, 2 |
+| 145 | hamburg | 5 | těžká | 6×4 | 20 | 10 | 7/6 | dodávky 2, závory 2, směrovky 2, dvojice 2 | 5286408 | 0.167 % | 4 | 3138 | 9138 | 3 | 39176 | 89177 | 1, 3 |
+| 146 | hamburg | 6 | oddech | 4×4 | 14 | 8 | 7/2 | dodávky 1, dvojice 1 | 5308084 | 33.294 % | 1 | 1257 | 4381 | 2 | 11126 | 11127 | 1 |
+| 147 | hamburg | 7 | oddech | 4×4 | 14 | 8 | 5/6 | dodávky 1, směrovky 1 | 2973588 | 34.443 % | 1 | 4052 | 13319 | 1 | 10601 | 10602 | 1 |
+| 148 | hamburg | 8 | běžná | 4×6 | 20 | 9 | 6/6 | dodávky 2, směrovky 2, dvojice 1 | 1153950 | 2.130 % | 3 | 1306 | 2454 | 3 | 22275 | 22276 | 1 |
+| 149 | hamburg | 9 | běžná | 6×3 | 13 | 8 | 6/2 | dodávky 2, závory 1, dvojice 1 | 74496 | 9.413 % | 3 | 171 | 583 | 4 | 14626 | 64627 | 1, 2 |
+| 150 | hamburg | 10 | těžká | 5×5 | 20 | 10 | 7/7 | dodávky 3, závory 2, směrovky 3, dvojice 2 | 15620580 | 0.410 % | 7 | 1366 | 2734 | 4 | 27000 | 27001 | 1 |
+| 151 | hamburg | 11 | oddech | 4×4 | 14 | 8 | 6/5 | dodávky 1, závory 1 | 642458448 | 34.670 % | 1 | 9537 | 35265 | 0 | 4684 | 4685 | – |
+| 152 | hamburg | 12 | oddech | 3×6 | 14 | 8 | 6/5 | dodávky 1, směrovky 1 | 1820674 | 35.464 % | 1 | 1620 | 5095 | 2 | 1912 | 1913 | – |
+| 153 | hamburg | 13 | běžná | 5×3 | 11 | 8 | 4/4 | dodávky 2, závory 2, směrovky 2 | 10726 | 4.092 % | 4 | 343 | 690 | 1 | 10535 | 60536 | 1, 2 |
+| 154 | hamburg | 14 | běžná | 4×6 | 20 | 9 | 7/6 | dodávky 2, závory 1, směrovky 1 | 593421706 | 3.638 % | 1 | 3930 | 11957 | 3 | 41732 | 41733 | 1 |
+| 155 | hamburg | 15 | těžká | 5×5 | 20 | 10 | 7/4 | dodávky 3, závory 2, směrovky 2, dvojice 1 | 510225336 | 0.108 % | 13 | 6618 | 17439 | 3 | 6039 | 56040 | 1, 3 |
+| 156 | hamburg | 16 | oddech | 4×4 | 14 | 8 | 6/4 | dodávky 1, směrovky 1 | 3150 | 38.735 % | 1 | 12 | 64 | 2 | 14255 | 14256 | 1 |
+| 157 | hamburg | 17 | běžná | 6×4 | 20 | 9 | 6/7 | dodávky 1, závory 1, směrovky 1 | 30669654 | 6.188 % | 2 | 1384 | 3807 | 2 | 32818 | 32819 | 1 |
+| 158 | hamburg | 18 | běžná | 5×3 | 12 | 9 | 4/5 | dodávky 2, směrovky 1, dvojice 1 | 8992 | 3.868 % | 4 | 123 | 297 | 3 | 13976 | 13977 | 1 |
+| 159 | hamburg | 19 | běžná | 6×3 | 14 | 9 | 7/3 | dodávky 2, směrovky 2, dvojice 1 | 332460 | 4.155 % | 1 | 1970 | 6115 | 3 | 5736 | 5737 | – |
+| 160 | hamburg | 20 | finále | 5×5 | 20 | 10 | 6/5 | dodávky 2, závory 2, směrovky 2, dvojice 1 | 162590148 | 0.000 % | 16 | 20251 | 48653 | 4 | 916 | 917 | – |
+| 161 | copenhagen | 1 | výuka | 5×3 | 12 | 9 | 7/5 | dodávky 1, plachty 1 | 852 | 100.000 % | 0 | 0 | 134 | 2 | 3270 | 3271 | – |
+| 162 | copenhagen | 2 | oddech | 6×3 | 14 | 8 | 6/6 | dodávky 1, plachty 2 | 6925561 | 36.573 % | 1 | 1995 | 8726 | 2 | 16421 | 16422 | 1 |
+| 163 | copenhagen | 3 | běžná | 4×5 | 17 | 9 | 5/4 | dodávky 1, směrovky 1, plachty 4 | 112 | 5.158 % | 2 | 36 | 98 | 4 | 16560 | 16561 | 1 |
+| 164 | copenhagen | 4 | běžná | 4×6 | 20 | 9 | 5/7 | dodávky 1, směrovky 1, plachty 2 | 19172520 | 4.380 % | 2 | 867 | 2623 | 4 | 1609 | 1610 | – |
+| 165 | copenhagen | 5 | těžká | 4×5 | 17 | 10 | 5/6 | dodávky 3, směrovky 3, plachty 4 | 15663 | 0.369 % | 7 | 132 | 397 | 3 | 4593 | 4594 | – |
+| 166 | copenhagen | 6 | oddech | 6×3 | 14 | 8 | 5/6 | dodávky 1, plachty 2 | 21744 | 46.233 % | 1 | 89 | 350 | 2 | 3698 | 3699 | – |
+| 167 | copenhagen | 7 | oddech | 3×6 | 14 | 8 | 5/5 | dodávky 1, plachty 2 | 31945384 | 33.783 % | 1 | 3624 | 10157 | 2 | 13118 | 13119 | 1 |
+| 168 | copenhagen | 8 | běžná | 4×6 | 20 | 9 | 7/6 | dodávky 2, směrovky 1, plachty 2 | 5666435740 | 3.089 % | 1 | 7211 | 24178 | 2 | 1811 | 1812 | – |
+| 169 | copenhagen | 9 | běžná | 5×4 | 18 | 9 | 3/7 | dodávky 2, směrovky 2, plachty 4 | 263340 | 2.604 % | 5 | 172 | 659 | 4 | 1323 | 1324 | – |
+| 170 | copenhagen | 10 | těžká | 6×3 | 15 | 10 | 5/5 | dodávky 3, směrovky 3, plachty 4 | 293066 | 0.546 % | 4 | 716 | 2039 | 2 | 12977 | 12978 | 1 |
+| 171 | copenhagen | 11 | oddech | 4×4 | 14 | 8 | 7/4 | dodávky 1, plachty 2 | 1307438 | 40.433 % | 1 | 608 | 1999 | 1 | 1214 | 1215 | – |
+| 172 | copenhagen | 12 | oddech | 4×4 | 14 | 8 | 5/4 | dodávky 1, plachty 2 | 730058 | 33.838 % | 1 | 829 | 2699 | 3 | 18506 | 18507 | 1 |
+| 173 | copenhagen | 13 | běžná | 6×4 | 20 | 9 | 7/6 | dodávky 2, směrovky 1, plachty 4 | 189684 | 2.985 % | 4 | 387 | 911 | 4 | 11352 | 11353 | 1 |
+| 174 | copenhagen | 14 | běžná | 4×6 | 20 | 9 | 7/6 | dodávky 1, směrovky 2, plachty 3 | 3061315400 | 2.111 % | 1 | 10787 | 40732 | 2 | 966 | 967 | – |
+| 175 | copenhagen | 15 | těžká | 5×5 | 20 | 10 | 7/7 | dodávky 3, směrovky 3, plachty 5 | 7712820 | 0.271 % | 6 | 1666 | 4193 | 2 | 8741 | 8742 | – |
+| 176 | copenhagen | 16 | oddech | 5×3 | 14 | 8 | 4/6 | dodávky 1, plachty 2 | 36228 | 30.479 % | 1 | 292 | 719 | 3 | 1001 | 1002 | – |
+| 177 | copenhagen | 17 | běžná | 6×3 | 16 | 9 | 4/5 | dodávky 2, směrovky 1, plachty 2 | 549120 | 2.792 % | 1 | 1690 | 4612 | 4 | 13918 | 13919 | 1 |
+| 178 | copenhagen | 18 | běžná | 6×4 | 20 | 9 | 7/5 | dodávky 1, směrovky 2, plachty 4 | 39589520 | 7.769 % | 1 | 793 | 2330 | 4 | 5335 | 5336 | – |
+| 179 | copenhagen | 19 | běžná | 4×6 | 20 | 9 | 6/6 | dodávky 1, směrovky 1, plachty 4 | 43920 | 2.583 % | 3 | 24 | 172 | 4 | 9000 | 9001 | – |
+| 180 | copenhagen | 20 | finále | 5×5 | 20 | 10 | 6/6 | dodávky 2, směrovky 3, plachty 4 | 1205848 | 0.002 % | 12 | 360 | 1121 | 4 | 580 | 581 | – |
+| 181 | stockholm | 1 | oddech | 3×5 | 14 | 8 | 7/4 | dodávky 1, plachty 2 | 2221296 | 43.310 % | 1 | 583 | 1516 | 1 | 4731 | 4732 | – |
+| 182 | stockholm | 2 | oddech | 6×3 | 14 | 8 | 5/6 | dodávky 1, plachty 2 | 476962 | 41.608 % | 1 | 321 | 883 | 0 | 5856 | 5857 | – |
+| 183 | stockholm | 3 | běžná | 4×6 | 20 | 9 | 6/7 | dodávky 2, závory 1, plachty 2 | 11833020 | 2.757 % | 1 | 3709 | 9331 | 4 | 14432 | 14433 | 1 |
+| 184 | stockholm | 4 | běžná | 6×3 | 13 | 9 | 5/4 | dodávky 2, závory 1, plachty 4 | 63774 | 4.507 % | 8 | 542 | 977 | 3 | 23937 | 23938 | 1 |
+| 185 | stockholm | 5 | těžká | 3×6 | 13 | 10 | 4/6 | dodávky 2, závory 2, plachty 5 | 68520 | 0.347 % | 7 | 1674 | 4199 | 2 | 302 | 303 | – |
+| 186 | stockholm | 6 | oddech | 4×4 | 14 | 8 | 3/7 | dodávky 1, závory 1 | 1592626 | 33.773 % | 1 | 875 | 2029 | 1 | 6538 | 6539 | – |
+| 187 | stockholm | 7 | oddech | 5×3 | 14 | 8 | 6/6 | dodávky 1, plachty 2 | 29060 | 42.476 % | 1 | 183 | 804 | 4 | 9142 | 9143 | – |
+| 188 | stockholm | 8 | běžná | 3×6 | 12 | 9 | 4/6 | dodávky 2, závory 2, plachty 3 | 28302 | 3.883 % | 4 | 1232 | 1787 | 2 | 33936 | 33937 | 1 |
+| 189 | stockholm | 9 | běžná | 3×6 | 14 | 9 | 2/7 | dodávky 1, závory 1, plachty 3 | 147460 | 11.448 % | 2 | 768 | 1914 | 4 | 21028 | 21029 | 1 |
+| 190 | stockholm | 10 | těžká | 5×4 | 15 | 10 | 3/7 | dodávky 3, závory 2, plachty 4 | 90634 | 0.342 % | 5 | 209 | 609 | 3 | 14431 | 14432 | 1 |
+| 191 | stockholm | 11 | oddech | 3×5 | 14 | 8 | 7/4 | dodávky 1, plachty 2 | 30251 | 32.534 % | 1 | 185 | 542 | 2 | 18373 | 18374 | 1 |
+| 192 | stockholm | 12 | oddech | 3×6 | 14 | 8 | 4/4 | dodávky 1, závory 1 | 341610 | 46.693 % | 1 | 382 | 1110 | 2 | 2491 | 2492 | – |
+| 193 | stockholm | 13 | běžná | 4×6 | 20 | 9 | 6/4 | dodávky 1, závory 1, plachty 3 | 491280 | 2.296 % | 2 | 648 | 1623 | 4 | 30683 | 30684 | 1 |
+| 194 | stockholm | 14 | běžná | 6×4 | 20 | 8 | 6/4 | dodávky 1, závory 2, plachty 2 | 7066788810 | 2.379 % | 1 | 10966 | 27290 | 1 | 32051 | 82052 | 1, 2 |
+| 195 | stockholm | 15 | těžká | 5×5 | 20 | 10 | 4/6 | dodávky 2, závory 2, plachty 6 | 3309470 | 0.433 % | 3 | 412 | 1241 | 3 | 617 | 618 | – |
+| 196 | stockholm | 16 | oddech | 3×5 | 14 | 8 | 4/7 | dodávky 1, plachty 2 | 2501490 | 31.777 % | 1 | 1665 | 5602 | 1 | 23350 | 23351 | 1 |
+| 197 | stockholm | 17 | běžná | 3×6 | 15 | 8 | 3/6 | dodávky 1, závory 1, plachty 4 | 290858 | 5.748 % | 2 | 164 | 595 | 1 | 4202 | 54203 | 1, 2 |
+| 198 | stockholm | 18 | běžná | 2×6 | 10 | 8 | 2/6 | dodávky 1, závory 1, plachty 2 | 120 | 7.272 % | 2 | 141 | 336 | 3 | 30270 | 80271 | 1, 2 |
+| 199 | stockholm | 19 | běžná | 5×4 | 16 | 9 | 3/6 | dodávky 1, závory 2, plachty 3 | 226422 | 3.711 % | 2 | 1068 | 2085 | 3 | 539 | 540 | – |
+| 200 | stockholm | 20 | finále | 5×5 | 20 | 10 | 7/7 | dodávky 2, závory 2, plachty 5 | 39445582 | 0.180 % | 7 | 4222 | 11323 | 3 | 796 | 797 | – |
 | 201 | helsinki | 1 | oddech | 4×4 | 14 | 8 | 6/2 | dvojice 1 | 37800 | 41.291 % | 1 | 154 | 537 | 4 | 2188 | 2189 | – |
 | 202 | helsinki | 2 | oddech | 4×4 | 14 | 8 | 3/5 | dvojice 1 | 9800 | 48.506 % | 1 | 29 | 184 | 4 | 45213 | 45214 | 1 |
 | 203 | helsinki | 3 | běžná | 5×4 | 20 | 9 | 6/4 | směrovky 2, plachty 3 | 55917741 | 6.641 % | 3 | 2906 | 8408 | 4 | 24707 | 24708 | 1 |
@@ -458,26 +787,26 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 218 | helsinki | 18 | běžná | 4×5 | 20 | 9 | 2/7 | směrovky 1, dvojice 1 | 229408200 | 2.539 % | 2 | 5686 | 20060 | 4 | 37303 | 37304 | 1 |
 | 219 | helsinki | 19 | běžná | 4×5 | 20 | 8 | 6/2 | dvojice 1, plachty 4 | 49078116 | 0.820 % | 1 | 2025 | 7539 | 4 | 3400 | 103401 | 1, 2, 3 |
 | 220 | helsinki | 20 | finále | 4×5 | 20 | 10 | 4/7 | směrovky 2, dvojice 1, plachty 4 | 110088 | 0.000 % | 10 | 11925 | 76582 | 4 | 522 | 523 | – |
-| 221 | tallinn | 1 | výuka | 5×3 | 12 | 9 | 4/6 | dodávky 1, led 1 | 51720 | 100.000 % | 0 | 0 | 271 | 1 | 1377 | 1378 | – |
-| 222 | tallinn | 2 | oddech | 5×3 | 14 | 8 | 5/7 | dodávky 1, led 1 | 360 | 41.667 % | 1 | 6 | 55 | 4 | 5836 | 5837 | – |
-| 223 | tallinn | 3 | běžná | 4×4 | 15 | 8 | 3/5 | dodávky 2, směrovky 1, led 1 | 10758 | 11.703 % | 2 | 46 | 162 | 4 | 42920 | 92921 | 1, 2 |
-| 224 | tallinn | 4 | běžná | 4×4 | 14 | 8 | 6/3 | dodávky 2, směrovky 1, led 1 | 298607 | 2.359 % | 4 | 522 | 1017 | 3 | 20603 | 70604 | 1, 2 |
-| 225 | tallinn | 5 | těžká | 5×4 | 20 | 10 | 7/3 | dodávky 3, led 4 | 25528428 | 0.114 % | 6 | 1562 | 4128 | 3 | 10733 | 160734 | 1, 3, 3, 4 |
-| 226 | tallinn | 6 | oddech | 3×5 | 14 | 8 | 7/5 | dodávky 1, led 1 | 431166 | 49.576 % | 1 | 2180 | 7330 | 2 | 5911 | 5912 | – |
-| 227 | tallinn | 7 | oddech | 4×4 | 14 | 8 | 4/7 | dodávky 1, led 1 | 93816 | 33.402 % | 1 | 722 | 1983 | 2 | 5195 | 5196 | – |
-| 228 | tallinn | 8 | běžná | 4×3 | 10 | 9 | 3/6 | dodávky 1, směrovky 1, led 2 | 57 | 8.845 % | 2 | 67 | 153 | 4 | 23284 | 23285 | 1 |
-| 229 | tallinn | 9 | běžná | 6×3 | 15 | 9 | 5/5 | dodávky 2, směrovky 1, led 2 | 1080 | 50.000 % | 1 | 2 | 101 | 4 | 9032 | 9033 | – |
-| 230 | tallinn | 10 | těžká | 5×4 | 20 | 10 | 7/7 | dodávky 2, směrovky 3, led 2 | 6380132928 | 0.143 % | 7 | 20397 | 60656 | 3 | 42430 | 92431 | 1, 3 |
-| 231 | tallinn | 11 | oddech | 4×4 | 14 | 8 | 6/6 | dodávky 1, led 1 | 9072 | 37.867 % | 1 | 248 | 632 | 2 | 906 | 907 | – |
-| 232 | tallinn | 12 | oddech | 5×3 | 14 | 8 | 7/5 | dodávky 1, led 1 | 39900 | 34.144 % | 1 | 299 | 971 | 3 | 7915 | 7916 | – |
-| 233 | tallinn | 13 | běžná | 5×4 | 20 | 9 | 7/6 | dodávky 2, směrovky 2, led 1 | 134651208 | 2.810 % | 1 | 3366 | 11270 | 2 | 27323 | 27324 | 1 |
-| 234 | tallinn | 14 | běžná | 4×5 | 20 | 9 | 7/5 | dodávky 2, směrovky 2, led 1 | 2656662436 | 2.455 % | 3 | 2399 | 8651 | 1 | 8931 | 8932 | – |
-| 235 | tallinn | 15 | těžká | 4×5 | 20 | 10 | 3/7 | dodávky 3, směrovky 3, led 2 | 3963973518 | 0.294 % | 3 | 4842 | 14158 | 1 | 41036 | 41037 | 1 |
-| 236 | tallinn | 16 | oddech | 4×4 | 14 | 8 | 3/7 | dodávky 1, led 1 | 1654 | 50.000 % | 1 | 2 | 87 | 4 | 4238 | 4239 | – |
-| 237 | tallinn | 17 | běžná | 5×4 | 20 | 9 | 5/7 | dodávky 2, směrovky 1, led 2 | 111765360 | 10.993 % | 1 | 1183 | 3705 | 2 | 39545 | 39546 | 1 |
-| 238 | tallinn | 18 | běžná | 4×4 | 14 | 8 | 6/2 | dodávky 1, směrovky 1, led 1 | 15456 | 3.689 % | 4 | 497 | 902 | 4 | 7372 | 57373 | 1, 2 |
-| 239 | tallinn | 19 | běžná | 3×5 | 12 | 9 | 2/7 | dodávky 2, směrovky 1, led 2 | 3078 | 2.483 % | 7 | 366 | 574 | 3 | 10994 | 10995 | 1 |
-| 240 | tallinn | 20 | finále | 4×5 | 20 | 10 | 6/5 | dodávky 3, směrovky 3, led 2 | 26294030 | 0.032 % | 12 | 2340 | 6834 | 4 | 648 | 649 | – |
+| 221 | tallinn | 1 | výuka | 5×3 | 12 | 9 | 7/3 | dodávky 1, led 1 | 1665 | 100.000 % | 0 | 0 | 80 | 1 | 183 | 184 | – |
+| 222 | tallinn | 2 | oddech | 4×4 | 14 | 8 | 2/7 | dodávky 1, led 1 | 114570 | 39.499 % | 1 | 222 | 814 | 2 | 4151 | 4152 | – |
+| 223 | tallinn | 3 | běžná | 6×4 | 20 | 9 | 7/5 | dodávky 1, směrovky 1, led 1 | 51620232 | 4.001 % | 3 | 706 | 1898 | 3 | 18768 | 18769 | 1 |
+| 224 | tallinn | 4 | běžná | 3×6 | 15 | 8 | 2/6 | dodávky 2, směrovky 2, led 1 | 1771272 | 2.440 % | 5 | 515 | 1193 | 3 | 4291 | 54292 | 1, 2 |
+| 225 | tallinn | 5 | těžká | 4×6 | 18 | 10 | 6/4 | dodávky 3, směrovky 2, led 2 | 93293454 | 0.532 % | 9 | 2208 | 6340 | 3 | 11652 | 11653 | 1 |
+| 226 | tallinn | 6 | oddech | 4×4 | 14 | 8 | 5/5 | dodávky 1, led 1 | 12555 | 30.076 % | 1 | 251 | 677 | 4 | 716 | 717 | – |
+| 227 | tallinn | 7 | oddech | 4×4 | 14 | 8 | 5/7 | dodávky 1, led 1 | 15773016 | 39.535 % | 1 | 3628 | 12550 | 1 | 1874 | 1875 | – |
+| 228 | tallinn | 8 | běžná | 3×6 | 14 | 9 | 6/4 | dodávky 2, směrovky 1, led 1 | 738452 | 2.290 % | 4 | 3402 | 7492 | 1 | 3334 | 3335 | – |
+| 229 | tallinn | 9 | běžná | 3×5 | 13 | 9 | 3/6 | dodávky 1, směrovky 2, led 1 | 4273 | 6.216 % | 4 | 78 | 213 | 3 | 8255 | 8256 | – |
+| 230 | tallinn | 10 | těžká | 4×6 | 20 | 10 | 7/6 | dodávky 2, směrovky 3, led 2 | 677949576 | 0.371 % | 4 | 10634 | 32382 | 3 | 47601 | 47602 | 1 |
+| 231 | tallinn | 11 | oddech | 6×3 | 14 | 8 | 6/3 | dodávky 1, led 1 | 90720 | 50.000 % | 1 | 8 | 249 | 3 | 4358 | 4359 | – |
+| 232 | tallinn | 12 | oddech | 3×6 | 14 | 8 | 4/6 | dodávky 1, led 1 | 6998652 | 38.980 % | 1 | 766 | 2228 | 1 | 3028 | 3029 | – |
+| 233 | tallinn | 13 | běžná | 4×4 | 13 | 8 | 7/2 | dodávky 1, směrovky 1, led 1 | 6078736 | 25.089 % | 1 | 3702 | 13634 | 1 | 19733 | 69734 | 1, 2 |
+| 234 | tallinn | 14 | běžná | 3×5 | 11 | 9 | 4/5 | dodávky 2, směrovky 2, led 1 | 1496 | 2.338 % | 4 | 166 | 433 | 3 | 15263 | 15264 | 1 |
+| 235 | tallinn | 15 | těžká | 5×5 | 20 | 10 | 6/7 | dodávky 3, směrovky 3, led 2 | 219400 | 0.103 % | 7 | 1709 | 5278 | 4 | 1909 | 51910 | 1, 3 |
+| 236 | tallinn | 16 | oddech | 6×3 | 14 | 8 | 5/5 | dodávky 1, led 1 | 20284965 | 33.974 % | 1 | 3012 | 9673 | 0 | 16253 | 16254 | 1 |
+| 237 | tallinn | 17 | běžná | 5×3 | 12 | 9 | 2/7 | dodávky 2, směrovky 1, led 1 | 4680 | 4.175 % | 3 | 140 | 241 | 3 | 9210 | 9211 | – |
+| 238 | tallinn | 18 | běžná | 4×4 | 14 | 9 | 5/4 | dodávky 2, směrovky 1, led 1 | 75078 | 4.250 % | 5 | 318 | 663 | 3 | 22662 | 22663 | 1 |
+| 239 | tallinn | 19 | běžná | 6×4 | 20 | 9 | 7/6 | dodávky 1, směrovky 2, led 2 | 84667709118 | 4.530 % | 1 | 23378 | 94025 | 1 | 7352 | 7353 | – |
+| 240 | tallinn | 20 | finále | 6×4 | 20 | 10 | 7/7 | dodávky 2, směrovky 3, led 3 | 230966984 | 0.001 % | 17 | 33515 | 120646 | 4 | 5220 | 5221 | – |
 | 241 | gdansk | 1 | oddech | 4×4 | 14 | 8 | 5/7 | směrovky 1 | 52669 | 33.234 % | 1 | 261 | 768 | 1 | 6769 | 6770 | – |
 | 242 | gdansk | 2 | oddech | 4×4 | 14 | 8 | 3/7 | plachty 2 | 5400 | 25.535 % | 1 | 138 | 482 | 4 | 34302 | 34303 | 1 |
 | 243 | gdansk | 3 | běžná | 4×4 | 14 | 9 | 4/7 | směrovky 1, led 2 | 1245 | 2.092 % | 6 | 53 | 135 | 4 | 134 | 135 | – |
@@ -498,26 +827,26 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 258 | gdansk | 18 | běžná | 3×5 | 14 | 9 | 6/7 | plachty 2, led 2 | 144450 | 10.141 % | 2 | 871 | 2340 | 4 | 314 | 315 | – |
 | 259 | gdansk | 19 | běžná | 4×4 | 14 | 9 | 7/3 | směrovky 2, plachty 4 | 151146 | 2.251 % | 2 | 1214 | 4044 | 4 | 7588 | 7589 | – |
 | 260 | gdansk | 20 | finále | 4×4 | 16 | 10 | 7/7 | směrovky 2, plachty 6, led 2 | 439428 | 0.058 % | 8 | 3285 | 7111 | 4 | 982 | 983 | – |
-| 261 | amsterdam | 1 | výuka | 4×4 | 14 | 9 | 5/6 | dodávky 1, příliv 1 (perioda 3) | 26685 | 95.225 % | 0 | 123 | 452 | 2 | 36289 | 86290 | 1, 3 |
-| 262 | amsterdam | 2 | oddech | 5×3 | 14 | 9 | 7/4 | dodávky 1, příliv 1 (perioda 3) | 14026 | 33.499 % | 1 | 233 | 511 | 4 | 1305 | 1306 | – |
-| 263 | amsterdam | 3 | běžná | 3×5 | 14 | 9 | 6/4 | dodávky 2, led 1, příliv 1 (perioda 3) | 2107 | 3.528 % | 2 | 313 | 778 | 4 | 419 | 420 | – |
-| 264 | amsterdam | 4 | běžná | 5×3 | 14 | 9 | 4/7 | dodávky 1, led 2, příliv 1 (perioda 2) | 58908 | 7.034 % | 2 | 485 | 808 | 1 | 1952 | 1953 | – |
-| 265 | amsterdam | 5 | těžká | 6×3 | 16 | 10 | 6/6 | dodávky 2, led 2, příliv 2 (perioda 3) | 4880336 | 0.100 % | 4 | 9836 | 32510 | 4 | 30547 | 30548 | 1 |
-| 266 | amsterdam | 6 | oddech | 4×4 | 14 | 9 | 7/4 | dodávky 1, příliv 1 (perioda 2) | 4309564 | 30.840 % | 1 | 1692 | 4402 | 0 | 5675 | 5676 | – |
-| 267 | amsterdam | 7 | oddech | 5×3 | 14 | 9 | 7/4 | dodávky 1, příliv 1 (perioda 2) | 239394 | 25.310 % | 1 | 490 | 1093 | 1 | 25699 | 25700 | 1 |
-| 268 | amsterdam | 8 | běžná | 4×4 | 14 | 9 | 6/4 | dodávky 2, led 2, příliv 1 (perioda 3) | 96 | 2.069 % | 3 | 33 | 85 | 3 | 4854 | 4855 | – |
-| 269 | amsterdam | 9 | běžná | 3×5 | 14 | 9 | 4/7 | dodávky 1, led 2, příliv 2 (perioda 3) | 7599 | 3.210 % | 4 | 266 | 462 | 2 | 487 | 488 | – |
-| 270 | amsterdam | 10 | těžká | 3×6 | 16 | 10 | 6/7 | dodávky 2, příliv 3 (perioda 3) | 3450 | 0.529 % | 6 | 334 | 744 | 3 | 993 | 150994 | 1, 3, 3, 4 |
-| 271 | amsterdam | 11 | oddech | 3×5 | 14 | 9 | 5/6 | dodávky 1, příliv 1 (perioda 3) | 216 | 29.559 % | 1 | 76 | 169 | 3 | 9820 | 9821 | – |
-| 272 | amsterdam | 12 | oddech | 4×4 | 14 | 8 | 4/7 | dodávky 1, příliv 1 (perioda 3) | 671664 | 29.564 % | 1 | 447 | 1183 | 1 | 1359 | 51360 | 1, 2 |
-| 273 | amsterdam | 13 | běžná | 3×5 | 14 | 9 | 7/6 | dodávky 1, led 1, příliv 1 (perioda 3) | 518568 | 2.290 % | 2 | 3613 | 13374 | 2 | 215 | 216 | – |
-| 274 | amsterdam | 14 | běžná | 4×4 | 14 | 9 | 6/4 | dodávky 2, led 1, příliv 1 (perioda 3) | 16938 | 5.634 % | 2 | 140 | 327 | 4 | 1947 | 1948 | – |
-| 275 | amsterdam | 15 | těžká | 4×4 | 16 | 10 | 4/6 | dodávky 3, led 2, příliv 2 (perioda 3) | 374944 | 1.646 % | 5 | 724 | 978 | 2 | 110 | 111 | – |
-| 276 | amsterdam | 16 | oddech | 3×5 | 14 | 9 | 5/7 | dodávky 1, příliv 1 (perioda 3) | 3916995 | 28.871 % | 1 | 1288 | 3675 | 2 | 7676 | 7677 | – |
-| 277 | amsterdam | 17 | běžná | 5×3 | 14 | 9 | 7/5 | dodávky 1, led 2, příliv 1 (perioda 2) | 1351940 | 6.512 % | 3 | 1783 | 4327 | 1 | 4230 | 4231 | – |
-| 278 | amsterdam | 18 | běžná | 3×5 | 14 | 9 | 6/7 | dodávky 1, led 2, příliv 1 (perioda 2) | 7088 | 3.120 % | 2 | 264 | 592 | 3 | 1717 | 1718 | – |
-| 279 | amsterdam | 19 | běžná | 3×5 | 14 | 9 | 7/5 | dodávky 1, led 1, příliv 2 (perioda 3) | 1145105 | 9.183 % | 2 | 1955 | 4294 | 2 | 4867 | 4868 | – |
-| 280 | amsterdam | 20 | finále | 3×6 | 16 | 10 | 7/7 | dodávky 3, led 2, příliv 2 (perioda 2) | 84430 | 0.053 % | 12 | 1677 | 4222 | 2 | 486 | 487 | – |
+| 261 | amsterdam | 1 | výuka | 6×3 | 14 | 9 | 5/6 | dodávky 1, příliv 1 (perioda 3) | 20545 | 97.020 % | 0 | 41 | 424 | 2 | 48355 | 98356 | 1, 3 |
+| 262 | amsterdam | 2 | oddech | 3×5 | 14 | 9 | 5/4 | dodávky 1, příliv 1 (perioda 2) | 110860 | 37.687 % | 1 | 598 | 1251 | 3 | 207 | 208 | – |
+| 263 | amsterdam | 3 | běžná | 4×4 | 14 | 9 | 7/5 | dodávky 2, led 2, příliv 1 (perioda 3) | 1944 | 3.284 % | 4 | 48 | 113 | 4 | 2977 | 2978 | – |
+| 264 | amsterdam | 4 | běžná | 3×6 | 14 | 9 | 5/6 | dodávky 2, led 1, příliv 1 (perioda 3) | 8714 | 5.679 % | 3 | 293 | 686 | 2 | 2614 | 2615 | – |
+| 265 | amsterdam | 5 | těžká | 4×5 | 16 | 10 | 6/6 | dodávky 3, příliv 2 (perioda 2) | 9984 | 0.101 % | 8 | 126 | 394 | 3 | 554 | 150555 | 1, 3, 3, 4 |
+| 266 | amsterdam | 6 | oddech | 6×3 | 14 | 9 | 4/5 | dodávky 1, příliv 1 (perioda 2) | 185920 | 31.585 % | 2 | 837 | 1705 | 3 | 9846 | 9847 | – |
+| 267 | amsterdam | 7 | oddech | 3×6 | 14 | 9 | 7/6 | dodávky 1, příliv 1 (perioda 3) | 352980 | 28.226 % | 1 | 782 | 1802 | 1 | 15211 | 15212 | 1 |
+| 268 | amsterdam | 8 | běžná | 5×3 | 14 | 9 | 6/4 | dodávky 1, led 2, příliv 1 (perioda 2) | 156144 | 3.570 % | 5 | 464 | 573 | 2 | 138 | 139 | – |
+| 269 | amsterdam | 9 | běžná | 6×3 | 14 | 9 | 7/3 | dodávky 1, led 1, příliv 2 (perioda 3) | 71020 | 2.159 % | 8 | 698 | 1318 | 2 | 4669 | 4670 | – |
+| 270 | amsterdam | 10 | těžká | 5×4 | 16 | 10 | 7/7 | dodávky 2, led 3, příliv 2 (perioda 2) | 3023496 | 0.411 % | 4 | 6197 | 12847 | 4 | 27645 | 27646 | 1 |
+| 271 | amsterdam | 11 | oddech | 3×5 | 14 | 9 | 7/6 | dodávky 1, příliv 1 (perioda 3) | 9350210 | 29.965 % | 1 | 4765 | 14739 | 1 | 8992 | 8993 | – |
+| 272 | amsterdam | 12 | oddech | 3×6 | 14 | 9 | 7/6 | dodávky 1, příliv 1 (perioda 2) | 581910 | 28.983 % | 1 | 965 | 2747 | 1 | 15146 | 15147 | 1 |
+| 273 | amsterdam | 13 | běžná | 3×6 | 14 | 9 | 6/7 | dodávky 1, led 1, příliv 1 (perioda 3) | 9609 | 4.412 % | 3 | 196 | 412 | 4 | 312 | 313 | – |
+| 274 | amsterdam | 14 | běžná | 4×4 | 14 | 9 | 5/6 | dodávky 2, led 2, příliv 1 (perioda 2) | 4162 | 2.442 % | 2 | 282 | 670 | 3 | 2108 | 2109 | – |
+| 275 | amsterdam | 15 | těžká | 4×5 | 16 | 10 | 6/4 | dodávky 3, led 2, příliv 2 (perioda 3) | 1227996 | 1.142 % | 4 | 1524 | 3471 | 1 | 31764 | 31765 | 1 |
+| 276 | amsterdam | 16 | oddech | 6×3 | 14 | 9 | 7/6 | dodávky 1, příliv 1 (perioda 2) | 4582522 | 26.108 % | 1 | 2949 | 8474 | 2 | 10590 | 10591 | 1 |
+| 277 | amsterdam | 17 | běžná | 3×6 | 14 | 9 | 6/5 | dodávky 1, led 1, příliv 2 (perioda 2) | 695508 | 2.233 % | 4 | 2291 | 5126 | 1 | 4896 | 4897 | – |
+| 278 | amsterdam | 18 | běžná | 4×4 | 14 | 9 | 7/4 | dodávky 2, led 2, příliv 1 (perioda 2) | 14860 | 7.718 % | 2 | 106 | 294 | 3 | 1425 | 1426 | – |
+| 279 | amsterdam | 19 | běžná | 3×6 | 14 | 9 | 4/7 | dodávky 1, led 1, příliv 1 (perioda 3) | 801564 | 2.141 % | 8 | 1933 | 4287 | 3 | 3883 | 3884 | – |
+| 280 | amsterdam | 20 | finále | 4×5 | 16 | 10 | 7/6 | dodávky 3, led 4, příliv 2 (perioda 3) | 16661640 | 0.201 % | 5 | 5556 | 16097 | 1 | 733 | 734 | – |
 | 281 | dover | 1 | oddech | 3×5 | 14 | 9 | 7/6 | příliv 1 (perioda 2) | 390156 | 27.144 % | 1 | 1332 | 4299 | 1 | 37704 | 37705 | 1 |
 | 282 | dover | 2 | oddech | 3×5 | 14 | 9 | 6/7 | dvojice 1 | 85728 | 33.067 % | 1 | 629 | 2426 | 4 | 12817 | 12818 | 1 |
 | 283 | dover | 3 | běžná | 3×6 | 14 | 9 | 6/5 | závory 1, dvojice 1 | 3000 | 2.902 % | 2 | 245 | 526 | 4 | 819 | 820 | – |
@@ -538,26 +867,26 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 298 | dover | 18 | běžná | 3×5 | 14 | 9 | 4/6 | dvojice 1, příliv 1 (perioda 3) | 24492 | 2.721 % | 4 | 411 | 907 | 3 | 1938 | 1939 | – |
 | 299 | dover | 19 | běžná | 3×6 | 14 | 9 | 5/7 | závory 2, dvojice 1 | 2916 | 3.229 % | 4 | 440 | 959 | 3 | 2876 | 2877 | – |
 | 300 | dover | 20 | finále | 3×6 | 16 | 10 | 7/7 | závory 2, dvojice 1, příliv 2 (perioda 3) | 63897024 | 0.068 % | 7 | 16044 | 47647 | 2 | 35849 | 35850 | 1 |
-| 301 | dublin | 1 | oddech | 5×3 | 14 | 9 | 6/7 | dodávky 1, plachty 2 | 32340 | 28.353 % | 1 | 52 | 204 | 4 | 12261 | 12262 | 1 |
-| 302 | dublin | 2 | oddech | 5×3 | 14 | 9 | 6/5 | dodávky 1, led 1 | 3148708 | 26.040 % | 1 | 797 | 2688 | 1 | 12964 | 12965 | 1 |
-| 303 | dublin | 3 | běžná | 5×3 | 14 | 9 | 7/6 | dodávky 1, plachty 2, příliv 1 (perioda 3) | 46965 | 2.498 % | 4 | 765 | 1392 | 3 | 2050 | 2051 | – |
-| 304 | dublin | 4 | běžná | 3×5 | 14 | 9 | 5/7 | dodávky 2, plachty 3, led 2 | 513406 | 4.490 % | 3 | 1507 | 4102 | 2 | 1809 | 1810 | – |
-| 305 | dublin | 5 | těžká | 6×3 | 16 | 10 | 6/7 | dodávky 2, plachty 6, led 2, příliv 2 (perioda 3) | 1075996 | 0.223 % | 5 | 948 | 2715 | 3 | 26275 | 26276 | 1 |
-| 306 | dublin | 6 | oddech | 4×4 | 14 | 9 | 6/5 | dodávky 1, plachty 2 | 4557108 | 31.766 % | 1 | 1613 | 5046 | 1 | 10652 | 10653 | 1 |
-| 307 | dublin | 7 | oddech | 5×3 | 14 | 9 | 6/7 | dodávky 1, plachty 2 | 3887612 | 28.587 % | 1 | 3535 | 9508 | 1 | 5325 | 5326 | – |
-| 308 | dublin | 8 | běžná | 5×3 | 14 | 9 | 4/6 | dodávky 2, plachty 3, příliv 1 (perioda 3) | 770256 | 7.591 % | 2 | 1009 | 2403 | 2 | 1996 | 1997 | – |
-| 309 | dublin | 9 | běžná | 4×4 | 14 | 9 | 7/6 | dodávky 1, plachty 4, příliv 1 (perioda 3) | 65880 | 2.725 % | 4 | 635 | 1240 | 3 | 3188 | 3189 | – |
-| 310 | dublin | 10 | těžká | 4×4 | 16 | 10 | 7/5 | dodávky 2, plachty 4, příliv 2 (perioda 3) | 335060 | 0.119 % | 8 | 992 | 3242 | 3 | 842 | 150843 | 1, 3, 3, 4 |
-| 311 | dublin | 11 | oddech | 3×5 | 14 | 9 | 4/6 | dodávky 1, plachty 2 | 17550 | 36.312 % | 1 | 131 | 498 | 3 | 3743 | 3744 | – |
-| 312 | dublin | 12 | oddech | 4×4 | 14 | 9 | 6/7 | dodávky 1, příliv 1 (perioda 3) | 1650 | 46.065 % | 1 | 12 | 110 | 4 | 3525 | 3526 | – |
-| 313 | dublin | 13 | běžná | 5×3 | 14 | 9 | 5/7 | dodávky 2, plachty 4, příliv 1 (perioda 3) | 1695657 | 3.404 % | 3 | 7560 | 14692 | 1 | 1863 | 1864 | – |
-| 314 | dublin | 14 | běžná | 4×4 | 14 | 9 | 7/4 | dodávky 1, led 1, příliv 1 (perioda 3) | 44978 | 21.454 % | 2 | 359 | 765 | 0 | 485 | 486 | – |
-| 315 | dublin | 15 | těžká | 4×4 | 16 | 10 | 7/6 | dodávky 2, plachty 6, led 2 | 28030 | 0.448 % | 11 | 203 | 355 | 3 | 2397 | 152398 | 1, 3, 3, 4 |
-| 316 | dublin | 16 | oddech | 3×5 | 14 | 9 | 6/7 | dodávky 1, plachty 2 | 2194 | 41.073 % | 1 | 84 | 251 | 3 | 1455 | 1456 | – |
-| 317 | dublin | 17 | běžná | 3×5 | 14 | 9 | 5/7 | dodávky 1, plachty 4, led 1 | 106876 | 6.491 % | 2 | 439 | 1388 | 4 | 2831 | 2832 | – |
-| 318 | dublin | 18 | běžná | 5×3 | 14 | 9 | 7/6 | dodávky 1, plachty 3, led 1 | 66552 | 3.667 % | 6 | 1719 | 4640 | 3 | 185 | 186 | – |
-| 319 | dublin | 19 | běžná | 3×5 | 14 | 9 | 4/5 | dodávky 1, plachty 4, led 1 | 452460 | 3.588 % | 3 | 1598 | 4002 | 4 | 1781 | 1782 | – |
-| 320 | dublin | 20 | finále | 4×4 | 16 | 10 | 4/7 | dodávky 3, plachty 4, led 3, příliv 3 (perioda 2) | 7148 | 0.001 % | 9 | 807 | 1827 | 3 | 1824 | 1825 | – |
+| 301 | dublin | 1 | oddech | 4×4 | 14 | 9 | 4/6 | dodávky 1, plachty 2 | 16216 | 29.246 % | 1 | 97 | 265 | 2 | 51 | 52 | – |
+| 302 | dublin | 2 | oddech | 3×6 | 14 | 9 | 7/5 | dodávky 1, led 1 | 1875756 | 38.324 % | 1 | 629 | 1797 | 1 | 1782 | 1783 | – |
+| 303 | dublin | 3 | běžná | 6×3 | 14 | 9 | 5/7 | dodávky 1, led 2, příliv 1 (perioda 3) | 28820 | 2.746 % | 2 | 311 | 825 | 3 | 6688 | 6689 | – |
+| 304 | dublin | 4 | běžná | 3×6 | 14 | 9 | 6/5 | dodávky 1, plachty 2, led 1 | 35720 | 21.341 % | 2 | 536 | 879 | 2 | 108 | 109 | – |
+| 305 | dublin | 5 | těžká | 4×5 | 16 | 10 | 7/7 | dodávky 3, plachty 4, led 2, příliv 2 (perioda 3) | 59910 | 0.136 % | 9 | 1470 | 2766 | 4 | 15025 | 15026 | 1 |
+| 306 | dublin | 6 | oddech | 6×3 | 14 | 9 | 6/7 | dodávky 1, led 1 | 2058330 | 25.649 % | 1 | 1464 | 3867 | 3 | 2050 | 2051 | – |
+| 307 | dublin | 7 | oddech | 6×3 | 14 | 9 | 6/7 | dodávky 1, plachty 2 | 9628916 | 28.475 % | 1 | 1475 | 5368 | 1 | 882 | 883 | – |
+| 308 | dublin | 8 | běžná | 4×4 | 14 | 9 | 4/7 | dodávky 2, plachty 3, příliv 1 (perioda 3) | 12382720 | 4.913 % | 2 | 3567 | 8111 | 1 | 1354 | 1355 | – |
+| 309 | dublin | 9 | běžná | 4×4 | 14 | 9 | 2/7 | dodávky 1, plachty 2, led 1 | 1422 | 7.300 % | 2 | 46 | 166 | 4 | 145 | 146 | – |
+| 310 | dublin | 10 | těžká | 6×3 | 16 | 10 | 7/7 | dodávky 2, plachty 6, led 2, příliv 2 (perioda 2) | 75600 | 0.161 % | 5 | 1034 | 2391 | 2 | 31913 | 31914 | 1 |
+| 311 | dublin | 11 | oddech | 3×5 | 14 | 9 | 6/6 | dodávky 1, led 1 | 14840 | 50.000 % | 1 | 49 | 199 | 2 | 46115 | 46116 | 1 |
+| 312 | dublin | 12 | oddech | 5×3 | 14 | 9 | 5/6 | dodávky 1, plachty 2 | 1600 | 37.674 % | 1 | 26 | 108 | 4 | 14484 | 14485 | 1 |
+| 313 | dublin | 13 | běžná | 4×4 | 14 | 9 | 5/7 | dodávky 1, plachty 3, příliv 1 (perioda 3) | 23211 | 2.730 % | 3 | 485 | 1039 | 3 | 2438 | 2439 | – |
+| 314 | dublin | 14 | běžná | 3×6 | 14 | 9 | 4/5 | dodávky 2, plachty 2, příliv 1 (perioda 2) | 18598 | 6.914 % | 3 | 320 | 800 | 4 | 4041 | 4042 | – |
+| 315 | dublin | 15 | těžká | 5×4 | 16 | 10 | 6/7 | dodávky 2, plachty 4, led 4, příliv 3 (perioda 2) | 47520 | 0.136 % | 7 | 1684 | 3505 | 3 | 17488 | 17489 | 1 |
+| 316 | dublin | 16 | oddech | 5×3 | 14 | 9 | 6/7 | dodávky 1, plachty 2 | 14306872 | 25.220 % | 1 | 4479 | 14936 | 0 | 12260 | 12261 | 1 |
+| 317 | dublin | 17 | běžná | 5×3 | 14 | 9 | 7/6 | dodávky 1, plachty 3, příliv 1 (perioda 3) | 6609540 | 2.938 % | 3 | 5141 | 14327 | 1 | 550 | 551 | – |
+| 318 | dublin | 18 | běžná | 4×4 | 14 | 9 | 7/3 | dodávky 1, plachty 3, led 1 | 1908 | 3.449 % | 3 | 177 | 418 | 3 | 1571 | 1572 | – |
+| 319 | dublin | 19 | běžná | 3×6 | 14 | 9 | 6/4 | dodávky 2, plachty 4, led 1 | 57156 | 5.301 % | 3 | 322 | 789 | 4 | 441 | 442 | – |
+| 320 | dublin | 20 | finále | 5×4 | 16 | 10 | 7/7 | dodávky 3, plachty 4, led 3, příliv 2 (perioda 3) | 229716 | 0.007 % | 13 | 858 | 2322 | 3 | 7151 | 7152 | – |
 | 321 | honfleur | 1 | oddech | 5×3 | 14 | 9 | 6/7 | příliv 1 (perioda 3) | 4480 | 26.992 % | 1 | 146 | 323 | 4 | 31470 | 31471 | 1 |
 | 322 | honfleur | 2 | oddech | 3×5 | 14 | 9 | 6/6 | závory 1 | 4670 | 30.493 % | 1 | 60 | 216 | 4 | 4347 | 4348 | – |
 | 323 | honfleur | 3 | běžná | 4×4 | 14 | 9 | 2/7 | závory 1, plachty 4 | 52440 | 3.834 % | 2 | 797 | 1827 | 4 | 690 | 691 | – |
@@ -578,26 +907,26 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 338 | honfleur | 18 | běžná | 3×5 | 14 | 9 | 5/6 | závory 1, směrovky 1 | 137448 | 2.707 % | 2 | 1467 | 3213 | 1 | 325 | 326 | – |
 | 339 | honfleur | 19 | běžná | 3×6 | 14 | 9 | 7/3 | závory 2, plachty 4 | 4058112 | 3.235 % | 3 | 6451 | 24441 | 1 | 2026 | 2027 | – |
 | 340 | honfleur | 20 | finále | 5×4 | 16 | 10 | 6/6 | závory 2, plachty 5, příliv 2 (perioda 2) | 38776 | 0.133 % | 11 | 2290 | 7126 | 4 | 1996 | 1997 | – |
-| 341 | porto | 1 | oddech | 3×5 | 14 | 9 | 5/7 | dodávky 1, dvojice 1 | 845730 | 30.365 % | 1 | 1276 | 3146 | 2 | 29694 | 29695 | 1 |
-| 342 | porto | 2 | oddech | 5×3 | 14 | 9 | 6/3 | dodávky 1, dvojice 1 | 2520 | 45.887 % | 1 | 4 | 67 | 4 | 9173 | 9174 | – |
-| 343 | porto | 3 | běžná | 3×5 | 14 | 9 | 7/5 | dodávky 2, dvojice 1, plachty 2 | 235472 | 2.649 % | 2 | 490 | 1287 | 3 | 3688 | 3689 | – |
-| 344 | porto | 4 | běžná | 5×3 | 14 | 9 | 7/6 | dodávky 2, dvojice 1, plachty 2 | 211356 | 4.805 % | 4 | 1121 | 2224 | 1 | 180 | 181 | – |
-| 345 | porto | 5 | těžká | 4×4 | 16 | 10 | 4/7 | dodávky 3, dvojice 1, plachty 6, příliv 2 (perioda 2) | 170128 | 0.525 % | 9 | 651 | 1707 | 4 | 23288 | 23289 | 1 |
-| 346 | porto | 6 | oddech | 3×5 | 14 | 9 | 5/5 | dodávky 1, dvojice 1 | 418 | 36.458 % | 1 | 52 | 121 | 3 | 8971 | 8972 | – |
-| 347 | porto | 7 | oddech | 4×4 | 14 | 9 | 6/7 | dodávky 1, plachty 2 | 1960 | 41.051 % | 1 | 46 | 196 | 3 | 2224 | 2225 | – |
-| 348 | porto | 8 | běžná | 5×3 | 14 | 9 | 6/7 | dodávky 1, plachty 3, příliv 1 (perioda 3) | 161695 | 3.835 % | 2 | 487 | 1226 | 3 | 69 | 70 | – |
-| 349 | porto | 9 | běžná | 4×4 | 14 | 9 | 7/4 | dodávky 2, dvojice 1, plachty 4 | 15000 | 12.694 % | 2 | 124 | 232 | 3 | 2249 | 2250 | – |
-| 350 | porto | 10 | těžká | 4×4 | 16 | 10 | 7/6 | dodávky 3, dvojice 1, plachty 4, příliv 2 (perioda 3) | 9660 | 0.130 % | 8 | 1222 | 2725 | 3 | 3772 | 3773 | – |
-| 351 | porto | 11 | oddech | 5×3 | 14 | 9 | 7/6 | dodávky 1, příliv 1 (perioda 3) | 471195 | 30.729 % | 1 | 1319 | 2753 | 2 | 13549 | 13550 | 1 |
-| 352 | porto | 12 | oddech | 3×5 | 14 | 9 | 7/6 | dodávky 1, plachty 2 | 13264 | 28.011 % | 2 | 169 | 303 | 2 | 13140 | 13141 | 1 |
-| 353 | porto | 13 | běžná | 3×5 | 14 | 9 | 7/5 | dodávky 2, dvojice 1, příliv 1 (perioda 2) | 1092 | 2.543 % | 3 | 315 | 667 | 2 | 3424 | 3425 | – |
-| 354 | porto | 14 | běžná | 4×4 | 14 | 9 | 6/7 | dodávky 1, dvojice 1, plachty 2 | 10296 | 3.985 % | 2 | 1141 | 3668 | 4 | 884 | 885 | – |
-| 355 | porto | 15 | těžká | 6×3 | 16 | 10 | 4/7 | dodávky 3, dvojice 1, plachty 4, příliv 2 (perioda 2) | 66924 | 0.243 % | 4 | 1153 | 3083 | 4 | 6184 | 6185 | – |
-| 356 | porto | 16 | oddech | 3×5 | 14 | 9 | 6/6 | dodávky 1, plachty 2 | 7635180 | 26.881 % | 1 | 5145 | 16770 | 1 | 1113 | 1114 | – |
-| 357 | porto | 17 | běžná | 4×4 | 14 | 9 | 7/6 | dodávky 2, plachty 4, příliv 1 (perioda 3) | 103348 | 5.228 % | 3 | 679 | 1626 | 2 | 2005 | 2006 | – |
-| 358 | porto | 18 | běžná | 4×4 | 14 | 9 | 6/5 | dodávky 2, dvojice 1, plachty 3 | 222 | 8.544 % | 5 | 120 | 255 | 3 | 1476 | 1477 | – |
-| 359 | porto | 19 | běžná | 5×3 | 14 | 9 | 7/5 | dodávky 2, dvojice 1, plachty 2 | 8900976 | 5.529 % | 3 | 4920 | 17974 | 0 | 801 | 802 | – |
-| 360 | porto | 20 | finále | 6×3 | 16 | 10 | 5/7 | dodávky 2, dvojice 2, plachty 4, příliv 3 (perioda 2) | 5800 | 0.198 % | 7 | 901 | 2402 | 4 | 328 | 329 | – |
+| 341 | porto | 1 | oddech | 3×5 | 14 | 9 | 7/6 | dodávky 1, dvojice 1 | 55189 | 36.333 % | 1 | 287 | 931 | 2 | 25329 | 25330 | 1 |
+| 342 | porto | 2 | oddech | 6×3 | 14 | 9 | 7/4 | dodávky 1, plachty 2 | 8196324 | 34.785 % | 1 | 2118 | 7684 | 1 | 499 | 500 | – |
+| 343 | porto | 3 | běžná | 5×3 | 14 | 9 | 5/6 | dodávky 1, dvojice 1, plachty 4 | 40 | 2.322 % | 3 | 72 | 183 | 4 | 314 | 315 | – |
+| 344 | porto | 4 | běžná | 6×3 | 14 | 9 | 6/7 | dodávky 2, dvojice 1, příliv 1 (perioda 2) | 3786252 | 9.508 % | 3 | 2621 | 6681 | 0 | 241 | 242 | – |
+| 345 | porto | 5 | těžká | 4×5 | 16 | 10 | 7/6 | dodávky 2, dvojice 2, plachty 4, příliv 2 (perioda 3) | 6439560 | 0.220 % | 5 | 9207 | 34441 | 2 | 45109 | 45110 | 1 |
+| 346 | porto | 6 | oddech | 3×5 | 14 | 9 | 5/6 | dodávky 1, příliv 1 (perioda 2) | 627120 | 25.791 % | 1 | 996 | 2231 | 1 | 4670 | 4671 | – |
+| 347 | porto | 7 | oddech | 3×5 | 14 | 9 | 6/7 | dodávky 1, plachty 2 | 12258948 | 35.345 % | 1 | 3521 | 12469 | 0 | 328 | 329 | – |
+| 348 | porto | 8 | běžná | 4×4 | 14 | 9 | 7/5 | dodávky 2, plachty 2, příliv 1 (perioda 3) | 278090 | 13.273 % | 3 | 1045 | 2155 | 0 | 1626 | 1627 | – |
+| 349 | porto | 9 | běžná | 4×4 | 14 | 9 | 7/5 | dodávky 1, dvojice 1, plachty 4 | 26145 | 19.637 % | 2 | 105 | 443 | 4 | 350 | 351 | – |
+| 350 | porto | 10 | těžká | 5×4 | 16 | 10 | 7/5 | dodávky 3, dvojice 2, plachty 4, příliv 3 (perioda 3) | 788240 | 0.123 % | 4 | 3546 | 9799 | 4 | 14428 | 14429 | 1 |
+| 351 | porto | 11 | oddech | 3×6 | 14 | 9 | 6/5 | dodávky 1, příliv 1 (perioda 2) | 801192 | 38.027 % | 1 | 475 | 1447 | 2 | 27700 | 27701 | 1 |
+| 352 | porto | 12 | oddech | 6×3 | 14 | 9 | 6/7 | dodávky 1, plachty 2 | 1986246 | 45.749 % | 1 | 776 | 2752 | 1 | 7349 | 7350 | – |
+| 353 | porto | 13 | běžná | 4×4 | 14 | 9 | 5/7 | dodávky 2, dvojice 1, plachty 2 | 28770 | 3.549 % | 2 | 703 | 1913 | 4 | 506 | 507 | – |
+| 354 | porto | 14 | běžná | 6×3 | 14 | 9 | 5/5 | dodávky 2, dvojice 1, plachty 4 | 17328 | 2.058 % | 7 | 491 | 1085 | 3 | 684 | 685 | – |
+| 355 | porto | 15 | těžká | 5×4 | 16 | 10 | 7/5 | dodávky 3, dvojice 1, plachty 5, příliv 2 (perioda 2) | 2988992 | 0.343 % | 6 | 2044 | 5509 | 3 | 10919 | 10920 | 1 |
+| 356 | porto | 16 | oddech | 6×3 | 14 | 9 | 7/5 | dodávky 1, plachty 2 | 8487 | 33.397 % | 2 | 77 | 255 | 4 | 2734 | 2735 | – |
+| 357 | porto | 17 | běžná | 6×3 | 14 | 9 | 7/3 | dodávky 2, dvojice 1, příliv 1 (perioda 2) | 14184 | 2.604 % | 3 | 624 | 1501 | 3 | 910 | 911 | – |
+| 358 | porto | 18 | běžná | 6×3 | 14 | 9 | 7/5 | dodávky 2, dvojice 1, plachty 3 | 35956 | 5.626 % | 2 | 393 | 1181 | 4 | 2 | 3 | – |
+| 359 | porto | 19 | běžná | 4×4 | 14 | 9 | 6/6 | dodávky 1, dvojice 1, plachty 4 | 608032 | 7.486 % | 2 | 997 | 3214 | 1 | 1773 | 1774 | – |
+| 360 | porto | 20 | finále | 6×3 | 16 | 10 | 7/5 | dodávky 2, dvojice 1, plachty 4, příliv 2 (perioda 2) | 517644 | 0.002 % | 6 | 9803 | 48990 | 4 | 756 | 757 | – |
 | 361 | lisbon | 1 | oddech | 5×3 | 14 | 9 | 7/6 | směrovky 1 | 2511 | 40.664 % | 1 | 48 | 179 | 4 | 821 | 822 | – |
 | 362 | lisbon | 2 | oddech | 3×5 | 14 | 9 | 6/6 | příliv 1 (perioda 2) | 41376 | 27.279 % | 1 | 632 | 1561 | 4 | 4392 | 4393 | – |
 | 363 | lisbon | 3 | běžná | 6×3 | 14 | 10 | 4/7 | závory 1, směrovky 2 | 4770 | 8.728 % | 4 | 87 | 178 | 2 | 2299 | 2300 | – |
@@ -618,26 +947,26 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 378 | lisbon | 18 | běžná | 4×4 | 14 | 10 | 7/7 | led 1, příliv 1 (perioda 3) | 2652847 | 10.465 % | 2 | 3592 | 7744 | 1 | 474 | 475 | – |
 | 379 | lisbon | 19 | běžná | 6×3 | 14 | 10 | 7/7 | závory 2, led 1 | 7658 | 10.167 % | 2 | 364 | 799 | 3 | 4591 | 4592 | – |
 | 380 | lisbon | 20 | finále | 6×3 | 16 | 10 | 6/6 | závory 2, směrovky 3, příliv 3 (perioda 2) | 4464 | 0.001 % | 5 | 4342 | 13292 | 3 | 3298 | 3299 | – |
-| 381 | gibraltar | 1 | oddech | 3×6 | 14 | 9 | 5/4 | dodávky 1, závory 1 | 47762 | 25.177 % | 1 | 80 | 378 | 3 | 3935 | 3936 | – |
-| 382 | gibraltar | 2 | oddech | 3×5 | 14 | 9 | 6/7 | dodávky 1, závory 1 | 41040 | 36.929 % | 1 | 627 | 1204 | 3 | 6368 | 6369 | – |
-| 383 | gibraltar | 3 | běžná | 5×3 | 14 | 10 | 7/5 | dodávky 1, dvojice 1, led 1 | 96 | 3.337 % | 3 | 140 | 258 | 4 | 2748 | 2749 | – |
-| 384 | gibraltar | 4 | běžná | 3×6 | 14 | 10 | 5/5 | dodávky 2, závory 1, dvojice 1 | 458426 | 7.431 % | 2 | 881 | 2221 | 3 | 3210 | 3211 | – |
-| 385 | gibraltar | 5 | těžká | 4×5 | 16 | 10 | 4/7 | dodávky 3, závory 2, dvojice 1, led 2 | 9023184 | 0.183 % | 6 | 2399 | 5554 | 1 | 28228 | 28229 | 1 |
-| 386 | gibraltar | 6 | oddech | 4×4 | 14 | 9 | 6/6 | dodávky 1, led 1 | 546924 | 35.452 % | 1 | 198 | 837 | 1 | 12632 | 12633 | 1 |
-| 387 | gibraltar | 7 | oddech | 3×5 | 14 | 9 | 5/6 | dodávky 1, závory 1 | 1440 | 46.875 % | 1 | 48 | 198 | 3 | 2133 | 2134 | – |
-| 388 | gibraltar | 8 | běžná | 3×6 | 14 | 10 | 7/7 | dodávky 1, závory 2, dvojice 1 | 7220 | 2.545 % | 2 | 528 | 1556 | 4 | 3802 | 3803 | – |
-| 389 | gibraltar | 9 | běžná | 3×6 | 14 | 10 | 6/6 | dodávky 2, závory 2, dvojice 1 | 7040 | 5.770 % | 2 | 182 | 509 | 4 | 1369 | 1370 | – |
-| 390 | gibraltar | 10 | těžká | 4×5 | 16 | 10 | 7/6 | dodávky 2, závory 2, dvojice 1, led 2 | 8255 | 0.369 % | 10 | 356 | 730 | 2 | 32609 | 32610 | 1 |
-| 391 | gibraltar | 11 | oddech | 4×4 | 14 | 9 | 7/6 | dodávky 1, dvojice 1 | 33519040 | 37.514 % | 1 | 5308 | 16669 | 3 | 6901 | 6902 | – |
-| 392 | gibraltar | 12 | oddech | 3×5 | 14 | 9 | 4/5 | dodávky 1, závory 1 | 20 | 50.000 % | 1 | 1 | 25 | 4 | 1347 | 1348 | – |
-| 393 | gibraltar | 13 | běžná | 4×4 | 14 | 10 | 6/7 | dodávky 2, dvojice 1, led 1 | 2081806 | 2.600 % | 7 | 2372 | 5042 | 0 | 4405 | 4406 | – |
-| 394 | gibraltar | 14 | běžná | 4×4 | 14 | 10 | 7/5 | dodávky 1, závory 1, dvojice 1 | 521516 | 4.309 % | 2 | 1042 | 3212 | 3 | 562 | 563 | – |
-| 395 | gibraltar | 15 | těžká | 3×6 | 16 | 10 | 7/7 | dodávky 3, závory 2, dvojice 1, led 2 | 3065220 | 0.570 % | 6 | 1610 | 4255 | 1 | 16058 | 16059 | 1 |
-| 396 | gibraltar | 16 | oddech | 3×5 | 14 | 9 | 5/7 | dodávky 1, led 1 | 82236 | 36.391 % | 1 | 297 | 924 | 3 | 16061 | 16062 | 1 |
-| 397 | gibraltar | 17 | běžná | 5×3 | 14 | 10 | 7/5 | dodávky 1, závory 1, dvojice 1 | 192 | 9.619 % | 2 | 71 | 129 | 4 | 1434 | 1435 | – |
-| 398 | gibraltar | 18 | běžná | 4×4 | 14 | 10 | 7/6 | dodávky 1, závory 1, dvojice 1 | 288938 | 3.920 % | 2 | 2148 | 6065 | 2 | 715 | 716 | – |
-| 399 | gibraltar | 19 | běžná | 3×5 | 14 | 10 | 6/7 | dodávky 1, dvojice 1, led 1 | 432000 | 3.444 % | 2 | 290 | 768 | 4 | 1108 | 1109 | – |
-| 400 | gibraltar | 20 | finále | 5×4 | 16 | 10 | 7/6 | dodávky 2, závory 2, dvojice 2, led 3 | 46644 | 0.001 % | 11 | 4741 | 11388 | 4 | 5772 | 5773 | – |
+| 381 | gibraltar | 1 | oddech | 6×3 | 14 | 9 | 3/6 | dodávky 1, dvojice 1 | 10836 | 31.979 % | 1 | 114 | 390 | 3 | 4686 | 4687 | – |
+| 382 | gibraltar | 2 | oddech | 4×4 | 14 | 9 | 4/5 | dodávky 1, závory 1 | 128106 | 30.131 % | 1 | 75 | 374 | 4 | 903 | 904 | – |
+| 383 | gibraltar | 3 | běžná | 5×4 | 14 | 10 | 6/5 | dodávky 1, závory 2, dvojice 1 | 102214 | 2.537 % | 3 | 953 | 2831 | 4 | 2723 | 2724 | – |
+| 384 | gibraltar | 4 | běžná | 6×3 | 14 | 10 | 7/6 | dodávky 1, závory 1, led 1 | 4358202 | 5.618 % | 2 | 3752 | 10536 | 1 | 20 | 21 | – |
+| 385 | gibraltar | 5 | těžká | 5×4 | 16 | 10 | 7/7 | dodávky 3, dvojice 2, led 2 | 200452777 | 3.503 % | 4 | 13256 | 37380 | 0 | 1786 | 151787 | 1, 3, 3, 4 |
+| 386 | gibraltar | 6 | oddech | 5×3 | 14 | 9 | 5/7 | dodávky 1, led 1 | 3957508 | 28.617 % | 1 | 2165 | 7151 | 1 | 10894 | 10895 | 1 |
+| 387 | gibraltar | 7 | oddech | 6×3 | 14 | 9 | 5/7 | dodávky 1, led 1 | 845274 | 25.252 % | 1 | 2331 | 7741 | 3 | 926 | 927 | – |
+| 388 | gibraltar | 8 | běžná | 4×4 | 14 | 10 | 7/6 | dodávky 2, dvojice 1, led 1 | 10931 | 3.570 % | 3 | 281 | 834 | 2 | 301 | 302 | – |
+| 389 | gibraltar | 9 | běžná | 3×6 | 14 | 10 | 6/5 | dodávky 2, závory 2, dvojice 1 | 228864 | 2.036 % | 3 | 562 | 1574 | 2 | 1676 | 1677 | – |
+| 390 | gibraltar | 10 | těžká | 4×5 | 16 | 10 | 7/6 | dodávky 2, závory 2, dvojice 1, led 2 | 2077168 | 1.306 % | 4 | 908 | 2376 | 1 | 4256 | 4257 | – |
+| 391 | gibraltar | 11 | oddech | 3×5 | 14 | 9 | 4/7 | dodávky 1, led 1 | 57756 | 35.911 % | 1 | 188 | 407 | 2 | 8016 | 8017 | – |
+| 392 | gibraltar | 12 | oddech | 6×3 | 14 | 9 | 6/7 | dodávky 1, dvojice 1 | 399540 | 29.283 % | 1 | 914 | 2764 | 2 | 16599 | 16600 | 1 |
+| 393 | gibraltar | 13 | běžná | 6×3 | 14 | 10 | 6/7 | dodávky 1, závory 2, dvojice 1 | 140832 | 3.868 % | 3 | 1640 | 2858 | 2 | 2665 | 2666 | – |
+| 394 | gibraltar | 14 | běžná | 4×5 | 14 | 10 | 7/6 | dodávky 2, závory 2, led 2 | 28043 | 2.542 % | 3 | 434 | 933 | 2 | 4631 | 4632 | – |
+| 395 | gibraltar | 15 | těžká | 5×4 | 16 | 10 | 6/7 | dodávky 2, závory 2, dvojice 1, led 3 | 199650 | 0.830 % | 4 | 452 | 1170 | 3 | 8259 | 8260 | – |
+| 396 | gibraltar | 16 | oddech | 4×4 | 14 | 9 | 7/6 | dodávky 1, závory 1 | 356994 | 28.240 % | 1 | 997 | 3076 | 1 | 29130 | 29131 | 1 |
+| 397 | gibraltar | 17 | běžná | 3×6 | 14 | 10 | 6/7 | dodávky 1, dvojice 1, led 2 | 8960 | 3.736 % | 2 | 201 | 473 | 3 | 992 | 993 | – |
+| 398 | gibraltar | 18 | běžná | 3×6 | 14 | 10 | 7/7 | dodávky 2, dvojice 1, led 1 | 3024 | 23.356 % | 2 | 10 | 144 | 4 | 1535 | 1536 | – |
+| 399 | gibraltar | 19 | běžná | 4×5 | 14 | 10 | 5/7 | dodávky 2, závory 2, dvojice 1 | 7540 | 6.250 % | 2 | 128 | 289 | 3 | 246 | 247 | – |
+| 400 | gibraltar | 20 | finále | 5×4 | 16 | 10 | 6/4 | dodávky 2, závory 2, dvojice 1, led 2 | 2182 | 0.001 % | 10 | 340 | 751 | 4 | 255 | 256 | – |
 | 401 | barcelona | 1 | výuka | 6×3 | 11 | 10 | 5/5 | směrovky 1, jednosměrky 1 | 2310 | 100.000 % | 0 | 0 | 66 | 0 | pevná | – | – |
 | 402 | barcelona | 2 | oddech | 3×5 | 14 | 8 | 7/4 | směrovky 1, jednosměrky 1 | 7812608 | 15.814 % | 1 | 2650 | 8400 | 1 | 24671 | 174672 | 1, 2, 3, 3 |
 | 403 | barcelona | 3 | běžná | 3×6 | 14 | 10 | 7/7 | závory 1, směrovky 2, jednosměrky 2 | 156380 | 4.996 % | 3 | 1171 | 1771 | 1 | 18747 | 18748 | 1 |
@@ -658,26 +987,26 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 418 | barcelona | 18 | běžná | 5×4 | 14 | 10 | 6/6 | směrovky 2, plachty 4, jednosměrky 3 | 918696 | 3.611 % | 6 | 3640 | 9397 | 1 | 6923 | 6924 | – |
 | 419 | barcelona | 19 | běžná | 5×4 | 14 | 10 | 5/7 | závory 1, směrovky 1, jednosměrky 2 | 185832 | 8.525 % | 2 | 1303 | 3377 | 2 | 15559 | 15560 | 1 |
 | 420 | barcelona | 20 | finále | 4×5 | 16 | 10 | 3/7 | směrovky 3, plachty 5, jednosměrky 3 | 7226252 | 0.048 % | 6 | 6844 | 27025 | 2 | 32704 | 32705 | 1 |
-| 421 | marseille | 1 | oddech | 4×4 | 14 | 9 | 4/5 | dodávky 1, příliv 1 (perioda 2) | 720 | 27.019 % | 1 | 103 | 187 | 4 | 5666 | 5667 | – |
-| 422 | marseille | 2 | oddech | 3×5 | 14 | 9 | 6/7 | dodávky 1, směrovky 1 | 21333039 | 25.697 % | 1 | 4260 | 14921 | 0 | 29710 | 29711 | 1 |
-| 423 | marseille | 3 | běžná | 4×4 | 14 | 10 | 6/6 | dodávky 1, směrovky 2, dvojice 1 | 36700 | 3.933 % | 2 | 357 | 1030 | 4 | 81 | 82 | – |
-| 424 | marseille | 4 | běžná | 4×4 | 14 | 10 | 7/7 | dodávky 2, směrovky 2, dvojice 1 | 54486 | 2.625 % | 5 | 518 | 1519 | 2 | 3345 | 3346 | – |
-| 425 | marseille | 5 | těžká | 4×4 | 16 | 10 | 6/7 | dodávky 2, směrovky 2, dvojice 2, příliv 3 (perioda 3) | 11674692 | 0.153 % | 6 | 9467 | 21829 | 0 | 5013 | 5014 | – |
-| 426 | marseille | 6 | oddech | 4×4 | 14 | 9 | 5/6 | dodávky 1, příliv 1 (perioda 2) | 162760 | 33.411 % | 1 | 866 | 1619 | 1 | 1788 | 1789 | – |
-| 427 | marseille | 7 | oddech | 3×5 | 14 | 9 | 7/6 | dodávky 1, směrovky 1 | 731556 | 32.551 % | 1 | 1480 | 4766 | 1 | 15353 | 15354 | 1 |
-| 428 | marseille | 8 | běžná | 5×3 | 14 | 10 | 7/6 | dodávky 2, směrovky 1, dvojice 1 | 5418 | 3.020 % | 4 | 172 | 572 | 3 | 1202 | 1203 | – |
-| 429 | marseille | 9 | běžná | 3×5 | 14 | 10 | 4/6 | dodávky 2, směrovky 2, příliv 1 (perioda 3) | 79095 | 8.630 % | 2 | 274 | 453 | 1 | 741 | 742 | – |
-| 430 | marseille | 10 | těžká | 3×6 | 16 | 10 | 7/7 | dodávky 2, směrovky 2, dvojice 2 | 951834 | 0.119 % | 6 | 1468 | 5071 | 2 | 4174 | 154175 | 1, 3, 3, 4 |
-| 431 | marseille | 11 | oddech | 5×3 | 14 | 9 | 7/6 | dodávky 1, směrovky 1 | 1969551 | 36.177 % | 1 | 1190 | 3842 | 1 | 18566 | 18567 | 1 |
-| 432 | marseille | 12 | oddech | 3×5 | 14 | 9 | 5/7 | dodávky 1, dvojice 1 | 2443150 | 26.990 % | 1 | 1422 | 4048 | 1 | 2637 | 2638 | – |
-| 433 | marseille | 13 | běžná | 5×3 | 14 | 10 | 4/6 | dodávky 1, směrovky 2, dvojice 1 | 1992 | 3.993 % | 6 | 53 | 112 | 2 | 1860 | 1861 | – |
-| 434 | marseille | 14 | běžná | 4×4 | 14 | 10 | 5/6 | dodávky 2, směrovky 2, příliv 2 (perioda 3) | 15342358 | 6.324 % | 2 | 15649 | 51496 | 0 | 3199 | 3200 | – |
-| 435 | marseille | 15 | těžká | 4×4 | 16 | 10 | 6/7 | dodávky 2, směrovky 2, příliv 2 (perioda 3) | 11970 | 0.382 % | 10 | 922 | 1514 | 3 | 2574 | 152575 | 1, 3, 3, 4 |
-| 436 | marseille | 16 | oddech | 3×5 | 14 | 9 | 7/6 | dodávky 1, směrovky 1 | 212408 | 43.059 % | 1 | 217 | 1010 | 1 | 5472 | 5473 | – |
-| 437 | marseille | 17 | běžná | 5×3 | 14 | 10 | 7/5 | dodávky 2, směrovky 2, dvojice 1 | 214809 | 2.417 % | 3 | 563 | 1292 | 4 | 3754 | 3755 | – |
-| 438 | marseille | 18 | běžná | 3×5 | 14 | 10 | 6/4 | dodávky 1, směrovky 1, příliv 1 (perioda 3) | 258480 | 2.210 % | 2 | 906 | 2285 | 3 | 10223 | 10224 | 1 |
-| 439 | marseille | 19 | běžná | 3×5 | 14 | 10 | 5/5 | dodávky 1, směrovky 2, příliv 1 (perioda 3) | 1273204 | 3.724 % | 3 | 2489 | 5911 | 3 | 879 | 880 | – |
-| 440 | marseille | 20 | finále | 6×3 | 16 | 10 | 7/6 | dodávky 3, směrovky 2, dvojice 1, příliv 3 (perioda 2) | 285580 | 0.011 % | 5 | 2631 | 7418 | 3 | 16376 | 16377 | 1 |
+| 421 | marseille | 1 | oddech | 3×6 | 14 | 9 | 6/7 | dodávky 1, směrovky 1 | 37074 | 38.892 % | 1 | 203 | 586 | 1 | 4237 | 4238 | – |
+| 422 | marseille | 2 | oddech | 3×6 | 14 | 9 | 6/7 | dodávky 1, dvojice 1 | 181300 | 39.374 % | 1 | 459 | 1268 | 1 | 5300 | 5301 | – |
+| 423 | marseille | 3 | běžná | 4×4 | 14 | 10 | 6/6 | dodávky 2, dvojice 1, příliv 1 (perioda 2) | 36138 | 3.026 % | 2 | 261 | 647 | 4 | 3107 | 3108 | – |
+| 424 | marseille | 4 | běžná | 3×5 | 14 | 10 | 5/7 | dodávky 1, směrovky 2, dvojice 1 | 3043 | 9.630 % | 2 | 346 | 825 | 4 | 5265 | 5266 | – |
+| 425 | marseille | 5 | těžká | 5×4 | 16 | 10 | 7/5 | dodávky 3, směrovky 3, dvojice 1 | 15497703 | 0.212 % | 5 | 4714 | 10197 | 1 | 4339 | 154340 | 1, 3, 3, 4 |
+| 426 | marseille | 6 | oddech | 3×6 | 14 | 9 | 7/6 | dodávky 1, směrovky 1 | 289200 | 45.841 % | 1 | 464 | 1334 | 3 | 29571 | 29572 | 1 |
+| 427 | marseille | 7 | oddech | 4×4 | 14 | 9 | 7/6 | dodávky 1, směrovky 1 | 1681032 | 27.140 % | 1 | 1188 | 3748 | 1 | 21327 | 21328 | 1 |
+| 428 | marseille | 8 | běžná | 4×4 | 14 | 10 | 7/7 | dodávky 2, směrovky 1, dvojice 1 | 635359 | 3.277 % | 3 | 2847 | 5072 | 1 | 6869 | 6870 | – |
+| 429 | marseille | 9 | běžná | 6×3 | 14 | 10 | 7/7 | dodávky 2, směrovky 1, dvojice 1 | 4494 | 5.488 % | 3 | 73 | 206 | 3 | 4963 | 4964 | – |
+| 430 | marseille | 10 | těžká | 5×4 | 16 | 10 | 7/7 | dodávky 3, směrovky 3, příliv 2 (perioda 3) | 63832 | 0.105 % | 8 | 2003 | 3859 | 3 | 3538 | 153539 | 1, 3, 3, 4 |
+| 431 | marseille | 11 | oddech | 3×5 | 14 | 9 | 5/7 | dodávky 1, příliv 1 (perioda 2) | 4966332 | 28.108 % | 1 | 2150 | 8199 | 2 | 4992 | 4993 | – |
+| 432 | marseille | 12 | oddech | 3×6 | 14 | 9 | 5/7 | dodávky 1, směrovky 1 | 45285 | 27.586 % | 1 | 274 | 594 | 2 | 4356 | 4357 | – |
+| 433 | marseille | 13 | běžná | 6×3 | 14 | 10 | 6/4 | dodávky 2, směrovky 2, příliv 1 (perioda 2) | 748382 | 2.002 % | 4 | 1926 | 4940 | 2 | 1115 | 1116 | – |
+| 434 | marseille | 14 | běžná | 6×3 | 14 | 10 | 7/5 | dodávky 1, směrovky 1, dvojice 1 | 211715 | 3.300 % | 3 | 612 | 1440 | 3 | 1331 | 1332 | – |
+| 435 | marseille | 15 | těžká | 3×6 | 16 | 10 | 7/3 | dodávky 2, směrovky 3, dvojice 2 | 1808 | 0.281 % | 7 | 108 | 178 | 4 | 3632 | 153633 | 1, 3, 3, 4 |
+| 436 | marseille | 16 | oddech | 6×3 | 14 | 9 | 7/4 | dodávky 1, směrovky 1 | 2157770 | 29.493 % | 1 | 2123 | 6342 | 1 | 10440 | 10441 | 1 |
+| 437 | marseille | 17 | běžná | 3×6 | 14 | 10 | 7/4 | dodávky 1, dvojice 1, příliv 1 (perioda 3) | 1891461 | 6.849 % | 2 | 1379 | 3208 | 2 | 209 | 210 | – |
+| 438 | marseille | 18 | běžná | 3×6 | 14 | 10 | 6/7 | dodávky 1, dvojice 1, příliv 1 (perioda 2) | 43848 | 4.188 % | 7 | 603 | 1387 | 1 | 6416 | 6417 | – |
+| 439 | marseille | 19 | běžná | 3×6 | 14 | 10 | 7/5 | dodávky 1, směrovky 1, příliv 1 (perioda 3) | 14352 | 2.818 % | 3 | 974 | 2400 | 3 | 675 | 676 | – |
+| 440 | marseille | 20 | finále | 4×5 | 16 | 10 | 6/7 | dodávky 3, směrovky 2, dvojice 1, příliv 2 (perioda 2) | 1373874 | 0.147 % | 5 | 16424 | 39226 | 3 | 18838 | 18839 | 1 |
 | 441 | naples | 1 | oddech | 3×5 | 14 | 9 | 7/5 | směrovky 1 | 16668 | 27.023 % | 1 | 252 | 805 | 2 | 29588 | 29589 | 1 |
 | 442 | naples | 2 | oddech | 4×4 | 14 | 9 | 4/6 | směrovky 1 | 1597372 | 33.222 % | 1 | 3383 | 12460 | 0 | 10664 | 10665 | 1 |
 | 443 | naples | 3 | běžná | 4×4 | 14 | 10 | 7/5 | plachty 4, led 1 | 523920 | 2.410 % | 3 | 2042 | 5231 | 4 | 1735 | 1736 | – |
@@ -698,23 +1027,23 @@ Sloupec na úroveň, logaritmicky od P 0.001 (▁) do 1 (█). Pod sloupci je ti
 | 458 | naples | 18 | běžná | 4×4 | 14 | 10 | 5/5 | směrovky 2, led 1 | 90 | 12.500 % | 3 | 57 | 89 | 4 | 1722 | 1723 | – |
 | 459 | naples | 19 | běžná | 5×3 | 14 | 10 | 7/7 | směrovky 2, plachty 2 | 4619 | 9.211 % | 2 | 189 | 605 | 4 | 1166 | 1167 | – |
 | 460 | naples | 20 | finále | 6×3 | 16 | 10 | 6/5 | směrovky 2, plachty 4, led 2 | 537342 | 0.008 % | 8 | 12485 | 38236 | 4 | 22449 | 22450 | 1 |
-| 461 | valletta | 1 | oddech | 3×5 | 14 | 9 | 7/6 | dodávky 1, dvojice 1 | 92813 | 39.929 % | 1 | 202 | 751 | 1 | 9956 | 9957 | – |
-| 462 | valletta | 2 | oddech | 3×5 | 14 | 9 | 2/7 | dodávky 1, závory 1 | 23174 | 37.877 % | 1 | 229 | 600 | 2 | 1564 | 1565 | – |
-| 463 | valletta | 3 | běžná | 5×3 | 14 | 10 | 7/6 | dodávky 1, směrovky 1, plachty 4 | 3998 | 4.404 % | 3 | 103 | 217 | 4 | 39 | 40 | – |
-| 464 | valletta | 4 | běžná | 5×3 | 14 | 10 | 5/7 | dodávky 2, směrovky 1, dvojice 1 | 3215901 | 3.148 % | 4 | 2137 | 5538 | 1 | 36 | 37 | – |
-| 465 | valletta | 5 | těžká | 6×3 | 16 | 10 | 7/5 | dodávky 3, závory 2, směrovky 3, plachty 6 | 50892 | 0.194 % | 8 | 508 | 1131 | 3 | 18995 | 18996 | 1 |
-| 466 | valletta | 6 | oddech | 3×6 | 14 | 9 | 7/6 | dodávky 1, směrovky 1, jednosměrky 1 | 271673 | 30.035 % | 1 | 861 | 2298 | 1 | 798 | 799 | – |
-| 467 | valletta | 7 | oddech | 3×5 | 14 | 9 | 7/6 | dodávky 1, plachty 2 | 2259768 | 29.956 % | 1 | 2489 | 7382 | 2 | 14134 | 14135 | 1 |
-| 468 | valletta | 8 | běžná | 3×5 | 14 | 10 | 7/6 | dodávky 1, dvojice 1, plachty 3 | 344882 | 2.309 % | 3 | 1316 | 4115 | 2 | 2647 | 2648 | – |
-| 469 | valletta | 9 | běžná | 3×5 | 14 | 10 | 5/5 | dodávky 1, směrovky 1, příliv 1 (perioda 3) | 413046 | 2.647 % | 2 | 1537 | 4860 | 3 | 2302 | 2303 | – |
-| 470 | valletta | 10 | těžká | 3×6 | 16 | 10 | 7/7 | dodávky 3, závory 2, směrovky 3, plachty 5 | 282708 | 0.129 % | 6 | 1184 | 2071 | 3 | 9702 | 9703 | – |
-| 471 | valletta | 11 | oddech | 3×5 | 14 | 9 | 4/5 | dodávky 1, dvojice 1 | 1208 | 31.345 % | 1 | 146 | 411 | 4 | 3049 | 3050 | – |
-| 472 | valletta | 12 | oddech | 3×5 | 14 | 9 | 4/7 | dodávky 1, led 1 | 1944 | 41.401 % | 1 | 16 | 118 | 4 | 1280 | 1281 | – |
-| 473 | valletta | 13 | běžná | 3×5 | 14 | 10 | 7/7 | dodávky 1, dvojice 1, příliv 1 (perioda 2) | 836640 | 5.953 % | 4 | 3606 | 8839 | 3 | 3145 | 3146 | – |
-| 474 | valletta | 14 | běžná | 3×6 | 14 | 10 | 6/4 | dodávky 1, závory 2, směrovky 1 | 331884 | 2.425 % | 4 | 3805 | 10635 | 2 | 5720 | 5721 | – |
-| 475 | valletta | 15 | těžká | 6×3 | 16 | 10 | 5/6 | dodávky 3, závory 2, směrovky 3, plachty 4 | 30804 | 0.144 % | 11 | 842 | 1524 | 4 | 4832 | 4833 | – |
-| 476 | valletta | 16 | oddech | 4×4 | 14 | 9 | 5/7 | dodávky 1, plachty 2 | 19200 | 37.863 % | 1 | 110 | 440 | 2 | 1131 | 1132 | – |
-| 477 | valletta | 17 | běžná | 5×3 | 14 | 10 | 7/5 | dodávky 1, dvojice 1, plachty 4 | 137124 | 2.743 % | 2 | 1621 | 4836 | 2 | 1183 | 1184 | – |
-| 478 | valletta | 18 | běžná | 5×3 | 14 | 10 | 6/7 | dodávky 2, směrovky 2, dvojice 1 | 90720 | 2.196 % | 2 | 869 | 1924 | 2 | 2991 | 2992 | – |
-| 479 | valletta | 19 | běžná | 4×4 | 14 | 10 | 6/4 | dodávky 1, směrovky 1, led 2 | 29820 | 2.171 % | 6 | 255 | 585 | 4 | 224 | 225 | – |
-| 480 | valletta | 20 | finále | 3×6 | 16 | 10 | 6/5 | dodávky 3, závory 2, směrovky 3, dvojice 2 | 935812 | 0.068 % | 11 | 3575 | 8780 | 3 | 409 | 410 | – |
+| 461 | valletta | 1 | oddech | 3×5 | 14 | 9 | 6/7 | dodávky 1, plachty 2 | 800964 | 26.605 % | 1 | 771 | 2504 | 1 | 82 | 83 | – |
+| 462 | valletta | 2 | oddech | 6×3 | 14 | 9 | 6/7 | dodávky 1, plachty 2 | 283892 | 40.272 % | 1 | 410 | 1218 | 1 | 2957 | 2958 | – |
+| 463 | valletta | 3 | běžná | 5×4 | 14 | 10 | 5/6 | dodávky 2, závory 2, směrovky 1 | 151381 | 2.531 % | 2 | 2415 | 6747 | 3 | 3945 | 3946 | – |
+| 464 | valletta | 4 | běžná | 4×4 | 14 | 10 | 7/7 | dodávky 2, dvojice 1, plachty 3 | 199435 | 3.047 % | 3 | 943 | 2179 | 1 | 2109 | 2110 | – |
+| 465 | valletta | 5 | těžká | 4×6 | 16 | 10 | 5/7 | dodávky 3, závory 2, směrovky 2, dvojice 2 | 274222 | 0.177 % | 5 | 1627 | 4907 | 3 | 33973 | 33974 | 1 |
+| 466 | valletta | 6 | oddech | 6×3 | 14 | 9 | 6/5 | dodávky 1, směrovky 1 | 2756230 | 52.152 % | 1 | 978 | 3117 | 0 | 3699 | 3700 | – |
+| 467 | valletta | 7 | oddech | 3×5 | 14 | 9 | 5/7 | dodávky 1, plachty 2 | 217404 | 33.096 % | 1 | 725 | 2198 | 3 | 15336 | 15337 | 1 |
+| 468 | valletta | 8 | běžná | 5×3 | 14 | 10 | 7/6 | dodávky 1, směrovky 2, plachty 4 | 64490 | 4.023 % | 5 | 670 | 1859 | 3 | 2548 | 2549 | – |
+| 469 | valletta | 9 | běžná | 5×3 | 14 | 10 | 5/7 | dodávky 1, plachty 4, led 1 | 2100 | 5.856 % | 2 | 116 | 264 | 3 | 213 | 214 | – |
+| 470 | valletta | 10 | těžká | 4×5 | 16 | 10 | 6/7 | dodávky 3, směrovky 3, plachty 4, led 2 | 260280 | 0.134 % | 8 | 664 | 1625 | 3 | 4550 | 4551 | – |
+| 471 | valletta | 11 | oddech | 4×4 | 14 | 9 | 4/7 | dodávky 1, směrovky 1 | 1085 | 37.004 % | 1 | 26 | 157 | 2 | 24271 | 24272 | 1 |
+| 472 | valletta | 12 | oddech | 5×3 | 14 | 9 | 5/6 | dodávky 1, dvojice 1 | 2638143 | 27.122 % | 1 | 1405 | 5213 | 0 | 5119 | 5120 | – |
+| 473 | valletta | 13 | běžná | 3×6 | 14 | 10 | 6/7 | dodávky 2, směrovky 1, plachty 4 | 1168 | 7.696 % | 2 | 257 | 521 | 4 | 3415 | 3416 | – |
+| 474 | valletta | 14 | běžná | 3×6 | 14 | 10 | 7/7 | dodávky 2, směrovky 1, plachty 3 | 105144 | 2.459 % | 2 | 483 | 1373 | 2 | 1224 | 1225 | – |
+| 475 | valletta | 15 | těžká | 3×6 | 16 | 10 | 7/7 | dodávky 2, směrovky 3, dvojice 2, plachty 6 | 656235 | 0.206 % | 11 | 2085 | 5081 | 2 | 5281 | 5282 | – |
+| 476 | valletta | 16 | oddech | 6×3 | 14 | 9 | 7/6 | dodávky 1, závory 1 | 2476 | 30.040 % | 1 | 198 | 504 | 3 | 2992 | 2993 | – |
+| 477 | valletta | 17 | běžná | 5×3 | 14 | 10 | 7/7 | dodávky 1, dvojice 1, plachty 2 | 628320 | 3.035 % | 4 | 4093 | 11563 | 3 | 1726 | 1727 | – |
+| 478 | valletta | 18 | běžná | 5×4 | 14 | 10 | 7/7 | dodávky 1, závory 2, příliv 1 (perioda 2) | 4015 | 2.619 % | 5 | 457 | 979 | 2 | 127 | 128 | – |
+| 479 | valletta | 19 | běžná | 4×4 | 14 | 10 | 6/6 | dodávky 1, směrovky 2, dvojice 1 | 56924 | 7.061 % | 3 | 1134 | 2584 | 4 | 2929 | 2930 | – |
+| 480 | valletta | 20 | finále | 4×5 | 16 | 10 | 5/7 | dodávky 2, závory 2, směrovky 2, plachty 5 | 25306 | 0.011 % | 11 | 1180 | 2884 | 3 | 285 | 286 | – |

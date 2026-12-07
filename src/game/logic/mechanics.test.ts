@@ -4,7 +4,21 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { DIRECTIONS, type Direction, type Level } from '../../content/types.ts'
 import { validateLevel } from '../../content/validate.ts'
-import { arrowOf, berthView, createGame, exitBlocker, exitCar, gateOpen, iceLeft, isCovered, leftHasPriority, rampFor, tideState, undo } from './game.ts'
+import {
+  arrowOf,
+  berthView,
+  cellsOf,
+  createGame,
+  exitBlocker,
+  exitCar,
+  gateOpen,
+  iceLeft,
+  isCovered,
+  leftHasPriority,
+  rampFor,
+  tideState,
+  undo,
+} from './game.ts'
 import type { Game, GameEvent } from './types.ts'
 
 /** A test level; it must pass the content schema, so the rules never see data a real level could not have. */
@@ -511,5 +525,182 @@ describe('one-way cells', () => {
         else assert.deepEqual(blocker, { kind: 'oneway', cell: [1, 1], dir: lane }, `${dir} over ${lane}`)
       }
     }
+  })
+})
+
+describe('two-cell vans', () => {
+  const occupied = (game: Game, carId: number) =>
+    game.board.cellCar.flatMap((other, cell) => (other === carId ? [[cell % game.rules.width, Math.floor(cell / game.rules.width)]] : []))
+
+  test('a van covers its head and the cell behind it and leaves over every edge from its head', () => {
+    // Heads on the edge, tails one cell inwards against the arrow.
+    const game = start({
+      grid: [4, 4],
+      cars: [
+        [1, 0, 'N', 'R', 2],
+        [3, 1, 'E', 'R', 2],
+        [2, 3, 'S', 'R', 2],
+        [0, 2, 'W', 'R', 2],
+      ],
+      berths: [[['R', 4]], [['R', 4]]],
+    })
+    const expected: [number, [number, number][], [number, number]][] = [
+      [0, [[1, 0], [1, 1]], [1, -1]],
+      [1, [[3, 1], [2, 1]], [4, 1]],
+      [2, [[2, 3], [2, 2]], [2, 4]],
+      [3, [[0, 2], [1, 2]], [-1, 2]],
+    ]
+    for (const [carId, cells, edge] of expected) {
+      assert.deepEqual(cellsOf(game, carId), cells)
+      assert.deepEqual(occupied(game, carId).sort(), [...cells].sort())
+      const after = move(game, carId)
+      assert.deepEqual(after.events[0], { type: 'exit', carId, from: cells[0], dir: game.rules.cars[carId].dir, path: [], edge, slot: 0 })
+      assert.deepEqual(cellsOf(after.game, carId), [])
+      assert.deepEqual(occupied(after.game, carId), [])
+    }
+  })
+
+  // Van 0 heads south from (1,2) with its tail at (1,1): car 1 drives east into the tail, car 2 west into the head.
+  // Van 4 heads east from (2,0) with its tail at (1,0), car 3 stands in front of it.
+  const crossing: Level = {
+    grid: [4, 3],
+    cars: [
+      [1, 2, 'S', 'R', 2],
+      [0, 1, 'E', 'B', 1],
+      [2, 2, 'W', 'B', 1],
+      [3, 0, 'E', 'Y', 1],
+      [2, 0, 'E', 'G', 2],
+    ],
+    berths: [[['R', 2], ['Y', 1]], [['B', 2], ['G', 2]]],
+  }
+
+  test('both cells block other cars: the tail is the obstacle cell of a path that meets it', () => {
+    const game = start(crossing)
+    assert.deepEqual(exitBlocker(game, 1), { kind: 'car', carId: 0, cell: [1, 1] })
+    assert.deepEqual(exitBlocker(game, 2), { kind: 'car', carId: 0, cell: [1, 2] })
+    const gone = move(game, 0).game
+    assert.equal(exitBlocker(gone, 1), null)
+    assert.equal(exitBlocker(gone, 2), null)
+    assert.deepEqual(move(gone, 1).events[0], { type: 'exit', carId: 1, from: [0, 1], dir: 'E', path: [[1, 1], [2, 1], [3, 1]], edge: [4, 1], slot: 0 })
+  })
+
+  test('a van waits for the car in front of its head, then drives the path from its head as one piece', () => {
+    const game = start(crossing)
+    assert.deepEqual(exitCar(game, 4), { ok: false, rejection: { kind: 'car', carId: 3, cell: [3, 0] } })
+    const free = move(game, 3).game
+    const van = move(free, 4)
+    assert.deepEqual(van.events[0], { type: 'exit', carId: 4, from: [2, 0], dir: 'E', path: [[3, 0]], edge: [4, 0], slot: 1 })
+    assert.deepEqual(occupied(van.game, 4), [])
+    assert.deepEqual(play(van.game, [0, 1, 2]).status, { phase: 'won' })
+  })
+
+  test('Undo puts a van back on both of its cells', () => {
+    const game = move(start(crossing), 0).game
+    const back = undo(game)
+    assert.ok(back.ok)
+    assert.deepEqual(cellsOf(back.game, 0), [[1, 2], [1, 1]])
+    assert.deepEqual(occupied(back.game, 0).sort(), [[1, 1], [1, 2]])
+    assert.deepEqual(exitBlocker(back.game, 1), { kind: 'car', carId: 0, cell: [1, 1] })
+  })
+
+  test('gates: a closed gate on the path of the head holds the van until a departure opens it', () => {
+    const game = start({
+      grid: [4, 2],
+      cars: [
+        [1, 0, 'W', 'B', 2],
+        [3, 1, 'N', 'R', 1],
+      ],
+      berths: [[['R', 1]], [['B', 2]]],
+      gates: [[0, 0, 0, 1]],
+    })
+    assert.deepEqual(exitBlocker(game, 0), { kind: 'gate', gate: 0, cell: [0, 0] })
+    const open = move(game, 1).game
+    assert.equal(gateOpen(open, 0), true)
+    assert.deepEqual(move(open, 0).events[0], { type: 'exit', carId: 0, from: [1, 0], dir: 'W', path: [[0, 0]], edge: [-1, 0], slot: 0 })
+  })
+
+  test('switches: a van cannot have one', () => {
+    const document: Level = { grid: [2, 2], cars: [[0, 0, 'N', 'R', 2]], berths: [[['R', 2]], []], switches: { '0': 0 } }
+    assert.deepEqual(validateLevel(document, 'van'), ['van switches.0: car 0 is a van and cannot have a switch'])
+  })
+
+  test('pairs: a van fills a pair ferry and waits for the partner; both leave together', () => {
+    const game = start({
+      grid: [2, 2],
+      cars: [
+        [0, 0, 'N', 'R', 2],
+        [1, 0, 'N', 'B', 1],
+      ],
+      berths: [[['R', 2, 'A']], [['B', 1, 'A']]],
+    })
+    const van = move(game, 0)
+    assert.deepEqual(types(van.events), ['exit', 'board'])
+    assert.equal(berthView(van.game, 0).waitingForPartner, true)
+    const partner = move(van.game, 1)
+    assert.deepEqual(ofType(partner.events, 'depart'), [
+      { type: 'depart', departures: [{ berth: 0, ferry: 0 }, { berth: 1, ferry: 0 }], pair: 'A' },
+    ])
+    assert.deepEqual(partner.game.status, { phase: 'won' })
+  })
+
+  test('tarp: a covered van is revealed once its head has a free way', () => {
+    const game = start({
+      grid: [2, 3],
+      cars: [
+        [0, 1, 'N', 'R', 2],
+        [0, 0, 'N', 'B', 1],
+        [1, 0, 'N', 'B', 1],
+      ],
+      berths: [[['R', 2]], [['B', 2]]],
+      tarps: [0],
+    })
+    assert.equal(isCovered(game, 0), true)
+    const revealed = move(game, 1)
+    assert.deepEqual(ofType(revealed.events, 'reveal'), [{ type: 'reveal', carId: 0, color: 'R' }])
+    assert.equal(isCovered(revealed.game, 0), false)
+  })
+
+  test('ice: a frozen van is refused with the departures left and leaves once it cracks', () => {
+    const game = start({
+      grid: [2, 2],
+      cars: [
+        [0, 0, 'N', 'R', 2],
+        [1, 0, 'N', 'B', 1],
+      ],
+      berths: [[['R', 2]], [['B', 1]]],
+      ice: { '0': 1 },
+    })
+    assert.deepEqual(exitCar(game, 0), { ok: false, rejection: { kind: 'ice', carId: 0, remaining: 1 } })
+    const cracked = move(game, 1)
+    assert.deepEqual(ofType(cracked.events, 'iceCrack'), [{ type: 'iceCrack', carId: 0 }])
+    assert.deepEqual(move(cracked.game, 0).game.status, { phase: 'won' })
+  })
+
+  test('tide: a van needs two free deck units, so a low-tide ferry of capacity 1 never takes it', () => {
+    const tidal = (period: 2 | 3): Game =>
+      start({
+        grid: [2, 3],
+        cars: [
+          [0, 0, 'N', 'B', 1],
+          [1, 0, 'N', 'Y', 1],
+          [0, 1, 'N', 'R', 2],
+        ],
+        berths: [[['B', 1], ['Y', 1], ['R', 2, null, 1]], []],
+        tide: { period },
+      })
+    const high = play(tidal(3), [0, 1])
+    assert.equal(berthView(high, 0).capacity, 2)
+    assert.deepEqual(move(high, 2).game.status, { phase: 'won' })
+    const low = play(tidal(2), [0, 1])
+    assert.equal(berthView(low, 0).capacity, 1)
+    const stuck = move(low, 2).game
+    assert.deepEqual([stuck.board.queue, stuck.status], [[2], { phase: 'lost', reason: 'noExit' }])
+  })
+
+  test('one-way cells: the van crosses a lane only in its direction', () => {
+    const lane = (dir: Direction): Game =>
+      start({ grid: [3, 2], cars: [[1, 0, 'W', 'R', 2]], berths: [[['R', 2]], []], oneway: [[0, 0, dir]] })
+    assert.deepEqual(move(lane('W'), 0).events[0], { type: 'exit', carId: 0, from: [1, 0], dir: 'W', path: [[0, 0]], edge: [-1, 0], slot: 0 })
+    assert.deepEqual(exitBlocker(lane('E'), 0), { kind: 'oneway', cell: [0, 0], dir: 'E' })
   })
 })

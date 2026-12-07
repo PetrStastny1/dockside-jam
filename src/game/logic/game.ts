@@ -6,6 +6,7 @@ import { fisherYates, xorshift32 } from './random.ts'
 import {
   activeFerry,
   applyExit,
+  carCells,
   carDirection,
   cellOf,
   compileRules,
@@ -25,6 +26,7 @@ import type {
   Berth,
   Board,
   BoosterResult,
+  Cell,
   ExitRejection,
   ExitResult,
   FerryRules,
@@ -142,34 +144,59 @@ export function addSpace(game: Game): BoosterResult {
 export const canShuffle = (game: Game): boolean =>
   game.status.phase === 'playing' || (game.status.phase === 'lost' && game.status.reason === 'noExit')
 
+/** A place a vehicle can take in Shuffle: one cell for a car, the two cells (top left first) for a van. */
+type Slot = readonly number[]
+
 /**
- * Permutes the cars among the occupied cells (row by row) with Fisher–Yates and xorshift32, at most 64 times, and
- * keeps the first different layout the solver wins at the current queue capacity within 5 000 states. Pure, so it
- * can run in a worker; when no layout works the result says so and the caller keeps the old game.
+ * Head of a vehicle placed on `slot`: the slot cell itself for a car; for a van the end of the pair its arrow points
+ * to (the bottom or right cell for `S` and `E`), so it keeps its arrow and the tail lies behind the head.
+ */
+const headIn = (rules: Rules, carId: number, slot: Slot): number => {
+  const { dir } = rules.cars[carId]
+  return slot.length === 1 || dir === 'N' || dir === 'W' ? slot[0] : slot[1]
+}
+
+/**
+ * Permutes the vehicles with Fisher–Yates and xorshift32 in three groups, each among its own places taken row by
+ * row: cars among their cells, vertical vans and horizontal vans among their cell pairs. At most 64 tries; keeps
+ * the first different layout the solver wins at the current queue capacity within 5 000 states. Pure, so it can
+ * run in a worker; when no layout works the result says so and the caller keeps the old game.
  */
 export function shuffle(game: Game): ShuffleResult {
   if (!canShuffle(game)) return { ok: false, reason: 'unavailable' }
   const { rules, board } = game
-  const cells = board.cellCar.flatMap((carId, cell) => (carId >= 0 ? [cell] : []))
-  const layout = cells.map((cell) => board.cellCar[cell])
+  const groups: { slots: Slot[]; layout: number[] }[] = [0, 1, 2].map(() => ({ slots: [], layout: [] }))
+  board.cellCar.forEach((carId, cell) => {
+    if (carId < 0) return
+    const cells = carCells(rules, carId, board.carCell[carId]).sort((a, b) => a - b)
+    if (cells[0] !== cell) return
+    const { dir } = rules.cars[carId]
+    const group = groups[cells.length === 1 ? 0 : dir === 'N' || dir === 'S' ? 1 : 2]
+    group.slots.push(cells)
+    group.layout.push(carId)
+  })
   const seed = (SHUFFLE_SEED_BASE + game.levelNumber * 65537 + game.acceptedExits * 257 + game.appliedShuffles) >>> 0
   const next = xorshift32(seed)
   for (let attempt = 0; attempt < SHUFFLE_ATTEMPTS; attempt++) {
-    const order = fisherYates(layout, next)
-    if (order.every((carId, index) => carId === layout[index])) continue
+    const orders = groups.map(({ layout }) => fisherYates(layout, next))
+    if (orders.every((order, group) => order.every((carId, index) => carId === groups[group].layout[index]))) continue
     const carCell = [...board.carCell]
     const cellCar = [...board.cellCar]
-    order.forEach((carId, index) => {
-      carCell[carId] = cells[index]
-      cellCar[cells[index]] = carId
-    })
+    const moves: { carId: number; from: Cell; to: Cell }[] = []
+    orders.forEach((order, group) =>
+      order.forEach((carId, index) => {
+        const slot = groups[group].slots[index]
+        carCell[carId] = headIn(rules, carId, slot)
+        for (const cell of slot) cellCar[cell] = carId
+        if (carCell[carId] !== board.carCell[carId]) {
+          moves.push({ carId, from: cellOf(rules, board.carCell[carId]), to: cellOf(rules, carCell[carId]) })
+        }
+      }),
+    )
     const shuffled: Board = { ...board, carCell, cellCar }
     if (solve(rules, shuffled, SHUFFLE_STATE_LIMIT).result !== 'win') continue
     const events: GameEvent[] = []
     const revealed = revealFree(rules, shuffled, game.revealed, events)
-    const moves = order.flatMap((carId, index) =>
-      carId === layout[index] ? [] : [{ carId, from: cellOf(rules, board.carCell[carId]), to: cellOf(rules, cells[index]) }],
-    )
     return {
       ok: true,
       events,
@@ -196,6 +223,12 @@ export const legalExits = (game: Game): number[] =>
 
 /** What to highlight when the car cannot leave (ice, path, queue space), `null` when the way is open. */
 export const exitBlocker = (game: Game, carId: number): ExitRejection | null => exitObstacle(game.rules, game.board, carId)
+
+/** Cells the vehicle covers, head first (a van then its tail); empty once it has left the grid. */
+export function cellsOf(game: Game, carId: number): Cell[] {
+  const head = game.board.carCell[carId]
+  return head < 0 ? [] : carCells(game.rules, carId, head).map((cell) => cellOf(game.rules, cell))
+}
 
 export const arrowOf = (game: Game, carId: number): Direction => carDirection(game.rules, game.board, carId)
 export const iceLeft = (game: Game, carId: number): number => iceRemaining(game.rules, game.board, carId)

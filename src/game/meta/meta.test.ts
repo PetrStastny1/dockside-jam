@@ -883,6 +883,50 @@ describe('session and storage', () => {
     assert.equal(openMetaSession({ content, store, clock: settableClock(T0) }).loadProblem, 'storageUnavailable')
   })
 
+  test('a tab that missed the storage event saves on top of the newer progress of another tab', () => {
+    const store = memoryStore()
+    const clock = settableClock(T0)
+    const first = openMetaSession({ content, store, clock })
+    const second = openMetaSession({ content, store, clock })
+    first.startAttempt(ROVINJ, 1)
+    first.finishAttempt(result(ROVINJ, 1))
+    const won = structuredClone(first.profile)
+    assert.equal(won.coins > 0, true)
+
+    assert.equal(second.updateSettings({ music: false }).saved, true)
+    const saved: Profile = JSON.parse(store.data.get(PROFILE_KEY)!)
+    assert.deepEqual(saved, { ...won, settings: { ...won.settings, music: false } })
+    assert.deepEqual(second.profile, saved)
+    assert.equal(totalStars(saved), 3)
+
+    // The older tab keeps its running attempt; its result lands on the newer profile, and a grant both tabs
+    // claim is added once.
+    first.startAttempt(ROVINJ, 2)
+    second.claimLogin(false)
+    const coinsAfterLogin: number = JSON.parse(store.data.get(PROFILE_KEY)!).coins
+    assert.equal(first.claimLogin(false).result, null)
+    assert.equal(first.profile.coins, coinsAfterLogin)
+    const summary = first.finishAttempt(result(ROVINJ, 2)).result
+    assert.ok(summary && summary !== 'rejected')
+    const final: Profile = JSON.parse(store.data.get(PROFILE_KEY)!)
+    assert.equal(final.settings.music, false)
+    assert.equal(final.coins, coinsAfterLogin + summary.coins)
+    assert.equal(totalStars(final), 6)
+  })
+
+  test('an unusable profile written by another tab is replaced by the one in memory', () => {
+    const store = memoryStore()
+    const session = openMetaSession({ content, store, clock: settableClock(T0) })
+    session.startAttempt(ROVINJ, 1)
+    session.finishAttempt(result(ROVINJ, 1))
+    const before = structuredClone(session.profile)
+    store.data.set(PROFILE_KEY, '{not json')
+    session.reload()
+    assert.deepEqual(session.profile, before)
+    session.updateSettings({ sound: false })
+    assert.deepEqual(JSON.parse(store.data.get(PROFILE_KEY)!), { ...before, settings: { ...before.settings, sound: false } })
+  })
+
   test('the session takes time only from its clock', () => {
     const store = memoryStore()
     const clock = settableClock(T0)

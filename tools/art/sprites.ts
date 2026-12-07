@@ -1,30 +1,56 @@
-// Cuts Petr's sprite sheets into the WebP sprites the game loads (src/game/render/sprites/<kind>-<colour>.webp).
-// Run after a new sheet arrives: npm run art:sprites [folder with <KIND>.png]
+// Cuts Petr's sprite sheets into the WebP sprites the game loads (src/game/render/sprites/).
+// Run after a sheet arrives: npm run art:sprites [folder with the sheets]
 //
-// A sheet is named after its kind (CAR, VAN, CARAVAN, BUS, TRUCK, FERRY, RAMP, SLOT), holds 10 colours in a 5 × 2 grid
-// in the order of BRIEF §9 on a transparent background. Like convert.ts, decoding and WebP encoding run in the canvas of
-// the Playwright Chromium; finding the sprites is the pure `spriteBoxes`. Each sprite is scaled so its longer side is at
-// most `maxSide` and gets the highest quality within `maxBytes`.
+// Sheets are `<TYPE>-<UP|DOWN|LEFT>.png` (car, van, caravan, bus, truck; 10 colours in the order of BRIEF §9) and
+// `FERRY.png` (5 hulls), on a transparent background. `cutSheet` finds the sprites by transparency; a sheet with another
+// count is reported by name and not saved. Like convert.ts, decoding and WebP encoding run in the canvas of the
+// Playwright Chromium. Each sprite is scaled so its longer side is at most `maxSide` and gets the highest quality within
+// `maxBytes` (sprites.json).
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
-import { COLOR_IDS } from '../../src/content/types.ts'
-import { SPRITE_KINDS, spriteFileName } from '../../src/game/render/sprites.ts'
-import { spriteBoxes, type SpriteBox } from './slice.ts'
+import { COLOR_IDS, VEHICLE_TYPE_IDS } from '../../src/content/types.ts'
+import {
+  HULL_COUNT,
+  HULL_SHEET_FILE,
+  SPRITE_DIRECTIONS,
+  hullSpriteFile,
+  vehicleSheetFile,
+  vehicleSpriteFile,
+} from '../../src/game/render/spriteNames.ts'
+import { cutSheet, HULL_SHEET_GRID, vehicleSheetGrid, type SheetGrid, type SpriteCut } from './slice.ts'
 import budget from './sprites.json' with { type: 'json' }
 
-const QUALITIES = [0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5]
+const QUALITIES = [0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5, 0.45, 0.4]
 
 const targetDir = fileURLToPath(new URL('../../src/game/render/sprites/', import.meta.url))
 const sourceDir = process.argv[2] ?? join(homedir(), 'Documents/Projekty/hry/dockside-jam-obrazky/sprity')
 
+interface Sheet {
+  file: string
+  grid: (width: number, height: number) => SheetGrid
+  budget: { maxSide: number; maxBytes: number }
+  names: string[]
+}
+
+const sheets: Sheet[] = [
+  ...VEHICLE_TYPE_IDS.flatMap((type) =>
+    SPRITE_DIRECTIONS.map((direction) => ({
+      file: vehicleSheetFile(type, direction),
+      grid: vehicleSheetGrid,
+      budget: budget.vehicle,
+      names: COLOR_IDS.map((color) => vehicleSpriteFile(type, direction, color)),
+    })),
+  ),
+  { file: HULL_SHEET_FILE, grid: () => HULL_SHEET_GRID, budget: budget.hull, names: Array.from({ length: HULL_COUNT }, (_, index) => hullSpriteFile(index + 1)) },
+]
+
 const problems: string[] = []
-const sheets = readdirSync(sourceDir).filter((name) => name.toLowerCase().endsWith('.png'))
-for (const name of sheets) {
-  if (!SPRITE_KINDS.some((kind) => `${kind}.png` === name)) problems.push(`${name}: unknown sheet, expected one of ${SPRITE_KINDS.join(', ')}`)
+for (const name of readdirSync(sourceDir).filter((name) => name.toLowerCase().endsWith('.png'))) {
+  if (!sheets.some((sheet) => sheet.file === name)) problems.push(`${name}: unknown sheet, expected ${sheets.map((sheet) => sheet.file).join(', ')}`)
 }
 
 let total = 0
@@ -32,22 +58,22 @@ let count = 0
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage()
-  for (const kind of SPRITE_KINDS) {
-    const source = join(sourceDir, `${kind}.png`)
+  for (const sheet of sheets) {
+    const source = join(sourceDir, sheet.file)
     if (!existsSync(source)) continue
     await page.evaluate(async (base64) => {
-      const sheet = new Image()
-      sheet.src = `data:image/png;base64,${base64}`
-      await sheet.decode()
-      Object.assign(window, { sheet })
+      const image = new Image()
+      image.src = `data:image/png;base64,${base64}`
+      await image.decode()
+      Object.assign(window, { sheet: image })
     }, readFileSync(source).toString('base64'))
     const { width, height, alpha } = await page.evaluate(() => {
-      const sheet = (window as unknown as { sheet: HTMLImageElement }).sheet
+      const image = (window as unknown as { sheet: HTMLImageElement }).sheet
       const canvas = document.createElement('canvas')
-      canvas.width = sheet.naturalWidth
-      canvas.height = sheet.naturalHeight
+      canvas.width = image.naturalWidth
+      canvas.height = image.naturalHeight
       const context = canvas.getContext('2d', { willReadFrequently: true })!
-      context.drawImage(sheet, 0, 0)
+      context.drawImage(image, 0, 0)
       const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
       const alpha = new Uint8Array(canvas.width * canvas.height)
       for (let at = 0; at < alpha.length; at++) alpha[at] = pixels[at * 4 + 3]
@@ -55,26 +81,35 @@ try {
       for (let at = 0; at < alpha.length; at += 0x8000) binary += String.fromCharCode(...alpha.subarray(at, at + 0x8000))
       return { width: canvas.width, height: canvas.height, alpha: btoa(binary) }
     })
-    let boxes: SpriteBox[]
+    let cuts: SpriteCut[]
     try {
-      boxes = spriteBoxes(Buffer.from(alpha, 'base64'), width, height)
+      cuts = cutSheet(Buffer.from(alpha, 'base64'), width, height, sheet.grid(width, height))
     } catch (error) {
-      problems.push(`${kind}.png: ${(error as Error).message}`)
+      problems.push(`${sheet.file}: ${(error as Error).message}`)
       continue
     }
-    for (const [index, box] of boxes.entries()) {
-      const scale = Math.min(1, budget.maxSide / Math.max(box.width, box.height))
+    for (const [index, { box, keep }] of cuts.entries()) {
+      const scale = Math.min(1, sheet.budget.maxSide / Math.max(box.width, box.height))
       let webp: Buffer | undefined
       for (const quality of QUALITIES) {
         const encoded = await page.evaluate(
-          async ({ box, scale, quality }) => {
-            const sheet = (window as unknown as { sheet: HTMLImageElement }).sheet
+          async ({ box, keep, scale, quality }) => {
+            const image = (window as unknown as { sheet: HTMLImageElement }).sheet
+            const cut = document.createElement('canvas')
+            cut.width = box.width
+            cut.height = box.height
+            const cutContext = cut.getContext('2d', { willReadFrequently: true })!
+            cutContext.drawImage(image, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height)
+            const pixels = cutContext.getImageData(0, 0, box.width, box.height)
+            const mask = Uint8Array.from(atob(keep), (char) => char.charCodeAt(0))
+            for (let at = 0; at < mask.length; at++) if (mask[at] === 0) pixels.data[at * 4 + 3] = 0
+            cutContext.putImageData(pixels, 0, 0)
             const canvas = document.createElement('canvas')
             canvas.width = Math.round(box.width * scale)
             canvas.height = Math.round(box.height * scale)
             const context = canvas.getContext('2d')!
             context.imageSmoothingQuality = 'high'
-            context.drawImage(sheet, box.x, box.y, box.width, box.height, 0, 0, canvas.width, canvas.height)
+            context.drawImage(cut, 0, 0, canvas.width, canvas.height)
             const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality))
             if (!blob || blob.type !== 'image/webp') throw new Error('the browser cannot encode WebP')
             const bytes = new Uint8Array(await blob.arrayBuffer())
@@ -82,22 +117,21 @@ try {
             for (let at = 0; at < bytes.length; at += 0x8000) binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000))
             return btoa(binary)
           },
-          { box, scale, quality },
+          { box, keep: Buffer.from(keep).toString('base64'), scale, quality },
         )
         webp = Buffer.from(encoded, 'base64')
-        if (webp.length <= budget.maxBytes) break
+        if (webp.length <= sheet.budget.maxBytes) break
       }
-      const file = spriteFileName(kind, COLOR_IDS[index])
-      if (webp!.length > budget.maxBytes) {
-        problems.push(`${kind}.png: ${file} is ${webp!.length} B even at the lowest quality`)
+      if (webp!.length > sheet.budget.maxBytes) {
+        problems.push(`${sheet.file}: ${sheet.names[index]} is ${webp!.length} B even at the lowest quality`)
         continue
       }
       mkdirSync(targetDir, { recursive: true })
-      writeFileSync(join(targetDir, file), webp!)
+      writeFileSync(join(targetDir, sheet.names[index]), webp!)
       total += webp!.length
       count++
     }
-    process.stdout.write(`${kind}: ${boxes.length} sprites\n`)
+    process.stdout.write(`${sheet.file}: ${cuts.length} sprites\n`)
   }
 } finally {
   await browser.close()

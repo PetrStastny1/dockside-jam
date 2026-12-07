@@ -38,6 +38,8 @@ async function ready(state?: SdkState) {
   const fake = fakeSdk(state)
   const adapter = createPortalAdapter({ id: 'local', store, sdk: fake.sdk })
   await adapter.init()
+  adapter.loadingFinished()
+  fake.calls.length = 0
   return { adapter, ...fake }
 }
 
@@ -50,6 +52,38 @@ test('gameplay start and stop are merged and sent only on a change', async () =>
   adapter.gameplayStop()
   adapter.gameplayStop()
   assert.deepEqual(calls, ['start', 'stop'])
+})
+
+test('a level started before the SDK is ready reaches it after the loading end, in that order', async () => {
+  const fake = fakeSdk()
+  const adapter = createPortalAdapter({ id: 'poki', store, sdk: fake.sdk })
+  adapter.gameplayStart()
+  await adapter.init()
+  adapter.gameplayStop()
+  adapter.gameplayStart()
+  assert.deepEqual(fake.calls, [])
+  adapter.loadingFinished()
+  adapter.loadingFinished()
+  assert.deepEqual(fake.calls, ['loaded', 'start'])
+  adapter.gameplayStop()
+  assert.deepEqual(fake.calls, ['loaded', 'start', 'stop'])
+})
+
+test('the portal never gets a stop for a start it did not receive', async () => {
+  const fake = fakeSdk()
+  const adapter = createPortalAdapter({ id: 'poki', store, sdk: fake.sdk })
+  adapter.gameplayStart()
+  adapter.gameplayStop()
+  await adapter.init()
+  adapter.gameplayStart()
+  adapter.loadingFinished()
+  adapter.gameplayStop()
+  adapter.gameplayStop()
+  adapter.gameplayStart()
+  void adapter.commercialBreak()
+  fake.hooks().finished('skipped')
+  adapter.gameplayStop()
+  assert.deepEqual(fake.calls, ['loaded', 'start', 'stop', 'start', 'stop', 'midgame'])
 })
 
 test('nothing reaches the SDK while an ad runs, and gameplay is stopped by the request', async () => {

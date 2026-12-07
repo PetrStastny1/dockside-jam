@@ -6,6 +6,7 @@ import {
   BOOSTER_IDS,
   DAILY_TASK_IDS,
   ENTITLEMENTS,
+  FERRY_HULL_COUNT,
   FLEET_SKIN_SOURCES,
   OFFER_IDS,
   VEHICLE_TYPE_IDS,
@@ -243,11 +244,12 @@ export function validatePort(value: unknown, folderId: string): string[] {
   }
 
   const skin = value.ferrySkin
-  if (check.record(`${path} ferrySkin`, skin, ['id', 'name', 'hull', 'stripe', 'cabin', 'ornament', 'gold'])) {
+  if (check.record(`${path} ferrySkin`, skin, ['id', 'name', 'hull', 'stripe', 'cabin', 'ornament', 'gold'], ['hullSprite'])) {
     check.text(`${path} ferrySkin.id`, skin.id, ITEM_ID)
     check.localized(`${path} ferrySkin.name`, skin.name)
     for (const part of ['hull', 'stripe', 'cabin'] as const) check.hex(`${path} ferrySkin.${part}`, skin[part])
     check.oneOf(`${path} ferrySkin.ornament`, skin.ornament, ORNAMENTS)
+    if ('hullSprite' in skin) check.int(`${path} ferrySkin.hullSprite`, skin.hullSprite, 1, FERRY_HULL_COUNT)
     if (check.record(`${path} ferrySkin.gold`, skin.gold, ['trim', 'flag'])) {
       check.hex(`${path} ferrySkin.gold.trim`, skin.gold.trim)
       check.hex(`${path} ferrySkin.gold.flag`, skin.gold.flag)
@@ -335,9 +337,19 @@ export function validateLevel(value: unknown, label: string, context?: LevelCont
       const [x, y, dir, color, size] = car
       const ok = [inGrid(at, x, y), check.oneOf(`${at} dir`, dir, DIRECTIONS), check.oneOf(`${at} color`, color, COLOR_IDS), check.oneOf(`${at} size`, size, [1, 2])]
       if (!ok.every(Boolean)) return
-      const key = cell(x as number, y as number)
-      if (carCells.has(key)) check.fail(at, `shares cell ${key} with cars[${carCells.get(key)}]`)
-      carCells.set(key, id)
+      const covered: [number, number][] = [[x as number, y as number]]
+      if (size === 2) {
+        // A van's second cell lies right behind its head, against the arrow.
+        const [dx, dy] = STEP[dir as Direction]
+        const [tailX, tailY] = [(x as number) - dx, (y as number) - dy]
+        if (tailX < 0 || tailX >= width || tailY < 0 || tailY >= height) check.fail(at, `tail ${cell(tailX, tailY)} is outside the grid`)
+        else covered.push([tailX, tailY])
+      }
+      for (const [coveredX, coveredY] of covered) {
+        const key = cell(coveredX, coveredY)
+        if (carCells.has(key)) check.fail(at, `shares cell ${key} with cars[${carCells.get(key)}]`)
+        carCells.set(key, id)
+      }
       cars.push({ x: x as number, y: y as number, dir: dir as Direction, color: color as ColorId, size: size as number })
     })
   }
@@ -438,7 +450,10 @@ export function validateLevel(value: unknown, label: string, context?: LevelCont
 
   if (value.switches !== undefined && check.object(`${label} switches`, value.switches)) {
     for (const [key, berth] of Object.entries(value.switches)) {
-      if (carId(`${label} switches`, key)) check.oneOf(`${label} switches.${key}`, berth, [0, 1])
+      if (!carId(`${label} switches`, key)) continue
+      check.oneOf(`${label} switches.${key}`, berth, [0, 1])
+      // Turning would swing a van's tail into a cell that need not be free.
+      if (carsValid && cars[Number(key)].size === 2) check.fail(`${label} switches.${key}`, `car ${key} is a van and cannot have a switch`)
     }
   }
 
@@ -760,13 +775,14 @@ export function validateFleet(value: unknown): string[] {
   if (!check.record(path, value, ['skins']) || !check.array(`${path} skins`, value.skins, 1)) return check.errors
   value.skins.forEach((skin, index) => {
     const at = `${path} skins[${index}]`
-    if (!check.record(at, skin, ['id', 'name', 'source', 'hidden', 'hull', 'stripe', 'cabin', 'ornament'])) return
+    if (!check.record(at, skin, ['id', 'name', 'source', 'hidden', 'hull', 'stripe', 'cabin', 'ornament'], ['hullSprite'])) return
     check.text(`${at}.id`, skin.id, ITEM_ID)
     check.localized(`${at}.name`, skin.name)
     check.oneOf(`${at}.source`, skin.source, FLEET_SKIN_SOURCES)
     if (typeof skin.hidden !== 'boolean') check.fail(`${at}.hidden`, 'must be a boolean')
     for (const part of ['hull', 'stripe', 'cabin'] as const) check.hex(`${at}.${part}`, skin[part])
     check.oneOf(`${at}.ornament`, skin.ornament, ORNAMENTS)
+    if ('hullSprite' in skin) check.int(`${at}.hullSprite`, skin.hullSprite, 1, FERRY_HULL_COUNT)
   })
   if (value.skins.filter((skin) => isRecord(skin) && skin.source === 'default').length !== 1) {
     check.fail(`${path} skins`, 'must have exactly one default skin')

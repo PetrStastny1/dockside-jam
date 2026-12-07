@@ -133,6 +133,25 @@ test('Next level after a win with a chest: the chest first, then the next level'
   expect((await dialogRecord(page)).windows).toBe(1)
 })
 
+test('a failed chest video after a win is told inside the chest, which can still be collected', async ({ page }) => {
+  await watchDialogs(page)
+  await serveLevel(page, CHEST_LEVEL, LEVEL_1)
+  await openWith(page, playerProfile(CHEST_LEVEL - 1), `?now=${TEST_NOW}&ads=test&adResult=error`)
+  await openLevel(page, FIRST_PORT, CHEST_LEVEL)
+  await winLevel1(page)
+  await dialog(page, 'win').getByRole('button', { name: 'Next level' }).click()
+  const chest = dialog(page, 'chest')
+  await chest.getByRole('button', { name: 'Open the chest' }).click()
+  await chest.locator('.button-video').click()
+  await expect(chest.locator('.video-wait')).toHaveText('The video is not available right now. Nothing has changed.')
+  await expect(dialog(page, 'notice')).toHaveCount(0)
+  await expect(page.locator('dialog[open]')).toHaveCount(1)
+  await chest.getByRole('button', { name: 'Collect' }).click()
+  await expect(chest).toHaveCount(0)
+  expect((await dialogRecord(page)).windows).toBe(1)
+  expect((await savedProfile(page)).chests).toEqual([])
+})
+
 test('Home in the chest after a win leads home: no interstitial and no next level', async ({ page }) => {
   await serveLevel(page, CHEST_LEVEL, LEVEL_1)
   // Level 3 is won, so leaving a result asks for the interstitial.

@@ -105,20 +105,130 @@ test('the last ferry of a berth shows no next ferry', async ({ page }) => {
   await expect(page.locator('.berths')).not.toContainText('No more ferries')
 })
 
-test('cars, loaded cars and waiting cars are drawn with the delivered sprites, turned by their arrow', async ({ page }) => {
+test('vehicles are drawn from the sheet of their arrow, never turned; east is the west sprite mirrored', async ({ page }) => {
   await open(page, 'rovinj/1')
-  // Car 1 points up and car 0 left (level 1 of docs/game/PROTOTYPE.md); both are blue cars.
-  await expect(car(page, 1).locator('img.vehicle-sprite')).toHaveAttribute('src', /car-b\.webp/)
-  await expect(car(page, 1)).toHaveAttribute('data-dir', 'N')
-  await expect(car(page, 0)).toHaveAttribute('data-dir', 'W')
-  const turn = (carId: number) => car(page, carId).locator('.car-body').evaluate((element) => getComputedStyle(element).transform)
-  expect(await turn(1)).toBe('matrix(1, 0, 0, 1, 0, 0)')
-  expect(await turn(0)).toMatch(/^matrix\(-?0, -1, 1, -?0, 0, 0\)$|^matrix\([-e0-9.]+, -1, 1, [-e0-9.]+, 0, 0\)$/)
+  // Level 1 of docs/game/PROTOTYPE.md: blue car 1 points up, blue car 0 left, red car 3 right, green car 4 down.
+  const sprite = (carId: number) => car(page, carId).locator('img.vehicle-sprite')
+  await expect(sprite(1)).toHaveAttribute('src', /car-up-b\.webp/)
+  await expect(sprite(0)).toHaveAttribute('src', /car-left-b\.webp/)
+  await expect(sprite(3)).toHaveAttribute('src', /car-left-r\.webp/)
+  await expect(sprite(4)).toHaveAttribute('src', /car-down-g\.webp/)
+  await expect(car(page, 3)).toHaveAttribute('data-dir', 'E')
+  for (const carId of [0, 1, 4]) await expect(sprite(carId)).not.toHaveAttribute('data-mirrored')
+  await expect(sprite(3)).toHaveAttribute('data-mirrored', '')
+  expect(await sprite(3).evaluate((element) => getComputedStyle(element).transform)).toBe('matrix(-1, 0, 0, 1, 0, 0)')
+  for (const carId of [0, 1, 3, 4]) {
+    const turned = await car(page, carId).locator('.car-body').evaluate((element) => getComputedStyle(element).transform)
+    expect(turned, `car ${carId} is not turned`).toBe('none')
+  }
+  // The arrow, the colour symbol and the other marks are drawn over the sprite.
   await expect(car(page, 1).locator('.patch .symbol')).toBeVisible()
   await expect(car(page, 1).locator('.car-arrow')).toBeVisible()
+  await expect(car(page, 0).locator('.car-arrow')).toHaveCSS('transform', /^matrix\([-e0-9.]+, -1, 1, [-e0-9.]+, 0, 0\)$/)
+
+  // Car 0 drives left out of the grid and keeps its picture on the way; in the queue it faces the ferries.
   await car(page, 1).click()
   await idle(page)
-  await expect(page.locator('.berth[data-berth="0"] .deck-unit[data-filled] img.deck-sprite')).toHaveCount(1)
+  await page.evaluate(() => {
+    const seen: string[] = []
+    Object.assign(window, { sprites: seen })
+    const record = () => {
+      const src = document.querySelector('.car[data-car="0"] img.vehicle-sprite')?.getAttribute('src') ?? ''
+      if (seen.at(-1) !== src) seen.push(src)
+      if (document.querySelector('section.game')?.getAttribute('data-busy') !== 'false' || seen.length < 2) requestAnimationFrame(record)
+    }
+    requestAnimationFrame(record)
+  })
+  await car(page, 0).click()
+  await expect(page.locator('.queue .car[data-car="0"]')).toHaveCount(1)
+  await idle(page)
+  const seen = await page.evaluate(() => (window as unknown as { sprites: string[] }).sprites)
+  expect(seen.map((src) => /car-(\w+)-b/.exec(src)?.[1])).toEqual(['left', 'up'])
+})
+
+test('a ferry: the hull sprite of the skin, the ramp in its colour, a place per capacity, loaded cars from behind', async ({ page }) => {
+  await open(page, 'rovinj/1')
+  const left = page.locator('.berth[data-berth="0"]')
+  const right = page.locator('.berth[data-berth="1"]')
+  // The default skin has hull 1; blue ferry of 2 places left, yellow of 1 place right.
+  await expect(left.locator('.ship-picture img.hull-sprite')).toHaveAttribute('src', /ferry-1\.webp/)
+  await expect(left.locator('.ferry-skin')).toBeVisible()
+  const color = (name: string) => page.evaluate((token) => {
+    const probe = document.createElement('span')
+    probe.style.color = `var(${token})`
+    document.body.append(probe)
+    const value = getComputedStyle(probe).color
+    probe.remove()
+    return value
+  }, name)
+  await expect(left.locator('.ramp')).toHaveCSS('background-color', await color('--car-b'))
+  await expect(right.locator('.ramp')).toHaveCSS('background-color', await color('--car-y'))
+  await expect(left.locator('.ramp')).toBeVisible()
+  await expect(left.locator('.ferry-info .patch[data-color="B"]')).toBeVisible()
+  // The next ferry on the left (red) is the same hull, small, with its ramp in its colour.
+  await expect(left.locator('.next-ferry img.hull-sprite')).toHaveAttribute('src', /ferry-1\.webp/)
+  await expect(left.locator('.next-ferry .next-ramp')).toHaveCSS('background-color', await color('--car-r'))
+  await expect(left.locator('.deck-unit')).toHaveCount(2)
+  await expect(right.locator('.deck-unit')).toHaveCount(1)
+  await expect(left.locator('.deck-unit[data-filled]')).toHaveCount(0)
+  // The ramp lies on the sprite, inside the ferry, and reaches the quay edge.
+  const inside = await left.evaluate((berth) => {
+    const ship = berth.querySelector('.ship-wrap')!.getBoundingClientRect()
+    const ramp = berth.querySelector('.ramp')!.getBoundingClientRect()
+    return ramp.left >= ship.left && ramp.right <= ship.right && ramp.top >= ship.top && Math.abs(ramp.bottom - ship.bottom) < 0.5
+  })
+  expect(inside).toBe(true)
+  await car(page, 1).click()
+  await idle(page)
+  await expect(left.locator('.deck-unit[data-filled] img.deck-sprite')).toHaveCount(1)
+  await expect(left.locator('.deck-unit[data-filled] img.deck-sprite')).toHaveAttribute('src', /car-up-b\.webp/)
+  await expect(left.locator('.deck-unit')).toHaveCount(2)
+})
+
+test('a van covers its two cells on the grid and two places in the queue', async ({ page }) => {
+  await open(page, 'split/4')
+  // Green van 2 points up from [1, 0], its tail on [1, 1]; it can leave at once and waits in the queue.
+  const van = car(page, 2)
+  await expect(van).toHaveCSS('grid-row-start', '1')
+  await expect(van).toHaveCSS('grid-row-end', 'span 2')
+  await expect(van).toHaveCSS('grid-column-start', '2')
+  await expect(van.locator('img.vehicle-sprite')).toHaveAttribute('src', /van-up-g\.webp/)
+  await expect(van.locator('.car-double')).toHaveText('×2')
+  const [lot, box] = await Promise.all([page.locator('.board .lot').first().boundingBox(), van.boundingBox()])
+  if (!lot || !box) throw new Error('missing box')
+  expect(box.height).toBeGreaterThan(2 * lot.height)
+  expect(box.width).toBeCloseTo(lot.width, 0)
+  const picture = await van.locator('img.vehicle-sprite').boundingBox()
+  expect(picture && picture.height, 'the van is drawn across both cells').toBeGreaterThan(1.5 * lot.height)
+  // The arrow stands on the head cell, the upper one.
+  const arrow = await van.locator('.arrow-shape').boundingBox()
+  expect(arrow && arrow.y + arrow.height / 2).toBeLessThan(box.y + lot.height)
+  await van.click()
+  await idle(page)
+  const waiting = page.locator('.queue .car[data-car="2"]')
+  await expect(waiting).toHaveCSS('grid-column-end', 'span 2')
+  await expect(waiting.locator('img.vehicle-sprite')).toHaveAttribute('src', /van-left-g\.webp/)
+  await expect(page.locator('.queue-free')).toHaveText('3 free places')
+  const [slot, parked] = await Promise.all([page.locator('.queue .slot').first().boundingBox(), waiting.boundingBox()])
+  expect(parked && slot && parked.width).toBeGreaterThan(2 * (slot?.width ?? 0))
+})
+
+test('a van on the deck is one sprite across two places, not two small cars', async ({ page }) => {
+  await open(page, 'split/5')
+  // Car 8 is a van whose colour matches a ferry of 3 or 4 places, so it boards at once and the ferry stays.
+  await car(page, 8).click()
+  await idle(page)
+  const wide = page.locator('.deck-unit[data-span="2"]')
+  await expect(wide).toHaveCount(1)
+  await expect(wide.locator('img.deck-sprite')).toHaveAttribute('src', /(van|bus|truck)-left-\w\.webp/)
+  const [unit, row] = await Promise.all([wide.boundingBox(), wide.locator('xpath=..').boundingBox()])
+  expect(unit && row && unit.width, 'it lies across the whole deck row').toBeGreaterThan(0.8 * (row?.width ?? 1) - 10)
+  // The places it covers are not drawn once more as single cars.
+  await expect(page.locator('.deck-unit[data-filled]:not([data-span])')).toHaveCount(0)
+  // Undo takes the van off the deck again, and the next boarding still finds its places.
+  await page.getByRole('button', { name: /^Undo/ }).click()
+  await idle(page)
+  await expect(page.locator('.deck-unit[data-filled]')).toHaveCount(0)
 })
 
 test('a refused exit outlines the first obstacle and changes nothing', async ({ page }) => {
@@ -231,30 +341,40 @@ for (const viewport of VIEWPORTS) {
       const landscape = viewport.width >= viewport.height
       if (landscape) expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height)
       const boxes = await page.evaluate(() =>
-        ['.topbar', '.berths', '.queue', '.board', '.tools', '.next-ferry:not([hidden])', '.ship-wrap', '.ramp']
+        ['.topbar', '.berths', '.queue', '.board', '.tools', '.next-ferry:not([hidden])', '.ship-wrap']
           .flatMap((selector) => [...document.querySelectorAll(selector)].map((element) => ({ selector, element })))
           .map(({ selector, element }) => {
             const rect = element.getBoundingClientRect()
-            return { selector, inBerths: !!element.closest('.berths') && selector !== '.berths', top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }
+            const berth = element.closest<HTMLElement>('.berth')?.dataset.berth
+            return { selector, berth, inBerths: !!element.closest('.berths') && selector !== '.berths', top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }
           }),
       )
       for (const [index, a] of boxes.entries()) {
         for (const b of boxes.slice(index + 1)) {
           // Parts of the sea zone lie inside it; among themselves they must not overlap.
           if (a.inBerths !== b.inBerths && (a.selector === '.berths' || b.selector === '.berths')) continue
+          const covered = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+          // The next ferry peeks out from behind its own ferry: at most 40 % of it is hidden.
+          if (a.berth === b.berth && [a.selector, b.selector].sort().join() === '.next-ferry:not([hidden]),.ship-wrap') {
+            const next = a.selector === '.ship-wrap' ? b : a
+            expect(covered / (next.right - next.left), `berth ${a.berth}: the next ferry shows`).toBeLessThanOrEqual(0.4)
+            continue
+          }
           const overlap = a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5
           expect(overlap, `${a.selector} overlaps ${b.selector}`).toBe(false)
         }
       }
       const contained = await page.evaluate(() => {
-        const inside = (inner: string, outer: string) => {
-          const a = document.querySelector(inner)?.getBoundingClientRect()
-          const b = document.querySelector(outer)?.getBoundingClientRect()
+        const inside = (inner: string, outer: string, scope: ParentNode = document) => {
+          const a = scope.querySelector(inner)?.getBoundingClientRect()
+          const b = scope.querySelector(outer)?.getBoundingClientRect()
           return !!a && !!b && a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5
         }
-        return { slots: inside('.queue-slots', '.queue'), board: inside('.board', '.board-area') }
+        // The ramp is part of the ferry sprite, so it lies on its own ferry rather than beside it.
+        const ramps = [...document.querySelectorAll('.berth')].every((berth) => inside('.ramp', '.ship-wrap', berth))
+        return { slots: inside('.queue-slots', '.queue'), board: inside('.board', '.board-area'), ramps }
       })
-      expect(contained, 'the waiting places and the grid stay inside their zones').toEqual({ slots: true, board: true })
+      expect(contained, 'the waiting places and the grid stay inside their zones, the ramps on their ferries').toEqual({ slots: true, board: true, ramps: true })
       const widest = await page.evaluate(() => document.documentElement.scrollWidth)
       expect(widest).toBeLessThanOrEqual(viewport.width)
       for (const target of await page.locator('.board .car, .tool, .topbar .icon-button').all()) {
@@ -391,9 +511,9 @@ for (const viewport of [
   { width: 667, height: 375 },
   { width: 844, height: 390 },
 ]) {
-  test(`${viewport.width} × ${viewport.height} athinios/14: the whole 6 × 4 grid, both ferries and every button without scrolling`, async ({ page }) => {
+  test(`${viewport.width} × ${viewport.height} copenhagen/13: the whole 6 × 4 grid, both ferries and every button without scrolling`, async ({ page }) => {
     await page.setViewportSize(viewport)
-    await open(page, 'athinios/14')
+    await open(page, 'copenhagen/13')
     await expect(page.locator('.board .lot')).toHaveCount(24)
     expect(await screen(page).getAttribute('style')).toContain('--cols: 6; --rows: 4')
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height)
@@ -407,7 +527,7 @@ for (const viewport of [
       expect(box?.height).toBeGreaterThanOrEqual(44)
     }
     const boxes = await page.evaluate(() =>
-      ['.board', '.berth .ship-wrap', '.berth .ramp', '.queue', '.tool', '.topbar > *']
+      ['.board', '.berth .ship-wrap', '.queue', '.tool', '.topbar > *']
         .flatMap((selector) => [...document.querySelectorAll(selector)].map((element) => ({ selector, rect: element.getBoundingClientRect().toJSON() as DOMRect }))),
     )
     for (const [index, a] of boxes.entries()) {

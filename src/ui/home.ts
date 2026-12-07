@@ -11,7 +11,7 @@ import { isLevelUnlocked, MAX_STARS, portWins, totalStars } from '../game/meta/p
 import { dailyTasksView, weeklyView } from '../game/meta/tasks.ts'
 import { equippedLook } from './looks.ts'
 import { shellIcon } from './icons.ts'
-import { introPlacement, introSceneHtml, playIntroScene } from './introScene.ts'
+import { introFullHeight, introPlacement, introSceneHtml, playIntroScene } from './introScene.ts'
 import { LANDSCAPE_PICTURE_QUERY, screenPictureUrl } from './pictures.ts'
 import { streakHtml } from './streak.ts'
 
@@ -86,19 +86,32 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
   const homeEl = find('.home')
   const picture = find<HTMLImageElement>('.home-picture')
   const fill = find<HTMLImageElement>('.home-fill')
+  const sceneBox = find('.home-scene')
   const sceneEl = find('.scene')
-  const ramps = find('.scene-ramps')
+  const quay = find('.scene-quay')
+  const actionsEl = find('.home-actions')
 
+  /**
+   * The picture at full height when the scene can move down or up to its quay edge without leaving the screen or
+   * running into the actions; otherwise the picture is fitted to the quay of the scene where it stands.
+   */
   function place() {
     const orientation: Orientation = landscape.matches ? 'landscape' : 'portrait'
     const url = screenPictureUrl('intro', orientation)
     if (url && picture.getAttribute('src') !== url) picture.src = fill.src = url
+    sceneBox.style.translate = ''
     const frame = homeEl.getBoundingClientRect()
-    const placement = introPlacement(intro[orientation], {
-      width: frame.width,
-      height: frame.height,
-      quayY: ramps.getBoundingClientRect().bottom - frame.top,
-    })
+    const quayY = quay.getBoundingClientRect().bottom - frame.top
+    const full = introFullHeight(intro[orientation], frame)
+    const shift = full.quayY - quayY
+    const scene = sceneEl.getBoundingClientRect()
+    const actions = actionsEl.getBoundingClientRect()
+    const top = scene.top + shift
+    const bottom = scene.bottom + shift
+    const clash = scene.left < actions.right && actions.left < scene.right && top < actions.bottom && actions.top < bottom
+    const fits = top >= frame.top && bottom <= frame.bottom && !clash
+    if (fits) sceneBox.style.translate = `0 ${shift}px`
+    const placement = fits ? full : introPlacement(intro[orientation], { width: frame.width, height: frame.height, quayY })
     Object.assign(picture.style, {
       left: `${placement.left}px`,
       top: `${placement.top}px`,

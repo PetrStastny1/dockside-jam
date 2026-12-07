@@ -99,8 +99,13 @@ export interface Upgrade {
   image?: string
 }
 
+/** Ferry hulls in the FERRY sprite sheet: 1 white with a blue stripe, 2 white with red, 3 blue, 4 yellow, 5 green. */
+export const FERRY_HULL_COUNT = 5
+
 /** Look of a ferry. Ramp colour, symbol, capacity, berth mark and pair code never depend on the skin. */
 export interface SkinLook {
+  /** Hull sprite 1–`FERRY_HULL_COUNT`, the nearest to `hull` and `stripe`; 1 when missing. The gold variant has the same hull. */
+  hullSprite?: number
   hull: HexColor
   stripe: HexColor
   cabin: HexColor
@@ -158,7 +163,11 @@ export interface Port {
 // ---------------------------------------------------------------------------------------------------------------
 // ports/<portId>/levels/NN.json
 
-/** `[x, y, dir, color, size]`. The car ID is its index in `cars`. Size 2 is a van: two queue and deck units. */
+/**
+ * `[x, y, dir, color, size]`. The car ID is its index in `cars`. Size 2 is a van: two grid cells, two queue places
+ * and two deck units. `[x, y]` is its head; the second cell lies right behind it against `dir` (for `N` at
+ * `[x, y + 1]`). A van never has a switch.
+ */
 export type CarData = [x: number, y: number, dir: Direction, color: ColorId, size: 1 | 2]
 
 /**

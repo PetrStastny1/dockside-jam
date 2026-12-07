@@ -2,22 +2,20 @@
 // their gold variants, and the vehicle types. Its cross returns to the screen it was opened from.
 
 import type { Shell } from '../app/shell.ts'
-import type { FerrySkin, VehicleTypeId } from '../content/types.ts'
-import { ferrySvg } from '../game/render/ferry.ts'
+import type { ColorId, FerrySkin, VehicleTypeId } from '../content/types.ts'
 import { coinSvg } from '../game/render/icons.ts'
-import { vehicleSvg } from '../game/render/vehicles.ts'
 import { fleetView, type PortSkinView } from '../game/meta/collections.ts'
 import { isPortUnlocked, MAX_STARS, portStars, portWins } from '../game/meta/progress.ts'
 import { localize } from '../i18n/index.ts'
 import { openConfirm } from './confirm.ts'
 import { shellIcon } from './icons.ts'
-import { lookOf } from './looks.ts'
+import { ferryPreviewHtml, lookOf, vehiclePreviewHtml } from './looks.ts'
 import { stampSvg } from './stamps.ts'
 
 type Tab = 'stamps' | 'fleet' | 'vehicles'
 const TABS: readonly Tab[] = ['stamps', 'fleet', 'vehicles']
 /** Colours the vehicle previews are painted in, one per type. */
-const PREVIEW_COLORS = ['b', 'r', 'g', 'o', 'v']
+const PREVIEW_COLORS: readonly ColorId[] = ['B', 'R', 'G', 'O', 'V']
 
 export function openLogbookPage(shell: Shell): void {
   const { t, content, session } = shell
@@ -71,15 +69,15 @@ export function openLogbookPage(shell: Shell): void {
         ? `<button type="button" class="button-primary" data-action="buy">${coinSvg()}${view.gold.price}</button>`
         : `<span class="skin-state">${shellIcon('lock')}${t('shell.logbook.goldNeeds')}</span>`
     return (
-      skinCard(skin.id, name, ferrySvg(lookOf(skin, false)), base, false) +
-      skinCard(skin.id, t('shell.logbook.goldName', { name }), ferrySvg(lookOf(skin, true)), gold, true)
+      skinCard(skin.id, name, ferryPreviewHtml(lookOf(skin, false)), base, false) +
+      skinCard(skin.id, t('shell.logbook.goldName', { name }), ferryPreviewHtml(lookOf(skin, true)), gold, true)
     )
   }
 
   function fleetHtml(): string {
     const view = fleetView(session.profile, content)
     const fleet = view.fleet.map(({ skin, owned }) =>
-      skinCard(skin.id, localize(skin.name, shell.language), ferrySvg(lookOf(skin, false)), owned ? '' : `<span class="skin-state">${shellIcon('gift')}${t('shell.logbook.fromLogin')}</span>`, false),
+      skinCard(skin.id, localize(skin.name, shell.language), ferryPreviewHtml(lookOf(skin, false)), owned ? '' : `<span class="skin-state">${shellIcon('gift')}${t('shell.logbook.fromLogin')}</span>`, false),
     )
     return `<ul class="skin-list">${fleet.join('')}${view.ports.map(portSkinCards).join('')}</ul>`
   }
@@ -94,7 +92,7 @@ export function openLogbookPage(shell: Shell): void {
           ? `<span class="skin-state">${t('shell.logbook.vehicleDefault')}</span>`
           : `<button type="button" class="switch" role="switch" aria-checked="${state.enabled}" data-action="toggle" data-vehicle="${vehicle.id}" aria-label="${name}"><span class="switch-knob"></span></button>`
       return `<li class="vehicle" data-unlocked="${!!state}">
-        <span class="vehicle-preview" style="--body: var(--car-${PREVIEW_COLORS[index % PREVIEW_COLORS.length]})">${vehicleSvg(vehicle.id)}</span>
+        <span class="vehicle-preview" style="--body: var(--car-${PREVIEW_COLORS[index % PREVIEW_COLORS.length].toLowerCase()})">${vehiclePreviewHtml(vehicle.id, PREVIEW_COLORS[index % PREVIEW_COLORS.length])}</span>
         <span class="skin-name">${name}</span>${control}
       </li>`
     })
@@ -160,7 +158,7 @@ export function openLogbookPage(shell: Shell): void {
     openConfirm(shell, {
       name: 'confirm-skin',
       title: t('shell.logbook.confirmTitle'),
-      preview: `<span class="skin-preview" data-size="large">${ferrySvg(lookOf(view.port.ferrySkin, gold))}</span>`,
+      preview: `<span class="skin-preview" data-size="large">${ferryPreviewHtml(lookOf(view.port.ferrySkin, gold))}</span>`,
       text: t('shell.logbook.confirmText', { name: gold ? t('shell.logbook.goldName', { name }) : name, price }),
       price,
       confirmLabel: t('shell.logbook.buy'),

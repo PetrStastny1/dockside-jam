@@ -1,4 +1,4 @@
-// Fingerprints and the mechanic criterion on the fixed levels of PROTOTYPE.md and small variations of them.
+// Fingerprints and the mechanic criterion on the fixed levels of PROTOTYPE.md, stored levels with vans and small variations.
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -11,9 +11,14 @@ import { idleMechanics } from './influence.ts'
 const prototype = readFileSync(new URL('../../docs/game/PROTOTYPE.md', import.meta.url), 'utf8')
 const levels = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prototype)?.[1] ?? '') as Record<string, Level>
 const idle = (level: Level, tier: 'teach' | 'normal' = 'normal') => idleMechanics(level, exploreLevel(level)!, tier)
+// The van levels of PROTOTYPE.md were drawn with one-cell vans; since vans cover two cells (decision Q1 (A) of
+// 7 Dec 2026) the van cases use stored levels of the campaign.
+const stored = (portId: string, levelNumber: number): Level =>
+  JSON.parse(readFileSync(new URL(`../../src/content/ports/${portId}/levels/${String(levelNumber).padStart(2, '0')}.json`, import.meta.url), 'utf8'))
 
 describe('fingerprint', () => {
-  const level = levels['80']
+  // A normal level of Venice with a van, a gate and switches.
+  const level = stored('venice', 3)
   const [width] = level.grid
   const mirroredDir: Record<Direction, Direction> = { N: 'N', E: 'W', S: 'S', W: 'E' }
 
@@ -37,7 +42,8 @@ describe('fingerprint', () => {
   })
 
   test('differs for another puzzle and is unique among the prototype levels', () => {
-    const turned: Level = { ...level, cars: level.cars.map(([x, y, , color, size], id): CarData => [x, y, id === 0 ? 'S' : level.cars[id][2], color, size]) }
+    const clockwise: Record<Direction, Direction> = { N: 'E', E: 'S', S: 'W', W: 'N' }
+    const turned: Level = { ...level, cars: level.cars.map(([x, y, dir, color, size], id): CarData => [x, y, id === 0 ? clockwise[dir] : dir, color, size]) }
     assert.notEqual(fingerprint(turned), fingerprint(level))
     const prints = Object.values(levels).map(fingerprint)
     assert.equal(new Set(prints).size, prints.length)
@@ -45,9 +51,12 @@ describe('fingerprint', () => {
 })
 
 describe('mechanic criterion', () => {
-  test('every mechanic of the fixed lessons and later prototype levels acts', () => {
-    for (const number of ['21', '41', '61', '81']) assert.deepEqual(idle(levels[number], 'teach'), [], number)
-    for (const number of ['60', '80', '99', '100']) assert.deepEqual(idle(levels[number]), [], number)
+  test('every mechanic of the fixed lessons and of stored levels with vans acts', () => {
+    for (const number of ['41', '61', '81']) assert.deepEqual(idle(levels[number], 'teach'), [], number)
+    assert.deepEqual(idle(stored('split', 1), 'teach'), [], 'van lesson 21')
+    for (const [portId, levelNumber] of [['venice', 3], ['venice', 19], ['valletta', 3]] as const) {
+      assert.deepEqual(idle(stored(portId, levelNumber)), [], `${portId} ${levelNumber}`)
+    }
   })
 
   test('a gate on a cell no car crosses is idle', () => {

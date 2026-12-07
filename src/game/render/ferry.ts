@@ -22,7 +22,10 @@ const ORNAMENTS: Record<Ornament, string> = {
   snow: '<path d="M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3" fill="none" stroke-width="1.6"/>',
 }
 
-/** The ship in a 100 × 140 box. Deck units are laid over the open deck by the screen. */
+/** Pixel size of the hull sprites `ferry-<n>.webp`: bow up, open deck, ramp down (they differ by a few pixels). */
+const HULL_BOX = [317, 512] as const
+
+/** The drawn ship in a 100 × 140 box: for the shell screens, and in the game only if a hull sprite is missing. */
 export function ferrySvg({ look, gold }: FerryLook): string {
   const trim = gold ? gold.trim : look.stripe
   const flag = gold
@@ -44,16 +47,15 @@ export const miniFerrySvg = (): string =>
   '<svg class="next-ship" viewBox="0 0 100 140" aria-hidden="true"><path d="M50 4C78 10 94 28 94 52v76q0 8-8 8H14q-8 0-8-8V52C6 28 22 10 50 4z" fill="var(--patch)" stroke="var(--car-edge-light)" stroke-width="6"/><rect x="28" y="20" width="44" height="18" rx="5" fill="var(--car-edge-light)"/></svg>'
 
 /**
- * The skin over a ferry sprite in its colour (docs/decisions/LOG.md, 4 Dec 2026): a pennant on a mast at the bow with
- * the ornament, in the cabin and stripe colours, gold-trimmed for the gold variant. It stays in the top sixth of the
- * 100 × 140 box, above the deck where the cars and their colour symbols stand.
+ * The skin over a hull sprite (`ferry-<n>.webp`, in its pixel box): a swallow-tailed pennant on the sprite's mast with
+ * the ornament, in the cabin and stripe colours, gold for the gold variant. Several skins share a hull, so the pennant
+ * tells them apart; it stays above the cabin, clear of the deck, the ramp and their colour symbols.
  */
 export function ferrySkinOverlaySvg({ look, gold }: FerryLook): string {
   const edge = gold ? gold.trim : look.stripe
   const field = gold ? gold.flag : look.cabin
-  return `<svg class="ferry-skin" viewBox="0 0 100 140" aria-hidden="true">
-  <path d="M50 22V2" stroke="${edge}" stroke-width="2.5"/>
-  <path d="M51 2h22l-5 8 5 8H51z" fill="${field}" stroke="${edge}" stroke-width="${gold ? 2.5 : 1.5}"/>
-  <g transform="translate(61 10) scale(0.6)" fill="${edge}" stroke="${edge}">${ORNAMENTS[look.ornament]}</g>
+  return `<svg class="ferry-skin" viewBox="0 0 ${HULL_BOX[0]} ${HULL_BOX[1]}" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M168 6h66l-13 18 13 18h-66z" fill="${field}" stroke="${edge}" stroke-width="${gold ? 6 : 4}" stroke-linejoin="round"/>
+  <g transform="translate(193 24) scale(1.5)" fill="${edge}" stroke="${edge}">${ORNAMENTS[look.ornament]}</g>
 </svg>`
 }

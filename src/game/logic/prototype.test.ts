@@ -12,7 +12,11 @@ import { solve } from './solver.ts'
 import type { Board, Game, Rules } from './types.ts'
 
 const prototype = readFileSync(new URL('../../../docs/game/PROTOTYPE.md', import.meta.url), 'utf8')
-const levels = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prototype)?.[1] ?? '') as Record<string, Level>
+const documented = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prototype)?.[1] ?? '') as Record<string, Level>
+// PROTOTYPE.md was verified with one-cell vans. Since vans cover two cells (decision Q1 (A) of 7 Dec 2026) its van
+// levels no longer fit their grids, so its tables hold only for the levels without a van.
+const hasVan = (level: Level) => level.cars.some(([, , , , size]) => size === 2)
+const levels = Object.fromEntries(Object.entries(documented).filter(([, level]) => !hasVan(level)))
 const ids = (letters: string): number[] => letters.split(', ').map((letter) => letter.charCodeAt(0) - 65)
 
 function play(game: Game, order: number[]): Game {
@@ -65,6 +69,12 @@ describe('fixed levels of PROTOTYPE.md', () => {
     for (const [number, level] of Object.entries(levels)) assert.deepEqual(validateLevel(level, number), [])
   })
 
+  test('the van levels are no longer valid: a van there stands on a cell taken by its tail', () => {
+    const vanLevels = Object.entries(documented).filter(([, level]) => hasVan(level))
+    assert.deepEqual(vanLevels.map(([number]) => number), ['21', '60', '80', '99', '100'])
+    for (const [number, level] of vanLevels) assert.notDeepEqual(validateLevel(level, number), [], number)
+  })
+
   // Level | solutions | P (fraction) | K | visited states | minimum queue peak, from "Ověření řešičem".
   const table: [string, bigint, number, number, number, number][] = [
     ['1', 360n, 1, 0, 69, 0],
@@ -77,14 +87,9 @@ describe('fixed levels of PROTOTYPE.md', () => {
     ['8', 35n, 43 / 192, 2, 46, 4],
     ['9', 238n, 7 / 36, 3, 122, 0],
     ['10', 2240n, 3757 / 331776, 7, 1501, 4],
-    ['21', 20n, 1, 0, 16, 0],
     ['41', 420n, 1, 0, 56, 0],
-    ['60', 12884n, 125210081 / 20155392000, 4, 597, 3],
     ['61', 70n, 1, 0, 25, 0],
-    ['80', 31356n, 108288817 / 19906560000, 5, 1669, 3],
     ['81', 126n, 1, 0, 30, 0],
-    ['99', 390459n, 312981916753 / 8062156800000, 2, 1717, 3],
-    ['100', 25102n, 1695500327 / 298598400000, 9, 433, 4],
   ]
   for (const [number, solutions, p, k, states, peak] of table) {
     test(`level ${number}: the rules give the verified solutions, P, K, states and queue peak`, () => {
@@ -96,17 +101,9 @@ describe('fixed levels of PROTOTYPE.md', () => {
     })
   }
 
-  test('queue capacity comparison: 4 and 6 places give the table values', () => {
+  test('queue capacity comparison: 4 places give the table value', () => {
     const rows: [string, number, bigint, number | null][] = [
-      ['60', 4, 2682n, 10],
-      ['60', 6, 33411n, 3],
-      ['80', 4, 0n, null],
-      ['80', 6, 101040n, 4],
       ['81', 4, 125n, 0],
-      ['99', 4, 84318n, 6],
-      ['99', 6, 892953n, 0],
-      ['100', 4, 0n, null],
-      ['100', 6, 39445n, 12],
     ]
     for (const [number, capacity, solutions, k] of rows) {
       const rules = compileRules(levels[number])
@@ -158,14 +155,9 @@ describe('fixed levels of PROTOTYPE.md', () => {
 
   test('later levels: sample wins win and sample losses end in their last move', () => {
     const routes: [string, string, string | null][] = [
-      ['21', 'A, B, C, D, E, F', null],
       ['41', 'A, B, C, D, E, F, G', null],
-      ['60', 'H, I, O, J, L, M, E, D, K, F, A, G, C, B, N', 'F, J, C, B, H, I, L'],
       ['61', 'A, B, C, D, E, F, G, H', null],
-      ['80', 'D, F, G, H, A, I, K, N, L, E, B, C, J, M, O', 'A, C, D, F, G, H, I, K'],
       ['81', 'A, B, C, D, E, F, G, H, I', null],
-      ['99', 'C, E, K, G, B, A, J, N, H, L, P, I, F, D, O, M', 'C, E, J, N, K'],
-      ['100', 'C, E, K, G, B, A, N, H, F, D, L, P, I, J, O, M', 'J, C, E, K, G, B, A, F, D, L, N, H'],
     ]
     for (const [number, win, loss] of routes) {
       assert.deepEqual(play(start(number), ids(win)).status, { phase: 'won' }, number)

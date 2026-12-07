@@ -141,6 +141,7 @@
     "stripe": "#2E8B57",
     "cabin": "#E07B39",
     "ornament": "leaf",
+    "hullSprite": 1,
     "gold": {
       "trim": "#D4A72C",
       "flag": "#2E8B57"
