@@ -46,12 +46,21 @@ export function compileRules(level: Level): Rules {
   }
 }
 
+/** Cell indices of the vehicle with its head on `head`: a van also covers the cell behind it against its arrow. */
+export function carCells(rules: Rules, carId: number, head: number): number[] {
+  const { size, dir } = rules.cars[carId]
+  if (size === 1) return [head]
+  const [dx, dy] = STEP[dir]
+  return [head, head - dx - dy * rules.width]
+}
+
 /** Board at the start of the level: empty queue, first ferries empty with their high-tide capacity. */
 export function startBoard(rules: Rules, level: Level): Board {
   const cellCar: number[] = Array.from({ length: rules.width * rules.height }, () => -1)
   const carCell = level.cars.map(([x, y], id) => {
-    cellCar[x + y * rules.width] = id
-    return x + y * rules.width
+    const head = x + y * rules.width
+    for (const cell of carCells(rules, id, head)) cellCar[cell] = id
+    return head
   })
   return {
     carCell,
@@ -94,7 +103,10 @@ export function gateIsOpen(rules: Rules, board: Board, gate: number): boolean {
 export const queueUnits = (rules: Rules, board: Board): number =>
   board.queue.reduce((units, carId) => units + rules.cars[carId].size, 0)
 
-/** Cells the car crosses to the edge, and the first car, closed gate or opposing one-way cell on the way. */
+/**
+ * Cells the car crosses to the edge from its head, and the first car, closed gate or opposing one-way cell on the way.
+ * A van's tail only follows the head over cells the head has already crossed.
+ */
 export function exitPath(
   rules: Rules,
   board: Board,
@@ -189,7 +201,7 @@ export function applyExit(rules: Rules, board: Board, carId: number, emit?: (eve
     const { dir, path, edge } = exitPath(rules, board, carId)
     emit({ type: 'exit', carId, from: cellOf(rules, board.carCell[carId]), dir, path, edge, slot: unitsBefore(queue.length) })
   }
-  cellCar[carCell[carId]] = -1
+  for (const cell of carCells(rules, carId, carCell[carId])) cellCar[cell] = -1
   carCell[carId] = -1
   queue.push(carId)
 

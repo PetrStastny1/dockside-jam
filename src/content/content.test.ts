@@ -312,7 +312,7 @@ describe('validatePort', () => {
   })
 })
 
-// Fixed levels 1, 21, 81 and 99 from docs/game/PROTOTYPE.md.
+// Fixed levels 1, 21, 81 and 99 from docs/game/PROTOTYPE.md; in 21 and 99 cars moved so each van has its two cells.
 const LEVEL_1: Level = {
   grid: [4, 2],
   cars: [[1, 0, 'W', 'B', 1], [0, 0, 'N', 'B', 1], [0, 1, 'W', 'Y', 1], [3, 0, 'E', 'R', 1], [3, 1, 'S', 'G', 1], [2, 1, 'S', 'O', 1]],
@@ -320,7 +320,7 @@ const LEVEL_1: Level = {
 }
 const LEVEL_21: Level = {
   grid: [4, 2],
-  cars: [[0, 0, 'W', 'R', 2], [1, 0, 'W', 'Y', 1], [2, 0, 'W', 'O', 1], [3, 1, 'E', 'B', 1], [2, 1, 'E', 'G', 1], [1, 1, 'E', 'V', 1]],
+  cars: [[0, 0, 'W', 'R', 2], [2, 0, 'W', 'Y', 1], [3, 0, 'W', 'O', 1], [3, 1, 'E', 'B', 1], [2, 1, 'E', 'G', 1], [1, 1, 'E', 'V', 1]],
   berths: [[['R', 2], ['Y', 1], ['O', 1]], [['B', 1], ['G', 1], ['V', 1]]],
 }
 const LEVEL_81: Level = {
@@ -330,7 +330,7 @@ const LEVEL_81: Level = {
 }
 const LEVEL_99: Level = {
   grid: [5, 4],
-  cars: [[0, 3, 'E', 'P', 1], [1, 3, 'E', 'R', 1], [4, 2, 'E', 'V', 1], [2, 0, 'E', 'R', 1], [0, 2, 'W', 'Y', 1], [4, 0, 'W', 'R', 1], [2, 3, 'E', 'T', 1], [3, 1, 'S', 'O', 2], [1, 1, 'E', 'G', 1], [0, 1, 'W', 'R', 2], [4, 3, 'S', 'W', 1], [4, 1, 'W', 'P', 1], [0, 0, 'E', 'R', 1], [3, 2, 'W', 'R', 1], [1, 0, 'S', 'B', 1], [2, 1, 'E', 'Y', 1]],
+  cars: [[0, 3, 'E', 'P', 1], [1, 3, 'E', 'R', 1], [4, 2, 'E', 'V', 1], [2, 0, 'E', 'R', 1], [1, 2, 'W', 'Y', 1], [4, 0, 'W', 'R', 1], [2, 3, 'E', 'T', 1], [3, 1, 'S', 'O', 2], [1, 1, 'E', 'G', 1], [0, 1, 'N', 'R', 2], [4, 3, 'S', 'W', 1], [4, 1, 'W', 'P', 1], [0, 0, 'E', 'R', 1], [3, 2, 'W', 'R', 1], [1, 0, 'S', 'B', 1], [2, 1, 'E', 'Y', 1]],
   berths: [[['Y', 1], ['P', 2], ['V', 1], ['G', 1], ['O', 2, 'P'], ['R', 4]], [['T', 1], ['W', 1], ['R', 3], ['B', 1, 'P'], ['Y', 1]]],
   gates: [[2, 2, 0, 1]],
   switches: { '11': 1, '5': 1 },
@@ -338,7 +338,7 @@ const LEVEL_99: Level = {
 /** A late-port level with every optional element: tide ferries, ice, tarps and one-way cells. */
 const LEVEL_LATE: Level = {
   grid: [4, 3],
-  cars: [[0, 0, 'S', 'R', 1], [1, 0, 'S', 'R', 1], [2, 0, 'E', 'B', 1], [3, 0, 'N', 'B', 1], [0, 2, 'W', 'Y', 1], [3, 2, 'E', 'G', 2], [2, 2, 'S', 'O', 1]],
+  cars: [[0, 0, 'S', 'R', 1], [1, 0, 'S', 'R', 1], [2, 0, 'E', 'B', 1], [3, 0, 'N', 'B', 1], [0, 2, 'W', 'Y', 1], [3, 2, 'S', 'G', 2], [2, 2, 'S', 'O', 1]],
   berths: [[['R', 3, null, 2], ['Y', 1, 'A']], [['B', 2], ['G', 2, 'A'], ['O', 1]]],
   tide: { period: 2 },
   gates: [[1, 1, 1, 0]],
@@ -390,6 +390,24 @@ describe('validateLevel', () => {
         'L cars[3] size: must be one of 1, 2',
       ],
     )
+  })
+
+  test('a van covers its head and the cell behind it, both in the grid and free of cars, gates and one-way lanes', () => {
+    // Van 5 heads south from (3,2), so its tail is (3,1).
+    assert.deepEqual(problems(LEVEL_LATE, (level) => (level.cars[5] = [3, 2, 'N', 'G', 2])), ['L cars[5]: tail 3,3 is outside the grid'])
+    assert.deepEqual(problems(LEVEL_LATE, (level) => (level.cars[5] = [3, 1, 'S', 'G', 2])), ['L cars[5]: shares cell 3,0 with cars[3]'])
+    assert.deepEqual(problems(LEVEL_LATE, (level) => (level.cars[6] = [3, 1, 'S', 'O', 1])), ['L cars[6]: shares cell 3,1 with cars[5]'])
+    assert.deepEqual(
+      problems(LEVEL_LATE, (level) => {
+        level.gates!.push([3, 1, 0, 1])
+        level.oneway!.push([3, 1, 'E'])
+      }),
+      ['L gates[1]: cell 3,1 holds a car', 'L oneway[2]: cell 3,1 holds a car', 'L oneway[2]: cell 3,1 has a gate'],
+    )
+  })
+
+  test('a van cannot have a switch', () => {
+    assert.deepEqual(problems(LEVEL_LATE, (level) => (level.switches = { '5': 0 })), ['L switches.5: car 5 is a van and cannot have a switch'])
   })
 
   test('car places of each colour must match ferry capacity', () => {
