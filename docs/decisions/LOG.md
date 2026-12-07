@@ -414,3 +414,21 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
 - **Paluba:** místa na palubě se zmenší na velikost paluby. Arbitrovo B je zrušené zadáním v1.4.
 - **Změna mimo hranici přijatá manažerem.** `campaign.spec.ts`, `ads.spec.ts`, `release-visual.spec.ts`, `shell.spec.ts` a `webkit-smoke.spec.ts` otevírají panel „Další“ před Rozpisem nebo „+1 místo“. `campaign.spec.ts` už nečeká odstraněné `.next-ferry` a `.ferry-info`.
 - K potvrzení: ne.
+
+## 7. 12. 2026 – Verze 1.4: náčrt rozložení schválen, jeden pohled jako předloha (Petr)
+
+- **Rozložení náčrtu WP20 Petr schválil.** Doplnění je doslova v BRIEF („Doplnění po náčrtu: jeden pohled jako předloha“):
+  - celá hrací plocha v šikmém pohledu kulisy (~60°), políčko zkrácené do hloubky (0,85–0,9 šířky);
+  - asfalt s texturou a kamenný obrubník;
+  - opotřebované bílé čáry a chevrony;
+  - stín pod auty;
+  - fronta P namalovaná na dlažbě;
+  - trajekt v barvě nákladu, rampa jako sklopený nájezd, stání na palubě v perspektivě;
+  - textury generuje Petr podle přesné specifikace, ne gradient;
+  - rozlišitelná oranžová, červená a žlutá.
+- **Potvrzeno Petrem, už není k potvrzení:**
+  - „Symboly barev“ jsou ve výchozím stavu vypnuté;
+  - další trajekty jsou jen v Rozpisu;
+  - trajekt má na telefonu šířku 40 %;
+  - platí rozhodnutí arbitra o mechanikách.
+- **Postup.** Nejdřív specifikace textur (`docs/art/PROMPTY.md`, sekce „Herní plocha v1.4“) a nejlepší náčrt bez nich, s jasně označenými částmi, které na textury čekají. Pak STOP do Petrova OK a textur.

@@ -149,6 +149,29 @@ Je nadřazená všem dřívějším pravidlům rozložení herní obrazovky vý�
 >
 > Ověření: snímky úrovně 1, 5 a největší mřížky na 390 × 844 a 1920 × 1080 vedle předlohy ve stejném měřítku. Visual reviewer hodnotí shodu s předlohou bod po bodu podle seznamu výše a uvede procento odchylky rozměrů pásů. PR nemerguj, pošli mi snímky.
 
+#### Doplnění po náčrtu: jeden pohled jako předloha (Petr, 7. 12. 2026, verze 1.4)
+
+Platí spolu s textem výše a v rozporu má přednost.
+
+> Dockside Jam v1.4 – náčrt: rozložení OK, ale celá scéna musí mít jeden pohled jako předloha. Teď je kulisa, trajekty a auta šikmo ve 3D, ale parkoviště, fronta, rampy a místa na palubě jsou ploché vrstvy shora – vypadá to jako nalepené. Chci to vypadat přesně jako předloha docs/game/reference/pristav-uroven.png.
+>
+> 1. Pohled: celá hrací plocha ve stejném šikmém pohledu jako kulisa a sprity (shora pod úhlem ~60°). Políčko parkoviště je zkrácené do hloubky (výška ≈ 0,85–0,9 šířky, změř z předlohy), sprity aut zůstávají šikmé.
+> 2. Parkoviště není panel ani tabulka: je to asfaltová plocha na nábřeží s texturou (zrno, lehké skvrny), kolem ní kamenný obrubník s viditelnou horní plochou a boční hranou (tloušťka jako v předloze). Žádné šedé rámečky, žádné tmavé okraje buněk.
+> 3. Čáry: bílé namalované čáry na asfaltu (lehce opotřebované, ne ostré vektorové), oddělují stání jako v předloze. Chevrony směru jízdy stejným bílým nátěrem na asfaltu před autem.
+> 4. Auta: měkký stín pod autem (posunutý podle světla v kulise), auto smí lehce přesahovat čáry stání jako v předloze.
+> 5. Fronta P: namalovaná stání s P přímo na dlažbě nábřeží pod trajekty, bez šedé krabice.
+> 6. Trajekty, rampy a paluba ve 3D jako v předloze:
+>    - trajekt v barvě nákladu (trup);
+>    - rampa jako skutečný sklopený nájezd: šikmá plocha z paluby dolů na nábřeží, s tloušťkou, bočními pruhovanými hranami, stínem pod ní a chevrony namalovanými na její ploše v perspektivě; v barvě trajektu;
+>    - místa na palubě jako namalovaná stání na palubě v perspektivě paluby (obrysy čar a ikona auta jako v předloze), ne bílé obdélníky přes obrázek;
+>    - naložené auto stojí na palubě se stínem, ve stejném pohledu.
+> 7. Textury: pokud na asfalt, obrubník, rampu nebo palubu potřebuješ obrázek, napiš mi přesně jaký (rozměr, dlaždicový/9-slice, úhel pohledu) a já ho vygeneruju v ChatGPT ve stylu kulis. Nekresli to jen gradientem.
+> 8. Barvy aut: oranžová, červená a žlutá musí být na telefonu jasně rozlišitelné.
+>
+> Potvrzuji: „Symboly barev“ ve výchozím stavu vypnuté, další trajekty jen v Rozpisu, šířka trajektu 40 % na telefonu, rozhodnutí arbitra o mechanikách.
+>
+> Než dokončíš celé kolo, pošli mi znovu náčrt úrovně 5 na 390 × 844 vedle předlohy, tentokrát s parkovištěm, frontou, rampami a trajekty už v novém zpracování. Visual reviewer při kontrole hodnotí hlavně jednotu pohledu: nic nesmí působit jako plochá vrstva nad 3D scénou.
+
 ### Výzva k otočení a rozložení nábřeží s předností (Petr, 7. 12. 2026, verze 1.3)
 
 Má přednost před vším výše i níže, včetně sekce verze 1.2. Petr v ní potvrdil dvě věci z v1.2: poměr trajektu k autu (stejné měřítko, ořez vrchu trajektu) a mřížku 5 × 5 jako největší. Kolo 1.3 ruší výjimku v1.2 pro nízká okna na šířku na dotykových zařízeních: místo hry je tam výzva k otočení. Na desktopu výjimka platí dál. Krok 0 udělal ředitel. Merge PR dělá ředitel.
