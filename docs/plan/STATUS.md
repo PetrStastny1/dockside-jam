@@ -7,10 +7,14 @@ Integrační větev `release/dockside-jam-v1.4` z `main` c398d0b. Plán: `docs/p
 | Krok | Stav |
 |---|---|
 | Arbitr: informace bez symbolů na autech | rozhodnuto (LOG) |
-| WP20 layout + náčrt | hotovo, mergnuto lokálně (nepushnuto). Lokálně: lint, typecheck, test, build OK; e2e 195 prošlo |
-| Náčrt Petrovi (úroveň 5, 390 × 844 vedle předlohy) | odeslán řediteli: `docs/design/v14/sketch-l5-390x844.png`; ČEKÁ NA PETROVO OK, nic dalšího nedělat |
-| WP21 detail | čeká na OK náčrtu |
-| Kontrola celku, PR, CI | čeká |
+| WP20 layout + náčrt | hotovo, mergnuto lokálně (nepushnuto) |
+| Náčrt 1 (rozložení) | Petr schválil, doplnil „jeden pohled jako předloha“ (BRIEF) |
+| Doplňky A–D do BRIEF a LOG | hotovo (nový běh manažera, commit na release) |
+| WP21a view-sketch (3D pohled, A–D, náčrt 390 × 844 a 1920 × 1080 L5 + největší mřížka) | běží ve `.worktrees/wp21-view` (`wp/wp21-view`, E2E_PORT 43421) |
+| Visual reviewer náčrtu (1 kolo) | čeká |
+| Náčrt 2 Petrovi + specifikace obrázků (PROMPTY „Herní plocha v1.4“) | čeká; pak STOP do Petrova OK |
+| WP21 zbytek kola (cover úvodu a mapy, mechaniky, snímky D6) | čeká na OK |
+| Kontrola celku, PR, CI | čeká. **Nepushovat release/** před OK (push nasadí rozpracovanou hru).** |
 
 ## Verze 1.3 (Petr, 7. 12. 2026) – hotovo, PR #5 mergnut do main c398d0b
 

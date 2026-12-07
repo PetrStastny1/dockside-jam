@@ -432,3 +432,16 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - trajekt má na telefonu šířku 40 %;
   - platí rozhodnutí arbitra o mechanikách.
 - **Postup.** Nejdřív specifikace textur (`docs/art/PROMPTY.md`, sekce „Herní plocha v1.4“) a nejlepší náčrt bez nich, s jasně označenými částmi, které na textury čekají. Pak STOP do Petrova OK a textur.
+
+## 7. 12. 2026 – Verze 1.4: doplňky A–D (Petr) a nový náčrt
+
+- **Doplňky Petra** jsou doslova v BRIEF, sekce verze 1.4: „Doplněk A: barva hrací plochy“, „Doplněk B: tlačítka“, „Doplněk C: na šířku kulisy L“, „Doplněk D: kulisa přes celou obrazovku, bez rozmazaných boků“ a „Postup po doplňcích A–D“. Do BRIEF se dostaly až v tomto běhu: předchozí manažer skončil s koncem session dřív, než je zapsal. Text „Doplnění po náčrtu“ v BRIEF je úplný (body 1–8, potvrzení a požadavek na nový náčrt).
+- **Co doplňky C a D ruší:**
+  - pravidlo „jeden sloupec všude“ z v1.2 (BRIEF, „Jeden sloupec a pevné měřítko s předností“) a „Platí dál: jeden vystředěný sloupec“ z úvodu v1.4. Na šířku (desktop a každé okno na šířku mimo telefon s výzvou k otočení) se hraje na kulise L s trajekty a frontou vlevo a parkovištěm vpravo. Na výšku zůstává sloupec s pásy v1.4;
+  - pravidlo v1 (revize 4. 12. 2026, potvrzené ve v1.2) „kulisa vždy celá na výšku, horní pás s památkami se nikdy neořezává, okraje vyplní rozmazané pokračování“ a zarovnání kulisy podle linie ramp v §9. Kulisa hry, úvodu i mapy je cover a herní prvky se počítají ze souřadnic kulisy. Rozmazané okraje zůstávají jen jako záloha pro okna širší než 16:9.
+- **Měřítko na šířku (C):** auto má na parkovišti, ve frontě i na palubě stejnou velikost a vůči trajektu poměr z předlohy. Když se scéna nevejde, zmenší se celá jedním faktorem. Výjimka v1.4 na výšku (auto se smí na palubě zmenšit) na šířku neplatí.
+- **Dílčí volby manažera** (k potvrzení: ne):
+  - Náčrt pokrývá herní obrazovku. Cover úvodu a mapy (D4) a snímky na všech pěti rozlišeních (D6) přijdou v kole po Petrově OK.
+  - Okno širší než 16:9: scéna má stejné měřítko jako okno 16:9 téže výšky (kulisa oříznutá nahoře a dole o stejných ~8 %) a boky vyplní rozmazané pokračování (záloha podle D5).
+  - Textury a obrázky tlačítek se nenahrazují přechodem barev. Náčrt je ukáže v nejlepší podobě bez nich a části, které čekají na obrázky, jsou v náčrtu a ve zprávě označené. Specifikace jsou v `docs/art/PROMPTY.md`, sekce „Herní plocha v1.4“.
+- **Postup.** Balíček WP21a „view-sketch“ ve worktree `.worktrees/wp21-view`: jednotný šikmý pohled, teplý asfalt, tlačítka podle B, rozložení na šířku podle kulisy L a cover. Kontrola náčrtu jedno kolo (visual reviewer, opravují se jen blocker), pak náčrt Petrovi a STOP do jeho OK.

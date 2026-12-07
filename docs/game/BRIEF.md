@@ -126,7 +126,7 @@ Má přednost před vším výše i níže (včetně §9 a §10). Závazná pře
 
 ### Přestavba herní obrazovky podle předlohy s předností (Petr, 7. 12. 2026, verze 1.4)
 
-Je nadřazená všem dřívějším pravidlům rozložení herní obrazovky výše i níže. Ruší pevné měřítko podle největší mřížky kampaně z verzí 1.2 a 1.3. Kompaktní nábřeží z verze 1.3 ruší tam, kde se s ní rozchází: platí pásy podle podílu výšky sloupce. Platí dál: jeden vystředěný sloupec, výzva k otočení na dotykových zařízeních (v1.3), stejné měřítko vozidla na parkovišti a ve frontě. Na palubě se vozidlo smí zmenšit, když se nevejde (bod 3 níže). PR se nemerguje (Petr výslovně, platí i pro ředitele).
+Je nadřazená všem dřívějším pravidlům rozložení herní obrazovky výše i níže. Ruší pevné měřítko podle největší mřížky kampaně z verzí 1.2 a 1.3. Kompaktní nábřeží z verze 1.3 ruší tam, kde se s ní rozchází: platí pásy podle podílu výšky sloupce. Platí dál: jeden vystředěný sloupec (na šířku zrušeno doplňkem C níže), výzva k otočení na dotykových zařízeních (v1.3), stejné měřítko vozidla na parkovišti a ve frontě. Na palubě se vozidlo smí zmenšit, když se nevejde (bod 3 níže). PR se nemerguje (Petr výslovně, platí i pro ředitele).
 
 > Dockside Jam v1.4 – přestavba herní obrazovky podle předlohy. Zapiš do BRIEF jako nadřazené všem dřívějším pravidlům rozložení a neptej se.
 >
@@ -171,6 +171,72 @@ Platí spolu s textem výše a v rozporu má přednost.
 > Potvrzuji: „Symboly barev“ ve výchozím stavu vypnuté, další trajekty jen v Rozpisu, šířka trajektu 40 % na telefonu, rozhodnutí arbitra o mechanikách.
 >
 > Než dokončíš celé kolo, pošli mi znovu náčrt úrovně 5 na 390 × 844 vedle předlohy, tentokrát s parkovištěm, frontou, rampami a trajekty už v novém zpracování. Visual reviewer při kontrole hodnotí hlavně jednotu pohledu: nic nesmí působit jako plochá vrstva nad 3D scénou.
+
+#### Doplněk A: barva hrací plochy (Petr, 7. 12. 2026, verze 1.4)
+
+Platí spolu s textem výše a v rozporu má přednost.
+
+> Dockside Jam v1.4 – doplněk k barvě hrací plochy:
+>
+> Parkoviště a fronta P nesmí být studeně šedé – proti béžové dlažbě to bije do očí. Udělej je jako v předloze docs/game/reference/pristav-uroven.png:
+> - asfalt v teplém, lehce do hněda zaprášeném tónu (vezmi barvu přímo z předlohy pipetou, ne neutrální šedou), sluncem vybledlý, s jemnou texturou, skvrnami a prachem;
+> - na okrajích plynulý přechod do dlažby nábřeží (obrubník + písek/prach u hrany), žádná ostrá šedá hrana;
+> - fronta P na stejném teplém asfaltu nebo přímo na dlažbě, jako v předloze;
+> - bílé čáry lehce zašlé, teplé bílé, ne čistě #fff.
+> Visual reviewer porovná barvu asfaltu s předlohou (odchylka odstínu musí být malá) a na náčrtu ji zkontroluje vedle dlažby.
+> Pokud na to potřebuješ texturu, napiš mi parametry a vygeneruju ji v ChatGPT.
+
+#### Doplněk B: tlačítka (Petr, 7. 12. 2026, verze 1.4)
+
+Platí spolu s textem výše a v rozporu má přednost.
+
+> Dockside Jam v1.4 – doplněk k tlačítkům:
+>
+> Tlačítka Zpět a Zamíchat udělej jako v předloze docs/game/reference/pristav-uroven.png:
+> - velká kulatá, sytě modrá výplň, silný bílý/krémový okraj, vystouplá ve 3D (světlo nahoře, lesk, stín pod tlačítkem na kameni);
+> - bílá ikona uprostřed (šipka zpět, zamíchání);
+> - stojí na kamenném nábřeží jako součást scény (v předloze vedle nich železné kruhy v kameni), ne na pruhu ani panelu;
+> - stisk: tlačítko se viditelně zamáčkne (posun dolů + menší stín);
+> - počet zbývajících použití jako malá kulatá plaketa ve stejném stylu (krémová s modrým číslem), ne odznak v jiném stylu; když posilovač došel, tlačítko zešedne.
+> Menší tlačítko „…“ (další posilovače a Rozpis) ve stejném stylu, jen menší.
+> Pauza a mince nahoře ladí se stejnou modrou a krémovou.
+> Pokud na tlačítka potřebuješ obrázky, napiš mi rozměr a já je vygeneruju v ChatGPT ve stylu předlohy.
+
+#### Doplněk C: na šířku kulisy L (Petr, 7. 12. 2026, verze 1.4)
+
+Platí spolu s textem výše a v rozporu má přednost. Ruší pravidlo „jeden sloupec všude“ z verze 1.2 (sekce „Jeden sloupec a pevné měřítko s předností“) i „Platí dál: jeden vystředěný sloupec“ v úvodu sekce verze 1.4: na výšku zůstává sloupec, na šířku (mimo telefon s výzvou k otočení) platí rozložení podle kulisy L níže.
+
+> Dockside Jam v1.4 – doplněk: na šířku použij kulisy L.
+>
+> Na desktopu a na každém okně na šířku (kromě telefonu, kde je výzva k otočení) hraj na kulise bg-landscape (obrázky <KÓD>-L), ne na rozmazaném sloupci z obrázku na výšku. Tím ruším pravidlo „jeden sloupec všude“ z v1.2 – tehdy rozložení na šířku vypadalo špatně kvůli měřítku, ne kvůli kulise.
+>
+> Rozložení podle kulisy L (hrana nábřeží na 532/1024 px):
+> - vlevo nahoře v moři trajekty s rampami, rampy ústí dolů na nábřeží;
+> - vlevo pod nimi na nábřeží fronta P;
+> - vpravo na velkém náměstí parkoviště, vystředěné, velikost políčka podle mřížky dané úrovně (jako v1.4 na výšku), nikdy přes celou plochu roztažené;
+> - tlačítka (kulatá jako v předloze) vlevo dole na nábřeží;
+> - záhlaví (název, úroveň, mince, pauza) nahoře přes moře, nesmí zakrýt trajekty.
+> Měřítko: auto má na parkovišti, ve frontě i na palubě stejnou velikost a vůči trajektu stejný poměr jako v předloze docs/game/reference/pristav-uroven.png. Pokud se vše nevejde, zmenši celou scénu jedním faktorem, nikdy jen jednu část.
+> Všechno ostatní z v1.4 platí stejně (jednotný šikmý pohled, teplý asfalt, chevrony, barevné trajekty, 3D rampy a paluba, tlačítka).
+>
+> Náčrt pošli i pro 1920 × 1080 na úrovni 5 a na největší mřížce, ať vidím obě orientace dřív, než se to celé dodělá.
+
+#### Doplněk D: kulisa přes celou obrazovku, bez rozmazaných boků (Petr, 7. 12. 2026, verze 1.4)
+
+Platí spolu s textem výše a v rozporu má přednost. Ruší pravidlo z revize 4. 12. 2026 a verze 1.2 „kulisa vždy celá na výšku, horní pás s památkami se nikdy neořezává, okraje vyplní rozmazané pokračování“ a zarovnání kulisy v §9 (posun hrany nábřeží na linii ramp). Rozmazané okraje zůstávají jen jako záloha pro okna širší než 16:9 (bod 5).
+
+> Dockside Jam v1.4 – doplněk: kulisa přes celou obrazovku, bez rozmazaných boků.
+>
+> 1. Na šířku (desktop): kulisa <KÓD>-L (1536 × 1024, 3:2) jako cover – vyplní celé okno, přebytek se ořízne rovnoměrně nahoře a dole (při 16:9 asi 8 % z každé strany). Rozmazané boky ani rozmazaný pás nahoře nesmí být vidět.
+> 2. Na výšku (telefon): kulisa <KÓD>-P (1024 × 1536) taky jako cover, přebytek se ořízne do stran.
+> 3. Trajekty, rampy, fronta i parkoviště se počítají ze souřadnic kulisy přepočtených podle cover (hrana nábřeží 532/1024 na šířku a 614–620/1536 na výšku), ne z rozměrů okna. Rampy musí přesně dosednout na hranu nábřeží v obrázku.
+> 4. Totéž pro úvod (INTRO-L/P, hrana 563/1024 a 952/1536) a mapu (MAP-L/P): přes celou obrazovku jako cover, body přístavů na mapě přepočtené podle ořezu.
+> 5. Rozmazané okraje zůstanou jen jako záloha pro okna širší než 16:9 (ultrawide 21:9).
+> 6. Ověření: snímky hry, úvodu a mapy na 1920 × 1080, 2560 × 1440, 1366 × 768, 2560 × 1080 a 390 × 844. Nic z hrací plochy nesmí být oříznuté a rampy sedí na hraně nábřeží.
+
+#### Postup po doplňcích A–D (Petr, 7. 12. 2026, verze 1.4)
+
+> Náčrt pak udělej znovu, se všemi body (3D pohled, A–D): úroveň 5 na 390 × 844 a úroveň 5 + největší mřížka na 1920 × 1080, vedle předlohy. Pak STOP a čekej na moje OK. Pokud potřebuješ textury nebo obrázky tlačítek, pošli mi s náčrtem přesné parametry pro ChatGPT. PR nemerguj.
 
 ### Výzva k otočení a rozložení nábřeží s předností (Petr, 7. 12. 2026, verze 1.3)
 
