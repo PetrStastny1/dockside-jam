@@ -56,9 +56,10 @@
   /* Game screen (WP05): parking, ferries, berth marks, gates, vehicles and the drawn backdrop. */
   --asphalt: #4a525b;
   --asphalt-line: rgb(255 255 255 / 55%);
+  /* White paint on the asphalt: bay lines, lane arrows, the waiting places and their "P", the ramp edges. */
+  --paint-line: rgb(255 255 255 / 85%);
   --path-dot: #ffffff;
   --slot-line: rgb(18 45 55 / 60%);
-  --slot-fill: rgb(255 255 255 / 55%);
   --ferry-deck: #59636d;
   --ramp-idle: #8a8f98;
   --berth-left: #b34830;

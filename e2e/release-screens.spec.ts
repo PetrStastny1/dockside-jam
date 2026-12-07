@@ -39,7 +39,10 @@ const STAMPED = campaign.slice(0, 3)
 const CHEST_PORT = campaign[1]
 const CHEST_LEVEL = 10
 
-/** The winning order of a level and how many leading moves leave a car waiting in the queue (0 if none does). */
+/**
+ * The winning order of a level and how many leading moves show the most of the game screen: a car loaded on a deck
+ * and a van still on the grid, with a car waiting in the queue if such a moment exists (0 if there is none).
+ */
 function plan(portId: string, levelNumber: number) {
   const file = String(levelNumber).padStart(2, '0')
   const level = JSON.parse(readFileSync(`src/content/ports/${portId}/levels/${file}.json`, 'utf8')) as Level
@@ -47,12 +50,16 @@ function plan(portId: string, levelNumber: number) {
   let board = startBoard(rules, level)
   const solved = solve(rules, board, 2_000_000)
   if (solved.result !== 'win') throw new Error(`level ${portId}:${levelNumber} is not solved: ${solved.result}`)
-  let queued = 0
+  let loaded = 0
+  let shown = 0
   for (const [index, carId] of solved.order.entries()) {
     board = applyExit(rules, board, carId)
-    if (queued === 0 && index < solved.order.length - 1 && queueUnits(rules, board) > 0) queued = index + 1
+    const vanOnGrid = board.carCell.some((cell, car) => cell >= 0 && rules.cars[car].size === 2)
+    if (!vanOnGrid || board.deck.every((used) => used === 0)) continue
+    if (loaded === 0) loaded = index + 1
+    if (shown === 0 && queueUnits(rules, board) > 0) shown = index + 1
   }
-  return { order: solved.order, queued }
+  return { order: solved.order, shown: shown || loaded }
 }
 
 const exit = async (page: Page, carId: number) => {
@@ -105,9 +112,9 @@ for (const viewport of VIEWPORTS) {
 
       await openLevel(page, campaign[3], 10)
       await idle(page)
-      // The first moves of the solution, up to the first car waiting in the queue (or four moves).
-      const { order, queued } = plan(campaign[3], 10)
-      for (const carId of order.slice(0, queued || 4)) await exit(page, carId)
+      // The first moves of the solution, up to a loaded deck with a van on the grid and a car waiting (or four moves).
+      const { order, shown } = plan(campaign[3], 10)
+      for (const carId of order.slice(0, shown || 4)) await exit(page, carId)
       await idle(page)
       await expect(gameScreen(page)).toHaveAttribute('data-phase', 'playing')
       await shoot(page, 'game')
