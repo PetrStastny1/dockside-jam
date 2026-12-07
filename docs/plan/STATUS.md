@@ -1,6 +1,18 @@
 # Stav stavby – Dockside Jam
 
-## Verze 1.2 (Petr, 7. 12. 2026) – hotovo, PR #4 (nemergovat, merguje ředitel)
+## Verze 1.3 (Petr, 7. 12. 2026) – běží
+
+Integrační větev `release/dockside-jam-v1.3` z `main` 4f00439. Plán: `docs/plan/PLAN.md`, „Verze 1.3“. Rozhodnutí: `docs/decisions/LOG.md`, „Verze 1.3“.
+
+| WP | Stav | Poznámka |
+|---|---|---|
+| WP18 game-v13 | běží | `.worktrees/wp18-game-v13`, E2E_PORT 43470 |
+| WP19 shell-webkit | běží | `.worktrees/wp19-shell-webkit`, E2E_PORT 43471 |
+| Kontrola celku v1.3 | čeká | |
+
+PR v1.3: zatím není.
+
+## Verze 1.2 (Petr, 7. 12. 2026) – hotovo, PR #4 mergnut do main 4f00439
 
 Integrační větev `release/dockside-jam-v1.2` z `main` b646915. Rozhodnutí: `docs/decisions/LOG.md`, sekce 7. 12. „Verze 1.2“ až „Oprava kontroly celku v1.2“.
 

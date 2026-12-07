@@ -124,6 +124,29 @@ Má přednost před vším výše i níže (včetně §9 a §10). Závazná pře
 - **Popisky a horní lišta.** Bez štítků mol a karet „Příští“; další loď jako malá ikona trajektu v její barvě za aktuálním trajektem (bez další lodi nic). Pořadí lodí dál ukazuje Rozpis a čtečky obrazovky dostanou popis z `aria-label`. Horní lišta: název hry a úroveň vlevo, mince vpravo, jako v předloze.
 - **Okna po úrovni.** Vždy jen jedno okno: nejdřív výsledek, po jeho zavření ve frontě truhla, odemčení, představení funkce a ostatní. Pod oknem je hrací plocha ztlumená a nic z ní nepřečnívá přes okno. Počítadlo mincí v liště se při zobrazení výsledku hned animovaně přičte.
 
+### Výzva k otočení a rozložení nábřeží s předností (Petr, 7. 12. 2026, verze 1.3)
+
+Má přednost před vším výše i níže, včetně sekce verze 1.2. Petr v ní potvrdil dvě věci z v1.2: poměr trajektu k autu (stejné měřítko, ořez vrchu trajektu) a mřížku 5 × 5 jako největší. Kolo 1.3 ruší výjimku v1.2 pro nízká okna na šířku na dotykových zařízeních: místo hry je tam výzva k otočení. Na desktopu výjimka platí dál. Krok 0 udělal ředitel. Merge PR dělá ředitel.
+
+> Dockside Jam v1.3 – navazuje na v1.2 (PR #4). Nové kolo, zapiš do BRIEF a LOG a neptej se.
+>
+> 0. Před začátkem přepni hlavní checkout na main a stáhni ho (git switch main && git pull). Větev release/dockside-jam-v1.2 je mergnutá, smaž ji lokálně i na GitHubu.
+>
+> Potvrzuji z v1.2:
+> - Poměr trajekt vs. auto nech tak, jak je (stejné měřítko, ořez vrchu trajektu).
+> - Největší mřížka 5 × 5 je OK.
+>
+> 1. Telefon na šířku: na dotykovém zařízení na šířku s výškou okna pod 500 px ukaž přes celou obrazovku výzvu „Otoč telefon“ (ikona, CZ/EN). Hra se pod ní pozastaví a po otočení pokračuje. Desktop s nízkým oknem výzvu nedostane.
+> 2. Prázdné nábřeží na desktopu: pevné měřítko zůstává, ale pod malou mřížkou nesmí zůstat velká prázdná plocha. Tlačítka dej hned pod parkoviště a zbylé místo rozděl rovnoměrně nad trajekty a pod tlačítka. Ověř na úrovni 3 a 5 × 5 v 1920 × 1080 a 2560 × 1440.
+> 3. Drobnosti:
+>    - odznak obsazenosti (0/1) nezakrývá roh rampy
+>    - silnější čáry paluby na telefonu
+>    - karta úvodního menu na 2560 nepřečnívá doleva
+>    - před načtením kulisy úvodu neprobliká plochá barva
+>    - štítky nad trajekty všude stejný krátký text („Přednost“ / „Poté“), vysvětlení do Rozpisu
+> 4. Safari: ověř přes Playwright webkit (CSS zoom, mask, cqw). Co nejde ověřit, napiš do „neověřeno“.
+> 5. Ověření: snímky 1920 × 1080, 2560 × 1440, 1366 × 768, 390 × 844, plus 844 × 390 s výzvou k otočení. Visual reviewer porovná s předlohou. PR mergni (povoluju) a pošli odkaz na github.io.
+
 ### Jeden sloupec a pevné měřítko s předností (Petr, 7. 12. 2026, verze 1.2)
 
 Má přednost před vším výše i níže, včetně předchozích revizí. Ruší rozložení s parkovištěm vpravo na šířku a rozhodnutí o nízkých oknech na šířku (LOG, WP10 rozhodnutí 1 B a kontrola celku v1). Závazná předloha: [reference/pristav-uroven.png](reference/pristav-uroven.png).

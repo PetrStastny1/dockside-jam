@@ -140,3 +140,25 @@ Zadání: BRIEF, sekce „Jeden sloupec a pevné měřítko s předností“. In
 | WP17 prototype | `docs/game/PROTOTYPE.md` (úrovně s dodávkou podle nového pravidla) a návrat jejich případů do `prototype.test.ts`/`explore.test.ts` | – | sonnet |
 
 WP15 a WP16 souběžně (jiné soubory; snímkovací spec mění jen WP15). WP17 po WP16 (malý). Pak kontrola celku (reviewer opus, QA, Codex, vizuální kontrola snímků).
+
+
+## Verze 1.3 – výzva k otočení a rozložení nábřeží (Petr, 7. 12. 2026)
+
+Zadání: BRIEF, sekce „Výzva k otočení a rozložení nábřeží s předností“. Integrační větev `release/dockside-jam-v1.3` z `main` (4f00439), PR do `main`.
+
+**Akceptační kritéria celku v1.3**
+1. Dotykové zařízení na šířku s výškou okna pod 500 px: přes celou obrazovku výzva „Otoč telefon“ s ikonou (CZ/EN z `src/i18n`). Hra pod ní stojí (čas, animace, portál `gameplayStop`) a po otočení pokračuje. Desktop s nízkým oknem výzvu nedostane.
+2. Herní obrazovka: tlačítka hned pod mřížkou aktuální úrovně, zbylá výška rovnoměrně nad trajekty a pod tlačítky, pevné měřítko beze změny. Ověřeno na úrovni 3 a 5 × 5 v 1920 × 1080 a 2560 × 1440.
+3. Odznak obsazenosti nezakrývá rampu. Čáry míst na palubě jsou na telefonu silnější. Štítky nad trajekty mají všude krátký text „Přednost“ / „Poté“ a vysvětlení je v okně Rozpis.
+4. Úvod: karta menu na 2560 × 1440 nepřečnívá přes scénu doleva. Před načtením kulisy neprobliká plochá barva.
+5. WebKit (Playwright): smoke nad CSS `zoom`, `mask` a `cqw` (úvod, mapa, herní obrazovka). Co ověřit nejde, je ve zprávě jako neověřené.
+6. Snímky 1920 × 1080, 2560 × 1440, 1366 × 768, 390 × 844 (úroveň 3 a 5 × 5) a 844 × 390 s výzvou k otočení. Vizuální kontrola proti předloze bez blocker/major. CI zelené.
+
+**Balíčky**
+
+| WP | Obsah, hranice | Model |
+|---|---|---|
+| WP18 game-v13 | `src/game/render/`, `src/ui/game/`, výzva k otočení (nový modul v `src/ui/`, napojení na pauzu hry), klíče `game` v i18n, e2e herní obrazovky a výzvy, snímkovací spec | opus |
+| WP19 shell-webkit | `src/ui/` úvod (`home*`, `introScene.ts`, `shell.css`), `playwright.config.ts` (jen volitelný projekt `webkit` přes `E2E_WEBKIT=1`, výslovně povoleno), `e2e/webkit-smoke.spec.ts` | sonnet |
+
+WP18 a WP19 běží souběžně: mají jiné soubory a žádný sdílený kontrakt. `release-screens.spec.ts` mění jen WP18. Pak následuje kontrola celku: reviewer opus, QA, Codex a vizuální kontrola.

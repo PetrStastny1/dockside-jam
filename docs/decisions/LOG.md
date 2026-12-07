@@ -318,3 +318,20 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
 - Políčko (copenhagen/15) před → po: 1920 × 1080 51 → 57 px, 390 × 844 40 → 44 px, 2560 × 1440 70 → 78 px, 1366 × 768 35 → 38 px, 844 × 390 18 → 17 px, 568 × 320 13 → 12 px.
 - **Tip na nízkých oknech (manažer, 3. kolo kontroly).** Na 844 × 390 a 568 × 320 stojí „Napřed levá loď“ a ukazatel přílivu vlevo od sloupce, u hrany mola vedle levé rampy, stejně jako tlačítka podle Q1 stojí vedle sloupce. Vizuální reviewer chtěl štítek uvnitř sloupce. Pod molem by ale zmenšil políčko na 568 × 320 na 11 px a značky aut by se překrývaly. Bereme to jako minor, protože je to třetí kolo kontroly. K potvrzení: ne.
 - **Změna mimo hranici opravy.** `src/ui/introScene.ts`: tónovaná rampa v úvodní scéně, stejná jako ve hře.
+
+## 7. 12. 2026 – Verze 1.3: výzva k otočení a rozložení nábřeží (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce „Výzva k otočení a rozložení nábřeží s předností“. Obsahuje:
+  - výzvu „Otoč telefon“ na dotykovém zařízení na šířku s výškou pod 500 px, s pauzou hry;
+  - tlačítka hned pod parkovištěm a zbylé místo rovnoměrně nad trajekty a pod tlačítky;
+  - drobnosti z v1.2: odznak obsazenosti, čáry paluby na telefonu, karta menu na 2560, probliknutí před kulisou úvodu, krátké štítky „Přednost“ / „Poté“ s vysvětlením v Rozpisu;
+  - ověření ve WebKitu přes Playwright.
+- **Potvrzeno Petrem.** Z v1.2 už nejsou k potvrzení:
+  - poměr trajektu k autu (stejné měřítko na parkovišti, ve frontě i na palubě, ořez vrchu trajektu `HULL.crop`);
+  - mřížka 5 × 5 jako největší.
+- **Manažer (úměrnost).** Jde o běžnou změnu: plán bez arbitra, dva nezávislé balíčky (WP18 herní obrazovka a výzva, WP19 úvod a WebKit), pak kontrola celku.
+- **Manažer: výklad zadání.**
+  - Za dotykové zařízení se bere `(pointer: coarse)` a za „na šířku“ `(orientation: landscape)` s výškou okna pod 500 px. Desktop s myší výzvu nedostane ani v nízkém okně a tam dál platí výjimka v1.2 (tlačítka vedle sloupce).
+  - Pauza pod výzvou se chová jako ruční pauza (zastavený čas a hlášení portálu `gameplayStop`/`gameplayStart`), jen bez okna pauzy. Po otočení hra pokračuje sama, pokud ji hráč předtím ručně nepozastavil.
+  - „Tlačítka hned pod parkovištěm“ znamená hned pod mřížkou aktuální úrovně. Blok trajekty, fronta, parkoviště a tlačítka je kompaktní a zbylá výška se dělí rovným dílem nad trajekty a pod tlačítka. Platí na všech oknech, kde výška zbývá, nejen na desktopu.
+  - K potvrzení: ne.
