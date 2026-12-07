@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { dialog, FIRST_PORT, gameScreen, openWith, playerProfile, TEST_NOW, wins } from './shell-helpers.ts'
+import { dialog, FIRST_PORT, gameScreen, levelModule, openWith, playerProfile, TEST_NOW, wins } from './shell-helpers.ts'
 
 // The states of BRIEF §10 that the shell tests (shell.spec.ts) do not reach (§15 point 10): a level that cannot be
 // loaded, the skin purchase confirmation and the waiting state of a video. Every window has the cross and Home.
@@ -13,7 +13,7 @@ async function expectWindowChrome(window: Locator) {
 
 test('a level that cannot be loaded offers Try again, the cross and Home', async ({ page }) => {
   let failures = 1
-  await page.route(`**/src/content/ports/${FIRST_PORT}/levels/01.json*`, (route) => (failures-- > 0 ? route.abort() : route.continue()))
+  await page.route(levelModule(1), (route) => (failures-- > 0 ? route.abort() : route.continue()))
   await openWith(page, playerProfile(0))
   await home(page).locator('.home-main').click()
   const loadError = dialog(page, 'load-error')
@@ -25,7 +25,7 @@ test('a level that cannot be loaded offers Try again, the cross and Home', async
 })
 
 test('Home of the load error leads to the title screen', async ({ page }) => {
-  await page.route(`**/src/content/ports/${FIRST_PORT}/levels/01.json*`, (route) => route.abort())
+  await page.route(levelModule(1), (route) => route.abort())
   await openWith(page, playerProfile(0))
   await home(page).locator('.home-main').click()
   await dialog(page, 'load-error').locator('.window-home').click()

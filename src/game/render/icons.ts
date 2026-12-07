@@ -28,11 +28,3 @@ export const arrowSvg = (): string =>
 /** Painted "P" of an empty waiting place. */
 export const parkingSvg = (): string =>
   '<svg class="parking-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4h5.5a4.5 4.5 0 0 1 0 9H8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-
-/** Chevrons painted on the ramp of a ferry, pointing on board. */
-export const rampSvg = (): string =>
-  '<svg class="ramp-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-
-/** Thin arrow painted on a parking lane, pointing north; the screen turns it towards the quay. */
-export const laneArrowSvg = (): string =>
-  '<svg class="lane-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'

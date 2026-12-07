@@ -146,7 +146,7 @@ test('vehicles are drawn from the sheet of their arrow, never turned; east is th
   expect(seen.map((src) => /car-(\w+)-b/.exec(src)?.[1])).toEqual(['left', 'up'])
 })
 
-test('a ferry: the hull sprite of the skin, the ramp in its colour, a place per capacity, loaded cars from behind', async ({ page }) => {
+test('a ferry: the hull sprite of the skin, its grey ramp toned in its colour, a place per capacity, loaded cars from behind', async ({ page }) => {
   await open(page, 'rovinj/1')
   const left = page.locator('.berth[data-berth="0"]')
   const right = page.locator('.berth[data-berth="1"]')
@@ -161,13 +161,20 @@ test('a ferry: the hull sprite of the skin, the ramp in its colour, a place per 
     probe.remove()
     return value
   }, name)
-  await expect(left.locator('.ramp')).toHaveCSS('background-color', await color('--car-b'))
-  await expect(right.locator('.ramp')).toHaveCSS('background-color', await color('--car-y'))
-  await expect(left.locator('.ramp')).toBeVisible()
+  // The ramp of the sprite is toned, not covered: the tone is masked by the sprite, cut to the ramp and blended, and
+  // nothing over the ramp has a fill of its own.
+  for (const [berth, token] of [[left, '--car-b'], [right, '--car-y']] as const) {
+    const tint = berth.locator('.ship-picture .ramp-tint')
+    await expect(tint).toHaveCSS('background-color', await color(token))
+    await expect(tint).toHaveCSS('mix-blend-mode', 'overlay')
+    await expect(tint).toHaveCSS('mask-image', /ferry-1\.webp/)
+    await expect(tint).toHaveCSS('clip-path', /inset/)
+    await expect(berth.locator('.ramp')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  }
   await expect(left.locator('.ferry-info .patch[data-color="B"]')).toBeVisible()
   // The next ferry on the left (red) is the same hull, small, with its ramp in its colour.
   await expect(left.locator('.next-ferry img.hull-sprite')).toHaveAttribute('src', /ferry-1\.webp/)
-  await expect(left.locator('.next-ferry .next-ramp')).toHaveCSS('background-color', await color('--car-r'))
+  await expect(left.locator('.next-ferry .ramp-tint')).toHaveCSS('background-color', await color('--car-r'))
   await expect(left.locator('.deck-unit')).toHaveCount(2)
   await expect(right.locator('.deck-unit')).toHaveCount(1)
   await expect(left.locator('.deck-unit[data-filled]')).toHaveCount(0)
@@ -178,6 +185,14 @@ test('a ferry: the hull sprite of the skin, the ramp in its colour, a place per 
     return ramp.left >= ship.left && ramp.right <= ship.right && ramp.top >= ship.top && Math.abs(ramp.bottom - ship.bottom) < 0.5
   })
   expect(inside).toBe(true)
+  // Empty places are painted outlines in the size of a car (taller than wide), not small squares.
+  const outline = await left.locator('.deck-unit').first().evaluate((unit) => {
+    const style = getComputedStyle(unit, '::before')
+    const box = unit.getBoundingClientRect()
+    return { width: box.width - 2 * Number.parseFloat(style.left), height: box.height - 2 * Number.parseFloat(style.top), border: style.borderTopColor }
+  })
+  expect(outline.height / outline.width).toBeGreaterThan(1.1)
+  expect(outline.border).toBe(await color('--paint-line'))
   await car(page, 1).click()
   await idle(page)
   await expect(left.locator('.deck-unit[data-filled] img.deck-sprite')).toHaveCount(1)
@@ -213,16 +228,18 @@ test('a van covers its two cells on the grid and two places in the queue', async
   expect(parked && slot && parked.width).toBeGreaterThan(2 * (slot?.width ?? 0))
 })
 
-test('a van on the deck is one sprite across two places, not two small cars', async ({ page }) => {
+test('a van on the deck is one sprite in a place of two cells, not two small cars', async ({ page }) => {
   await open(page, 'split/5')
   // Car 8 is a van whose colour matches a ferry of 3 or 4 places, so it boards at once and the ferry stays.
   await car(page, 8).click()
   await idle(page)
   const wide = page.locator('.deck-unit[data-span="2"]')
   await expect(wide).toHaveCount(1)
-  await expect(wide.locator('img.deck-sprite')).toHaveAttribute('src', /(van|bus|truck)-left-\w\.webp/)
-  const [unit, row] = await Promise.all([wide.boundingBox(), wide.locator('xpath=..').boundingBox()])
-  expect(unit && row && unit.width, 'it lies across the whole deck row').toBeGreaterThan(0.8 * (row?.width ?? 1) - 10)
+  await expect(wide.locator('img.deck-sprite')).toHaveAttribute('src', /(van|bus|truck)-up-\w\.webp/)
+  const [unit, lot] = await Promise.all([wide.boundingBox(), page.locator('.board .lot').first().boundingBox()])
+  if (!unit || !lot) throw new Error('missing box')
+  expect(unit.width, 'one cell wide').toBeCloseTo(lot.width, 0)
+  expect(unit.height, 'two cells and their gap high').toBeGreaterThan(2 * lot.height)
   // The places it covers are not drawn once more as single cars.
   await expect(page.locator('.deck-unit[data-filled]:not([data-span])')).toHaveCount(0)
   // Undo takes the van off the deck again, and the next boarding still finds its places.
@@ -316,6 +333,21 @@ test.describe('with reduced motion', () => {
   })
 })
 
+/**
+ * Low landscape windows whose cells stay below 44 px even with the widened tap area (docs/decisions/LOG.md, v1.2 Q1):
+ * their sizes are measured and reported, not held to 44 px.
+ */
+const LOW_WINDOWS = ['844x390', '640x360', '568x320']
+
+/** Cell size, and the side of a car's tap area: its cell widened by the reach of layout.ts `tapReach`. */
+async function tapArea(page: Page, target: Locator) {
+  const cell = Number.parseFloat(await screen(page).evaluate((game) => getComputedStyle(game).getPropertyValue('--cell')))
+  const box = await target.boundingBox()
+  if (!box) throw new Error('missing car')
+  const reach = Math.min(4 + cell / 2, Math.max(0, (44 - cell) / 2))
+  return { cell, side: Math.min(box.width, box.height) + 2 * reach }
+}
+
 const VIEWPORTS = [
   { width: 320, height: 568 },
   { width: 568, height: 320 },
@@ -331,17 +363,15 @@ for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport)
       await open(page, route)
       if (route === 'rovinj/2') await expect(page.locator('.tip'), 'the tip is checked for overlaps').toBeVisible()
-      // The ferries are in view without scrolling. Only a portrait window too small for 44 px targets makes the picture
-      // taller and scrolls to the grid and the boosters; a landscape one never scrolls.
+      // The ferries are in view, and the page never scrolls: the picture is as tall as the window.
       for (const berth of [0, 1]) {
         for (const part of ['.ship-wrap', '.ferry-info', '.ramp']) {
           await expect(page.locator(`.berth[data-berth="${berth}"] ${part}`)).toBeInViewport({ ratio: 1 })
         }
       }
-      const landscape = viewport.width >= viewport.height
-      if (landscape) expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height)
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height)
       const boxes = await page.evaluate(() =>
-        ['.topbar', '.berths', '.queue', '.board', '.tools', '.next-ferry:not([hidden])', '.ship-wrap']
+        ['.topbar > *', '.berths', '.queue', '.board', '.tools', '.next-ferry:not([hidden])', '.ship-wrap']
           .flatMap((selector) => [...document.querySelectorAll(selector)].map((element) => ({ selector, element })))
           .map(({ selector, element }) => {
             const rect = element.getBoundingClientRect()
@@ -377,12 +407,17 @@ for (const viewport of VIEWPORTS) {
       expect(contained, 'the waiting places and the grid stay inside their zones, the ramps on their ferries').toEqual({ slots: true, board: true, ramps: true })
       const widest = await page.evaluate(() => document.documentElement.scrollWidth)
       expect(widest).toBeLessThanOrEqual(viewport.width)
-      for (const target of await page.locator('.board .car, .tool, .topbar .icon-button').all()) {
-        if (!landscape) await target.scrollIntoViewIfNeeded()
+      for (const target of await page.locator('.tool, .topbar .icon-button').all()) {
         await expect(target).toBeInViewport({ ratio: 0.99 })
         const box = await target.boundingBox()
         expect(box?.width).toBeGreaterThanOrEqual(44)
         expect(box?.height).toBeGreaterThanOrEqual(44)
+      }
+      // Cars: the tap area reaches 44 px except on the low windows, where it is measured.
+      for (const target of await page.locator('.board .car').all()) {
+        await expect(target).toBeInViewport({ ratio: 0.99 })
+        const { side } = await tapArea(page, target)
+        if (!LOW_WINDOWS.includes(`${viewport.width}x${viewport.height}`)) expect(side).toBeGreaterThanOrEqual(44)
       }
     })
   }
@@ -439,103 +474,230 @@ for (const viewport of [
 }
 
 const rect = (page: Page, selector: string) => page.locator(selector).first().evaluate((element) => element.getBoundingClientRect().toJSON() as DOMRect)
+const cellOf = async (page: Page) => Number.parseFloat(await screen(page).evaluate((game) => getComputedStyle(game).getPropertyValue('--cell')))
+
+/** The free places of the portrait picture (docs/art/PROMPTY.md) in fractions of it: x0, x1, y0, y1. */
+const ZONES = { berths: [0.05, 0.95, 0.07, 0.4], 'board-area': [0.04, 0.96, 0.51, 0.88] }
 
 for (const viewport of [
   { width: 2560, height: 1440 },
   { width: 1920, height: 1080 },
+  { width: 1366, height: 768 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
 ]) {
-  test(`${viewport.width} × ${viewport.height}: the backdrop is whole in height, the sides continue it blurred`, async ({ page }) => {
+  test(`${viewport.width} × ${viewport.height}: one column in the middle on the whole portrait picture, top bar, ferries, waiting row, parking and boosters from the top`, async ({ page }) => {
     await page.setViewportSize(viewport)
-    await open(page, 'rovinj/2')
+    await open(page, 'rovinj/12')
+    // The picture is the portrait one, at the window height: never cut at the top or the bottom.
     const backdrop = await rect(page, '.backdrop')
     expect(backdrop.top, 'nothing cut at the top').toBe(0)
     expect(backdrop.bottom, 'nothing cut at the bottom').toBeCloseTo(viewport.height, 0)
-    expect(backdrop.width / backdrop.height).toBeCloseTo(1.5, 3)
-    expect(backdrop.left + backdrop.right).toBeCloseTo(viewport.width, 0)
+    expect(backdrop.width / backdrop.height).toBeCloseTo(1024 / 1536, 3)
+    expect(backdrop.left + backdrop.right, 'centred').toBeCloseTo(viewport.width, 0)
+    await expect(page.locator('.backdrop svg')).toHaveAttribute('data-orientation', 'portrait')
+    // The game asks only for the portrait picture of the port.
+    const pictures = await screen(page).evaluate((game) => [...game.querySelectorAll('image')].map((image) => image.getAttribute('href') ?? ''))
+    expect(pictures.length).toBeGreaterThan(0)
+    expect(pictures.every((href) => /bg-portrait/.test(href)), 'no landscape picture in the game').toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(viewport.height)
-    const fill = await rect(page, '.backdrop-fill')
-    expect(fill).toMatchObject({ left: 0, top: 0, width: viewport.width, height: viewport.height })
-    await expect(page.locator('.backdrop-fill svg')).toHaveCSS('filter', /blur/)
-  })
-}
-
-/** The zones of docs/art/PROMPTY.md in fractions of the backdrop, cut to the visible screen. */
-const ZONES = {
-  portrait: { berths: [0.05, 0.95, 0.07, 0.4], queue: [0.05, 0.95, 0.41, 0.51], 'board-area': [0.04, 0.96, 0.51, 0.88], tools: [0.05, 0.95, 0.88, 1] },
-  landscape: { berths: [0.03, 0.47, 0.08, 0.52], queue: [0.03, 0.48, 0.53, 0.66], 'board-area': [0.52, 0.97, 0.08, 0.95], tools: [0, 0.5, 0.66, 1] },
-}
-
-for (const viewport of [
-  { width: 390, height: 844 },
-  { width: 1366, height: 768 },
-]) {
-  test(`${viewport.width} × ${viewport.height}: ferries, waiting row, grid and boosters lie in their zones of the backdrop`, async ({ page }) => {
-    await page.setViewportSize(viewport)
-    await open(page, 'rovinj/12')
-    const backdrop = await rect(page, '.backdrop')
-    expect(backdrop.top).toBe(0)
-    const orientation = viewport.width > viewport.height ? 'landscape' : 'portrait'
-    for (const [zone, [x0, x1, y0, y1]] of Object.entries(ZONES[orientation])) {
-      const box = await rect(page, `.${zone}`)
-      const at = (share: number, from: number, size: number) => from + share * size
-      expect(box.left, `${zone} left`).toBeGreaterThanOrEqual(Math.max(at(x0, backdrop.left, backdrop.width), 0) - 0.5)
-      expect(box.right, `${zone} right`).toBeLessThanOrEqual(Math.min(at(x1, backdrop.left, backdrop.width), viewport.width) + 0.5)
-      expect(box.top, `${zone} top`).toBeGreaterThanOrEqual(at(y0, 0, backdrop.height) - 0.5)
-      expect(box.bottom, `${zone} bottom`).toBeLessThanOrEqual(at(y1, 0, backdrop.height) + 0.5)
-      // Each zone keeps its free place: the quay edge (bottom of the sea) and the zone starts stay on the picture.
-      if (zone !== 'tools') expect(box.bottom, `${zone} reaches the end of its free place`).toBeCloseTo(at(y1, 0, backdrop.height), 0)
+    if (backdrop.width < viewport.width) {
+      expect(await rect(page, '.backdrop-fill')).toMatchObject({ left: 0, top: 0, width: viewport.width, height: viewport.height })
+      await expect(page.locator('.backdrop-fill svg')).toHaveCSS('filter', /blur/)
+    } else {
+      await expect(page.locator('.backdrop-fill')).toBeHidden()
     }
-    // The grid fills its zone across or down, the waiting places the quay across.
-    const area = await rect(page, '.board-area')
-    const board = await rect(page, '.board')
-    expect(Math.max(board.width / area.width, board.height / area.height)).toBeGreaterThan(0.97)
-    const queue = await rect(page, '.queue')
-    const slots = await rect(page, '.queue-slots')
-    expect(slots.width / queue.width).toBeGreaterThan(0.97)
-    // The ramps touch the quay edge.
-    const sea = await rect(page, '.berths')
-    for (const berth of [0, 1]) expect((await rect(page, `.berth[data-berth="${berth}"] .ramp`)).bottom).toBeCloseTo(sea.bottom, 0)
-    // Each ferry takes the whole height of the sea or about 40 % of its width.
-    for (const berth of [0, 1]) {
-      const ship = await rect(page, `.berth[data-berth="${berth}"] .ship-wrap`)
-      expect(ship.top - sea.top < 1 || ship.width / sea.width > 0.37, `ferry ${berth} fills the sea`).toBe(true)
-    }
-  })
-}
 
-// Low landscape windows (docs/decisions/LOG.md, 4 Dec 2026): the 6 × 4 grid keeps 44 px cells by reaching beyond its
-// zone, the rest stacks on the left, and the page never scrolls.
-for (const viewport of [
-  { width: 568, height: 320 },
-  { width: 640, height: 360 },
-  { width: 667, height: 375 },
-  { width: 844, height: 390 },
-]) {
-  test(`${viewport.width} × ${viewport.height} copenhagen/13: the whole 6 × 4 grid, both ferries and every button without scrolling`, async ({ page }) => {
-    await page.setViewportSize(viewport)
-    await open(page, 'copenhagen/13')
-    await expect(page.locator('.board .lot')).toHaveCount(24)
-    expect(await screen(page).getAttribute('style')).toContain('--cols: 6; --rows: 4')
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
-    await expect(page.locator('.board')).toBeInViewport({ ratio: 1 })
-    for (const berth of [0, 1]) await expect(page.locator(`.berth[data-berth="${berth}"] .ship-wrap`)).toBeInViewport({ ratio: 1 })
-    for (const target of await page.locator('.board .lot, .board .car, .tool, .topbar .icon-button').all()) {
-      await expect(target).toBeInViewport({ ratio: 1 })
-      const box = await target.boundingBox()
-      expect(box?.width).toBeGreaterThanOrEqual(44)
-      expect(box?.height).toBeGreaterThanOrEqual(44)
+    const column = { left: Math.max(backdrop.left, 0), right: Math.min(backdrop.right, viewport.width) }
+    const middle = viewport.width / 2
+    const low = LOW_WINDOWS.includes(`${viewport.width}x${viewport.height}`)
+    const parts = await Promise.all(['.berths', '.queue', '.board', '.tools'].map((selector) => rect(page, selector)))
+    const [berths, queue, board, tools] = parts
+    expect(berths.bottom, 'ferries above the waiting row').toBeLessThanOrEqual(queue.top + 0.5)
+    expect(queue.bottom, 'waiting row above the parking').toBeLessThanOrEqual(board.top + 0.5)
+    for (const part of [berths, queue, board]) {
+      expect(part.left).toBeGreaterThanOrEqual(column.left - 0.5)
+      expect(part.right).toBeLessThanOrEqual(column.right + 0.5)
+      expect(Math.abs(part.left + part.right - 2 * middle), 'in the middle').toBeLessThan(1)
     }
-    const boxes = await page.evaluate(() =>
-      ['.board', '.berth .ship-wrap', '.queue', '.tool', '.topbar > *']
-        .flatMap((selector) => [...document.querySelectorAll(selector)].map((element) => ({ selector, rect: element.getBoundingClientRect().toJSON() as DOMRect }))),
-    )
-    for (const [index, a] of boxes.entries()) {
-      for (const b of boxes.slice(index + 1)) {
-        const overlap = a.rect.left < b.rect.right - 0.5 && b.rect.left < a.rect.right - 0.5 && a.rect.top < b.rect.bottom - 0.5 && b.rect.top < a.rect.bottom - 0.5
-        expect(overlap, `${a.selector} overlaps ${b.selector}`).toBe(false)
+    if (low) {
+      // Only when the boosters do not fit under the parking do they stand beside the column.
+      expect(tools.left).toBeGreaterThanOrEqual(board.right)
+    } else {
+      expect(board.bottom, 'parking above the boosters').toBeLessThanOrEqual(tools.top + 0.5)
+      expect(Math.abs(tools.left + tools.right - 2 * middle)).toBeLessThan(1)
+      for (const part of await page.locator('.topbar > *').all()) {
+        const box = await part.boundingBox()
+        expect(box && box.x).toBeGreaterThanOrEqual(column.left - 0.5)
+        expect(box && box.x + box.width).toBeLessThanOrEqual(column.right + 0.5)
+        expect(box && box.y + box.height, 'the top bar above the ferries').toBeLessThanOrEqual(berths.top + 0.5)
       }
     }
+    // The sea and the parking lie on their free places of the picture; the ramps touch the quay edge.
+    for (const [zone, [x0, x1, y0, y1]] of Object.entries(ZONES)) {
+      const box = await rect(page, `.${zone}`)
+      expect(box.left).toBeGreaterThanOrEqual(Math.max(backdrop.left + x0 * backdrop.width, 0) - 0.5)
+      expect(box.right).toBeLessThanOrEqual(Math.min(backdrop.left + x1 * backdrop.width, viewport.width) + 0.5)
+      expect(box.top).toBeGreaterThanOrEqual(y0 * viewport.height - 0.5)
+      expect(box.bottom).toBeCloseTo(y1 * viewport.height, 0)
+    }
+    for (const berth of [0, 1]) expect((await rect(page, `.berth[data-berth="${berth}"] .ramp`)).bottom).toBeCloseTo(berths.bottom, 0)
+    // The grid of the level is not stretched: square cells of the campaign scale, the grid in the middle of the parking.
+    const area = await rect(page, '.board-area')
+    const cell = await cellOf(page)
+    const lot = await rect(page, '.board .lot')
+    expect(lot.width).toBeCloseTo(cell, 1)
+    expect(lot.height).toBeCloseTo(cell, 1)
+    expect(Math.abs(board.left + board.right - area.left - area.right)).toBeLessThan(1)
+    expect(Math.abs(board.top + board.bottom - area.top - area.bottom)).toBeLessThan(1)
+  })
+}
+
+for (const viewport of [
+  { width: 1920, height: 1080 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+]) {
+  test(`${viewport.width} × ${viewport.height}: the same cell for the 4 × 3 grid of level 3 and the 5 × 5 grid of copenhagen/15`, async ({ page, browser, baseURL }) => {
+    await page.setViewportSize(viewport)
+    await open(page, 'rovinj/3')
+    expect(await screen(page).getAttribute('style')).toContain('--cols: 4; --rows: 3')
+    const small = await cellOf(page)
+    const smallLot = await rect(page, '.board .lot')
+    // A fresh page for the other level, at the same window.
+    const other = await browser.newPage({ viewport, baseURL })
+    await open(other, 'copenhagen/15')
+    expect(await screen(other).getAttribute('style')).toContain('--cols: 5; --rows: 5')
+    expect(await cellOf(other)).toBe(small)
+    const largeLot = await rect(other, '.board .lot')
+    // The largest grid of the campaign is at least 5 × 5, so this grid fits its parking at that scale.
+    const [board, area] = await Promise.all([rect(other, '.board'), rect(other, '.board-area')])
+    expect(board.top).toBeGreaterThanOrEqual(area.top - 0.5)
+    expect(board.bottom).toBeLessThanOrEqual(area.bottom + 0.5)
+    expect(board.left).toBeGreaterThanOrEqual(area.left - 0.5)
+    expect(board.right).toBeLessThanOrEqual(area.right + 0.5)
+    expect(largeLot.width).toBeCloseTo(smallLot.width, 1)
+    expect(largeLot.height).toBeCloseTo(smallLot.height, 1)
+  })
+}
+
+/** The drawn vehicle of an element: the box of its sprite picture as shown (object-fit contain). */
+const pictureOf = (target: Locator) =>
+  target.locator('img').first().evaluate((image: HTMLImageElement) => {
+    const box = image.getBoundingClientRect()
+    const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight)
+    const width = image.naturalWidth * scale
+    const height = image.naturalHeight * scale
+    return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height }
+  })
+
+for (const viewport of [
+  { width: 1920, height: 1080 },
+  { width: 390, height: 844 },
+]) {
+  test(`${viewport.width} × ${viewport.height}: a car is as large in the waiting row and on the deck as on the parking, and every vehicle stays inside its cells`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await open(page, 'rovinj/1')
+    // Car 1 (blue, up) boards the blue left ferry at once; red car 3 waits in the queue, facing the ferries.
+    const onGrid = await pictureOf(car(page, 1))
+    const lot = await rect(page, '.board .lot')
+    for (const target of await page.locator('.board .car').all()) {
+      const box = await target.boundingBox()
+      const picture = await pictureOf(target)
+      if (!box) throw new Error('missing car')
+      expect(picture.left, 'inside its cell').toBeGreaterThanOrEqual(box.x)
+      expect(picture.top).toBeGreaterThanOrEqual(box.y)
+      expect(picture.left + picture.width).toBeLessThanOrEqual(box.x + box.width)
+      expect(picture.top + picture.height).toBeLessThanOrEqual(box.y + box.height)
+      expect(Math.max(box.width, box.height), 'a car takes one cell').toBeLessThan(lot.width + 1)
+    }
+    await car(page, 3).click()
+    await idle(page)
+    const waiting = await pictureOf(page.locator('.queue .car[data-car="3"]'))
+    expect(waiting.height).toBeCloseTo(onGrid.height, 0)
+    expect(waiting.width).toBeCloseTo(onGrid.width, 0)
+    await car(page, 1).click()
+    await idle(page)
+    const onDeck = await pictureOf(page.locator('.berth[data-berth="0"] .deck-unit[data-filled]'))
+    expect(onDeck.height).toBeCloseTo(onGrid.height, 0)
+    expect(onDeck.width).toBeCloseTo(onGrid.width, 0)
+    // The ferry holds two rows of cells on its deck: it is about six cells tall, as in the reference picture.
+    const ship = await rect(page, '.berth[data-berth="0"] .ship-wrap')
+    expect(ship.height / lot.height).toBeGreaterThan(5.5)
+  })
+}
+
+// Low landscape windows (docs/decisions/LOG.md, v1.2 Q1): the same column at the same scale, cells below 44 px with a
+// tap area reaching into the neighbouring cells, the boosters of 44 px beside the column, nothing scrolls.
+const LOW_VIEWPORTS = [
+  { width: 844, height: 390 },
+  { width: 667, height: 375 },
+  { width: 640, height: 360 },
+  { width: 568, height: 320 },
+]
+
+/** The whole grid, both ferries and every button in view without scrolling, and no part over another. */
+async function expectLowWindowFits(page: Page, viewport: { width: number; height: number }) {
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
+  await expect(page.locator('.board')).toBeInViewport({ ratio: 1 })
+  const contained = await page.evaluate(() => {
+    const board = document.querySelector('.board')!.getBoundingClientRect()
+    const area = document.querySelector('.board-area')!.getBoundingClientRect()
+    return board.left >= area.left - 0.5 && board.right <= area.right + 0.5 && board.top >= area.top - 0.5 && board.bottom <= area.bottom + 0.5
+  })
+  expect(contained, 'the grid stays inside the parking').toBe(true)
+  for (const target of await page.locator('.board .lot, .board .car').all()) await expect(target).toBeInViewport({ ratio: 1 })
+  for (const berth of [0, 1]) await expect(page.locator(`.berth[data-berth="${berth}"] .ship-wrap`)).toBeInViewport({ ratio: 1 })
+  for (const target of await page.locator('.tool, .topbar .icon-button').all()) {
+    await expect(target).toBeInViewport({ ratio: 1 })
+    const box = await target.boundingBox()
+    expect(box?.width).toBeGreaterThanOrEqual(44)
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+  }
+  const boxes = await page.evaluate(() =>
+    ['.board', '.berth .ship-wrap', '.queue', '.tool', '.topbar > *'].flatMap((selector) =>
+      [...document.querySelectorAll(selector)].map((element) => ({ selector, rect: element.getBoundingClientRect().toJSON() as DOMRect })),
+    ),
+  )
+  for (const [index, a] of boxes.entries()) {
+    for (const b of boxes.slice(index + 1)) {
+      const overlap = a.rect.left < b.rect.right - 0.5 && b.rect.left < a.rect.right - 0.5 && a.rect.top < b.rect.bottom - 0.5 && b.rect.top < a.rect.bottom - 0.5
+      expect(overlap, `${a.selector} overlaps ${b.selector}`).toBe(false)
+    }
+  }
+}
+
+for (const viewport of LOW_VIEWPORTS) {
+  for (const [route, grid, lots] of [
+    ['copenhagen/13', '--cols: 6; --rows: 4', 24],
+    ['athinios/15', '--cols: 4; --rows: 6', 24],
+  ] as const) {
+    test(`${viewport.width} × ${viewport.height} ${route}: the whole grid, both ferries and every button without scrolling or overlap`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await open(page, route)
+      expect(await screen(page).getAttribute('style')).toContain(grid)
+      await expect(page.locator('.board .lot')).toHaveCount(lots)
+      await expectLowWindowFits(page, viewport)
+    })
+  }
+}
+
+for (const viewport of LOW_VIEWPORTS) {
+  test(`${viewport.width} × ${viewport.height}: the column at its scale, boosters beside it, a car taken by a tap beside it`, async ({ page }, testInfo) => {
+    await page.setViewportSize(viewport)
+    await open(page, 'rovinj/1')
+    await expectLowWindowFits(page, viewport)
+    // Car 1 stands in the top left cell; a tap just above it, on the kerb of the parking, still takes it.
+    const target = car(page, 1)
+    const { cell, side } = await tapArea(page, target)
+    const box = await target.boundingBox()
+    if (!box) throw new Error('missing car')
+    testInfo.annotations.push({ type: 'measured', description: `cell ${cell} px, car tap area ${side} px` })
+    await page.mouse.click(box.x + box.width / 2, box.y - (side - box.height) / 2 + 1)
+    await expect(page.locator('.board .car[data-car="1"]')).toHaveCount(0)
+    await idle(page)
+    await expect(page.locator('.berth[data-berth="0"] .deck-unit[data-filled]')).toHaveCount(1)
   })
 }
 
