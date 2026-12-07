@@ -215,6 +215,11 @@
   pointer-events: none;
 }
 
+/* On a low window the band stands left of the column at the quay edge, its labels against the left ramp. */
+.sea-notes[data-beside] {
+  justify-content: flex-end;
+}
+
 .sea {
   display: flex;
   align-items: center;
@@ -652,10 +657,11 @@
   translate: -50% -50%;
 }
 
-/* The free places sit on the kerb at the right end, over the empty places: cars wait from the left. */
+/* The free places stand on the kerb at the right end, above the places and clear of them: cars wait from the left.
+ * screen.ts keeps room above the waiting row for it. */
 .queue-free {
   position: absolute;
-  top: 0;
+  bottom: calc(100% + 3px);
   right: var(--space-2);
   z-index: 1;
   margin: 0;
@@ -666,7 +672,6 @@
   font-size: calc(var(--font-size-small) * var(--ui-scale));
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
-  transform: translateY(-60%);
 }
 
 /* The waiting row contains its own stacking; while a car drives in from the grid it is lifted above the grid. */
@@ -717,12 +722,12 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Parking grid: square cells of the campaign scale, the grid of the level in the middle of the parking zone, never
- * stretched. Below 44 px cells screen.ts widens the tap area of each car (layout.ts `tapReach`). */
+ * Parking grid: square cells of the campaign scale, the grid of the level centred across the parking zone and at its
+ * top right under the waiting row, never stretched. Below 44 px cells screen.ts widens the tap area of each car (layout.ts `tapReach`). */
 
 .board-area {
   display: grid;
-  place-items: center;
+  place-items: start center;
   touch-action: manipulation;
 }
 

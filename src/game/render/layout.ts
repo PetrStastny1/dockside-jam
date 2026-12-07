@@ -71,7 +71,7 @@ export interface LayoutParts {
   tools(width: number): number
   /** Height of the band on top of the sea for the priority marks over the ferries. */
   marks: number
-  /** Height of the band for the tip and the tide: under the quay edge, or above the boosters beside the column. */
+  /** Height of the band for the tip and the tide: under the quay edge, or left of the ramps on a low window. */
   notes: number
   /** How far the label of the waiting row rises above it. */
   queueLabel: number
@@ -87,8 +87,12 @@ export interface GameLayout {
   zones: Record<ZoneName | 'notes', Box>
   /** The boosters stand right of the column because the band under the parking is too low for them. */
   toolsBeside: boolean
+  /** The tip and the tide stand left of the column at the quay edge, by the ramps, to leave the cells their height. */
+  notesBeside: boolean
   /** Size of one square cell in CSS px; vehicles on the deck and in the waiting row have the same. */
   cell: number
+  /** Room the parking keeps above (and below) the largest grid for the tap areas of small cars, beyond `pad`. */
+  tapRoom: number
   /** The whole ferry sprite and the part of it in view under the marks: at most `HULL.crop` of it is cut at the top. */
   ship: { width: number; height: number; visible: number }
 }
@@ -109,6 +113,7 @@ export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout
   const width = (height * size.width) / size.height
   const stage = { left: (screen.width - width) / 2, top: 0, width, height }
   const shares = BACKDROP_ZONES.portrait
+  const columnLeft = Math.max(stage.left + shares.sea.x0 * width, inset.left)
   const columnRight = Math.min(stage.left + shares.sea.x1 * width, screen.width - inset.right)
   const bottomEdge = height - inset.bottom
 
@@ -117,15 +122,15 @@ export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout
     return { left: Math.max(stage.left + share.x0 * width, inset.left), right: Math.min(stage.left + share.x1 * width, screen.width - inset.right) }
   }
 
-  // A window whose band under the parking in the picture is too low for the boosters has them right of the column with
-  // the notes above them, and then the top bar too when it is taller than the band above the sea and its parts fit
-  // beside the picture. Otherwise all stay in the column.
+  // A window whose band under the parking in the picture is too low for the boosters has them right of the column, and
+  // then the top bar too when it is taller than the band above the sea and its parts fit beside the picture. Otherwise
+  // both stay in the column.
   const barBottom = inset.top + bar.height
   const toolsAcross = across('tools')
   const toolsBand = bottomEdge - Math.max(shares.tools.y0 * height, barBottom)
   const beside = span(columnRight + gap, screen.width - inset.right, barBottom, bottomEdge)
   const toolsBeside =
-    toolsBand < parts.tools(toolsAcross.right - toolsAcross.left) && beside.width > 0 && beside.height >= parts.notes + parts.tools(beside.width)
+    toolsBand < parts.tools(toolsAcross.right - toolsAcross.left) && beside.width > 0 && beside.height >= parts.tools(beside.width)
   const band = shares.sea.y0 * height
   const barBeside =
     toolsBeside && barBottom > band && stage.left >= inset.left + bar.left + gap && stage.left >= inset.right + bar.right + gap
@@ -142,7 +147,9 @@ export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout
   const deckShare = HULL.deck.bottom - HULL.deck.top
   const shipFor = (visible: number) => (deckShare * visible) / (1 - HULL.crop)
   // Under the quay edge: the notes, the waiting row, the parking and the boosters, a gap between each.
-  const notesBelow = (toolsBeside ? 0 : parts.notes) + parts.queueLabel
+  // A low window whose top bar spreads beside the picture also has room left of the column for the notes.
+  const notesBeside = barBeside
+  const notesBelow = (notesBeside ? 0 : parts.notes) + parts.queueLabel
   const below = bottomEdge - sea.top - sea.height - notesBelow - (toolsBeside ? 0 : toolsHeight + gap) - gap
   const cellFor = (boardPad: number) =>
     Math.floor(
@@ -164,7 +171,9 @@ export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout
   const boardPad = Math.max(pad, tapReach(cell, g, parts.target))
 
   const quay = sea.top + sea.height
-  const notes = toolsBeside ? { ...beside, height: parts.notes } : span(queueAcross.left, queueAcross.right, quay, quay + parts.notes)
+  const notes = notesBeside
+    ? span(inset.left, columnLeft - gap, Math.max(quay - parts.notes / 2, barBottom), Math.max(quay - parts.notes / 2, barBottom) + parts.notes)
+    : span(queueAcross.left, queueAcross.right, quay, quay + parts.notes)
   // The waiting row under the notes, with room above it for its label.
   const queue = span(queueAcross.left, queueAcross.right, quay + notesBelow, quay + notesBelow + cell + 2 * pad)
   const boardTop = queue.top + queue.height + gap
@@ -176,7 +185,9 @@ export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout
     topBar,
     zones: { sea, notes, queue, board, tools },
     toolsBeside,
+    notesBeside,
     cell,
+    tapRoom: boardPad - pad,
     ship: { width: shipHeight * HULL.aspect, height: shipHeight, visible: Math.min(shipHeight, sea.height - parts.marks) },
   }
 }

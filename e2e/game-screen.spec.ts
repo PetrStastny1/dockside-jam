@@ -591,13 +591,19 @@ for (const viewport of [
     expect(berths.bottom).toBeCloseTo(y1 * viewport.height, 0)
     for (const berth of [0, 1]) expect((await rect(page, `.berth[data-berth="${berth}"] .ramp`)).bottom).toBeCloseTo(berths.bottom, 0)
     const [notes, area, slots] = await Promise.all([rect(page, '.sea-notes'), rect(page, '.board-area'), rect(page, '.queue-slots')])
-    // On a low window the band of the tip stands on top of the boosters beside the column instead.
-    if (low) expect([notes.left, notes.top]).toEqual([tools.left, tools.top])
-    else expect(notes.top).toBeCloseTo(berths.bottom, 0)
-    // The waiting row stands in the middle of its band, which keeps room for its kerb and its label.
+    // The band of the tip lies under the quay edge, or on a low window left of the column across the quay edge.
+    if (low) {
+      expect(notes.right).toBeLessThanOrEqual(berths.left)
+      expect(notes.top).toBeLessThan(berths.bottom)
+      expect(notes.bottom).toBeGreaterThan(berths.bottom)
+    } else {
+      expect(notes.top).toBeCloseTo(berths.bottom, 0)
+    }
+    // The waiting row stands in the middle of its band, under the room for its label.
+    const label = await rect(page, '.queue-free')
     const above = low ? berths.bottom : notes.bottom
-    expect(queue.top - above).toBeGreaterThanOrEqual(-0.5)
-    expect(queue.top - above).toBeLessThanOrEqual(8 + 14 * 1.2)
+    expect(label.top).toBeGreaterThanOrEqual(above - 0.5)
+    expect(queue.top - above).toBeLessThanOrEqual(8 + label.height + 3 + 1)
     expect(area.top - queue.bottom).toBeGreaterThanOrEqual(8 - 0.5)
     expect(area.top - queue.bottom).toBeLessThanOrEqual(16)
     expect(area.left).toBeGreaterThanOrEqual(Math.max(backdrop.left + 0.04 * backdrop.width, 0) - 0.5)
@@ -613,7 +619,15 @@ for (const viewport of [
     expect(lot.width).toBeCloseTo(cell, 1)
     expect(lot.height).toBeCloseTo(cell, 1)
     expect(Math.abs(board.left + board.right - area.left - area.right)).toBeLessThan(1)
-    expect(Math.abs(board.top + board.bottom - area.top - area.bottom)).toBeLessThan(1)
+    expect(board.top - queue.bottom, 'the grid right under the waiting row').toBeLessThanOrEqual(8 + 4 + 13 + 1)
+    // The label of the free places stands clear of every waiting place.
+    const freeLabel = await rect(page, '.queue-free')
+    for (const slot of await page.locator('.queue-slots .slot').all()) {
+      const box = await slot.boundingBox()
+      if (!box) throw new Error('missing slot')
+      const overlap = freeLabel.left < box.x + box.width && box.x < freeLabel.right && freeLabel.top < box.y + box.height && box.y < freeLabel.bottom
+      expect(overlap, 'the free places label over a waiting place').toBe(false)
+    }
   })
 }
 
@@ -634,6 +648,8 @@ for (const viewport of [
     expect(await screen(other).getAttribute('style')).toContain('--cols: 5; --rows: 5')
     expect(await cellOf(other)).toBe(small)
     const largeLot = await rect(other, '.board .lot')
+    // Both grids stand at the same place right under the waiting row, the smaller one leaves its spare room below.
+    expect((await rect(other, '.board')).top).toBeCloseTo((await rect(page, '.board')).top, 0)
     // The largest grid of the campaign is at least 5 × 5, so this grid fits its parking at that scale.
     const [board, area] = await Promise.all([rect(other, '.board'), rect(other, '.board-area')])
     expect(board.top).toBeGreaterThanOrEqual(area.top - 0.5)

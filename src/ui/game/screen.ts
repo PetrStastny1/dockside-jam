@@ -1224,10 +1224,13 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     topbarEl.style.left = `${layout.topBar.left}px`
     topbarEl.style.right = `${layout.topBar.right}px`
     for (const [name, element] of Object.entries(zoneEls)) boxStyle(element, zones[name as keyof typeof zoneEls])
+    // The grid of the level stands right under the waiting row; a smaller grid leaves the spare room above the boosters.
+    boardArea.style.paddingTop = `${layout.tapRoom}px`
     // The waiting row is as long as its places and stands in the middle of the quay.
     Object.assign(queueEl.style, { left: `${zones.queue.left + zones.queue.width / 2}px`, top: `${zones.queue.top + zones.queue.height / 2}px` })
     toolsEl.dataset.rows = String(toolRows(zones.tools.width))
     toolsEl.toggleAttribute('data-beside', layout.toolsBeside)
+    notesEl.toggleAttribute('data-beside', layout.notesBeside)
 
     // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the top bar or the
     // boosters is hidden.

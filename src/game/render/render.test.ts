@@ -94,6 +94,7 @@ describe('one column at a fixed scale', () => {
       assert.ok(Math.abs(2 * layout.stage.left + layout.stage.width - width) < 1e-6, 'centred')
       const { sea, notes, queue, board, tools } = layout.zones
       assert.equal(layout.toolsBeside, false)
+      assert.equal(layout.notesBeside, false)
       assert.ok(bottom(sea) <= notes.top && bottom(notes) <= queue.top && bottom(queue) <= board.top && bottom(board) <= tools.top, 'top to bottom')
       // Close under one another from the quay edge of the picture, the boosters at the bottom.
       const near = (a: number, b: number) => Math.abs(a - b) < 1e-6
@@ -143,10 +144,12 @@ describe('one column at a fixed scale', () => {
       const { sea, queue, board, tools } = layout.zones
       assert.equal(layout.stage.height, height)
       assert.equal(layout.toolsBeside, true)
-      assert.ok(tools.left >= right(board) && right(tools) <= width - 8 && tools.height >= parts.notes + parts.tools(tools.width))
-      // The notes stand on top of the boosters beside the column, so the waiting row comes right under the quay edge.
+      assert.ok(tools.left >= right(board) && right(tools) <= width - 8 && tools.height >= parts.tools(tools.width))
+      // The notes stand left of the column at the quay edge, by the ramps, so the waiting row comes right under the quay.
       const { notes } = layout.zones
-      assert.ok(notes.left === tools.left && notes.top === tools.top && notes.height === parts.notes)
+      assert.equal(layout.notesBeside, true)
+      assert.ok(right(notes) <= sea.left - 8 + 1e-6 && notes.left >= 8 && notes.width > 0, 'left of the column')
+      assert.ok(notes.top < bottom(sea) && bottom(sea) < bottom(notes) && notes.top >= 8 + 60, 'at the quay edge, under the top bar')
       assert.ok(Math.abs(queue.top - bottom(sea) - parts.queueLabel) < 1e-6)
       assert.ok(bottom(sea) <= queue.top && bottom(queue) <= board.top)
       assert.deepEqual(layout.topBar, { left: 8, right: 8 })
