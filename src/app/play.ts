@@ -40,6 +40,8 @@ export interface LevelPlay {
   setCovered(covered: boolean): void
   /** The attempt is on screen and not finished: gameplay for the portal (BRIEF §12). */
   readonly active: boolean
+  /** The rotate prompt is showing; it stays on top, so no window of the shell may open until it is gone. */
+  readonly rotating: boolean
   /** Leaves the running attempt the way the pause Home does: a played attempt asks first, then it is abandoned. */
   requestLeave(): void
   destroy(): void
@@ -53,7 +55,7 @@ export interface LevelPlayOptions {
   attempt: number
   /** Milliseconds of active play in this attempt so far (BRIEF §13). */
   activeTime(): number
-  /** The game was covered or uncovered by its own Schedule or the rotate prompt; the shell updates gameplay for the portal. */
+  /** The game was covered or uncovered by its own Schedule or the rotate prompt; the shell updates gameplay for the portal and opens windows that waited behind the prompt. */
   activeChanged(): void
   feedback?(event: ScreenFeedback): void
 }
@@ -418,6 +420,9 @@ export function startLevelPlay(shell: Shell, root: HTMLElement, { port, level, l
     levelNumber,
     get active() {
       return !covered && !scheduleOpen && !rotate.shown && screen.game.status.phase === 'playing'
+    },
+    get rotating() {
+      return rotate.shown
     },
     setCovered(next) {
       covered = next

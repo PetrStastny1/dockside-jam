@@ -230,7 +230,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
   }
 
   function nextStep() {
-    if (stepRunning || windows.some((window) => window.dialog.dataset.kind === 'window')) return
+    if (stepRunning || play?.rotating || windows.some((window) => window.dialog.dataset.kind === 'window')) return
     const step = pendingSteps.shift()
     if (!step) return
     stepRunning = true
@@ -251,6 +251,11 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
       pendingUnlocks = pendingUnlocks.filter((waiting) => waiting !== unlock)
       openUnlockWindow(shell, unlock, next)
     }
+  }
+
+  function activeChanged() {
+    syncGame()
+    nextStep()
   }
 
   function endPlay() {
@@ -311,7 +316,7 @@ export function startApp(root: HTMLElement, { content, platform, clock, browserL
     if (lastLevel === key) shell.track('level_retry', { level: key, attempt: attempts })
     lastLevel = key
     activeMs = 0
-    play = startLevelPlay(shell, base, { port, level, levelNumber, attempt: attempts, activeTime, activeChanged: syncGame, feedback: hooks.feedback })
+    play = startLevelPlay(shell, base, { port, level, levelNumber, attempt: attempts, activeTime, activeChanged, feedback: hooks.feedback })
     hooks.sceneChanged?.('game')
     syncGame()
   }

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { PROFILE_KEY } from '../src/game/meta/types.ts'
 import { dialog, FIRST_PORT, gameScreen, idle, openLevel, openWith, platformLog, playerProfile } from './shell-helpers.ts'
 
 // The rotate prompt (BRIEF, "Výzva k otočení a rozložení nábřeží s předností", v1.3): a touch device held in landscape
@@ -106,6 +107,30 @@ test.describe('on a touch phone', () => {
     await dialog(page, 'pause').locator('.window-close').click()
     await expect(gameScreen(page)).not.toHaveAttribute('data-paused')
     await expect.poll(() => calls(page)).toEqual(['loadingFinished', 'gameplayStart', 'gameplayStop', 'gameplayStart'])
+  })
+
+  test('a save notice caused in landscape waits behind the prompt and opens after turning', async ({ page }) => {
+    await page.addInitScript((key) => {
+      const write = Storage.prototype.setItem
+      Storage.prototype.setItem = function (name: string, value: string) {
+        if (name === key && sessionStorage.getItem('fail-saves')) throw new DOMException('full', 'QuotaExceededError')
+        write.call(this, name, value)
+      }
+    }, PROFILE_KEY)
+    await openWith(page, playerProfile(0))
+    await page.setViewportSize(LANDSCAPE)
+    await page.evaluate(() => sessionStorage.setItem('fail-saves', '1'))
+    await openLevel(page, FIRST_PORT, 1)
+    await expect(prompt(page)).toBeVisible()
+    // The failed save of entering the level has queued the notice; it stays closed while the prompt is up.
+    await page.waitForTimeout(300)
+    await expect(dialog(page, 'notice')).toHaveCount(0)
+    const top = await page.evaluate(() => document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)?.closest('dialog')?.className)
+    expect(top).toBe('rotate-prompt')
+
+    await page.setViewportSize(PORTRAIT)
+    await expect(prompt(page)).toBeHidden()
+    await expect(dialog(page, 'notice')).toBeVisible()
   })
 
   test('in Czech the prompt says "Otoč telefon"', async ({ page }) => {
