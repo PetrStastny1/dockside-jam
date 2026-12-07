@@ -150,8 +150,8 @@ test('a ferry: the hull sprite of the skin, the ramp in its colour, a place per 
   await open(page, 'rovinj/1')
   const left = page.locator('.berth[data-berth="0"]')
   const right = page.locator('.berth[data-berth="1"]')
-  // The default skin has hull 2 (white with red); blue ferry of 2 places left, yellow of 1 place right.
-  await expect(left.locator('.ship-picture img.hull-sprite')).toHaveAttribute('src', /ferry-2\.webp/)
+  // The default skin has hull 1; blue ferry of 2 places left, yellow of 1 place right.
+  await expect(left.locator('.ship-picture img.hull-sprite')).toHaveAttribute('src', /ferry-1\.webp/)
   await expect(left.locator('.ferry-skin')).toBeVisible()
   const color = (name: string) => page.evaluate((token) => {
     const probe = document.createElement('span')
@@ -166,7 +166,7 @@ test('a ferry: the hull sprite of the skin, the ramp in its colour, a place per 
   await expect(left.locator('.ramp')).toBeVisible()
   await expect(left.locator('.ferry-info .patch[data-color="B"]')).toBeVisible()
   // The next ferry on the left (red) is the same hull, small, with its ramp in its colour.
-  await expect(left.locator('.next-ferry img.hull-sprite')).toHaveAttribute('src', /ferry-2\.webp/)
+  await expect(left.locator('.next-ferry img.hull-sprite')).toHaveAttribute('src', /ferry-1\.webp/)
   await expect(left.locator('.next-ferry .next-ramp')).toHaveCSS('background-color', await color('--car-r'))
   await expect(left.locator('.deck-unit')).toHaveCount(2)
   await expect(right.locator('.deck-unit')).toHaveCount(1)
@@ -211,6 +211,24 @@ test('a van covers its two cells on the grid and two places in the queue', async
   await expect(page.locator('.queue-free')).toHaveText('3 free places')
   const [slot, parked] = await Promise.all([page.locator('.queue .slot').first().boundingBox(), waiting.boundingBox()])
   expect(parked && slot && parked.width).toBeGreaterThan(2 * (slot?.width ?? 0))
+})
+
+test('a van on the deck is one sprite across two places, not two small cars', async ({ page }) => {
+  await open(page, 'split/5')
+  // Car 8 is a van whose colour matches a ferry of 3 or 4 places, so it boards at once and the ferry stays.
+  await car(page, 8).click()
+  await idle(page)
+  const wide = page.locator('.deck-unit[data-span="2"]')
+  await expect(wide).toHaveCount(1)
+  await expect(wide.locator('img.deck-sprite')).toHaveAttribute('src', /(van|bus|truck)-left-\w\.webp/)
+  const [unit, row] = await Promise.all([wide.boundingBox(), wide.locator('xpath=..').boundingBox()])
+  expect(unit && row && unit.width, 'it lies across the whole deck row').toBeGreaterThan(0.8 * (row?.width ?? 1) - 10)
+  // The places it covers are not drawn once more as single cars.
+  await expect(page.locator('.deck-unit[data-filled]:not([data-span])')).toHaveCount(0)
+  // Undo takes the van off the deck again, and the next boarding still finds its places.
+  await page.getByRole('button', { name: /^Undo/ }).click()
+  await idle(page)
+  await expect(page.locator('.deck-unit[data-filled]')).toHaveCount(0)
 })
 
 test('a refused exit outlines the first obstacle and changes nothing', async ({ page }) => {

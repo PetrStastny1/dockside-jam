@@ -244,7 +244,7 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 
 | Vzhled | Trup | Pruh | Sprite |
 |---|---|---|---|
-| default | #FFF4DD | #B34830 | 2 |
+| default | #FFF4DD | #B34830 | 1 |
 | captain | #0A4254 | #F2CE3C | 3 |
 | gold-line | #122D37 | #D4A72C | 3 |
 | amsterdam-ferry | #1D3557 | #E07B24 | 3 |
@@ -271,5 +271,7 @@ Rozhodnuto vývojářem WP04 bez arbitra v rámci rozhodnutí arbitra (a)+(d) a 
 | tallinn-ferry | #E9F1F7 | #2D5A88 | 1 |
 | valletta-ferry | #C8102E | #FFFFFF | 4 |
 | venice-ferry | #1F2A44 | #C9A227 | 3 |
+
+Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle BRIEFu („výchozí = 1“); tabulka byla zkontrolována proti `fleet.json` a všem `port.json`, všech 27 řádků odpovídá datům.
 
 - **K potvrzení Petrem.** Ne.

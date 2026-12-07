@@ -1610,3 +1610,35 @@ dialog.window:is([data-window='win'], [data-window='loss']) .window-body > .wind
     animation: none;
   }
 }
+
+/* A ferry preview as the game draws it: the hull sprite under the pennant of the skin, rimmed in gold for the gold variant. */
+.ship-preview {
+  display: grid;
+  aspect-ratio: 317 / 512;
+}
+
+.ship-preview .hull-sprite,
+.ship-preview .ferry-skin {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ship-preview .hull-sprite {
+  object-fit: fill;
+  filter: drop-shadow(var(--ship-shadow));
+}
+
+.ship-preview[data-gold] .hull-sprite {
+  filter: drop-shadow(0 0 1.5px var(--ship-rim)) drop-shadow(0 0 1.5px var(--ship-rim)) drop-shadow(0 0 1.5px var(--ship-rim))
+    drop-shadow(0 0 4px var(--ship-rim)) drop-shadow(var(--ship-shadow));
+}
+
+.vehicle-preview .vehicle-sprite,
+.unlock-vehicle .vehicle-sprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(var(--vehicle-shadow));
+}

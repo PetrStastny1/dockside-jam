@@ -140,11 +140,11 @@ test.describe('continue after a loss for a video', () => {
     expect(await eventsNamed(page, 'ad_reward')).toEqual([])
   })
 
-  test('error: a short notice, nothing changes', async ({ page }) => {
+  test('error: a short line in the result window, nothing changes', async ({ page }) => {
     await loseLevel(page, playerProfile(3, { boosters: NO_BOOSTERS }), adSearch('error'))
     await dialog(page, 'loss').locator('.button-video').click()
-    await expect(dialog(page, 'notice')).toBeVisible()
-    await dialog(page, 'notice').getByRole('button', { name: 'Continue' }).click()
+    await expect(dialog(page, 'loss').locator('.video-wait')).toHaveText('The video is not available right now. Nothing has changed.')
+    await expect(dialog(page, 'notice')).toHaveCount(0)
     await expect(dialog(page, 'loss')).toBeVisible()
     await expect(gameScreen(page)).toHaveAttribute('data-phase', 'lost')
     await expect(queueSlots(page)).toHaveCount(5)
