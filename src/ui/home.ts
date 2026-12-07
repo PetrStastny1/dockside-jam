@@ -13,6 +13,7 @@ import { equippedLook } from './looks.ts'
 import { shellIcon } from './icons.ts'
 import { introFullHeight, introPlacement, introSceneHtml, playIntroScene } from './introScene.ts'
 import { LANDSCAPE_PICTURE_QUERY, screenPictureUrl } from './pictures.ts'
+import { currentShellScale, installShellScale } from './shellScale.ts'
 import { streakHtml } from './streak.ts'
 
 /** The lowest level the player has not won yet, or `null` when the whole campaign is won. */
@@ -29,6 +30,7 @@ export function continueLevel(shell: Shell): { portId: string; levelNumber: numb
 }
 
 export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void } {
+  installShellScale()
   const { content, session, t } = shell
   const profile = session.profile
   const intro = loadIntroBackdrop()
@@ -103,6 +105,7 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
     const frame = homeEl.getBoundingClientRect()
     const quayY = quay.getBoundingClientRect().bottom - frame.top
     const full = introFullHeight(intro[orientation], frame)
+    // The scene is zoomed with the layout, so its translation is in zoomed pixels.
     const shift = full.quayY - quayY
     const scene = sceneEl.getBoundingClientRect()
     const actions = actionsEl.getBoundingClientRect()
@@ -110,7 +113,7 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
     const bottom = scene.bottom + shift
     const clash = scene.left < actions.right && actions.left < scene.right && top < actions.bottom && actions.top < bottom
     const fits = top >= frame.top && bottom <= frame.bottom && !clash
-    if (fits) sceneBox.style.translate = `0 ${shift}px`
+    if (fits) sceneBox.style.translate = `0 ${shift / currentShellScale()}px`
     const placement = fits ? full : introPlacement(intro[orientation], { width: frame.width, height: frame.height, quayY })
     Object.assign(picture.style, {
       left: `${placement.left}px`,

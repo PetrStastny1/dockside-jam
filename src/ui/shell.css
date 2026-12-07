@@ -128,8 +128,9 @@
 .home-layout {
   position: relative;
   display: grid;
+  zoom: var(--shell-scale, 1);
   width: min(100%, 480px);
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--shell-scale, 1));
   margin-inline: auto;
   grid-template-rows: auto 1fr auto;
   grid-template-areas: 'logo' 'scene' 'actions';
@@ -339,9 +340,12 @@
 /* ---------------------------------------------------------------------------------------------------------------
  * Title scene. Each actor has a `data-state`; the moves are transitions between the states. */
 
+/* A ferry is at most 30 % of the scene wide, so the next ferry peeking out on the outer side stays inside the scene and
+ * never runs under the actions beside it (`cqw` of the scene). */
 .scene {
-  --ship-w: clamp(56px, min(18vw, 13dvh), 190px);
+  --ship-w: clamp(56px, min(18vw, 13dvh, 30cqw), 190px);
   --car: clamp(26px, min(8vw, 5.5dvh), 68px);
+  container-type: inline-size;
   display: grid;
   width: min(100%, 480px);
   margin-inline: auto;
@@ -360,8 +364,10 @@
   height: calc(var(--ship-w) * 512 / 317);
 }
 
+/* Isolated, so the ramp tone blends with its own hull only. */
 .scene-ship {
   position: absolute;
+  isolation: isolate;
   bottom: 0;
   left: calc(50% - var(--ship-w) / 2);
   width: var(--ship-w);
@@ -419,7 +425,22 @@
   opacity: 1;
 }
 
-/* The ramp of the sprite painted in the ferry colour, with its symbol. */
+/* The grey ramp of the sprite toned in the ferry colour as in the game (game.css `.ramp-tint`): masked by the sprite,
+ * cut to the ramp, a hue layer and a soft light layer, so the chevrons, stripes and shadow stay. */
+.scene .ramp-tint {
+  position: absolute;
+  inset: 0;
+  background: var(--patch);
+  clip-path: inset(76.5% 30.5% 0 30.5%);
+  mask: var(--hull) center / 100% 100% no-repeat;
+  mix-blend-mode: color;
+}
+
+.scene .ramp-tint[data-blend='light'] {
+  mix-blend-mode: soft-light;
+}
+
+/* The symbol of the ferry colour on its ramp. */
 .scene-ramp {
   position: absolute;
   top: 77.5%;
@@ -428,19 +449,20 @@
   left: 28%;
   display: grid;
   place-items: center;
-  border-inline: var(--border-strong) solid var(--paint-line);
-  border-radius: 2px;
-  background: var(--patch);
   color: var(--patch-symbol);
 }
 
 .scene-ramp .symbol {
-  width: min(60%, 18px);
+  width: min(45%, 18px);
+  padding: 2px;
+  border-radius: 4px;
+  background: var(--patch);
 }
 
 /* The next ferry peeks out from behind the docked one, on the outer side. */
 .scene-next {
   position: absolute;
+  isolation: isolate;
   bottom: calc(var(--ship-w) * 0.3);
   width: calc(var(--ship-w) * 0.5);
   aspect-ratio: 317 / 512;
@@ -454,15 +476,6 @@
 
 .scene-berth:last-child .scene-next {
   left: calc(50% + var(--ship-w) / 2 - var(--ship-w) * 0.18);
-}
-
-.scene-next-ramp {
-  position: absolute;
-  top: 77.5%;
-  right: 28%;
-  bottom: 0;
-  left: 28%;
-  background: var(--patch);
 }
 
 .scene-next .symbol {
@@ -588,9 +601,10 @@
  * Windows and pages */
 
 dialog.window {
-  width: min(520px, 100vw - 2 * var(--space-3));
+  zoom: var(--shell-scale, 1);
+  width: min(520px, 100vw / var(--shell-scale, 1) - 2 * var(--space-3));
   max-width: none;
-  max-height: calc(100dvh - 2 * var(--space-3));
+  max-height: calc(100dvh / var(--shell-scale, 1) - 2 * var(--space-3));
   padding: 0;
   border: 0;
   background: transparent;
@@ -604,8 +618,8 @@ dialog.window::backdrop {
 }
 
 dialog.window[data-kind='page'] {
-  width: 100vw;
-  height: 100dvh;
+  width: calc(100vw / var(--shell-scale, 1));
+  height: calc(100dvh / var(--shell-scale, 1));
   max-height: none;
   margin: 0;
 }
@@ -825,6 +839,27 @@ dialog[data-window='voyage'] .window-frame {
 dialog[data-window='map'] .window-head,
 dialog[data-window='voyage'] .window-head {
   background: var(--color-panel);
+}
+
+.map-label {
+  position: absolute;
+  padding: 0 var(--space-1);
+  border-radius: var(--space-2);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-card);
+  color: var(--color-panel-text);
+  font-size: var(--font-size-map-label);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-label {
+  /* A small map has less room between the ports, so the names are a little smaller. */
+  @container (max-width: 520px) or (max-height: 340px) {
+    font-size: var(--font-size-map-label-small);
+  }
 }
 
 .map-point[data-static] {

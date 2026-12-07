@@ -16,8 +16,9 @@ import {
   playerProfile,
 } from './shell-helpers.ts'
 
-// Release screenshots for the visual review of the whole game: 6 screens × 5 viewports in Czech, written to
-// docs/design/release/<screen>-<width>x<height>.jpg. Not part of the normal run:
+// Release screenshots for the visual review of the whole game in 5 viewports in Czech, written to
+// docs/design/release/<screen>-<width>x<height>.jpg. The game is shot on level 3 (4 × 3, `game-l3`) and on
+// copenhagen/15 (5 × 5, `game-5x5`), and once on a 4 × 6 grid at 844 × 390 (`game-4x6`). Not part of the normal run:
 //   SCREENS=1 E2E_PORT=43412 npx playwright test e2e/release-screens.spec.ts
 
 test.skip(!process.env.SCREENS, 'Set SCREENS=1 to take the release screenshots.')
@@ -85,13 +86,40 @@ async function shoot(page: Page, name: string) {
   await page.screenshot({ path: `${OUTPUT}/${name}-${width}x${height}.jpg`, type: 'jpeg', quality: 80 })
 }
 
+/** The game after the first moves of the solution, up to a loaded deck with a van on the grid and a car waiting. */
+async function shootGame(page: Page, name: string, portId: string, levelNumber: number) {
+  const errors = await openWith(page, profile(campaignWins(campaign.indexOf(portId) * LEVELS_PER_PORT + levelNumber, 2)))
+  await openLevel(page, portId, levelNumber)
+  await idle(page)
+  const { order, shown } = plan(portId, levelNumber)
+  for (const carId of order.slice(0, shown || 2)) await exit(page, carId)
+  await idle(page)
+  await expect(gameScreen(page)).toHaveAttribute('data-phase', 'playing')
+  await shoot(page, `game-${name}`)
+  expect(errors).toEqual([])
+}
+
+/** Level 3 (4 × 3) and the largest grid of the campaign, 5 × 5 (no level has 6 × 6; docs/decisions/LOG.md v1.2 Q3). */
+const GAME_SHOTS = [
+  ['l3', campaign[0], 3],
+  ['5x5', 'copenhagen', 15],
+] as const
+
 test.beforeAll(() => mkdirSync(OUTPUT, { recursive: true }))
+
+test.describe('844x390 4 × 6', () => {
+  test.use({ viewport: { width: 844, height: 390 } })
+
+  test('game 4x6', async ({ page }) => {
+    await shootGame(page, '4x6', 'athinios', 15)
+  })
+})
 
 for (const viewport of VIEWPORTS) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport })
 
-    test('home, map, logbook and game', async ({ page }) => {
+    test('home, map, logbook', async ({ page }) => {
       const errors = await openWith(page, profile(campaignWins(MIDDLE, 2)))
       await expect(page.locator('main.home')).toContainText('Pokračovat')
       await shoot(page, 'home')
@@ -109,17 +137,14 @@ for (const viewport of VIEWPORTS) {
       await shoot(page, 'logbook')
       await logbook.locator('.window-close').click()
       await expect(logbook).toBeHidden()
-
-      await openLevel(page, campaign[3], 10)
-      await idle(page)
-      // The first moves of the solution, up to a loaded deck with a van on the grid and a car waiting (or four moves).
-      const { order, shown } = plan(campaign[3], 10)
-      for (const carId of order.slice(0, shown || 4)) await exit(page, carId)
-      await idle(page)
-      await expect(gameScreen(page)).toHaveAttribute('data-phase', 'playing')
-      await shoot(page, 'game')
       expect(errors).toEqual([])
     })
+
+    for (const [name, portId, levelNumber] of GAME_SHOTS) {
+      test(`game ${name}`, async ({ page }) => {
+        await shootGame(page, name, portId, levelNumber)
+      })
+    }
 
     test('win and chest', async ({ page }) => {
       const seen = profile({}).introsSeen.filter((id) => id !== 'chest')

@@ -1,6 +1,24 @@
 # Stav stavby – Dockside Jam
 
-## Verze 1.1 (Petr, 7. 12. 2026) – hotovo, PR #3 ready for review
+## Verze 1.2 (Petr, 7. 12. 2026) – hotovo, PR #4 (nemergovat, merguje ředitel)
+
+Integrační větev `release/dockside-jam-v1.2` z `main` b646915. Rozhodnutí: `docs/decisions/LOG.md`, sekce 7. 12. „Verze 1.2“ až „Oprava kontroly celku v1.2“.
+
+| Krok | Stav |
+|---|---|
+| WP15 game-column, WP16 shell-scale + PROTOTYPE | hotovo, mergnuto |
+| Kontrola celku (reviewer opus, QA, Codex, vizuální) | nálezy opraveny ve `wp/release-visual`, 3 kola, mergnuto. Zbývají jen minor |
+| Arbitr: měřítko paluby | B: stejné měřítko, ořez vrcholu trajektu (k potvrzení) |
+| Lokální kontroly na integrační větvi | lint, typecheck, test, build OK; levels 480/480; e2e 166 prošlo, 21 přeskočeno (snímkovací spec bez SCREENS) |
+| Push, PR, CI | PR #4, CI zelené, Pages z větve nasazené a ověřené (bundle shodný s c7f63fa) |
+
+Otevřené minor v1.2:
+- WP16: velikosti značek mapy 20/26/30 px a cíl 44 px opsané na třech místech; `.map-label` dvakrát v `shell.css`; práh 11 px v testu; restarty rozmístění názvů počítají s pomocným členem `index * 0.01`; `zoom` neověřen ve Firefoxu.
+- WP15 a oprava: `tapArea` v e2e opisuje vzorec (4 a 44); mez `8 + 4 + 13 + 1` v e2e; inline `position: relative` ve `ferry.ts`; komentář `.sea-notes` v `game.css:207` neplatí pro nízká okna.
+- Vizuální: odznak obsazenosti zakrývá roh rampy; tečky bočních lodí na okrajích 390 × 844; tlačítka na 844 × 390 těsně u sloupce; tenčí čáry paluby na telefonu; karta menu na 2560 přesahuje vlevo přes scénu; tip na nízkých oknech vedle sloupce (LOG).
+- QA: na 2560 krátce plochá barva před načtením kulisy úvodu.
+
+## Verze 1.1 (Petr, 7. 12. 2026) – hotovo, PR #3 mergnut do main b646915
 
 Integrační větev `release/dockside-jam-v1.1` z `main` 07065bb. Plán: `docs/plan/PLAN.md`, sekce „Verze 1.1“. Rozhodnutí: `docs/decisions/LOG.md`, 7. 12.
 

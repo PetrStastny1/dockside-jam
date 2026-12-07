@@ -10,6 +10,7 @@ import { BACKDROP_SIZE, type Orientation } from '../game/render/backdrop.ts'
 import { highestUnlockedPort, isLevelUnlocked, isPortUnlocked, portStars, portWins, MAX_STARS } from '../game/meta/progress.ts'
 import { localize } from '../i18n/index.ts'
 import { shellIcon } from './icons.ts'
+import { placeMapLabels } from './mapLabels.ts'
 import { LANDSCAPE_PICTURE_QUERY, screenPictureUrl } from './pictures.ts'
 
 const orientationNow = (): Orientation => (matchMedia(LANDSCAPE_PICTURE_QUERY).matches ? 'landscape' : 'portrait')
@@ -38,6 +39,7 @@ export function openMapPage(shell: Shell, portId?: string): void {
   const { t, content, session } = shell
   const landscape = matchMedia(LANDSCAPE_PICTURE_QUERY)
   const render = () => win.refresh()
+  const labelObserver = new ResizeObserver(([entry]) => placeMapLabels(entry.target as HTMLElement))
   const win = shell.open({
     name: 'map',
     kind: 'page',
@@ -51,12 +53,18 @@ export function openMapPage(shell: Shell, portId?: string): void {
         const label = unlocked
           ? t('shell.map.port', { name, wins: portWins(session.profile, content, port.id), total: content.levelsPerPort })
           : t('shell.map.portLocked', { name })
-        return `<button type="button" class="map-point" data-port="${port.id}" style="left: ${x}%; top: ${y}%" aria-label="${label}"${unlocked ? '' : ' disabled'}${port.id === current ? ' data-current' : ''}>${unlocked ? '' : shellIcon('lock')}</button>`
+        return `<button type="button" class="map-point" data-port="${port.id}" style="left: ${x}%; top: ${y}%" aria-label="${label}"${unlocked ? '' : ' disabled'}${port.id === current ? ' data-current' : ''}>${unlocked ? '' : shellIcon('lock')}</button><span class="map-label" data-port-label="${port.id}" aria-hidden="true">${name}</span>`
       })
+      labelObserver.disconnect()
+      const frame = body.querySelector<HTMLElement>('.map-frame')
+      if (frame) labelObserver.observe(frame)
     },
     onClose: () => shell.goHome(),
     onHome: () => shell.goHome(),
-    dispose: () => landscape.removeEventListener('change', render),
+    dispose: () => {
+      landscape.removeEventListener('change', render)
+      labelObserver.disconnect()
+    },
   })
   landscape.addEventListener('change', render)
   win.body.addEventListener('click', (event) => {

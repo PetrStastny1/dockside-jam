@@ -47,15 +47,17 @@ export const miniFerrySvg = (): string =>
   '<svg class="next-ship" viewBox="0 0 100 140" aria-hidden="true"><path d="M50 4C78 10 94 28 94 52v76q0 8-8 8H14q-8 0-8-8V52C6 28 22 10 50 4z" fill="var(--patch)" stroke="var(--car-edge-light)" stroke-width="6"/><rect x="28" y="20" width="44" height="18" rx="5" fill="var(--car-edge-light)"/></svg>'
 
 /**
- * The skin over a hull sprite (`ferry-<n>.webp`, in its pixel box): a swallow-tailed pennant on the sprite's mast with
- * the ornament, in the cabin and stripe colours, gold for the gold variant. Several skins share a hull, so the pennant
- * tells them apart; it stays above the cabin, clear of the deck, the ramp and their colour symbols.
+ * The skin over a hull sprite (`ferry-<n>.webp`, in its pixel box): a swallow-tailed pennant on the front of the bridge,
+ * between the lifebuoys, with the ornament, in the cabin and stripe colours, gold for the gold variant. Several skins
+ * share a hull, so the pennant tells them apart; it stays under the cut top of the ferry (layout.ts `HULL.crop`) and
+ * clear of the deck, the ramp and their colour symbols. It is positioned so it paints over the sprite, whose shadow
+ * filter would otherwise lift the sprite above it.
  */
 export function ferrySkinOverlaySvg({ look, gold }: FerryLook): string {
   const edge = gold ? gold.trim : look.stripe
   const field = gold ? gold.flag : look.cabin
-  return `<svg class="ferry-skin" viewBox="0 0 ${HULL_BOX[0]} ${HULL_BOX[1]}" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M168 6h66l-13 18 13 18h-66z" fill="${field}" stroke="${edge}" stroke-width="${gold ? 6 : 4}" stroke-linejoin="round"/>
-  <g transform="translate(193 24) scale(1.5)" fill="${edge}" stroke="${edge}">${ORNAMENTS[look.ornament]}</g>
+  return `<svg class="ferry-skin" viewBox="0 0 ${HULL_BOX[0]} ${HULL_BOX[1]}" preserveAspectRatio="none" style="position: relative" aria-hidden="true">
+  <path d="M125 178h66l-13 18 13 18h-66z" fill="${field}" stroke="${edge}" stroke-width="${gold ? 6 : 4}" stroke-linejoin="round"/>
+  <g transform="translate(150 196) scale(1.5)" fill="${edge}" stroke="${edge}">${ORNAMENTS[look.ornament]}</g>
 </svg>`
 }

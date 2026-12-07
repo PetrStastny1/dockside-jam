@@ -282,3 +282,39 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
 - Codex: opraveno zapisování profilu z neaktuální karty (změna se aplikuje na nejnovější uložený profil), signály `gameplayStart`/`gameplayStop` až po inicializaci SDK a `loadingFinished`, chyba videa uvnitř otevřeného okna (nikdy dvě okna přes sebe), výchozí vzhled trajektu s trupem 1 podle Petrova zadání. K potvrzení: ne.
 - QA: 28 scénářů prošlo, včetně profilu z verze 1.0. Vozidlo velikosti 2 na palubě se kreslí jako jeden sprite přes 2 místa (na lichém místě paluby jako dvě auta). K potvrzení: ne.
 - Pages z `release/dockside-jam-v1.1`: prostředí `github-pages` větev odmítá (povolené `main` a `release/dockside-jam-v1`). Nastavení dělá Petr; ředitel ověří github.io po merge do `main`.
+
+## 7. 12. 2026 – Verze 1.2: jeden sloupec a pevné měřítko (Petr)
+
+- **Zadání Petra** (doslova v BRIEF, sekce „Jeden sloupec a pevné měřítko s předností“): jeden vystředěný sloupec na všech oknech (trajekty, fronta, parkoviště, tlačítka), pevné měřítko políčka z největší mřížky kampaně, paluba s namalovanými místy v rozměru vozidla, rampa tónovaná barvou aut, bez šipek na prázdných políčkách, úvod a okna úměrně velkému monitoru, názvy přístavů na mapě, `PROTOTYPE.md` podle pravidla dodávek. **Ruší** rozhodnutí „Kontrola celku: rozložení na šířku“ (arbitr A, v1) a „WP10: nízká okna na šířku“ (rozhodnutí 1 B).
+- **Arbitr Q1 (B).** Rozložení a pevné měřítko všude podle Petra; na nízkých oknech na šířku (844 × 390, 640 × 360, 568 × 320) jsou políčka menší než 44 px, auta dostanou neviditelnou zásahovou plochu nejvýš do poloviny sousedního políčka, tlačítka pomůcek zůstávají ≥ 44 px (vedle sloupce jen když se pod něj nevejdou). Vědomá výjimka z BRIEF §15 bod 11 s přesnými rozměry v předávací zprávě.
+- **Arbitr Q2.** Ve hře se používá kulisa na výšku na plnou výšku uprostřed s rozmazaným pokračováním po stranách; kulisy na šířku zůstávají v repozitáři, ve hře se nenačítají.
+- **Arbitr Q3.** Měřítko z dat kampaně: největší šířka a výška mřížky přes všechny úrovně (dnes 6 a 6, žádná mřížka 6 × 6 neexistuje), bez čísla v kódu. Snímky: úroveň 3 (4 × 3) a copenhagen/15 (5 × 5), navíc jedna mřížka 4 × 6 na 844 × 390.
+- **Arbitr Q4.** Plán v1.2 schválen s úpravami; manažer spojil WP17 (PROTOTYPE) s WP16.
+- **K potvrzení Petrem.** Ano: cíle aut menší než 44 px na nízkých oknech na šířku (výjimka z §15.11). Ostatní ne; „největší mřížka“ ve snímcích je 5 × 5, protože 6 × 6 v kampani není.
+
+## 7. 12. 2026 – WP15 a WP16: dílčí volby (manažer)
+
+- **Zásahová plocha aut (WP15).** `tapReach = min(mezera + políčko/2, (44 − políčko)/2)`, tedy nejvýš do středu sousedního políčka, jak určil arbitr v Q1. Naměřeno: 844 × 390 políčko 18 px a zásah 44 px; 640 × 360 políčko 16 px a zásah 40 px; 568 × 320 políčko 13 px a zásah 34 px. Pevné měřítko pro mřížku 6 × 6 dává políčka pod 44 px i na 390 × 844 a 1366 × 768. Tam zásahová plocha dosahuje 44 px. Při přímém klepnutí vždy vyhraje auto pod prstem. K potvrzení: ano, spolu s výjimkou z Q1.
+- **Změna mimo hranici WP15 přijata.** `e2e/shell-helpers.ts` (`levelModule`) a `e2e/navigation.spec.ts` musely vynechat nový modul `?grid`, jinak by podvržená úroveň rozbila načtení hry. Nic jiného se nemění.
+- **PROTOTYPE.md (WP16).** Úrovně 21, 60, 80, 99 a 100 jsou upravené podle pravidla dvoupolíčkových vozidel (60 a 80 na mřížce 5 × 4, výhybka úrovně 80 na autě N), metriky jsou přepočítané a testy prototypu obnovené. K potvrzení: ne.
+- **Měřítko úvodu a oken (WP16).** `--shell-scale = min(šířka/900, výška/600)` v mezích 1 až 2,5 přes CSS `zoom` na úvodu a na `dialog.window`. Herní okna (pauza, výsledek) se zvětšují také, herní obrazovka měřítko z mřížky. Firefox podporuje `zoom` od verze 126. Ověřený je jen v Chromiu. K potvrzení: ne.
+
+## 7. 12. 2026 – Kontrola celku v1.2: měřítko paluby a trajektu (arbitr)
+
+- **Otázka.** Vizuální reviewer a Codex: auta jsou proti trajektům a sloupci mnohem menší než v předloze, protože paluba spritu trajektu tvoří jen asi 32 % jeho výšky a pojme vozidla v měřítku parkoviště jen při trajektu vysokém asi 5–6 políček. Možnosti: A) ponechat a opravit jen neefektivity rozložení, B) A a ořez horní části trajektu, C) paluba a vozidla na ní zmenšená asi 0,5× proti políčku jako v předloze.
+- **1. odpověď arbitra: C.** Faktor paluby je jedna pojmenovaná hodnota. Opraví se i popisky přes trajekty, mezery a slabé čáry paluby. 844 × 390 zůstává výjimkou podle Q1. K potvrzení: ano.
+- **Konečné rozhodnutí arbitra: B (C zrušena).** Manažer arbitrovi doslovně předložil Petrovo „stejné měřítko … na palubě“ a „Naložené vozidlo stojí v místě ve stejném měřítku“. Arbitr pak C zrušil, protože obě věty porušuje doslovně. Platí stejné měřítko na parkovišti, ve frontě i na palubě a k tomu:
+  - ořez jen vrcholu spritu trajektu (stožár, anténa, horní část můstku); trup, paluba a rampa zůstávají celé, a když ořez vypadá uříznutě, zůstane A;
+  - opravy z A: popisky nepřekrývají trajekty, menší mezery, výraznější čáry paluby.
+- **Důvod.** Psané zadání má přednost před výkladem poměru z obrázku. B dá asi 15–20 % políčka navíc a jde snadno vrátit.
+- **K potvrzení Petrem: ano.** Trajekt je vůči autu větší než v předloze (asi 4–5× místo 3×) a nahoře je ořezaný. Kdyby Petr chtěl poměr z předlohy před stejným měřítkem, stačí jeden faktor paluby (varianta C).
+
+## 7. 12. 2026 – Oprava kontroly celku v1.2: dílčí volby (vývojář, manažer)
+
+- Ořez trajektu je `HULL.crop = 0.2` v `layout.ts` (nejvýš 20 % výšky spritu nahoře, s přechodem do vody); `0` vrací variantu A. Vlajka vzhledu se přesunula ze stožáru na přední část můstku, a tedy i v náhledu „Můj přístav“.
+- Na úzkém kotvišti (390 × 844, 844 × 390, 320 × 568) se zobrazuje jen „Přednost“ / „Poté“. Vysvětlení „pokud se auto vejde“ zůstává v DOM.
+- Tip „Napřed levá loď“ a ukazatel přílivu jsou v pásu pod hranou mola, na nízkých oknech nad tlačítky.
+- Malá mřížka stojí vodorovně uprostřed těsně pod frontou. Volné místo na velkých oknech je nad tlačítky. „Vystředěná“ v Petrově zadání chápe manažer vodorovně. K potvrzení: ne.
+- Políčko (copenhagen/15) před → po: 1920 × 1080 51 → 57 px, 390 × 844 40 → 44 px, 2560 × 1440 70 → 78 px, 1366 × 768 35 → 38 px, 844 × 390 18 → 17 px, 568 × 320 13 → 12 px.
+- **Tip na nízkých oknech (manažer, 3. kolo kontroly).** Na 844 × 390 a 568 × 320 stojí „Napřed levá loď“ a ukazatel přílivu vlevo od sloupce, u hrany mola vedle levé rampy, stejně jako tlačítka podle Q1 stojí vedle sloupce. Vizuální reviewer chtěl štítek uvnitř sloupce. Pod molem by ale zmenšil políčko na 568 × 320 na 11 px a značky aut by se překrývaly. Bereme to jako minor, protože je to třetí kolo kontroly. K potvrzení: ne.
+- **Změna mimo hranici opravy.** `src/ui/introScene.ts`: tónovaná rampa v úvodní scéně, stejná jako ve hře.
