@@ -335,3 +335,15 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Pauza pod výzvou se chová jako ruční pauza (zastavený čas a hlášení portálu `gameplayStop`/`gameplayStart`), jen bez okna pauzy. Po otočení hra pokračuje sama, pokud ji hráč předtím ručně nepozastavil.
   - „Tlačítka hned pod parkovištěm“ znamená hned pod mřížkou aktuální úrovně. Blok trajekty, fronta, parkoviště a tlačítka je kompaktní a zbylá výška se dělí rovným dílem nad trajekty a pod tlačítka. Platí na všech oknech, kde výška zbývá, nejen na desktopu.
   - K potvrzení: ne.
+
+## 7. 12. 2026 – WP18 a WP19: dílčí volby (vývojáři, manažer)
+
+- **WP18: kulisa se posouvá s blokem dolů**, aby rampy zůstaly na hraně nábřeží. Nahoru se neposouvá nikdy. Pás nad ní vyplní rozmazaná kopie s přechodem 32 px. Dole z obrazu odjede pás dlažby, což je odchylka od pravidla 4. 12. „kulisa vždy celá na výšku“. Plyne to z Petrova „zbylé místo rovnoměrně nad trajekty a pod tlačítka“. Manažer volbu přijímá s podmínkou kontroly vizuálním reviewerem. K potvrzení: ne.
+- **WP18:**
+  - Odznak obsazenosti je na přídi můstku nad palubou, popisek „čeká na druhou loď“ uprostřed paluby.
+  - Čáry paluby mají tloušťku `max(3px, 0.06 × políčko)` (token `--deck-line-min`).
+  - Nízká desktopová okna dostala stejné svislé vystředění bloku.
+- **WP19:**
+  - „Okraj scény“ je obdélník `.home-picture`. Šířku rozložení úvodu omezuje `--picture-width`.
+  - Ve WebKitu `aspect-ratio` a `cqw` pod CSS `zoom` dávaly dvojnásobné měřítko. Scéna úvodu proto používá výslovnou výšku a `--scene-w`.
+  - Projekt `webkit` v Playwrightu běží jen s `E2E_WEBKIT=1` (Desktop Safari) a pouští jen `webkit-smoke.spec.ts`. CI ho nespouští.
