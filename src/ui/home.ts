@@ -98,17 +98,18 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
 
   /**
    * The picture and the scene show only once the picture is decoded; until then a stand-in of the same composition is under the menu, which is usable at once (shell.css `data-backdrop`). On a
-   * failed or very slow load the scene shows anyway after a moment.
+   * failed or very slow load the scene shows anyway after a moment, still over the stand-in, never over a flat colour. Only the decoding of the current `src` can end the wait for good: a turn of the
+   * device during it changes the `src`, and the answer for the old one is ignored.
    */
-  let revealTimer: ReturnType<typeof setTimeout> | undefined
-  async function revealWhenDecoded() {
-    revealTimer = setTimeout(reveal, BACKDROP_WAIT_MS)
-    await Promise.allSettled([picture.decode(), fill.decode()])
-    reveal()
-  }
-  function reveal() {
-    clearTimeout(revealTimer)
-    homeEl.dataset.backdrop = 'ready'
+  let destroyed = false
+  const revealTimer = setTimeout(() => {
+    if (homeEl.dataset.backdrop === 'pending') homeEl.dataset.backdrop = 'late'
+  }, BACKDROP_WAIT_MS)
+  async function revealWhenDecoded(url: string) {
+    const results = await Promise.allSettled([picture.decode(), fill.decode()])
+    if (destroyed || picture.getAttribute('src') !== url) return
+    homeEl.dataset.backdrop = results.every(({ status }) => status === 'fulfilled') ? 'ready' : 'late'
+    if (homeEl.dataset.backdrop === 'ready') clearTimeout(revealTimer)
   }
 
   /**
@@ -120,7 +121,7 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
     const url = screenPictureUrl('intro', orientation)
     if (url && picture.getAttribute('src') !== url) {
       picture.src = fill.src = url
-      if (homeEl.dataset.backdrop === 'pending') void revealWhenDecoded()
+      if (homeEl.dataset.backdrop !== 'ready') void revealWhenDecoded(url)
     }
     sceneBox.style.translate = ''
     const frame = homeEl.getBoundingClientRect()
@@ -172,6 +173,7 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
 
   return {
     destroy() {
+      destroyed = true
       scene.stop()
       clearTimeout(revealTimer)
       observer.disconnect()
