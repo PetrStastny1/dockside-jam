@@ -118,12 +118,74 @@ test('390 × 844 venice/1: a car on a switch has a bent arrow and its ferry numb
     // The lesson of the port pulses the disc.
     await expect(car.locator('.switch-mark')).toHaveAttribute('data-pulse', '')
     const [mark] = await boxOf(page, `.board .car[data-car="${carId}"] .switch-mark`)
-    expect(mark.right - mark.left, 'a disc large enough to read').toBeGreaterThanOrEqual(12)
+    expect(mark.right - mark.left, 'a disc large enough to read').toBeGreaterThanOrEqual(14)
   }
   const scene = await readScene(page)
   expect(scene.arrows.filter((arrow) => arrow.kind === 'switch')).toHaveLength(Object.keys(level.switches ?? {}).length)
   expect(scene.arrows.filter((arrow) => arrow.overCar)).toEqual([])
+  // Its number is in its label too, and the disc takes no tap.
+  await expect(page.locator('.board .car[data-car="1"]')).toHaveAttribute('aria-label', /1/)
+  expect(await page.locator('.board .switch-mark').first().evaluate((mark) => getComputedStyle(mark).pointerEvents)).toBe('none')
 })
+
+/** The disc of each car on a switch, whether it lies at the end of the car's way out and beyond the cells there. */
+async function switchDiscs(page: Page) {
+  return page.locator('.board').evaluate((board) => {
+    const lots = [...board.querySelectorAll('.lot')].map((lot) => lot.getBoundingClientRect())
+    return [...board.querySelectorAll<HTMLElement>('.car')].flatMap((car) => {
+      const mark = car.querySelector('.switch-mark')
+      if (!mark) return []
+      const { left, right, top, bottom } = mark.getBoundingClientRect()
+      const [x, y] = [(left + right) / 2, (top + bottom) / 2]
+      // The cells across the disc's middle: those of its row for a way out at a side, of its column at the far or near edge.
+      const row = lots.filter((lot) => lot.top <= y && y <= lot.bottom)
+      const column = lots.filter((lot) => lot.left <= x && x <= lot.right)
+      const above = lots.every((lot) => y < lot.top)
+      const beyond = {
+        N: above,
+        S: column.length > 0 && column.every((lot) => y > lot.bottom),
+        E: above || (row.length > 0 && row.every((lot) => x > lot.right)),
+        W: above || (row.length > 0 && row.every((lot) => x < lot.left)),
+      }[car.dataset.dir as 'N' | 'S' | 'E' | 'W']
+      return [{ car: car.dataset.car!, end: car.hasAttribute('data-switch-end'), front: car.dataset.front!, box: { left, right, top, bottom }, beyond }]
+    })
+  })
+}
+
+// LOG, v1.4 "kontrola celku a upřesnění mechanik", switch: beside the arrow in a free cell ahead, else in the margin at
+// the end of the way out of the grid; at least 14 px on screen and over no car either way. naples/5 has both, venice/20
+// discs at both sides and the far edge of a full 5 × 5 grid.
+for (const route of ['naples/5', 'venice/20', 'tallinn/15']) {
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1920, height: 1080 },
+  ]) {
+    test(`${viewport.width} × ${viewport.height} ${route}: a switch's disc lies in the free cell ahead or at the end of the way out, readable and over no car`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      const [portId, level] = route.split('/')
+      expect(await open(page, portId, Number(level))).toEqual([])
+      const discs = await switchDiscs(page)
+      expect(discs.length).toBeGreaterThan(0)
+      for (const disc of discs) {
+        expect(disc.end, `car ${disc.car}: at the end of its way when the cell ahead is taken`).toBe(disc.front !== 'free')
+        expect(disc.box.right - disc.box.left, `car ${disc.car}: readable`).toBeGreaterThanOrEqual(14)
+        expect(disc.box.left >= 0 && disc.box.right <= viewport.width && disc.box.top >= 0 && disc.box.bottom <= viewport.height, `car ${disc.car}: in the window`).toBe(true)
+        // At the end of the way out: its middle beyond the cells on the side the car leaves by (or above the grid, in
+        // the corner of a full side).
+        if (disc.end) expect(disc.beyond, `car ${disc.car}: at the edge of the grid`).toBe(true)
+      }
+      if (route === 'naples/5') expect(new Set(discs.map((disc) => disc.end))).toEqual(new Set([true, false]))
+      const scene = await readScene(page)
+      expect(scene.arrows.filter((arrow) => arrow.kind === 'switch' && arrow.overCar)).toEqual([])
+      // Apart from each other and from the buttons, the waiting places, the ferries and their ramps.
+      const boxes = discs.map((disc) => disc.box)
+      const others = [...(await boxOf(page, '.tools button, .queue .slot, .berth .hull-sprite, .berth .ramp-body'))]
+      for (const [index, box] of boxes.entries()) {
+        for (const other of [...boxes.slice(index + 1), ...others]) expect(overlaps(box, other), `disc ${index} apart`).toBe(false)
+      }
+    })
+  }
+}
 
 test('athinios/1: the pair code is drawn beside the ramp of both ferries of the pair, and the lesson pulses it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -139,6 +201,28 @@ test('athinios/1: the pair code is drawn beside the ramp of both ferries of the 
   }
   // Screen readers hear it from the ferry label.
   await expect(page.locator('.berth[data-berth="0"] .ferry-info .pair')).toHaveAttribute('aria-label', /Q/)
+  // A line painted on the quay joins the feet of both ramps, pulsed by the lesson too, over nothing that is tapped or
+  // waits there.
+  const line = page.locator('.pair-line')
+  await expect(line).toBeVisible()
+  await expect(line).toHaveAttribute('data-pulse', '')
+  const [joint] = await boxOf(page, '.pair-line')
+  const [leftRamp, rightRamp] = [...(await boxOf(page, '.berth[data-berth="0"] .ramp-body')), ...(await boxOf(page, '.berth[data-berth="1"] .ramp-body'))]
+  expect(joint.left).toBeGreaterThanOrEqual(leftRamp.left + (leftRamp.right - leftRamp.left) / 2)
+  expect(joint.right).toBeLessThanOrEqual(rightRamp.left + (rightRamp.right - rightRamp.left) / 2)
+  expect(Math.abs(joint.top - leftRamp.bottom)).toBeLessThanOrEqual(12)
+  for (const other of [...(await boxOf(page, '.queue .slot')), ...(await boxOf(page, '.board .car')), ...(await boxOf(page, '.tools button, .topbar button'))]) {
+    expect(overlaps(joint, other), 'the line over a place, a car or a button').toBe(false)
+  }
+  // Red car 0 fills the left ferry, which waits for its partner: still a pair.
+  await page.locator('.board .car[data-car="0"]').click()
+  await idle(page)
+  await expect(line).toBeVisible()
+  // Blue car 5 fills the right one: both leave, the next ferries are no pair and the line goes.
+  await page.locator('.board .car[data-car="5"]').click()
+  await idle(page)
+  await expect(page.locator('.ferry-marks .pair')).toHaveCount(0)
+  await expect(line).toBeHidden()
 })
 
 test('amsterdam/2: a tide ferry shows both capacities beside its ramp, the one fixed at its arrival marked', async ({ page }) => {
@@ -220,11 +304,14 @@ for (const { portId, level } of markedLevels) {
     await expect(page.locator('.board .switch-mark')).toHaveCount(Object.keys(data.switches ?? {}).length)
     await expect(page.locator('.board .car-ice')).toHaveCount(Object.keys(data.ice ?? {}).length)
     const scene = await readScene(page)
-    expect(scene.arrows.filter((arrow) => arrow.overCar), 'over a car').toEqual([])
+    // The arrows and discs of the cars on switches (a plain arrow in a gap may touch a car: hamburg/10, dublin/15,
+    // as before this change).
+    const switchCars = Object.keys(data.switches ?? {})
+    expect(scene.arrows.filter((arrow) => arrow.overCar && switchCars.includes(arrow.car)), 'over a car').toEqual([])
     const switches = scene.arrows.filter((arrow) => arrow.kind === 'switch').map((arrow) => arrow.box)
     const marks = [...switches, ...(await boxOf(page, '.board .ice-number')), ...(await boxOf(page, '.board .gate-berth'))]
     for (const [index, mark] of marks.entries()) {
-      expect(mark.right - mark.left, `mark ${index} large enough to read`).toBeGreaterThanOrEqual(10)
+      expect(mark.right - mark.left, `mark ${index} large enough to read`).toBeGreaterThanOrEqual(14)
       expect(mark.left >= 0 && mark.right <= 390 && mark.top >= 0 && mark.bottom <= 844, `mark ${index} in the window`).toBe(true)
       for (const other of marks.slice(index + 1)) expect(overlaps(mark, other), `mark ${index} apart from the others`).toBe(false)
     }

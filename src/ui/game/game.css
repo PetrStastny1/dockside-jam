@@ -368,6 +368,22 @@
   display: none;
 }
 
+/* Two active ferries of one pair: a white line painted on the quay between the feet of their ramps (screen.ts
+ * `renderOrder`), unworn so the lesson's pulse shows around it; hidden while a ferry is away. */
+.pair-line {
+  position: absolute;
+  height: var(--deck-line);
+  margin-top: calc(var(--ship-h) * 0.012);
+  border-radius: var(--deck-line);
+  background: var(--paint);
+  pointer-events: none;
+}
+
+.pair-line[hidden],
+.berths:has(.ship[data-away]) .pair-line {
+  display: none;
+}
+
 /* The hull sprite takes the top of the ferry box (layout.ts `HULL.sprite`, set by screen.ts), the ramp hangs below it. */
 .ship-picture {
   display: grid;
@@ -1199,11 +1215,13 @@
   grid-row: 1 / -1;
 }
 
-/* The number of the ferry whose departures turn a switch (LOG, v1.4 "Mechaniky"): in a small white disc painted on
- * the asphalt beside its bent arrow, at the middle of the arrow along it, as long as the room in front of the car
- * leaves, so it never lies over a car. Not turned with the arrow, so the number stays upright. */
+/* The number of the ferry whose departures turn a switch (LOG, v1.4 "Mechaniky" and "kontrola celku a upřesnění
+ * mechanik"): in a small white disc painted on the asphalt, never over a car and never smaller than
+ * `--mechanic-mark-min`. In a free cell ahead it lies beside the bent arrow at its middle; when the cell ahead is taken
+ * or beyond the grid, in the margin of the asphalt at the end of the car's way out (screen.ts `placeSwitchMarks`).
+ * Not turned with the arrow, so the number stays upright. */
 .switch-mark {
-  --mark: min(calc(var(--cell) * 0.24), var(--along));
+  --mark: max(var(--mechanic-mark-min), calc(var(--cell) * var(--switch-mark)));
   --beside: calc(var(--across) / 2 + var(--mark) / 2 + var(--cell) * 0.03);
 
   position: absolute;
@@ -1230,6 +1248,13 @@
   --aside: 0px, calc(var(--beside) * var(--depth));
 }
 
+/* At the end of the way out (screen.ts `placeSwitchMarks`). */
+.car[data-switch-end] .switch-mark {
+  --d: var(--end-d);
+  --mark: var(--end-mark);
+  --beside: var(--end-aside);
+}
+
 /* The frost over the picture of a frozen car, the departures it still needs in a small disc in the ice. */
 .car-ice {
   position: absolute;
@@ -1248,12 +1273,12 @@
 .ice-number {
   display: grid;
   place-items: center;
-  width: max(16px, calc(var(--ground-cell) * 0.24));
+  width: max(var(--mechanic-mark-min), calc(var(--ground-cell) * 0.24));
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--car-edge-light);
   color: var(--ice-number);
-  font-size: max(11px, calc(var(--ground-cell) * 0.17));
+  font-size: max(calc(var(--mechanic-mark-min) * 0.7), calc(var(--ground-cell) * 0.17));
   line-height: 1;
 }
 

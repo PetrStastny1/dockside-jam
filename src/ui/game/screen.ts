@@ -149,6 +149,8 @@ const TIP_MS = 3000
 const DEPARTURE_LEAD = 2 / 3
 /** Pieces the ice of a car breaks into when it thaws. */
 const ICE_SHARDS = 6
+/** The disc of a switch's number is this share of a cell across, at least `--mechanic-mark-min` (game.css `.switch-mark`). */
+const SWITCH_MARK = 0.24
 
 const BERTHS: readonly Berth[] = [0, 1]
 const BOOSTERS: readonly BoosterId[] = ['undo', 'shuffle', 'space']
@@ -242,7 +244,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
         <p class="coins">${coinSvg()}<span class="coin-count" aria-hidden="true"></span><span class="visually-hidden"></span></p>
         <button type="button" class="icon-button pause-button" aria-label="${t('game.screen.pause')}">${iconSvg('pause')}</button>
       </header>
-      <div class="berths zone">${BERTHS.map(berthHtml).join('')}</div>
+      <div class="berths zone">${BERTHS.map(berthHtml).join('')}<span class="pair-line" data-mechanic="pairs" aria-hidden="true" hidden></span></div>
       <div class="sea-notes zone">
         <p class="tip" role="status" hidden></p>
         <p class="sea" data-mechanic="tide" hidden></p>
@@ -304,6 +306,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const coinLabel = find('.coins .visually-hidden')
   const dialog = find<HTMLDialogElement>('dialog.schedule')
   const berthEls = BERTHS.map((berth) => find(`.berth[data-berth="${berth}"]`))
+  const pairLine = find('.pair-line')
   const part = (berth: Berth, selector: string) => find(selector, berthEls[berth])
   const motion = createMotion(gameEl, find('.motion-timer'))
   const reduced = () => gameEl.dataset.motion === 'reduced'
@@ -469,6 +472,111 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const beyond = ahead === null ? margin[dir] : px('--grid-gap') + (ahead.carId === null ? 0 : (insetOf(ahead.carId)?.[facing[dir]] ?? 0))
     element.style.setProperty('--room-from', `${-own[dir]}px`)
     element.style.setProperty('--room', `${own[dir] + beyond}px`)
+  }
+
+  /**
+   * Where the disc with the ferry number of a car on a switch lies (LOG, v1.4 "kontrola celku a upřesnění mechanik"):
+   * beside its arrow in a free cell ahead, else at the end of its way out of the grid (`data-switch-end`: `--end-d`
+   * from the front of its cells along its way, `--end-aside` across it, `--end-mark` its size). There it lies beyond
+   * the far margin, on the paving under the waiting row, as the cars of the far row stand up into that margin; at the
+   * near edge and the sides in the margin and the paving beyond it up to the edge of the parking zone, as large as
+   * they leave room for (at least `--mechanic-mark-min`). Discs at the end of one row or column stand side by side,
+   * the one of the car nearest the edge first, alternately after and before the middle of the line, where an arrow at
+   * the edge lies. Where even the smallest disc does not fit beside the cells, it moves along that edge to a row or
+   * column whose edge cell leaves room for it, else, at a side, to the far corner of that side.
+   */
+  function placeSwitchMarks() {
+    if (parking === null) return
+    const gap = px('--grid-gap')
+    const { rows, margin } = parking
+    const [smallest, mark] = [px('--mechanic-mark-min'), Math.max(px('--mechanic-mark-min'), cellSize * SWITCH_MARK)]
+    const rowTop = (row: number) => rows.slice(0, row).reduce((sum, depth) => sum + depth + gap, 0)
+    const rowMiddle = (row: number) => rowTop(row) + rows[row] / 2
+    const columnMiddle = (column: number) => column * (cellSize + gap) + cellSize / 2
+    // The paving beyond the asphalt reaches to the window, under the parking only to the boosters below it. Measured
+    // on screen from the edge cell of the disc's row or column, and brought back into the plane by its scale there.
+    const [screen, tools] = [gameEl, toolsEl].map((element) => element.getBoundingClientRect())
+    const lots = [...boardEl.querySelectorAll('.lot')]
+    const lotAt = (x: number, y: number) => lots[y * width + x].getBoundingClientRect()
+    type Edge = 'S' | 'E' | 'W'
+    const room = (dir: Edge, line: number) => {
+      if (dir === 'S') {
+        const lot = lotAt(line, height - 1)
+        const below = tools.top >= lot.bottom && tools.left < lot.right && lot.left < tools.right ? tools.top : screen.bottom
+        return ((below - lot.bottom) * rows[height - 1]) / lot.height
+      }
+      const lot = lotAt(dir === 'E' ? width - 1 : 0, line)
+      return ((dir === 'E' ? screen.right - lot.right : lot.left - screen.left) * cellSize) / lot.width
+    }
+    // From the edge of the cells to the middle of the disc, and its size.
+    const end = (dir: Direction, line: number): { middle: number; size: number; tight: boolean } => {
+      if (dir === 'N') return { middle: margin.far + gap + mark / 2, size: mark, tight: false }
+      // The cars of the edge columns lean out with the plane: a disc at a side lies beyond the margin when it can. Below
+      // the grid the plane grows towards the player faster than the scale of its last row: a gap keeps it in the window.
+      const [lean, space] = [gap, room(dir, line)]
+      const size = Math.max(smallest, Math.min(mark, space - lean))
+      const wanted = dir === 'S' ? Math.max(margin.near / 2, size / 2) : margin.side + gap + size / 2
+      const middle = Math.min(wanted, space - size / 2)
+      return { middle, size, tight: middle < size / 2 + lean }
+    }
+    /** An edge cell beside which a disc fits: empty, or at a side with a car along the rows, narrower than its cell. */
+    const clearAt = (x: number, y: number, dir: Edge) => {
+      const standing = gridCars().find(({ cells }) => cells.some(([cx, cy]) => cx === x && cy === y))
+      const blocked = game.rules.gates.some(({ cell }) => cell[0] === x && cell[1] === y) || game.rules.onewayAt[y * width + x] !== null
+      if (blocked || (standing !== undefined && dir === 'S')) return false
+      return standing === undefined || (game.rules.cars[standing.id].size === 1 && ['N', 'S'].includes(arrowOf(game, standing.id)))
+    }
+    const taken = new Set<string>()
+    const ends = new Map<string, { element: HTMLElement; distance: number; dir: Direction; at: number }[]>()
+    for (const { id, cells } of gridCars()) {
+      const element = carEls.get(id)
+      if (!element || game.rules.cars[id].switchBerth === null) continue
+      if (frontOf(id) === 'free') {
+        delete element.dataset.switchEnd
+        continue
+      }
+      const dir = arrowOf(game, id)
+      const [xs, ys] = [cells.map(([x]) => x), cells.map(([, y]) => y)]
+      const toEdge = {
+        N: rowTop(Math.min(...ys)),
+        S: rowTop(height) - rowTop(Math.max(...ys) + 1),
+        E: (width - 1 - Math.max(...xs)) * (cellSize + gap),
+        W: Math.min(...xs) * (cellSize + gap),
+      }[dir]
+      const along = dir === 'N' || dir === 'S'
+      const line = `${dir}:${along ? xs[0] : ys[0]}`
+      ends.set(line, [...(ends.get(line) ?? []), { element, distance: toEdge, dir, at: along ? xs[0] : ys[0] }])
+    }
+    for (const discs of ends.values()) {
+      discs.sort((a, b) => a.distance - b.distance)
+      discs.forEach(({ element, distance, dir, at }, index) => {
+        let place = end(dir, at)
+        let aside = (index % 2 === 0 ? 1 : -1) * (cellSize * 0.1 + place.size / 2 + Math.floor(index / 2) * (place.size + gap))
+        if (place.tight && dir !== 'N') {
+          const along = dir === 'S'
+          const [count, edge] = along ? [width, height - 1] : [height, dir === 'E' ? width - 1 : 0]
+          const middleOf = along ? columnMiddle : rowMiddle
+          const free = [...Array(count).keys()]
+            .sort((a, b) => Math.abs(a - at) - Math.abs(b - at))
+            .find((candidate) => (along ? clearAt(candidate, edge, dir) : clearAt(edge, candidate, dir)) && !taken.has(`${dir}:${candidate}`))
+          taken.add(`${dir}:${free ?? 'corner'}`)
+          // With every edge cell of a side taken: the far corner of that side, beyond the far margin.
+          if (free !== undefined) {
+            aside = middleOf(free) - middleOf(at)
+            place = end(dir, free)
+          } else if (!along) {
+            // On the side edge of the grid, above it.
+            const corner = end('N', 0)
+            aside = -rowMiddle(at) - corner.middle
+            place = { ...corner, middle: 0 }
+          }
+        }
+        element.dataset.switchEnd = ''
+        element.style.setProperty('--end-d', `${distance + place.middle}px`)
+        element.style.setProperty('--end-aside', `${aside}px`)
+        element.style.setProperty('--end-mark', `${place.size}px`)
+      })
+    }
   }
 
   /**
@@ -761,7 +869,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
 
   /** The ferry at each berth as drawn, for the order of two ferries of one colour (`renderOrder`). */
-  const shownFerry: ({ color: FerryRules['color']; free: number; used: number } | null)[] = [null, null]
+  const shownFerry: ({ color: FerryRules['color']; pair: string | null; free: number; used: number } | null)[] = [null, null]
 
   /**
    * Two ferries of one colour that both have room (logic `leftHasPriority`): the later one, the right, is dimmed and
@@ -772,10 +880,13 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const later = left !== null && right !== null && left.color === right.color && left.free > 0 && right.free > 0 && right.used === 0
     part(1, '.ship').toggleAttribute('data-later', later)
     part(0, '.ship').removeAttribute('data-later')
+    // Both active ferries of one pair: a line painted on the quay joins their ramps (LOG, v1.4 "kontrola celku a
+    // upřesnění mechanik"); the code beside each ramp tells the pair.
+    pairLine.hidden = left === null || right === null || left.pair === null || left.pair !== right.pair
   }
 
   function renderBerth(berth: Berth, ferry: FerryRules | null, ferryIndex: number, capacity: number, used: number, arriving: number | null = null) {
-    shownFerry[berth] = ferry && { color: ferry.color, free: capacity - used, used }
+    shownFerry[berth] = ferry && { color: ferry.color, pair: ferry.pair, free: capacity - used, used }
     renderOrder()
     part(berth, '.ferry-info').innerHTML = ferryInfoHtml(t, ferry, capacity, used)
     const marks = part(berth, '.ferry-marks')
@@ -885,6 +996,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     })
     renderQueue(board.queue, board.queueCapacity)
     renderLanes()
+    placeSwitchMarks()
     for (const berth of BERTHS) {
       const view = berthView(game, berth)
       renderBerth(berth, view.active, board.ferry[berth], view.capacity, view.used)
@@ -1528,6 +1640,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     // measured one (layout.ts `SPRITE`), so neither rounding nor a hull a little lower lifts a place over the bow rail.
     const deckPlane = Math.floor(planeFor((HULL.deck.bottom - HULL.deck.top) * ship.height * 0.98 - 1, plane.perspective))
     gameEl.style.setProperty('--deck-plane', `${deckPlane}px`)
+    gameEl.style.setProperty('--switch-mark', String(SWITCH_MARK))
     gameEl.style.setProperty('--deck-gap', `${px('--grid-gap') * DECK_GAP}px`)
     gameEl.style.setProperty('--deck-plane-h', `${(deckPlane - px('--grid-gap') * DECK_GAP) / 2}px`)
     gameEl.style.setProperty('--ship-h', `${ship.height}px`)
@@ -1546,12 +1659,20 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       const box = layout.ferries[berth]
       boxStyle(berthEls[berth], { ...box, left: box.left - zones.sea.left, top: box.top - zones.sea.top })
     }
+    // The pair line runs between the inner rails of the ramps at their foot (game.css `.ramp-body`, 6 % of a ramp wider
+    // than the deck opening on each side).
+    const [leftFerry, rightFerry] = layout.ferries
+    const rampSpread = (HULL.deck.right - HULL.deck.left) * 0.06
+    pairLine.style.left = `${leftFerry.left - zones.sea.left + leftFerry.width * (HULL.deck.right + rampSpread)}px`
+    pairLine.style.right = `${zones.sea.left + zones.sea.width - rightFerry.left - rightFerry.width * (HULL.deck.left - rampSpread)}px`
+    pairLine.style.top = `${leftFerry.top + leftFerry.height - zones.sea.top}px`
     sizeQueue(queueCapacity)
     // On a portrait window the parking reaches down to the boosters, the paving above it takes the height its grid does
     // not need (BRIEF v1.4, "Po náčrtu 5"); the landscape square keeps it in its middle.
     tipPlane(boardEl, zones.board.height, layout.orientation === 'portrait' ? 0 : 0.5, plane)
     for (const [carId, element] of carEls) if (element.parentElement === boardEl) standOnGrid(element, carId)
     renderLanes()
+    placeSwitchMarks()
 
     // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the top bar or the
     // boosters is hidden.

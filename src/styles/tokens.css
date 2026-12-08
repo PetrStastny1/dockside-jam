@@ -50,6 +50,8 @@
   --ice-shine: rgb(255 255 255 / 55%);
   /* The number of a switch's ferry in its white disc on the asphalt. */
   --switch-number: #101923;
+  /* The smallest disc of a switch's number on the asphalt and of the number in the ice, so they read on a phone. */
+  --mechanic-mark-min: 18px;
   --oneway-lane: #3a4048;
   --oneway-arrow: #ffffff;
 
