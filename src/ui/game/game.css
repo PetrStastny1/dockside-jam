@@ -467,22 +467,24 @@
   mix-blend-mode: multiply;
 }
 
+/* The two chevrons of the ramps of the reference: clean white, 50 × 45 px on a ramp 175 px wide, their middle 0.41 of
+ * the way down it. */
 .ramp-chevrons {
   position: absolute;
-  inset: 12% 28% 10%;
-  display: grid;
-  place-items: center;
-  color: var(--paint);
+  top: 41%;
+  left: 50%;
+  width: 28.6%;
+  aspect-ratio: 50 / 45;
+  color: var(--ramp-arrow);
+  transform: translate(-50%, -50%);
 }
 
 .ramp-chevrons .chevron-paint {
-  width: 72%;
-  height: auto;
-  aspect-ratio: 1;
+  mask: none;
 }
 
-/* A dark edge keeps the white chevrons in view on a white or yellow ramp. */
-.ramp-chevrons .chevron-paint path {
+/* A thin dark edge keeps them in view on the ramp of a white or yellow ferry. */
+.ship:is([data-color='W'], [data-color='Y']) .ramp-chevrons .chevron-paint path {
   stroke: var(--paint-edge);
   stroke-width: 3.6;
   stroke-linejoin: round;
@@ -1065,25 +1067,28 @@
   --lead: calc(var(--grid-gap) + (var(--cell) * var(--axis) - var(--shown)) / 2);
 }
 
-/* In a gap or a margin the stem does not fit: the head of the arrow alone (`paintedArrowHeadSvg`), as large as in the
- * reference (25 of its 68 px long, as wide across as in a free cell) or as long as the room. */
+/* In front of a taken cell or the edge of the grid the arrow takes the free asphalt between the picture of the car and
+ * the next picture or the edge of the asphalt (screen.ts `paintArrowRoom`, `--room` from `--room-from` in px of the
+ * plane, from the edge of its cells outward), in its middle: as long as in the reference or as the room leaves, its
+ * head (`paintedArrowHeadSvg`, 25 of the 68 px of the arrow long, as wide across as in a free cell) first, then as much
+ * of its stem as fits. */
 .car[data-front='gap'] .car-chevron,
 .car[data-front='edge'] .car-chevron {
-  --head: calc(var(--arrow) * 25 / 68);
-  --across: calc(var(--along) * 1.025);
+  --along: min(calc(var(--cell) * 0.39), calc(var(--room) * 0.9));
+  --shown: calc(var(--along) * var(--axis));
+  --head: min(var(--along), calc(var(--cell) * 0.39 * 25 / 68));
+  --across: calc(var(--head) * 1.025);
+  --lead: calc((var(--room-from) + (var(--room) - var(--along)) / 2) * var(--axis));
+
+  display: grid;
+  grid-template-rows: var(--head) minmax(0, 1fr);
+  justify-items: center;
 }
 
-/* Between the sprites the gap and both margins are free; the head takes most of that, on the middle of the gap. */
-.car[data-front='gap'] .car-chevron {
-  --shown: min(var(--head), calc((var(--grid-gap) + 2 * var(--vehicle-inset)) * 0.8));
-  --lead: calc(var(--grid-gap) / 2 - var(--shown) / 2);
-}
-
-/* On the asphalt beyond the grid, in the middle of its margin: an upright picture reaches up to the far edge of its
- * cell, so a head reaching into the cell would touch it. */
-.car[data-front='edge'] .car-chevron {
-  --shown: min(var(--head), calc(var(--edge-room) * 0.8));
-  --lead: calc((var(--edge-room) - var(--shown)) / 2);
+/* The stem of the arrow, 13 of its 34 px wide. */
+.arrow-stem {
+  width: 38%;
+  background: currentcolor;
 }
 
 /* The arrows of the reference are hardly worn: whole paint, unlike the lines. */
@@ -1091,9 +1096,10 @@
   mask: none;
 }
 
+.car[data-front='free'] .arrow-stem,
 .car[data-front='free'] .arrow-head,
 .car:not([data-front='free']) .arrow-paint,
-.queue .car-chevron,
+.queue .car .car-chevron,
 .car[data-moving] .car-chevron {
   display: none;
 }

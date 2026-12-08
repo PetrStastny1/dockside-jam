@@ -8,7 +8,7 @@
   "method": "lengths and places across as shares of the window width (the reference: of its 941 px), heights as shares of the window height (of its 1672 px); apart in percentage points of the window, off in % of the reference",
   "within": {
     "parkingPoints": 2.41,
-    "carPercent": 2.3,
+    "carPercent": 4.5,
     "ferryPoints": 1.32,
     "boosterPoints": 1.07
   },
@@ -59,16 +59,16 @@
   },
   "cars": {
     "acrossFar": {
-      "sketch": 0.1796,
+      "sketch": 0.1755,
       "reference": 0.1838,
-      "apartPoints": -0.42,
-      "offPercent": -2.3
+      "apartPoints": -0.83,
+      "offPercent": -4.5
     },
     "acrossNear": {
-      "sketch": 0.1996,
+      "sketch": 0.195,
       "reference": 0.203,
-      "apartPoints": -0.33,
-      "offPercent": -1.6
+      "apartPoints": -0.79,
+      "offPercent": -3.9
     },
     "alongFar": {
       "sketch": 0.0949,
@@ -83,10 +83,10 @@
       "offPercent": -1
     },
     "apartNoseToTail": {
-      "sketch": 0.0284,
+      "sketch": 0.0327,
       "reference": 0.0329,
-      "apartPoints": -0.46,
-      "offPercent": -13.9
+      "apartPoints": -0.02,
+      "offPercent": -0.7
     }
   },
   "lines": {
@@ -104,64 +104,64 @@
         "car": "0",
         "front": "gap",
         "length": {
-          "sketch": 0.0198,
+          "sketch": 0.0398,
           "reference": 0.0723,
-          "apartPoints": -5.25,
-          "offPercent": -72.7
+          "apartPoints": -3.25,
+          "offPercent": -45
         },
         "head": {
-          "sketch": 0.0241,
+          "sketch": 0.0311,
           "reference": 0.0361,
-          "apartPoints": -1.2,
-          "offPercent": -33.3
+          "apartPoints": -0.5,
+          "offPercent": -13.9
         }
       },
       {
         "car": "1",
         "front": "gap",
         "length": {
-          "sketch": 0.0235,
+          "sketch": 0.0293,
           "reference": 0.0723,
-          "apartPoints": -4.88,
-          "offPercent": -67.5
+          "apartPoints": -4.3,
+          "offPercent": -59.5
         },
         "head": {
-          "sketch": 0.0192,
+          "sketch": 0.024,
           "reference": 0.0361,
-          "apartPoints": -1.69,
-          "offPercent": -46.8
+          "apartPoints": -1.22,
+          "offPercent": -33.7
         }
       },
       {
         "car": "3",
         "front": "gap",
         "length": {
-          "sketch": 0.0224,
+          "sketch": 0.0643,
           "reference": 0.0723,
-          "apartPoints": -4.99,
-          "offPercent": -69
+          "apartPoints": -0.8,
+          "offPercent": -11.1
         },
         "head": {
-          "sketch": 0.0192,
+          "sketch": 0.0244,
           "reference": 0.0361,
-          "apartPoints": -1.69,
-          "offPercent": -46.8
+          "apartPoints": -1.17,
+          "offPercent": -32.4
         }
       },
       {
         "car": "4",
         "front": "edge",
         "length": {
-          "sketch": 0.0103,
+          "sketch": 0.028,
           "reference": 0.0723,
-          "apartPoints": -6.2,
-          "offPercent": -85.8
+          "apartPoints": -4.42,
+          "offPercent": -61.2
         },
         "head": {
-          "sketch": 0.0132,
+          "sketch": 0.0293,
           "reference": 0.0361,
-          "apartPoints": -2.29,
-          "offPercent": -63.5
+          "apartPoints": -0.69,
+          "offPercent": -19
         }
       },
       {
@@ -184,80 +184,80 @@
         "car": "6",
         "front": "gap",
         "length": {
-          "sketch": 0.0262,
+          "sketch": 0.0327,
           "reference": 0.0723,
-          "apartPoints": -4.6,
-          "offPercent": -63.7
+          "apartPoints": -3.95,
+          "offPercent": -54.7
         },
         "head": {
-          "sketch": 0.0237,
+          "sketch": 0.0296,
           "reference": 0.0361,
-          "apartPoints": -1.24,
-          "offPercent": -34.3
+          "apartPoints": -0.65,
+          "offPercent": -18.1
         }
       },
       {
         "car": "7",
         "front": "gap",
         "length": {
-          "sketch": 0.022,
+          "sketch": 0.0419,
           "reference": 0.0723,
-          "apartPoints": -5.03,
-          "offPercent": -69.6
+          "apartPoints": -3.04,
+          "offPercent": -42
         },
         "head": {
-          "sketch": 0.0254,
+          "sketch": 0.0328,
           "reference": 0.0361,
-          "apartPoints": -1.07,
-          "offPercent": -29.6
+          "apartPoints": -0.33,
+          "offPercent": -9.3
         }
       },
       {
         "car": "8",
         "front": "gap",
         "length": {
-          "sketch": 0.0249,
+          "sketch": 0.0715,
           "reference": 0.0723,
-          "apartPoints": -4.74,
-          "offPercent": -65.6
+          "apartPoints": -0.08,
+          "offPercent": -1.1
         },
         "head": {
-          "sketch": 0.0237,
+          "sketch": 0.0302,
           "reference": 0.0361,
-          "apartPoints": -1.24,
-          "offPercent": -34.3
+          "apartPoints": -0.6,
+          "offPercent": -16.5
         }
       },
       {
         "car": "10",
         "front": "gap",
         "length": {
-          "sketch": 0.022,
+          "sketch": 0.0415,
           "reference": 0.0723,
-          "apartPoints": -5.03,
-          "offPercent": -69.6
+          "apartPoints": -3.08,
+          "offPercent": -42.6
         },
         "head": {
-          "sketch": 0.0254,
+          "sketch": 0.0328,
           "reference": 0.0361,
-          "apartPoints": -1.07,
-          "offPercent": -29.6
+          "apartPoints": -0.33,
+          "offPercent": -9.2
         }
       },
       {
         "car": "11",
         "front": "gap",
         "length": {
-          "sketch": 0.022,
+          "sketch": 0.0415,
           "reference": 0.0723,
-          "apartPoints": -5.03,
-          "offPercent": -69.6
+          "apartPoints": -3.08,
+          "offPercent": -42.6
         },
         "head": {
-          "sketch": 0.0268,
+          "sketch": 0.0353,
           "reference": 0.0361,
-          "apartPoints": -0.94,
-          "offPercent": -26
+          "apartPoints": -0.09,
+          "offPercent": -2.4
         }
       }
     ]
@@ -345,6 +345,44 @@
         "sketch": 0.4017,
         "reference": 0.3953,
         "apartPoints": 0.63
+      }
+    }
+  ],
+  "rampChevrons": [
+    {
+      "width": {
+        "sketch": 0.0532,
+        "reference": 0.0531,
+        "apartPoints": 0.01,
+        "offPercent": 0.2
+      },
+      "height": {
+        "sketch": 0.0479,
+        "reference": 0.0478,
+        "apartPoints": 0.01,
+        "offPercent": 0.1
+      },
+      "ofRamp": {
+        "sketch": 0.286,
+        "reference": 0.286
+      }
+    },
+    {
+      "width": {
+        "sketch": 0.0532,
+        "reference": 0.0531,
+        "apartPoints": 0.01,
+        "offPercent": 0.2
+      },
+      "height": {
+        "sketch": 0.0479,
+        "reference": 0.0478,
+        "apartPoints": 0.01,
+        "offPercent": 0.1
+      },
+      "ofRamp": {
+        "sketch": 0.286,
+        "reference": 0.276
       }
     }
   ],

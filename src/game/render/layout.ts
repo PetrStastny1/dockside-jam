@@ -317,13 +317,13 @@ export function parkingPlane(cell: number, parts: LayoutParts, room?: { width: n
  * Lanes and vehicles of the parking as in the reference (BRIEF v1.4, "Oprava k bodu 2 náčrtu 4" and "Po náčrtu 5", 3),
  * measured on it against the pitch of its columns (907 px between its outer lines over 4 columns, 227 px at the near
  * row, 202 px at the far one): a car across the rows is `across` of its pitch long (185–197 of 227 px in the near row,
- * 173 of 202 in the far one), a car along them `along` of the pitch wide (100 of 227, 91 of 202), both at the upper end
- * as the plane draws the far rows a little smaller against the window than the reference does; and the lines of a
- * lane lie so the vehicle takes `fill` of it across (a car across the rows 119 of 149 px, one along them 100 of 125).
- * A lane is at most its pitch wide, a vehicle along the rows at most `long` of its pitch long: a short tall picture (a
- * van across the rows) is then shorter.
+ * 173 of 202 in the far one, so cars nose to tail are 31–36 px apart as there), a car along them `along` of the pitch
+ * wide (100 of 227, 91 of 202, at the upper end as the plane draws the far rows a little smaller against the window
+ * than the reference does); and the lines of a lane lie so the vehicle takes `fill` of it across (a car across the rows
+ * 119 of 149 px, one along them 100 of 125). A lane is at most its pitch wide, a vehicle along the rows at most `long`
+ * of its pitch long: a short tall picture (a van across the rows) is then shorter.
  */
-export const LANE = { across: 0.87, along: 0.46, fill: 0.8, long: 0.92 } as const
+export const LANE = { across: 0.85, along: 0.46, fill: 0.8, long: 0.92 } as const
 
 export type Way = 'across' | 'along'
 

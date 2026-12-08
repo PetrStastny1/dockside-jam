@@ -401,15 +401,51 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
    * the parking at the edge of the grid.
    */
   function frontOf(carId: number): 'free' | 'gap' | 'edge' {
+    const ahead = aheadOf(carId)
+    return ahead === null ? 'edge' : ahead.taken ? 'gap' : 'free'
+  }
+
+  /** The cell in front of a car, whether it is taken and by which car; null beyond the grid. */
+  function aheadOf(carId: number): { taken: boolean; carId: number | null } | null {
     const head = game.board.carCell[carId]
     const [dx, dy] = STEP[arrowOf(game, carId)]
     const [x, y] = [(head % width) + dx, Math.floor(head / width) + dy]
-    if (x < 0 || y < 0 || x >= width || y >= height) return 'edge'
-    const taken =
-      gridCars().some((car) => car.cells.some(([cx, cy]) => cx === x && cy === y)) ||
-      game.rules.gates.some((gate) => gate.cell[0] === x && gate.cell[1] === y) ||
-      game.rules.onewayAt[y * width + x] !== null
-    return taken ? 'gap' : 'free'
+    if (x < 0 || y < 0 || x >= width || y >= height) return null
+    const car = gridCars().find(({ cells }) => cells.some(([cx, cy]) => cx === x && cy === y))
+    const taken = car !== undefined || game.rules.gates.some((gate) => gate.cell[0] === x && gate.cell[1] === y) || game.rules.onewayAt[y * width + x] !== null
+    return { taken, carId: car?.id ?? null }
+  }
+
+  /**
+   * How far the picture of a car on the parking lies inside the edges of its cells, in px of the plane: from its left
+   * and right edge, and from its far and near edge (by what its picture covers of the plane, layout.ts `standing`).
+   */
+  function insetOf(carId: number): Record<Direction, number> | null {
+    const parked = parkedOf(carId)
+    const stand = standingOf(parked)
+    if (stand === null || parking === null) return null
+    const [xs, ys] = [parked.cells.map(([x]) => x), parked.cells.map(([, y]) => y)]
+    const gap = px('--grid-gap')
+    const across = (Math.max(...xs) - Math.min(...xs) + 1) * (cellSize + gap) - gap
+    const deep = parking.rows.slice(Math.min(...ys), Math.max(...ys) + 1).reduce((sum, row) => sum + row + gap, -gap)
+    const side = (across - stand.picture.width) / 2
+    return { W: side, E: side, S: stand.footprint.bottom, N: deep - stand.footprint.bottom - stand.footprint.depth }
+  }
+
+  /**
+   * The free asphalt in front of a car whose cell ahead is taken or beyond the grid, for its arrow (game.css
+   * `.car-chevron`): from the front of its picture to the picture of the car ahead, or to the edge of the asphalt.
+   */
+  function paintArrowRoom(element: HTMLElement, carId: number) {
+    const own = insetOf(carId)
+    const ahead = aheadOf(carId)
+    if (own === null || parking === null || (ahead !== null && !ahead.taken)) return
+    const dir = arrowOf(game, carId)
+    const facing: Record<Direction, Direction> = { N: 'S', S: 'N', E: 'W', W: 'E' }
+    const margin: Record<Direction, number> = { N: parking.margin.far, S: parking.margin.near, E: parking.margin.side, W: parking.margin.side }
+    const beyond = ahead === null ? margin[dir] : px('--grid-gap') + (ahead.carId === null ? 0 : (insetOf(ahead.carId)?.[facing[dir]] ?? 0))
+    element.style.setProperty('--room-from', `${-own[dir]}px`)
+    element.style.setProperty('--room', `${own[dir] + beyond}px`)
   }
 
   /**
@@ -424,7 +460,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     if (element.dataset.covered !== String(covered)) {
       element.dataset.covered = String(covered)
       delete element.dataset.pose
-      element.innerHTML = `<span class="car-chevron">${paintedArrowSvg()}${paintedArrowHeadSvg()}</span><span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
+      element.innerHTML = `<span class="car-chevron">${paintedArrowSvg()}${paintedArrowHeadSvg()}<span class="arrow-stem"></span></span><span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
     }
     setPose(element, carId, pose)
     element.style.setProperty('--body', covered ? 'var(--tarp)' : `var(--car-${car.color.toLowerCase()})`)
@@ -436,7 +472,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     element.dataset.legal = String(legal)
     element.dataset.size = String(car.size)
     element.dataset.color = covered ? 'W' : car.color
-    if (game.board.carCell[carId] >= 0) element.dataset.front = frontOf(carId)
+    if (game.board.carCell[carId] >= 0) {
+      element.dataset.front = frontOf(carId)
+      paintArrowRoom(element, carId)
+    }
     const direction = directionName(dir)
     const vehicle = t(`content.vehicles.${vehicleType(carId)}`)
     const parts = [covered ? t('game.car.covered', { direction }) : t('game.car.label', { vehicle, color: colorName(t, car.color), direction })]
@@ -495,6 +534,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     element.style.setProperty('--foot-bottom', `${stand.footprint.bottom}px`)
     element.style.setProperty('--foot-depth', `${stand.footprint.depth}px`)
     element.style.setProperty('--foot-width', `${stand.footprint.width}px`)
+    paintArrowRoom(element, carId)
   }
 
   function placeOnGrid(element: HTMLButtonElement, carId: number) {
@@ -698,6 +738,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     ship.toggleAttribute('data-empty', ferry === null)
     if (ferry) ship.setAttribute('style', patchStyle(ferry.color))
     else ship.removeAttribute('style')
+    if (ferry) ship.dataset.color = ferry.color
+    else delete ship.dataset.color
     const sprite = part(berth, '.ship-picture').querySelector<HTMLImageElement>('.hull-sprite')
     const painted = ferry ? paintedHullSprite(hull, ferry.color) : undefined
     if (sprite && painted) sprite.src = painted

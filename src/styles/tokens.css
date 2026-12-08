@@ -81,6 +81,8 @@
   --deck-car-shadow: rgb(8 10 14 / 62%);
   /* The shadow of a raised ramp on the water and the quay. */
   --ramp-cast-shadow: rgb(10 30 40 / 50%);
+  /* The chevrons on a ramp: clean white, as on the ramps of the reference. */
+  --ramp-arrow: #ffffff;
   --sun-shadow-x: -0.06;
   --sun-shadow-y: 0.13;
   --sun-shadow-blur: 0.05;

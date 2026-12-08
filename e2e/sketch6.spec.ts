@@ -37,7 +37,8 @@ const LEVEL = { port: 'rovinj', level: 12, number: campaign.indexOf('rovinj') * 
  * - cars across the rows 173 px long in the far row (yellow), 185 and 197 px in the near row (green, blue), 31 px
  *   apart nose to tail (x 227 and 258); cars along the rows 91 px wide in the far row (green), 92 and 99 px in the
  *   middle row (red, blue), 100 px in the near row (yellow);
- * - the ferries 313 px wide, x 157–470 and 534–846, their ramps from x 225–400 and 609–790 down to the quay at y 661;
+ * - the ferries 313 px wide, x 157–470 and 534–846, their ramps from x 225–400 and 609–790 down to the quay at y 661,
+ *   the two chevrons on a ramp 50 × 45 px;
  *   a car on a deck 63.5 px, the places of a deck in 2 columns;
  * - the round boosters 141 px across, their middles at x 360 and 573, y 1577.
  */
@@ -58,6 +59,7 @@ const REFERENCE6 = {
     { left: 609, right: 790 },
   ],
   quay: 661,
+  rampChevrons: { width: 50, height: 45 },
   deckCar: 63.5,
   boosters: { size: 141, middles: [360, 573], middle: 1577 },
 }
@@ -133,10 +135,11 @@ function readScene(page: Page) {
       return { id: car.dataset.car ?? '', way: dir === 'N' || dir === 'S' ? 'along' : 'across', row: Number.parseInt(car.style.gridRow, 10) - 1, column: Number.parseInt(car.style.gridColumn, 10) - 1, size: Number(car.dataset.size), picture, tap: boxOf(car) }
     })
     // Every painted arrow in front of a car, and whether it reaches over the picture of any car.
-    const arrows = [...board.querySelectorAll<HTMLElement>('.car:not([data-moving]) :is(.arrow-paint, .arrow-head)')].flatMap((arrow) => {
+    // In a free cell the arrow picture, elsewhere its head with as much stem as fits (game.css `.car-chevron`).
+    const arrows = [...board.querySelectorAll<HTMLElement>('.car:not([data-moving])')].flatMap((car) => {
+      const arrow = car.querySelector(car.dataset.front === 'free' ? '.arrow-paint' : '.car-chevron')
+      if (!arrow) return []
       const box = arrow.getBoundingClientRect()
-      if (box.width === 0) return []
-      const car = arrow.closest<HTMLElement>('.car')!
       const dir = car.dataset.dir
       const overCar = cars.some(({ picture }) => box.right > picture.left + 0.5 && box.left < picture.left + picture.width - 0.5 && box.bottom > picture.top + 0.5 && box.top < picture.top + picture.height - 0.5)
       const [length, head] = dir === 'N' || dir === 'S' ? [box.height, box.width] : [box.width, box.height]
@@ -169,6 +172,7 @@ function readScene(page: Page) {
       ramps: [...document.querySelectorAll('.berth .ramp-body')].map(boxOf),
       boosters: [...document.querySelectorAll('.tools > .tool-round')].map(boxOf),
       more: boxOf(document.querySelector('[data-tool="more"]')!),
+      rampChevrons: [...document.querySelectorAll('.berth .ramp-chevrons .chevron-paint')].map(boxOf),
       farRow: farBottom.y - farTop.y,
     }
   })
@@ -260,6 +264,11 @@ for (const viewport of WINDOWS) {
         carOfFerry: { sketch: scene.deckCars.map((width) => round(width / scene.ferries[0].width, 3)), reference: round(ref.deckCar / (ref.ferries[0].right - ref.ferries[0].left), 3) },
       },
       ferries,
+      rampChevrons: scene.rampChevrons.map((chevrons, index) => ({
+        width: pair(chevrons.width, ref.rampChevrons.width),
+        height: pair(chevrons.height, ref.rampChevrons.height),
+        ofRamp: { sketch: round(chevrons.width / scene.ramps[index].width, 3), reference: round(ref.rampChevrons.width / (ref.ramps[index].right - ref.ramps[index].left), 3) },
+      })),
       boosters,
       tapAreas: {
         method: 'the box of each car on screen (its cells); a small car takes taps up to `reach` around it besides (layout.ts tapReach)',
