@@ -672,6 +672,12 @@ seamless tileable texture, 1024 × 1024 px PNG, seen exactly straight from above
 seamless tileable alpha mask texture, 1024 × 1024 px PNG with transparency, straight top view. Pure white paint that is about 75% opaque overall, with irregular worn-off spots, tiny chips and scuffs where the paint is fully transparent, like old road paint on asphalt in the attached reference image. Only white and transparency, no other colour, no shading, no shapes or letters. Must tile perfectly on all four edges with no visible seams. No text, no watermark.
 ```
 
+**Přegenerovat (8. 12. 2026, po kontrole ve hře).** Dodaná maska má ošoupaných míst jen 0,3 % plochy a krytí 75 %, takže čáry ve hře působí rovnoměrně čisté. Nový prompt:
+
+```
+seamless tileable alpha mask texture, 1024 × 1024 px PNG with transparency, straight top view. Pure white paint at 100% opacity (fully opaque white, no semi-transparency in the painted parts), broken by irregular worn-off spots where the paint is fully transparent: the transparent spots must cover about 20–25% of the whole area, scattered evenly over the tile, a mix of many tiny chips (2–6 px), scuffs and scratches (up to 60 px long, 2–8 px wide) and a few larger worn patches (20–40 px), like old road paint on asphalt in the attached reference image. Only pure white and full transparency, no grey, no other colour, no shading, no shapes or letters. Must tile perfectly on all four edges with no visible seams and no repeating pattern. No text, no watermark.
+```
+
 ## CURB · Obruba parkoviště a čekací řady
 
 - Formát: PNG 1024 × 1024 px s průhledností; hra zmenší na 512 × 512 px a použije jako 9-slice s řezy **nahoře 56, vpravo 64, dole 56, vlevo 64 px** (při 512 px; v obrázku 1024 px tedy 112 / 128 / 112 / 128).
@@ -680,6 +686,12 @@ seamless tileable alpha mask texture, 1024 × 1024 px PNG with transparency, str
 
 ```
 1024 × 1024 px PNG with transparent background, a rectangular frame of pale warm limestone curb stones around an empty transparent centre, drawn in the hand-painted style of the curbs of the attached reference image and seen from the same high three-quarter view (about 62 degrees from the ground). Exact band widths in pixels: top band 112 px (88 px top face of the stones and below it 24 px of the inner vertical face in shade), bottom band 112 px (88 px top face and below it 24 px of the outer vertical face in shade), left and right bands 128 px of top face only. Square corner stones, joints every 128 px along the bands, slight wear and a little sand dust on the inner edge. Everything outside the frame and the whole centre are fully transparent. No asphalt, no lines, no objects, no text, no watermark.
+```
+
+**Volitelně přegenerovat (8. 12. 2026, po kontrole ve hře).** Dodaný obrázek ve hře funguje: hra ořízne průhledný okraj a řezy změřila. Nesedí ale tři věci: rám nesahá k okraji obrázku, pásy mají 109/95/120 px místo 112/128/112 a spáry jsou nepravidelné. Ve hře navíc obrubník splývá s dlažbou nábřeží. Přední boční stěnu zesílí hra sama (`--curb-near`), tu není potřeba měnit obrázkem. Nový prompt, pokud ho Petr chce zpřesnit:
+
+```
+1024 × 1024 px PNG with transparent background, a rectangular frame of warm limestone curb stones that reaches exactly to all four edges of the image (no transparent margin outside the frame), around an empty fully transparent centre, in the hand-painted style of the curbs of the attached reference image, seen from the same high three-quarter view (about 62 degrees from the ground). Exact band widths in pixels, measured from the image edge: top band 112 px (88 px top face of the stones, then 24 px inner vertical face in shade), bottom band 112 px (64 px top face, then 48 px outer vertical face in clear shade, noticeably darker than the top face), left and right bands 128 px of top face only. The stones are one step greyer and slightly darker than the honey-coloured quay paving so the curb stands out from it, with a thin dark joint line between the curb and the centre. Square corner stones, straight joints exactly every 128 px along every band, slight wear and a little sand dust on the inner edge. The whole centre is fully transparent. No asphalt, no lines, no objects, no text, no watermark.
 ```
 
 ## RAMP · Plech nájezdové rampy
