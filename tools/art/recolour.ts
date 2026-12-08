@@ -2,11 +2,13 @@
 // sheets is too close to the orange. A step of `npm run art:sprites` on the pixels cut from the source sheet, so running
 // it again gives the same sprites; the delivered sheets stay as they are.
 //
-// The target (recolour.json) is OKLCH: body #B80C0C, highlights no lighter than #E04040. Only the paint moves: pixels of
-// a red hue (OKLCH 5–38°, fading out by 44°; the paint of the sheets lies at 20–30°, the orange at 40° and more) and a
-// paint chroma, with a soft edge in hue and chroma so the shading does not tear. Glass (blue), chrome, tyres and white or yellow lights are left out by hue or chroma. The
-// paint of a sprite is moved as a whole in OKLCH: its mean lightness and chroma to those of the target, every hue to the
-// target hue (no orange tint in the highlights), the brightest no lighter than the highlight limit.
+// The target (recolour.json) is OKLCH: body #A50A0A, highlights no lighter than #D03838, a step darker than Petr's
+// #B80C0C and #E04040 so the red stays at least 20 ΔE2000 from the orange in every sprite (BRIEF v1.4, "Po náčrtu 4",
+// 7). Only the paint moves: pixels of a red hue (OKLCH 5–38°, fading out by 44°; the paint of the sheets lies at 20–30°,
+// the orange at 40° and more) and a paint chroma, with a soft edge in hue and chroma so the shading does not tear. Glass
+// (blue), chrome, tyres and white or yellow lights are left out by hue or chroma. The paint of a sprite is moved as a
+// whole in OKLCH: its mean lightness and chroma to those of the target, every hue to the target hue (no orange tint in
+// the highlights), the brightest no lighter than the highlight limit.
 
 import recolour from './recolour.json' with { type: 'json' }
 

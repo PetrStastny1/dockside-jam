@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { repaintCrimson } from './recolour.ts'
+import recolour from './recolour.json' with { type: 'json' }
 import { deltaE2000, parseHex, rgbToLab, type Rgb } from './spriteColours.ts'
+
+const { body, highlight: light } = recolour.crimson
 
 /** RGBA pixels of the given opaque colours, each `count` times. */
 function pixelsOf(colours: [string, number][]): Uint8ClampedArray {
@@ -13,13 +16,13 @@ function pixelsOf(colours: [string, number][]): Uint8ClampedArray {
 const colourAt = (pixels: Uint8ClampedArray, index: number): Rgb => [pixels[index * 4], pixels[index * 4 + 1], pixels[index * 4 + 2]]
 const delta = (a: Rgb, b: string) => deltaE2000(rgbToLab(a), rgbToLab(parseHex(b)))
 
-test('red paint with its shade and highlight turns crimson, the highlight no lighter than #E04040', () => {
+test('red paint with its shade and highlight turns the crimson of recolour.json, the highlight no lighter than its limit', () => {
   // The red of the sheets (#e01410) with a darker shade and a lighter, slightly orange highlight.
   const pixels = pixelsOf([['#e01410', 80], ['#a80c0a', 10], ['#ff5a30', 10]])
   repaintCrimson(pixels)
-  assert.ok(delta(colourAt(pixels, 0), '#B80C0C') < 3, `body ${colourAt(pixels, 0)}`)
+  assert.ok(delta(colourAt(pixels, 0), body.hex) < 3, `body ${colourAt(pixels, 0)}`)
   const highlight = colourAt(pixels, 95)
-  assert.ok(rgbToLab(highlight)[0] <= rgbToLab(parseHex('#E04040'))[0] + 0.5, `highlight ${highlight}`)
+  assert.ok(rgbToLab(highlight)[0] <= rgbToLab(parseHex(light.hex))[0] + 0.5, `highlight ${highlight}`)
 })
 
 test('glass, chrome, tyres, white and yellow lights and an orange body are left as they are', () => {

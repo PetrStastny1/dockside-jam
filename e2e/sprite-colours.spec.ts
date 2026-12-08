@@ -4,11 +4,14 @@
 // In the e2e suite because it measures in Chromium.
 
 import { expect, test } from '@playwright/test'
-import { COLOR_IDS } from '../src/content/types.ts'
+import { COLOR_IDS, VEHICLE_TYPE_IDS } from '../src/content/types.ts'
+import { SPRITE_DIRECTIONS, vehicleSpriteFile } from '../src/game/render/spriteNames.ts'
 import { deltaE2000, hex, measureVehicleSprites, mislabelledSprites, oklch, parseHex, rgbToLab, type Rgb } from '../tools/art/spriteColours.ts'
 import recolour from '../tools/art/recolour.json' with { type: 'json' }
 
 const ORANGE = '#F26B09'
+/** The red stays this far from the orange in every sprite set (BRIEF v1.4, "Po náčrtu 4", 7). */
+const RED_FROM_ORANGE = 20
 let measured: Map<string, Rgb>
 
 test.beforeAll(async () => {
@@ -40,4 +43,15 @@ test('the orange sprites keep the orange of the sheets', () => {
   })
   expect(bodies('o')).toHaveLength(15)
   expect(off).toEqual([])
+})
+
+test(`in every sprite set the red is at least ${RED_FROM_ORANGE} ΔE2000 from the orange`, () => {
+  const close = VEHICLE_TYPE_IDS.flatMap((type) =>
+    SPRITE_DIRECTIONS.flatMap((direction) => {
+      const [red, orange] = (['R', 'O'] as const).map((color) => measured.get(vehicleSpriteFile(type, direction, color))!)
+      const delta = deltaE2000(rgbToLab(red), rgbToLab(orange))
+      return delta >= RED_FROM_ORANGE ? [] : [`${type}-${direction} ${hex(red)} / ${hex(orange)} ΔE ${delta.toFixed(1)}`]
+    }),
+  )
+  expect(close).toEqual([])
 })
