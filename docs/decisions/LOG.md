@@ -518,3 +518,10 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Bod 5: pro obě okna se měří šířka políčka, šířka auta v políčku (%) a šířka trajektu vůči šířce obrazovky, vždy vedle hodnoty předlohy.
   - Při úpravě políček podle bodu 2 se opraví i majory z kontroly náčrtu 3 (přední stěna obrubníku, každé stání ohraničené), protože jde o stejnou plochu.
   - Kontrola: jedno kolo vizuální kontroly, která projde Petrovy body 1–5 jeden po druhém.
+
+## 8. 12. 2026 – Verze 1.4: červená auta přebarvená skriptem (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Červená auta přebarvená skriptem“:
+  > Dockside Jam v1.4 – červená auta nepřegenerovávej v ChatGPT. Přebarvi červené sprity všech vozidel skriptem (posun do karmínové kolem #B80C0C, světla max #E04040, bez oranžového nádechu; oranžová zůstává #F26B09). Pak přepočítej ΔE2000 všech dvojic a do náčrtu 4 přidej tabulku. Skript dej do nástrojů pro sprity (art:sprites), ať jde zopakovat. PAINT-WEAR a CURB přegeneruju podle PROMPTY.md.
+- **Upřesnění ředitele** (k potvrzení: ne): přebarvení je deterministický krok uvnitř `art:sprites` nad zdrojovými archy, ne ruční úprava výstupu, takže nový běh skriptu dá stejný výsledek. Test hlídá, že červená je v karmínovém cíli a oranžová se nezměnila. ΔE2000 se přepočítá pro všechny dvojice (O/R/Y, W/šedá/K a plachta) a tabulka jde s náčrtem 4. PAINT-WEAR a CURB přegeneruje Petr, ve hře musí jít vyměnit.
+- **Postup:** součást WP21c (náčrt 4).
