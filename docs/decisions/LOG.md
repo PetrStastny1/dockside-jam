@@ -605,3 +605,31 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - velká prázdná pole v řídkých řadách a slabé čáry a šipky pruhů;
   - marseille/15 působí řídce, hustotou je předloze blíž rovinj/12.
   Minor: nejmenší auto bez dosahu 40,8 px (s dosahem 46 px), trajekt o 10 % širší, slabý stín na palubě, PAINT-WEAR na snímku sotva znát.
+
+## 8. 12. 2026 – Verze 1.4: Petr k náčrtu 5 („NE, krok zpátky“)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Po náčrtu 5: NE, doslovně podle předlohy“:
+  > Dockside Jam v1.4 – náčrt 5: NE. Je to krok zpátky, parkoviště vypadá úplně jinak než předloha. Pořád nepushovat ani nemergovat.
+  >
+  > Oprava zadání: perspektivu jsem přehnal. Předloha má zadní řadu jen asi o 14 % menší a parkoviště je skoro obdélník. Vrať perspektivu na úroveň předlohy (zadní řada max. 10–15 % menší, boky jen mírně sbíhavé). Žádný výrazný lichoběžník.
+  >
+  > Náčrt 6 – drž se předlohy co nejdoslovněji, měř proti ní v pixelech:
+  > 1. Srovnávej na Rovinj 12 (4 × 3 jako předloha), úroveň 5 už nedávej.
+  > 2. Parkoviště přes skoro celou šířku obrazovky jako v předloze (okraje dlažby po stranách jen pár procent), výškou až k tlačítkům dole.
+  > 3. Auta stejně velká jako v předloze (změř šířku auta v px proti šířce okna a dodrž), stojí natěsno, mezery mezi auty jako v předloze.
+  > 4. Čáry pruhů bílé, cca 3 px, dobře viditelné. Mezi pruhy bílé šipky jako v předloze (↑ ← →). Tvoje řešení s chevrony před auty beru, ale musí být stejně výrazné jako šipky v předloze.
+  > 5. Okraj asfaltu prolnutý do dlažby (CSS), žádná ostrá hrana.
+  > 6. Paluby trajektů: 2 sloupce míst jako v předloze, naložená auta velká a se stínem.
+  > 7. Rampy: použij RAMP-3D, Petr ho dodá. Do té doby nech současnou.
+  >
+  > Pošli náčrt 6 na 390×844 a 432×768 vedle předlohy, s tabulkou měření (šířka parkoviště, šířka auta, zmenšení zadní řady – vše jako podíl šířky okna, hra vs. předloha) a čekej na OK.
+- **Co ruší:** cíl 25–30 % a silnější sbíhání z „Po náčrtu 4“ bod 6. Perspektiva se vrací na úroveň předlohy: zadní řada nejvýš o 10–15 % menší, parkoviště skoro obdélník.
+- **Rozhodnuto Petrem (dřívější body k potvrzení):**
+  - srovnávací úroveň je rovinj/12, úroveň 5 už se neukazuje;
+  - chevrony před auty místo samostatných šipek pruhů bere, musí ale být stejně výrazné jako šipky v předloze;
+  - RAMP-3D dodá Petr, do té doby zůstává nynější rampa.
+- **Upřesnění ředitele a manažera** (k potvrzení: ne):
+  - Náčrt 6 se doslovně měří proti předloze v pixelech.
+  - Velikost parkoviště se bere z pásu, ne z pevného měřítka buňky ani z velikosti mřížky: asi 95 % šířky okna a výška až k tlačítkům.
+  - Šířka auta odpovídá šířce auta v předloze jako podíl šířky okna.
+  - Manažer před odesláním porovná složené snímky sám a když náčrt předlohu viditelně nepřipomíná, nechá ho opravit. Dvakrát po sobě „NE“ nesmí přijít.
