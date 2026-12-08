@@ -46,7 +46,12 @@ for (const viewport of VIEWPORTS) {
         await expect(map.locator(`.map-label[data-port-label="${portId}"]`)).toHaveText(name[language])
       }
 
-      const frame = (await rects(map.locator('.map-frame')))[0]
+      // The map is a cover: its picture reaches past the window, and the names stay on the visible part below the bar.
+      const picture = (await rects(map.locator('.map-frame')))[0]
+      const bar = (await rects(map.locator('.window-head')))[0]
+      const left = Math.max(0, picture.x)
+      const top = Math.max(bar.y + bar.height, picture.y)
+      const frame = { x: left, y: top, width: Math.min(viewport.width, picture.x + picture.width) - left, height: Math.min(viewport.height, picture.y + picture.height) - top }
       const points = await rects(map.locator('.map-point'))
       const names = await rects(labels)
       for (const point of points) {
