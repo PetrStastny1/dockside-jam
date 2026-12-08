@@ -481,3 +481,14 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   > Zapoj je a pak pokračuj podle mé předchozí zprávy (parkoviště v perspektivě – nejdřív náčrt jen parkoviště a fronty na 390 × 844, pak čekej na OK).
 - **Důsledky:** řezy CURB se měří z obrázku, ne ze specifikace. Archy FERRY-<n>-PAINT se řežou pevnou mřížkou 5 × 2 a `art:sprites` se o ně rozšíří (WP04 vlastní `tools/`, rozšíření skriptu povoluje manažer v rámci WP21; `package.json` beze změny, pokud skript už existuje). Celý trup je v barvě nákladu, takže tónovaný pás z náčrtu 2 odpadá.
 - **Postup:** náčrt WP21b (parkoviště a fronta v perspektivě, 390 × 844) použije ASPHALT, PAINT-WEAR a CURB. Ostatní obrázky (RAMP, tlačítka, trupy) se zapojí v kole po Petrově OK, pokud je vývojář nezapojí už teď bez zdržení náčrtu. Obrázek, který ve hře nesedí, se Petrovi nahlásí přesně: soubor, co je špatně, jak upravit prompt.
+
+## 8. 12. 2026 – Verze 1.4: symboly barev zrušené (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Symboly barev zrušené“.
+- **Co ruší:**
+  - BRIEF §9: symbol barvy na autě, trajektu, frontě, palubní a příští kartě a v Rozpisu, tvary a barvy tvarů v tabulce barev, nášivky s kontrastním okrajem a pravidlo o rozlišení bez barev (přístupnost barev);
+  - rozhodnutí arbitra v1.4, bod 2 („Symboly barev“ jako malý tvar v rohu auta při zapnutém nastavení);
+  - Petrovo potvrzení „Symboly barev ve výchozím stavu vypnuté“ (Doplnění po náčrtu). Volba v nastavení nebude.
+- **Co zůstává:** název barvy v `aria-label` a jako text v Rozpisu (není to symbol).
+- **Nově:** barvy aut musí být rozlišitelné samy. Měří se ΔE2000 mezi všemi dvojicemi 10 barev na spritech, hlavně O/R/Y a W/šedá/K na telefonu. Dvojice pod prahem se nahlásí Petrovi s archem, barvou a přesnou úpravou promptu.
+- **Postup:** samostatný malý balíček WP22 no-symbols (worktree `.worktrees/wp22-nosymbols`), souběžně s WP21b, protože jde o jiné soubory (Rozpis, úvodní scéna, symboly, testy). Práh rozlišitelnosti zvolil manažer: ΔE2000 ≥ 20 pro každou dvojici barev karoserie (k potvrzení: ne).
