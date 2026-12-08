@@ -19,8 +19,8 @@ Integrační větev `release/dockside-jam-v1.4` z `main` c398d0b. Plán: `docs/p
 | WP21c sketch4: náčrt 4 podle „Po náčrtu 3“ (390 × 844 a 432 × 768, všechny obrázky, červená skriptem) | hotovo (`wp/wp21-view` 6078c19), visual review 1 kolo bez blockeru; odesláno 8. 12., Petr: „zatím ne OK“ (BRIEF „Po náčrtu 4“) |
 | WP21d sketch5 (bez obrubníku, stání podle směru, hustá úroveň + L5, 3D rampa, silnější perspektiva, tmavší červená) | hotovo (`wp/wp21-view` 6a4e1b3), visual review 1 kolo bez blockeru; náčrt 5 odeslán 8. 12., Petr: NE (BRIEF „Po náčrtu 5“) |
 | WP21e sketch6 (doslovně podle předlohy, rovinj/12, 390 × 844 a 432 × 768) | hotovo (`wp/wp21-view` 7895e3e), překryv v tolerancích 2c, visual review + kontrola oprav; náčrt 6 Petr schválil 8. 12. |
-| WP21f finish-game (body 1–2 dodělávky, na šířku B2, snímky hry) | běží ve `.worktrees/wp21-view` (E2E_PORT 43421) |
-| WP23 cover (úvod a mapa cover, D4) | běží ve `.worktrees/wp23-cover` (`wp/wp23-cover`, E2E_PORT 43451) |
+| WP21f finish-game (body 1–3 dodělávky, na šířku B2, snímky hry) | první běh hotový (8ae6a0a–242afc2), teď běží doplněk „nejplnější pruh“ (Petr) a přepis sekce hry v API.md ve `.worktrees/wp21-view` (E2E_PORT 43421) |
+| WP23 cover (úvod a mapa cover, D4) | hotovo ve `wp/wp23-cover` (5076b6c, b841b33, ad5144f), kontrola prošla: check.sh OK, e2e cover/shell 45/45, review kolo 2 bez blocker/major, vizuální schváleno. Merge do release až po WP21 (větev vychází z wp21-view). Otevřené minor: obranný kód v map.ts, kopie `.map-fill`/`.home-fill`, magická 1e6 v cover.spec, malé piny a popisky mapy na 390, trasy pod popisky, kompas pod lištou na 16:9, vracející se hráč na 360–375 px bez trajektů na úvodu (LOG, k potvrzení) |
 | Code review WP21+WP23, merge do release, kontrola celku | čeká |
 | BRÁNA: snímky 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080, 844 × 390 vedle předlohy řediteli; STOP před pushem release a PR | čeká |
 | Kontrola celku, PR, CI | čeká. **Nepushovat release/** před OK (push nasadí rozpracovanou hru).** |

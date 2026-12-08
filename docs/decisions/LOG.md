@@ -714,3 +714,32 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - do měřicího JSON přibude úroveň, pruh a počet aut nejplnějšího pruhu a to, jestli se vejde na 390 × 844, 432 × 768 a na velikostech na šířku;
   - když se nevejde ani po zvětšení parkoviště, práce se zastaví a řediteli jde snímek té úrovně;
   - brána před pushem `release/**` a před PR dál platí.
+
+## 8. 12. 2026 – Verze 1.4: scéna úvodu na malém telefonu (manažer, k potvrzení)
+
+- **Otázka:** úvod je teď přes celé okno (cover) a trajekty musí ležet na hraně nábřeží obrázku. Na malém telefonu se mezi hranu nábřeží a kartu menu nevejdou. Co s tím?
+- **Rozhodnutí:** karta menu má přednost. Scéna se zmenšuje po krocích: plná, jen fronta, jen trajekty, a nakonec se skryje.
+  - Na 390 × 844: trajekty a fronta (nový hráč), jen trajekty (vracející se hráč s řádkem odznaků).
+  - Na 360 × 640 a 375 × 667: trajekty u nového hráče, u vracejícího se hráče skryté.
+  - Na 320 × 568: skryté vždy.
+  - Obrázek přístavu je vidět vždy.
+- **Důvod:**
+  - ovládání musí zůstat celé vidět;
+  - zmenšovat trajekty mimo hranu nábřeží by porušilo doplněk D;
+  - zmenšovat kartu by šlo proti cílům 44 px.
+- **K potvrzení Petrem:** ano.
+
+## 8. 12. 2026 – Verze 1.4: místa na palubách (arbitr, k potvrzení)
+
+- **Otázka:** bod 3 dodělávky chce „mřížka podle kapacity (2 sloupce), … celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy“. Kapacitu 1 má 3497 trajektů, 2 má 1082, 3 má 435 a 4 má 163. Paluba dělená podle kapacity proto u 90 % trajektů nechává malé auto v dlouhém místě. Vizuální reviewer to označil jako major.
+- **Rozhodnutí (arbitr, možnost B):**
+  - paluba je vždy pevná mřížka 2 sloupce × 2 řady míst velikosti auta;
+  - otevřeno je přesně `capacity` míst se světlou ikonou auta a plní se od přídě;
+  - zbylá místa jsou zavřená: ztmavená nebo šrafovaná, bez ikony, odlišená i bez barvy;
+  - auto vyplní své místo a je stejně velké u všech kapacit;
+  - logika ani data se nemění.
+- **Důvod:** jen tak platí všechny části pokynu najednou (celá paluba v místech, velká auta, světlé ikony) a kapacitu ukazuje počet otevřených míst.
+  - Možnost „jen světlejší ikona“ nechává malé auto v dlouhém místě.
+  - Možnost „místa jen u přídě“ nechává prázdnou palubu.
+  - Možnost „auto velké jako místo“ by měnila velikost aut trajekt od trajektu.
+- **K potvrzení Petrem:** ano. „Mřížka podle kapacity“ se tu vykládá jako pevná mřížka 2 × 2, ve které je otevřeno tolik míst, kolik je kapacita.
