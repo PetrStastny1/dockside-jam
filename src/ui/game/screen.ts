@@ -29,7 +29,7 @@ import { cascadeDurations, type Step } from '../../game/render/cascade.ts'
 import { ferrySkinOverlaySvg, ferrySvg, type FerryLook } from '../../game/render/ferry.ts'
 import { deckPlaces } from '../../game/render/deck.ts'
 import { chevronSvg, coinSvg, deckCarSvg, iconSvg, parkingSvg } from '../../game/render/icons.ts'
-import { DEPTH, gameLayout, queuePlace, tapReach, type Box } from '../../game/render/layout.ts'
+import { asphaltMargin, bayMiddle, DEPTH, PLANE, gameLayout, planeDepth, planePerspective, queuePlace, tapReach, type Box } from '../../game/render/layout.ts'
 import { DEFAULT_HULL } from '../../game/render/spriteNames.ts'
 import { hullSprite, paintedHullSprite, vehicleSprite } from '../../game/render/sprites.ts'
 import { patchStyle } from '../../game/render/symbols.ts'
@@ -468,6 +468,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     element.disabled = false
     const cells = cellsOf(game, carId)
     place(element, cells[0])
+    // Middle of the car across the grid, in cells from its left: its upright picture leans with the plane (game.css).
+    const xs = cells.map(([x]) => x)
+    element.style.setProperty('--car-x', String((Math.min(...xs) + Math.max(...xs) + 1) / 2))
     if (cells.length === 1) return
     const [[headX, headY], [tailX, tailY]] = cells
     element.style.gridColumn = `${Math.min(headX, tailX) + 1} / span ${Math.abs(headX - tailX) + 1}`
@@ -480,6 +483,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     element.tabIndex = -1
     element.style.gridRow = '1'
     element.style.gridColumn = `${start + 1} / span ${size}`
+    element.style.setProperty('--car-x', String(start + size / 2))
   }
 
   /** First queue unit of each waiting car. */
@@ -498,10 +502,24 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   /** The waiting places share the width of the row (layout.ts `queuePlace`); set again when a place is added. */
   function sizeQueue(capacity: number) {
     if (queueBox === null) return
-    const place = queuePlace(queueBox, capacity, px('--grid-gap'), px('--queue-pad'), cellSize)
+    const place = queuePlace(queueBox, capacity, px('--grid-gap'), px('--queue-pad'), cellSize, height)
     queueSlots.style.setProperty('--place-w', `${place.width}px`)
     queueSlots.style.setProperty('--place-h', `${place.height}px`)
     queueSlots.style.setProperty('--queue-car', `${place.size}px`)
+    tipPlane(queueSlots, queueBox.height, PLANE.convergence.queue, 0.5, place.size)
+  }
+
+  /**
+   * Tips the parking or the waiting row back into its perspective (layout.ts `PLANE`) and lifts it so the drawn plane,
+   * shorter than its box, lies at `place` of the free height of its band (0 its bottom, 1 its top). A car stands up from
+   * the near edge of its bay, where the plane is drawn larger than in the middle of the bay: `--plane-k` brings its
+   * picture back to the middle of a bay `bay` deep (game.css).
+   */
+  function tipPlane(plane: HTMLElement, band: number, convergence: number, place: number, bay: number) {
+    const depth = plane.offsetHeight
+    plane.style.setProperty('--plane-p', `${planePerspective(depth, convergence)}px`)
+    plane.style.setProperty('--plane-lift', `${Math.max(0, (band - depth * planeDepth(convergence)) * place)}px`)
+    plane.style.setProperty('--plane-k', String(bayMiddle(bay / depth, convergence)))
   }
 
   function renderQueue(queue: readonly number[], capacity: number) {
@@ -1256,10 +1274,12 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     gameEl.style.height = `${screenHeight}px`
     gameEl.style.setProperty('--depth', String(DEPTH))
     gameEl.style.setProperty('--cell', `${cell}px`)
-    gameEl.style.setProperty('--cell-h', `${cellDepth}px`)
-    // The asphalt reaches a little above and below the grid, as far as the band lets it, for the chevrons at its edge.
-    const slack = (zones.board.height - (height * cellDepth + (height - 1) * px('--grid-gap'))) / 2
-    gameEl.style.setProperty('--asphalt-y', `${Math.max(px('--board-pad'), Math.min(slack, cellDepth * 0.3))}px`)
+    gameEl.style.setProperty('--tilt', `${PLANE.tilt}deg`)
+    // Cells are square in the plane of the parking; the perspective draws them shorter.
+    gameEl.style.setProperty('--cell-h', `${cell}px`)
+    // A narrow margin of asphalt around the grid for the chevrons at its edge, as in the reference: no empty strip; wider
+    // only to hold the tap reach of small cars.
+    gameEl.style.setProperty('--asphalt-y', `${asphaltMargin(px('--board-pad'), tapReach(cellDepth, px('--grid-gap'), px('--target-min')))}px`)
     gameEl.style.setProperty('--deck-cell', `${layout.deckCell}px`)
     gameEl.style.setProperty('--deck-cell-h', `${Math.round(layout.deckCell * DEPTH)}px`)
     gameEl.style.setProperty('--deck-place', `${layout.deckPlace}px`)
@@ -1277,6 +1297,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       boxStyle(berthEls[berth], { ...box, left: box.left - zones.sea.left, top: box.top - zones.sea.top })
     }
     sizeQueue(queueCapacity)
+    // On a portrait window the parking lies right under the waiting row; the landscape square keeps it in its middle until
+    // the landscape layout of v1.4 B2.
+    tipPlane(boardEl, zones.board.height, PLANE.convergence.board, layout.orientation === 'portrait' ? 1 : 0.5, cell)
 
     // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the top bar or the
     // boosters is hidden.

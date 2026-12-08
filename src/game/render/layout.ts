@@ -78,6 +78,35 @@ export const DECK_ROWS = 2
 export const DEPTH = 0.88
 
 /**
+ * The parking and the waiting row are planes in perspective (BRIEF v1.4, "Po náčrtu 2", A1): square cells on a plane
+ * tipped back by `tilt` degrees about its near edge, seen through a perspective that draws its far edge `convergence`
+ * of its near edge wide. Measured on the reference (docs/design/v14/measure3-plane-l5-390x844.json): the outer line of
+ * the parking is 778.8 px wide at the top and 907.3 px at the bottom (0.858) and 561 px high, the waiting row 626.1 and
+ * 667.5 px (0.938). With square cells 4 × 3, 561 = 907.3 × 3 / 4 × cos(tilt) × 0.858 gives the tilt.
+ */
+export const PLANE = { tilt: 16, convergence: { board: 0.858, queue: 0.938 } } as const
+
+const tilt = (PLANE.tilt * Math.PI) / 180
+/** Depth on screen per depth in the plane, over the whole plane: the tilt and the far edge pulled in. */
+export const planeDepth = (convergence: number): number => Math.cos(tilt) * convergence
+/** The CSS perspective distance at which a plane `height` deep has its far edge `convergence` of its near edge. */
+export const planePerspective = (height: number, convergence: number): number => (height * Math.sin(tilt) * convergence) / (1 - convergence)
+/**
+ * How much smaller the plane is drawn in the middle of a bay `share` of its depth deep than at the near edge of the bay,
+ * taken in the middle of the plane: 1 - scale(middle of the bay) / scale(near edge).
+ */
+export function bayMiddle(share: number, convergence: number): number {
+  const distance = convergence / (1 - convergence)
+  return share / 2 / (distance + 0.5)
+}
+
+/** Scale of the plane at `share` of its depth from the near edge: 1 at the near edge, `convergence` at the far one. */
+export function planeScale(share: number, convergence: number): number {
+  const distance = convergence / (1 - convergence)
+  return distance / (distance + share)
+}
+
+/**
  * A waiting place is at least this share of a cell wide: a waiting vehicle faces the ferries, and the sprite of a car
  * seen from behind is about 0.57 of its cell wide.
  */
@@ -125,7 +154,7 @@ export interface GameLayout {
   ferries: [Box, Box]
   /** Width of one cell of the parking in CSS px. */
   cell: number
-  /** Depth of a cell as drawn, shortened by the view: `cell` × `DEPTH`. */
+  /** Depth of a cell on screen in the far row of the parking, the shortest side of a cell (it sets the tap reach). */
   cellDepth: number
   /** Width of a vehicle on a deck: the cell, smaller on a portrait window when the deck is too small for it. */
   deckCell: number
@@ -162,7 +191,20 @@ const right = (box: Box) => box.left + box.width
 const bottom = (box: Box) => box.top + box.height
 
 const fitCells = (length: number, count: number, gap: number, pad: number) => (length - 2 * pad - (count - 1) * gap) / count
-const depthOf = (width: number) => Math.round(width * DEPTH)
+const boardDepth = planeDepth(PLANE.convergence.board)
+const queueDepth = planeDepth(PLANE.convergence.queue)
+const farScale = Math.cos(tilt) * PLANE.convergence.board ** 2
+/**
+ * Depth on screen of a cell `cell` deep in the far row of the parking, its shortest: the perspective shortens the plane
+ * by cos(tilt) and draws it at the square of its scale, `convergence` at the far edge.
+ */
+export const farRowDepth = (cell: number): number => Math.round(cell * farScale)
+
+/**
+ * Plane depth of the asphalt above and below the grid: the padding, or more so that the tap reach of small cars stays on
+ * the parking even at its far edge, where the plane is drawn shortest.
+ */
+export const asphaltMargin = (pad: number, reach: number): number => Math.max(pad, Math.ceil(reach / farScale))
 const deckDepth = (shipWidth: number) => ((HULL.deck.bottom - HULL.deck.top) * shipWidth) / HULL.aspect
 /** The widest vehicle whose two rows fit the deck of a ferry `shipWidth` wide. */
 const deckFit = (shipWidth: number, gap: number) => fitCells(deckDepth(shipWidth), DECK_ROWS, gap, 0) / DEPTH
@@ -170,16 +212,17 @@ const deckFit = (shipWidth: number, gap: number) => fitCells(deckDepth(shipWidth
 const shipFor = (cell: number, gap: number) => ((DECK_ROWS * cell * DEPTH + (DECK_ROWS - 1) * gap) * HULL.aspect) / (HULL.deck.bottom - HULL.deck.top)
 
 /**
- * The largest cell of `grid` in `board`. Small cells take taps around them; the parking keeps that reach around its
- * grid, which in turn makes cells smaller. The depth is the shorter side of a cell, so it sets the reach.
+ * The largest cell of `grid` in `board`, its rows drawn in perspective. Small cells take taps around them; the parking
+ * keeps that reach around its grid, which in turn makes cells smaller. The far row is the shortest on screen, so it sets
+ * the reach.
  */
 function boardCell(board: Box, { grid, cellGap: g, pad, target }: LayoutParts): number {
-  const cellFor = (boardPad: number) =>
-    Math.floor(Math.min(fitCells(board.width, grid.cols, g, boardPad), fitCells(board.height, grid.rows, g, boardPad) / DEPTH))
-  let cell = cellFor(pad)
-  for (let boardPad = pad; tapReach(depthOf(cell), g, target) > boardPad; ) {
-    boardPad = tapReach(depthOf(cell), g, target)
-    cell = cellFor(boardPad)
+  const cellFor = (reach: number) =>
+    Math.floor(Math.min(fitCells(board.width, grid.cols, g, Math.max(pad, reach)), fitCells(board.height / boardDepth, grid.rows, g, asphaltMargin(pad, reach))))
+  let cell = cellFor(0)
+  for (let reach = 0; tapReach(farRowDepth(cell), g, target) > reach; ) {
+    reach = tapReach(farRowDepth(cell), g, target)
+    cell = cellFor(reach)
   }
   return cell
 }
@@ -228,7 +271,7 @@ function portraitLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
     zones: { sea, notes: span(left, edge, notesTop, quay), queue, board, tools },
     ferries: [ferry(FERRY.centres[0]), ferry(FERRY.centres[1])],
     cell,
-    cellDepth: depthOf(cell),
+    cellDepth: farRowDepth(cell),
     deckCell,
     deckPlace: deckPlaceOf(deckCell, ship.width, parts.cellGap),
     ship,
@@ -266,7 +309,7 @@ function landscapeLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
       deckFit(widestShip, g),
       boardCell(board, parts),
       fitCells(queueZone.width, parts.places, g, pad) / QUEUE_PLACE_MIN,
-      (queueZone.height - 2 * pad) / DEPTH,
+      queueZone.height / queueDepth - 2 * pad,
     ),
   )
   const shipWidth = shipFor(cell, g)
@@ -278,7 +321,7 @@ function landscapeLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
     height: ship.visible,
   })
   // The waiting row just under the quay edge, as deep as a waiting place; the boosters on the quay below it.
-  const queue = span(queueZone.left, right(queueZone), queueZone.top, queueZone.top + depthOf(cell) + 2 * pad)
+  const queue = span(queueZone.left, right(queueZone), queueZone.top, queueZone.top + Math.ceil((cell + 2 * pad) * queueDepth))
   const tools = span(queueZone.left, right(queueZone), bottom(queue) + gap, height - inset.bottom)
   return {
     orientation: 'landscape',
@@ -288,7 +331,7 @@ function landscapeLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
     zones: { sea, notes: sea, queue, board, tools },
     ferries: [ferry(FERRY.centres[0]), ferry(FERRY.centres[1])],
     cell,
-    cellDepth: depthOf(cell),
+    cellDepth: farRowDepth(cell),
     deckCell: cell,
     deckPlace: deckPlaceOf(cell, ship.width, g),
     ship,
@@ -305,13 +348,16 @@ export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout
 }
 
 /**
- * The waiting places for `places` places across the waiting row: as wide as a cell or narrower to share the row, as
- * deep as a waiting vehicle. A waiting vehicle is drawn at `size`, the cell or less when the band of the row is lower
- * (a portrait window); its sprite is narrower than its cell, so a narrower place still holds it.
+ * The waiting places for `places` places across the waiting row: as wide as a cell or narrower to share the row, square
+ * in the plane of the row. A waiting vehicle is drawn at `size`: as large on screen as a car in the far row of the
+ * parking (`rows` rows) next to it (BRIEF v1.4, "Po náčrtu 2", B1), or less when the band of the row is lower (a portrait
+ * window); its sprite is narrower than its cell, so a narrower place still holds it. A car stands on the near edge of
+ * its place: that of the far row lies (rows - 1) / rows deep in the parking, that of the waiting row at its near edge.
  */
-export function queuePlace(queue: Box, places: number, gap: number, pad: number, cell: number): { width: number; height: number; size: number } {
-  const size = Math.floor(Math.min(cell, (queue.height - 2 * pad) / DEPTH))
-  return { width: Math.floor(Math.min(cell, fitCells(queue.width, places, gap, pad))), height: depthOf(size), size }
+export function queuePlace(queue: Box, places: number, gap: number, pad: number, cell: number, rows: number): { width: number; height: number; size: number } {
+  const farRow = planeScale((rows - 1) / rows, PLANE.convergence.board)
+  const size = Math.floor(Math.min(cell * farRow, queue.height / queueDepth - 2 * pad))
+  return { width: Math.floor(Math.min(size, fitCells(queue.width, places, gap, pad))), height: size, size }
 }
 
 /**

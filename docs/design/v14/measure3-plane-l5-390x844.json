@@ -1,0 +1,199 @@
+{
+  "shot": "plane-l5-390x844",
+  "level": "rovinj/5",
+  "window": {
+    "width": 390,
+    "height": 844
+  },
+  "technique": "CSS 3D: each plane `perspective(P) rotateX(16deg)` about its near edge (layout.ts PLANE), cars upright by rotateX(-16deg) about the near edge of their bay",
+  "parking": {
+    "reference": {
+      "farWidth": 778.8,
+      "nearWidth": 907.3,
+      "farToNear": 0.858,
+      "height": 561,
+      "rows": [
+        156.5,
+        217,
+        187.5
+      ],
+      "farToMiddle": 0.721,
+      "middleToNear": 1.157
+    },
+    "sketch": {
+      "farWidth": 309.8,
+      "nearWidth": 358.7,
+      "farToNear": 0.864,
+      "height": 222.6,
+      "rows": [
+        67.1,
+        73.8,
+        81.6
+      ],
+      "farToMiddle": 0.909,
+      "middleToNear": 0.905
+    }
+  },
+  "queue": {
+    "reference": {
+      "farToNear": 0.938,
+      "heightToNearWidth": 0.178
+    },
+    "sketch": {
+      "farToNear": 0.944,
+      "heightToNearWidth": 0.188
+    }
+  },
+  "light": {
+    "reference": {
+      "far": {
+        "hex": "#978681",
+        "oklch": "oklch(63.3% 0.022 33.9)"
+      },
+      "near": {
+        "hex": "#776c6d",
+        "oklch": "oklch(54.2% 0.014 12.3)"
+      },
+      "oklchLightnessFar": 63.3,
+      "oklchLightnessNear": 54.2
+    },
+    "sketch": {
+      "far": {
+        "hex": "#998983",
+        "oklch": "oklch(64.2% 0.022 39.8)"
+      },
+      "near": {
+        "hex": "#7c6d66",
+        "oklch": "oklch(54.6% 0.022 48)"
+      },
+      "oklchLightnessFar": 64.2,
+      "oklchLightnessNear": 54.6
+    }
+  },
+  "asphalt": {
+    "reference": {
+      "hex": "#887a77",
+      "oklch": "oklch(59.2% 0.018 31.3)"
+    },
+    "sketch": {
+      "hex": "#8e7e78",
+      "oklch": "oklch(60.5% 0.021 41.1)"
+    },
+    "hueGapDegrees": 9.8,
+    "deltaE2000": 2.08
+  },
+  "carToBay": {
+    "method": "widest row of saturated pixels of the body (chrome left out) against the near edge of its bay; rows from far (0) to near (2)",
+    "reference": {
+      "across": [
+        0.832,
+        0.81,
+        0.791
+      ],
+      "along": [
+        0.408,
+        0.412,
+        0.428
+      ]
+    },
+    "sketch": {
+      "across": [
+        0.776,
+        null,
+        0.757
+      ],
+      "along": [
+        null,
+        null,
+        0.405
+      ]
+    },
+    "offFromReferencePercent": {
+      "across": [
+        -6.7,
+        null,
+        -4.3
+      ],
+      "along": [
+        null,
+        null,
+        -5.4
+      ]
+    },
+    "queueAgainstFarRow": {
+      "method": "the upright picture of a car, its cell at its place, on screen: the same size means the same car size",
+      "queue": [
+        {
+          "car": "0",
+          "width": 73.6,
+          "height": 70.7
+        },
+        {
+          "car": "8",
+          "width": 73.6,
+          "height": 70.7
+        }
+      ],
+      "farRow": [
+        {
+          "car": "1",
+          "width": 75.6,
+          "height": 72.7
+        },
+        {
+          "car": "9",
+          "width": 75.6,
+          "height": 72.7
+        }
+      ]
+    }
+  },
+  "curbFace": {
+    "reference": {
+      "px": 6,
+      "perFarCell": 0.031
+    },
+    "sketch": {
+      "px": 1.99,
+      "perFarCell": 0.026
+    }
+  },
+  "tapAreas": {
+    "smallest": {
+      "width": 77.5,
+      "height": 64.1
+    },
+    "cars": [
+      {
+        "car": "1",
+        "width": 77.5,
+        "height": 64.1
+      },
+      {
+        "car": "3",
+        "width": 85.7,
+        "height": 78
+      },
+      {
+        "car": "4",
+        "width": 90,
+        "height": 78
+      },
+      {
+        "car": "5",
+        "width": 85.7,
+        "height": 78
+      },
+      {
+        "car": "6",
+        "width": 90,
+        "height": 78
+      },
+      {
+        "car": "9",
+        "width": 81.1,
+        "height": 64.1
+      }
+    ]
+  }
+}

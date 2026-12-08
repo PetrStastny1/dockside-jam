@@ -9,10 +9,15 @@ import {
   BANDS,
   coverBox,
   DEPTH,
+  farRowDepth,
   FERRY,
   gameLayout,
   HULL,
   orientationOf,
+  PLANE,
+  planeDepth,
+  planePerspective,
+  planeScale,
   QUAY_EDGE,
   QUEUE_PLACE_MIN,
   queuePlace,
@@ -139,15 +144,16 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
     const wide = gameLayout(screen(390, 844), parts(4, 3))
     const board = wide.zones.board
     assert.equal(wide.cell, Math.floor((board.width - 16 - 3 * 4) / 4), '4 × 3 fills the width')
-    // Rows are shortened into the depth, so a tall grid fits the band height with cells 1 / DEPTH wider.
+    // The plane of the parking is drawn shorter than it is deep, so a tall grid fits the band height with larger cells.
+    const drawn = planeDepth(PLANE.convergence.board)
     const tall = gameLayout(screen(390, 844), parts(4, 6))
-    assert.equal(tall.cell, Math.floor((board.height - 16 - 5 * 4) / 6 / DEPTH), '4 × 6 fills the height')
-    assert.ok(6 * tall.cellDepth + 5 * 4 <= board.height - 16, 'the rows fit the band')
+    assert.equal(tall.cell, Math.floor((board.height / drawn - 16 - 5 * 4) / 6), '4 × 6 fills the height')
+    assert.ok((6 * tall.cell + 5 * 4 + 16) * drawn <= board.height + 1e-9, 'the drawn plane fits the band')
     const five = gameLayout(screen(390, 844), parts(5, 5))
-    assert.ok(five.cell === Math.floor(Math.min((board.width - 16 - 16) / 5, (board.height - 16 - 16) / 5 / DEPTH)), '5 × 5')
+    assert.ok(five.cell === Math.floor(Math.min((board.width - 16 - 16) / 5, (board.height / drawn - 16 - 16) / 5)), '5 × 5')
     assert.equal(gameLayout(screen(390, 844), parts(3, 2)).cell, Math.floor((board.width - 16 - 2 * 4) / 3))
     for (const layout of [wide, tall, five]) {
-      assert.equal(layout.cellDepth, Math.round(layout.cell * DEPTH), 'a cell is DEPTH as deep as wide')
+      assert.equal(layout.cellDepth, farRowDepth(layout.cell), 'the far row as drawn')
       // A vehicle may be smaller on a portrait deck: two rows of it fit the deck of the ferry.
       assert.ok(layout.deckCell <= layout.cell && layout.deckCell > 0)
       const deck = ((HULL.deck.bottom - HULL.deck.top) * layout.ship.width) / HULL.aspect
@@ -197,10 +203,13 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
         const deck = ((HULL.deck.bottom - HULL.deck.top) * ship.width) / HULL.aspect
         assert.ok(near(2 * layout.cell * DEPTH + 4, deck, 1e-6), `${label}: the deck fits two rows`)
         // The grid fits the parking with its padding, never stretched over it.
-        assert.ok(cols * layout.cell + (cols - 1) * 4 + 16 <= zones.board.width + 1e-6 && rows * layout.cellDepth + (rows - 1) * 4 + 16 <= zones.board.height + 1e-6, label)
-        // Every waiting place at least QUEUE_PLACE_MIN of a cell wide, a waiting vehicle as large as on the parking.
-        assert.ok(queuePlace(zones.queue, 6, 4, 8, layout.cell).width >= QUEUE_PLACE_MIN * layout.cell - 1, label)
-        assert.equal(queuePlace(zones.queue, 6, 4, 4, layout.cell).size, layout.cell)
+        const drawn = planeDepth(PLANE.convergence.board)
+        assert.ok(cols * layout.cell + (cols - 1) * 4 + 16 <= zones.board.width + 1e-6 && (rows * layout.cell + (rows - 1) * 4 + 16) * drawn <= zones.board.height + 1e-6, label)
+        // Every waiting place at least QUEUE_PLACE_MIN of a cell wide less the perspective, a waiting vehicle as large on
+        // screen as one in the far row of the parking.
+        const farRow = planeScale((rows - 1) / rows, PLANE.convergence.board)
+        assert.ok(queuePlace(zones.queue, 6, 4, 8, layout.cell, rows).width >= QUEUE_PLACE_MIN * layout.cell * farRow - 1, label)
+        assert.equal(queuePlace(zones.queue, 6, 4, 4, layout.cell, rows).size, Math.floor(layout.cell * farRow))
         assert.ok(layout.button >= 44)
       }
     })
@@ -235,11 +244,28 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
     assert.ok(Math.abs((Math.asin(DEPTH) * 180) / Math.PI - 62) < 1)
   })
 
-  test('the waiting places: a cell wide or narrower to share the row; a waiting vehicle the cell or less in a low band', () => {
+  test('the waiting places: square, shared across the row; a waiting vehicle as large as in the far row, less in a low band', () => {
     const queue = { left: 8, top: 0, width: 374, height: 76 }
-    assert.deepEqual(queuePlace(queue, 5, 4, 4, 86), { width: 70, height: 68, size: 77 })
-    assert.deepEqual(queuePlace(queue, 6, 4, 4, 86), { width: 57, height: 68, size: 77 })
-    assert.deepEqual(queuePlace(queue, 5, 4, 4, 40), { width: 40, height: 35, size: 40 })
+    // 86 px cells, 3 rows: a car of the far row stands where the parking is drawn at 0.901, so 77 px; the band takes 76.
+    assert.deepEqual(queuePlace(queue, 5, 4, 4, 86, 3), { width: 70, height: 76, size: 76 })
+    assert.deepEqual(queuePlace(queue, 6, 4, 4, 86, 3), { width: 57, height: 76, size: 76 })
+    assert.deepEqual(queuePlace(queue, 5, 4, 4, 40, 3), { width: 36, height: 36, size: 36 })
+  })
+
+  test('the parking and the waiting row are planes in the perspective measured on the reference', () => {
+    // The outer line of the reference parking: 778.8 px far, 907.3 px near, 561 px high, over 4 × 3 square cells.
+    const { tilt, convergence } = PLANE
+    assert.ok(Math.abs((907.3 * 3) / 4 * Math.cos((tilt * Math.PI) / 180) * convergence.board - 561) < 561 * 0.01)
+    assert.equal(convergence.board, 0.858)
+    assert.equal(convergence.queue, 0.938)
+    // The perspective distance draws the far edge of a plane of any depth at its convergence.
+    for (const depth of [80, 300, 520]) {
+      const distance = planePerspective(depth, convergence.board)
+      assert.ok(near(distance / (distance + depth * Math.sin((tilt * Math.PI) / 180)), convergence.board))
+    }
+    assert.equal(planeScale(0, convergence.board), 1)
+    assert.ok(near(planeScale(1, convergence.board), convergence.board))
+    assert.ok(planeScale(0.5, convergence.board) > convergence.board && planeScale(0.5, convergence.board) < 1)
   })
 
   test('the tap area of a small car reaches 44 px, at most to the middle of the neighbouring cell', () => {

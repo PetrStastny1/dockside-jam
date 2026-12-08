@@ -80,6 +80,10 @@
   --quay-asphalt: #8a7877;
   --quay-dust: rgb(214 186 140 / 60%);
   --paint: #efe4d3;
+  /* Depth of light on the parking and the waiting row (BRIEF v1.4, "Po náčrtu 2", A5): the asphalt of the reference is
+   * lighter far away than near, OKLCH lightness 63 % against 54 % (measure3-plane JSON). */
+  --plane-far-light: rgb(255 246 236 / 9%);
+  --plane-near-shade: rgb(58 40 30 / 6%);
   --paint-edge: rgb(16 25 35 / 60%);
   --ground-shadow: rgb(40 28 18 / 42%);
   --sun-shadow-x: -0.06;

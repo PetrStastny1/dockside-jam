@@ -8,8 +8,10 @@
  * the round boosters (`--round-large`). Values come from tokens.css.
  *
  * One view (BRIEF v1.4, "jeden pohled"): everything on the ground is seen from above at about 62° like the backdrop
- * and the sprites, so its depth is shortened by `--depth` (layout.ts `DEPTH`): cells, waiting places, deck places,
- * painted lines, chevrons and the "P". The textures of the ground are tokens (tokens.css, "TEXTURES WAITING FOR PETR").
+ * and the sprites. The parking and the waiting row are planes in perspective (BRIEF v1.4, "Po náčrtu 2", A1): square
+ * cells tipped back by `--tilt` through the perspective `--plane-p` (layout.ts `PLANE`), so the lines, chevrons and
+ * "P" painted on them shorten and converge with them, while the cars stand upright on them. The deck is still shortened
+ * by `--depth` (layout.ts `DEPTH`). The textures of the ground are tokens (tokens.css, "TEXTURES WAITING FOR PETR").
  */
 
 .game {
@@ -17,6 +19,10 @@
   --ui-scale: 1;
   /* A vehicle keeps this small margin inside its cell (or two). */
   --vehicle-inset: calc(var(--cell) * 0.02);
+  /* The picture of a car standing on the parking or the waiting row is this share of its cell wide and high, so its body
+   * fills the bay as in the reference: 0.79–0.83 of it across the row, 0.41–0.43 along it (measure3-plane JSON). */
+  --car-across: 0.89;
+  --car-along: 0.72;
   /* Painted white lines of the parking bays, and the thicker ones of the places on the deck. */
   --lot-line: max(2px, calc(var(--cell) * 0.045));
   --deck-line: max(var(--deck-line-min), calc(var(--deck-cell) * 0.06));
@@ -603,7 +609,7 @@
 
 .queue {
   display: grid;
-  place-content: center;
+  place-content: end center;
 }
 
 /* The waiting row contains its own stacking; while a car drives in from the grid it is lifted above the grid. */
@@ -656,9 +662,12 @@
  * face of the near one (a 9-slice, `--curb-image`). No panel, frame or dark edge. Below 44 px cells screen.ts widens
  * the tap area of each car (layout.ts `tapReach`). */
 
+/* The board stands on the bottom of its band, lifted by screen.ts (`--plane-lift`); its box is deeper than the plane it
+ * draws, so it may reach above the band. */
 .board-area {
   display: grid;
-  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: end center;
   touch-action: manipulation;
 }
 
@@ -672,11 +681,27 @@
   --curb-top: calc(var(--curb-side) * var(--depth));
   --curb-band: calc(var(--curb-top) * 56 / 44);
   --dust: calc(var(--ground-cell) * 0.16);
+  /* The perspective shortens everything on the plane. */
+  --depth: 1;
 
   position: relative;
-  isolation: isolate;
+  margin-bottom: var(--plane-lift);
   background: var(--asphalt-texture) 0 0 / var(--asphalt-tile) calc(var(--asphalt-tile) * var(--depth)), var(--quay-asphalt);
   box-shadow: inset 0 0 var(--dust) calc(var(--dust) * 0.3) var(--quay-dust);
+  transform: perspective(var(--plane-p)) rotateX(var(--tilt));
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+}
+
+/* Depth of light (A5): the far asphalt a little lighter in the haze, the near one deeper. Light over the plane, not a
+ * stand-in for a texture. */
+.board::after,
+.queue-slots::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--plane-far-light), transparent 50%, var(--plane-near-shade));
+  content: '';
+  pointer-events: none;
 }
 
 .board::before,
@@ -862,6 +887,55 @@
 
 .car-body {
   inset: var(--vehicle-inset);
+}
+
+/* On the planes a car stands upright on its bay (A2): its picture turned back to face the eye from the near edge of
+ * the bay, so it shrinks with the depth of its row but is never slanted; a soft shadow lies under it on the asphalt. */
+.board .car,
+.queue .car {
+  --pitch: calc(var(--cell) + var(--grid-gap));
+  --middle: calc(var(--cols) / 2);
+  /* The sprite keeps this margin to the sides of its bay (the chevrons in front of it count with it). */
+  --vehicle-inset: calc(var(--ground-cell) * (1 - var(--car-across)) / 2);
+  --stand: calc(var(--ground-cell) * 0.06);
+
+  transform-style: preserve-3d;
+}
+
+.queue .car {
+  --pitch: calc(var(--place-w) + var(--grid-gap));
+  --middle: calc(var(--capacity) / 2);
+}
+
+/* Upright from the near edge of the bay, then drawn as in the middle of the bay (screen.ts `--plane-k`): a little
+ * smaller and nearer the middle of the plane, `--car-x` being the middle of the car in steps of the grid from its left.
+ * Its picture stands on the bottom. */
+.board .car-body,
+.queue .car-body {
+  --bay-middle: calc(1 - var(--plane-k));
+
+  inset: auto 0 0;
+  height: calc(100% * cos(var(--tilt)));
+  padding: calc(var(--ground-cell) * (cos(var(--tilt)) - var(--car-along)) - var(--stand)) var(--vehicle-inset) var(--stand);
+  transform: translateX(calc((var(--middle) - var(--car-x)) * var(--pitch) * var(--plane-k))) rotateX(calc(-1 * var(--tilt)))
+    scale3d(var(--bay-middle), var(--bay-middle), var(--bay-middle));
+  transform-origin: 50% 100%;
+}
+
+.board .car-body .vehicle-sprite,
+.queue .car-body .vehicle-sprite {
+  object-position: 50% 100%;
+}
+
+.board .car::before,
+.queue .car::before {
+  position: absolute;
+  inset: 16% 12% 8%;
+  border-radius: 40%;
+  background: var(--ground-shadow);
+  filter: blur(calc(var(--ground-cell) * 0.05));
+  content: '';
+  pointer-events: none;
 }
 
 .vehicle-body,
