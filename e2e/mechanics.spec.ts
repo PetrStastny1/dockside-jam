@@ -304,10 +304,7 @@ for (const { portId, level } of markedLevels) {
     await expect(page.locator('.board .switch-mark')).toHaveCount(Object.keys(data.switches ?? {}).length)
     await expect(page.locator('.board .car-ice')).toHaveCount(Object.keys(data.ice ?? {}).length)
     const scene = await readScene(page)
-    // The arrows and discs of the cars on switches (a plain arrow in a gap may touch a car: hamburg/10, dublin/15,
-    // as before this change).
-    const switchCars = Object.keys(data.switches ?? {})
-    expect(scene.arrows.filter((arrow) => arrow.overCar && switchCars.includes(arrow.car)), 'over a car').toEqual([])
+    expect(scene.arrows.filter((arrow) => arrow.overCar), 'over a car').toEqual([])
     const switches = scene.arrows.filter((arrow) => arrow.kind === 'switch').map((arrow) => arrow.box)
     const marks = [...switches, ...(await boxOf(page, '.board .ice-number')), ...(await boxOf(page, '.board .gate-berth'))]
     for (const [index, mark] of marks.entries()) {

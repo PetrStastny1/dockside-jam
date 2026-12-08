@@ -151,6 +151,8 @@ const DEPARTURE_LEAD = 2 / 3
 const ICE_SHARDS = 6
 /** The disc of a switch's number is this share of a cell across, at least `--mechanic-mark-min` (game.css `.switch-mark`). */
 const SWITCH_MARK = 0.24
+/** An arrow in a gap or margin is at most this share of a cell long and of its room (game.css `.car-chevron`). */
+const [ARROW_OF_CELL, ARROW_OF_ROOM] = [0.39, 0.9]
 
 const BERTHS: readonly Berth[] = [0, 1]
 const BOOSTERS: readonly BoosterId[] = ['undo', 'shuffle', 'space']
@@ -472,6 +474,41 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const beyond = ahead === null ? margin[dir] : px('--grid-gap') + (ahead.carId === null ? 0 : (insetOf(ahead.carId)?.[facing[dir]] ?? 0))
     element.style.setProperty('--room-from', `${-own[dir]}px`)
     element.style.setProperty('--room', `${own[dir] + beyond}px`)
+  }
+
+  /**
+   * Keeps the arrows in gaps and margins off every picture as drawn (OK to sketch 6, point 1): the room of
+   * `paintArrowRoom` counts with the pictures as they stand in the plane, but a picture drawn upright and moved towards
+   * the middle of the plane (game.css `.board .car-body`) reaches a pixel or two further on screen, most in the edge
+   * columns. Where it does, that end of the room is cut by the overlap and a pixel more, brought back into the plane by
+   * the arrow's own scale on screen.
+   */
+  function fitArrowRooms() {
+    const sprites = [...boardEl.querySelectorAll('.car:not([data-moving]) .vehicle-sprite')].map((sprite) => sprite.getBoundingClientRect())
+    for (const { id } of gridCars()) {
+      const element = carEls.get(id)
+      if (!element || element.dataset.front === 'free' || element.hasAttribute('data-moving')) continue
+      paintArrowRoom(element, id)
+      const arrow = find('.car-chevron', element).getBoundingClientRect()
+      const dir = arrowOf(game, id)
+      const along = dir === 'E' || dir === 'W'
+      const [lower, upper] = along ? [arrow.left, arrow.right] : [arrow.top, arrow.bottom]
+      // Overlaps at the end towards the car (lower end for E and S) and at the end away from it.
+      let [atStart, atEnd] = [0, 0]
+      for (const sprite of sprites) {
+        if (sprite.right <= arrow.left || sprite.left >= arrow.right || sprite.bottom <= arrow.top || sprite.top >= arrow.bottom) continue
+        const [from, to] = along ? [sprite.left, sprite.right] : [sprite.top, sprite.bottom]
+        const before = from + to < lower + upper
+        const [behind, ahead] = dir === 'E' || dir === 'S' ? [before, !before] : [!before, before]
+        if (behind) atStart = Math.max(atStart, dir === 'E' || dir === 'S' ? to - lower + 1 : upper - from + 1)
+        if (ahead) atEnd = Math.max(atEnd, dir === 'E' || dir === 'S' ? upper - from + 1 : to - lower + 1)
+      }
+      if (atStart === 0 && atEnd === 0) continue
+      const [roomFrom, room] = ['--room-from', '--room'].map((name) => Number.parseFloat(element.style.getPropertyValue(name)))
+      const toPlane = Math.min(cellSize * ARROW_OF_CELL, room * ARROW_OF_ROOM) / (upper - lower)
+      element.style.setProperty('--room-from', `${roomFrom + atStart * toPlane}px`)
+      element.style.setProperty('--room', `${room - (atStart + atEnd) * toPlane}px`)
+    }
   }
 
   /**
@@ -996,6 +1033,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     })
     renderQueue(board.queue, board.queueCapacity)
     renderLanes()
+    fitArrowRooms()
     placeSwitchMarks()
     for (const berth of BERTHS) {
       const view = berthView(game, berth)
@@ -1672,6 +1710,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     tipPlane(boardEl, zones.board.height, layout.orientation === 'portrait' ? 0 : 0.5, plane)
     for (const [carId, element] of carEls) if (element.parentElement === boardEl) standOnGrid(element, carId)
     renderLanes()
+    fitArrowRooms()
     placeSwitchMarks()
 
     // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the top bar or the
