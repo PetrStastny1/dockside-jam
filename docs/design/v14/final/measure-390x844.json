@@ -139,17 +139,19 @@
   "decks": {
     "places": [
       {
-        "places": 2,
+        "places": 4,
+        "open": 2,
         "columns": 2
       },
       {
-        "places": 1,
-        "columns": 1
+        "places": 4,
+        "open": 1,
+        "columns": 2
       }
     ],
     "carOfFerry": {
       "now": [
-        0.231
+        0.227
       ],
       "sketch6": [
         0.199
@@ -157,7 +159,7 @@
       "reference": 0.203
     },
     "growthPercent": [
-      16.1
+      14.1
     ],
     "baysOverRails": 0
   },
