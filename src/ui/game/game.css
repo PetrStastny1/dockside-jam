@@ -4,7 +4,7 @@
  * the ferries with their ramps on the quay edge of the picture, the waiting row, the parking and the boosters lie over
  * it, in one column on a portrait window and on the free places of the landscape picture on a landscape one. screen.ts
  * places the zones (`.zone`) from layout.ts and sets the cell of the level (`--cell` wide, `--cell-h` deep), the deck
- * vehicle and place (`--deck-cell`, `--deck-place`), the waiting place (`--place-w`, `--place-h`, `--queue-car`) and
+ * car (`--deck-car`), the waiting place (`--place-w`, `--place-h`, `--queue-car`) and
  * the round boosters (`--round-large`). Values come from tokens.css.
  *
  * One view (BRIEF v1.4, "jeden pohled"): everything on the ground is seen from above at about 62° like the backdrop
@@ -23,14 +23,14 @@
    * layout.ts `QUEUE`). Thin white lines of the parking lanes, as in the reference (7 of 941 px, at least 3 px), and
    * the thicker ones of the places on the deck. */
   --lot-line: max(3px, calc(var(--cell) * 0.031));
-  --deck-line: max(var(--deck-line-min), calc(var(--deck-cell) * 0.06));
+  --deck-line: max(var(--deck-line-min), calc(var(--deck-car) * 0.12));
   /* Soft shadow of a vehicle on the ground, cast by the sun at the top right of the backdrops (tokens.css). */
   --car-shadow: drop-shadow(
     calc(var(--cell) * var(--sun-shadow-x)) calc(var(--cell) * var(--sun-shadow-y)) calc(var(--cell) * var(--sun-shadow-blur)) var(--ground-shadow)
   );
   --deck-shadow: drop-shadow(
-    calc(var(--deck-cell) * var(--sun-shadow-x)) calc(var(--deck-cell) * var(--sun-shadow-y)) calc(var(--deck-cell) * var(--sun-shadow-blur))
-      var(--ground-shadow)
+    calc(var(--deck-car) * 2 * var(--sun-shadow-x)) calc(var(--deck-car) * 2 * var(--sun-shadow-y))
+      calc(var(--deck-car) * 2 * var(--sun-shadow-blur)) var(--ground-shadow)
   );
   /* Asphalt around the grid of the parking and around the waiting places (screen.ts reads them for layout.ts). */
   --board-pad: var(--space-2);
@@ -337,13 +337,12 @@
     drop-shadow(0 0 4px var(--ship-rim)) drop-shadow(var(--ship-shadow));
 }
 
-/* The open deck of the sprite (layout.ts `HULL`): places in rows of two side by side from the bow, as in the reference
- * (BRIEF v1.4, "Po náčrtu 4", 4), painted on the deck as bays, an empty one with the outline of a car, a vehicle of 2 in
- * a bay of two rows (render/deck.ts). The deck is a plane in the perspective of the parking (`--scene-p`), tipped
- * back by `--tilt`, so the bays are trapezoids narrower towards the bow; two rows fill it (`--deck-plane-h`). A
- * boarded vehicle stands upright from the near edge of its bay with a clear shadow under it; it is as large as on the
- * parking (`--deck-cell`), smaller only where the deck is too small (layout.ts `deckCell`), and its bay is half the
- * deck wide or narrower (`--deck-place`). */
+/* The open deck of the sprite (layout.ts `HULL`): a grid of 2 columns and 2 rows cut into as many bays as the ferry
+ * takes, filling the deck as in the reference (BRIEF v1.4, "Náčrt 6 schválen", 3), painted on it, an empty one with
+ * the light outline of a car, a vehicle of 2 in a bay of two rows (render/deck.ts). The deck is a plane in the
+ * perspective of the parking (`--scene-p`), tipped back by `--tilt`, so the bays are trapezoids narrower towards the
+ * bow (`--deck-plane-h` a row). A boarded vehicle stands upright in the middle of its bay with a clear shadow under it,
+ * `--deck-car` wide (layout.ts `DECK_CAR`). */
 .deck {
   position: absolute;
   right: calc(100% * (1 - var(--deck-right)));
@@ -351,9 +350,8 @@
   left: calc(100% * var(--deck-left));
   height: var(--deck-plane);
   display: grid;
-  grid-auto-columns: var(--deck-place);
-  grid-auto-rows: var(--deck-plane-h);
-  place-content: center;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, var(--deck-plane-h));
   gap: var(--grid-gap);
   transform: perspective(var(--scene-p)) rotateX(var(--tilt));
   transform-origin: 50% 100%;
@@ -374,7 +372,7 @@
   inset: 12% 14% 4% 6%;
   border-radius: 35%;
   background: var(--deck-car-shadow);
-  filter: blur(calc(var(--deck-cell) * 0.03));
+  filter: blur(calc(var(--deck-car) * 0.06));
   content: '';
 }
 
@@ -387,8 +385,9 @@
   content: '';
 }
 
+/* As in the reference: the outline of a car about as large as a car in the place. */
 .deck-mark {
-  width: 58%;
+  width: calc(var(--deck-car) * 0.9);
   mask: var(--paint-wear) 0 0 / var(--paint-wear-tile) repeat;
 }
 
@@ -396,24 +395,23 @@
   visibility: hidden;
 }
 
-/* The vehicle stands up from just above the near edge of its bay (the counter-tilt of the deck), in the middle across
- * it, so its picture lies over the bay as drawn. */
+/* The vehicle stands up (the counter-tilt of the deck) from just above the near edge of its row, the middle row of a
+ * bay of two rows for a car, in the middle across it, so its picture lies over the bay as drawn. Its box is narrower
+ * by `--car-fat`, which the sprite widens back (`.deck-sprite`). */
 .deck-vehicle {
   position: absolute;
-  bottom: calc(var(--deck-plane-h) * 0.06);
+  bottom: calc((var(--bay-rows) - 1) * (var(--deck-plane-h) + var(--grid-gap)) / 2 + var(--deck-plane-h) * 0.06);
   left: 50%;
   z-index: 1;
-  box-sizing: border-box;
-  width: var(--deck-cell);
-  height: calc(var(--deck-cell-h) * 0.92);
-  /* A boarded car is 63.5 of the 313 px of its ferry wide in the reference. */
-  padding: calc(var(--deck-cell) * 0.055);
+  width: calc(var(--deck-car) / var(--car-fat));
+  height: calc(var(--deck-car) / var(--car-fat) / var(--car-up-aspect));
   transform: translateX(-50%) rotateX(calc(-1 * var(--tilt)));
   transform-origin: 50% 100%;
 }
 
 .deck-unit[data-span='2'] .deck-vehicle {
-  height: calc((2 * var(--deck-cell-h) + var(--grid-gap)) * 0.92);
+  bottom: calc(var(--deck-plane-h) * 0.06);
+  height: calc((2 * var(--deck-plane-h) + var(--grid-gap)) * 0.92);
 }
 
 .deck-sprite {
@@ -423,6 +421,7 @@
   object-fit: contain;
   object-position: 50% 100%;
   filter: var(--deck-shadow);
+  scale: var(--car-fat) 1;
 }
 
 /* The ramp: Petr's RAMP-3D picture (docs/art/PROMPTY.md, tokens.css `--ramp-3d`), a sloping plate drawn as seen from
@@ -934,6 +933,16 @@
 .board .car-body .vehicle-sprite,
 .queue .car-body .vehicle-sprite {
   object-position: 50% 100%;
+}
+
+/* On the parking the picture fills its box: a car grows more in width and height than in length (layout.ts `LANE`). A
+ * waiting car is drawn as wide for its length as a car along the rows there (`--car-fat`). */
+.board .car-body .vehicle-sprite {
+  object-fit: fill;
+}
+
+.queue .car-body .vehicle-sprite {
+  scale: var(--car-fat) 1;
 }
 
 /* The soft shadow on the asphalt under a car: under its picture on the parking, in its place in the waiting row. */

@@ -39,7 +39,8 @@ export const BACKDROP_ZONES: Record<Orientation, Record<ZoneName, ZoneShare>> = 
   landscape: {
     sea: { x0: 0, x1: 0.49, y0: 0.08, y1: 0.52 },
     queue: { x0: 0.03, x1: 0.48, y0: 0.53, y1: 0.66 },
-    board: { x0: 0.52, x1: 0.97, y0: 0.08, y1: 0.95 },
+    // The paved square between the quay edge and the house, under the far shore.
+    board: { x0: 0.52, x1: 0.93, y0: 0.13, y1: 0.97 },
     tools: { x0: 0, x1: 0.5, y0: 0.66, y1: 1 },
   },
 }

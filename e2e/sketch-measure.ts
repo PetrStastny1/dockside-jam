@@ -171,3 +171,171 @@ export async function besideReference(page: Page, png: Buffer, viewport: { width
   await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode())))
   await page.screenshot({ path, type: 'png' })
 }
+
+/**
+ * Measured on the reference (941 × 1672 px) from its pixels:
+ * - the asphalt of the parking from y 871 to 1467, x 57–884 at its top and about 11–930 at its bottom (under the
+ *   flowers at the left, so taken by the right edge);
+ * - its outer white line 778.8 px wide at the top (y 885.5) and 907.3 px at the bottom (y 1446.5), 789 px at the middle
+ *   of the far row (y 963) and 887 px at the middle of the near row (y 1370);
+ * - the white lines 7 px thick; the arrows 68 px long, their head 34 px wide;
+ * - cars across the rows 173 px long in the far row (yellow), 185 and 197 px in the near row (green, blue), 31 px
+ *   apart nose to tail (x 227 and 258); cars along the rows 91 px wide in the far row (green), 92 and 99 px in the
+ *   middle row (red, blue), 100 px in the near row (yellow);
+ * - the ferries 313 px wide, x 157–470 and 534–846, their ramps from x 225–400 and 609–790 down to the quay at y 661,
+ *   the two chevrons on a ramp 50 × 45 px;
+ *   a car on a deck 63.5 px, the places of a deck in 2 columns;
+ * - the round boosters 141 px across, their middles at x 360 and 573, y 1577.
+ */
+export const REFERENCE6 = {
+  asphalt: { top: 827, bottom: 919, from: 871, to: 1467 },
+  lines: { top: 778.8, bottom: 907.3 },
+  rows: { far: 789, near: 887 },
+  line: 7,
+  arrow: { length: 68, head: 34 },
+  across: { far: 173, near: 191, apart: 31 },
+  along: { far: 91, near: 100 },
+  ferries: [
+    { left: 157, right: 470 },
+    { left: 534, right: 846 },
+  ],
+  ramps: [
+    { left: 225, right: 400 },
+    { left: 609, right: 790 },
+  ],
+  quay: 661,
+  rampChevrons: { width: 50, height: 45 },
+  deckCar: 63.5,
+  boosters: { size: 141, middles: [360, 573], middle: 1577 },
+}
+
+export function readScene(page: Page) {
+  return page.evaluate(() => {
+    const project = (element: HTMLElement, points: [number, number][]) => {
+      const style = getComputedStyle(element)
+      const matrix = new DOMMatrix(style.transform)
+      const [originX, originY] = style.transformOrigin.split(' ').map(Number.parseFloat)
+      element.style.transform = 'none'
+      const box = element.getBoundingClientRect()
+      element.style.transform = ''
+      return points.map(([x, y]) => {
+        const point = matrix.transformPoint(new DOMPoint(x - originX, y - originY, 0, 1))
+        return { x: box.left + originX + point.x / point.w, y: box.top + originY + point.y / point.w }
+      })
+    }
+    /** Boxes of `parts` in the plane `element` (px from the top left of its box), read with the plane laid flat. */
+    const flat = (element: HTMLElement, parts: Element[]) => {
+      element.style.transform = 'none'
+      const origin = element.getBoundingClientRect()
+      const boxes = parts.map((part) => {
+        const box = part.getBoundingClientRect()
+        return { left: box.left - origin.left, top: box.top - origin.top, right: box.right - origin.left, bottom: box.bottom - origin.top }
+      })
+      element.style.transform = ''
+      return boxes
+    }
+    /** Far and near width on screen of a box in a plane, and its top and bottom on screen. */
+    const trapezoid = (plane: HTMLElement, box: { left: number; top: number; right: number; bottom: number }) => {
+      const [topLeft, topRight, bottomLeft, bottomRight] = project(plane, [
+        [box.left, box.top],
+        [box.right, box.top],
+        [box.left, box.bottom],
+        [box.right, box.bottom],
+      ])
+      return { far: topRight.x - topLeft.x, near: bottomRight.x - bottomLeft.x, top: topLeft.y, bottom: bottomLeft.y }
+    }
+    /** The picture of a sprite on screen: its box (`object-fit: fill`) or the picture contained in it at its bottom,
+     * through the transforms of the sprite and its planes. */
+    const pictureOf = (image: HTMLImageElement) => {
+      const box = image.getBoundingClientRect()
+      if (getComputedStyle(image).objectFit === 'fill') return { left: box.left, top: box.top, width: box.width, height: box.height }
+      const [laidWidth, laidHeight] = [image.offsetWidth, image.offsetHeight]
+      const scale = Math.min(laidWidth / image.naturalWidth, laidHeight / image.naturalHeight)
+      const [width, height] = [(image.naturalWidth * scale * box.width) / laidWidth, (image.naturalHeight * scale * box.height) / laidHeight]
+      return { left: box.left + (box.width - width) / 2, top: box.bottom - height, width, height }
+    }
+    const boxOf = (element: Element) => {
+      const { left, top, right, bottom, width, height } = element.getBoundingClientRect()
+      return { left, top, right, bottom, width, height }
+    }
+    const board = document.querySelector<HTMLElement>('.board')!
+    const style = getComputedStyle(document.querySelector<HTMLElement>('section.game')!)
+    const cols = Number(style.getPropertyValue('--cols'))
+    const gap = Number.parseFloat(style.getPropertyValue('--grid-gap'))
+    const lots = [...board.querySelectorAll<HTMLElement>('.lot')]
+    const rows = lots.length / cols
+    const lotBoxes = flat(board, lots)
+    const [first, last] = [lotBoxes[0], lotBoxes[lotBoxes.length - 1]]
+    // The outer white line on the middle of the gap around the grid (game.css `.board::after`).
+    const lines = trapezoid(board, { left: first.left - gap / 2, top: first.top - gap / 2, right: last.right + gap / 2, bottom: last.bottom + gap / 2 })
+    /** Width on screen of the outer line at the middle of a row. */
+    const rowWidth = (row: number) => {
+      const [left, right] = [lotBoxes[row * cols], lotBoxes[row * cols + cols - 1]]
+      const middle = (left.top + left.bottom) / 2
+      const [a, b] = project(board, [
+        [left.left - gap / 2, middle],
+        [right.right + gap / 2, middle],
+      ])
+      return b.x - a.x
+    }
+    const cars = [...board.querySelectorAll<HTMLElement>('.car')].map((car) => {
+      const dir = car.dataset.dir ?? ''
+      const picture = pictureOf(car.querySelector<HTMLImageElement>('.vehicle-sprite')!)
+      const image = car.querySelector<HTMLImageElement>('.vehicle-sprite')!
+      return { id: car.dataset.car ?? '', dir, aspect: image.naturalWidth / image.naturalHeight, way: dir === 'N' || dir === 'S' ? 'along' : 'across', row: Number.parseInt(car.style.gridRow, 10) - 1, column: Number.parseInt(car.style.gridColumn, 10) - 1, size: Number(car.dataset.size), picture, tap: boxOf(car) }
+    })
+    // Every painted arrow in front of a car, and whether it reaches over the picture of any car.
+    // In a free cell the arrow picture, elsewhere its head with as much stem as fits (game.css `.car-chevron`).
+    const arrows = [...board.querySelectorAll<HTMLElement>('.car:not([data-moving])')].flatMap((car) => {
+      const arrow = car.querySelector(car.dataset.front === 'free' ? '.arrow-paint' : '.car-chevron')
+      if (!arrow) return []
+      const box = arrow.getBoundingClientRect()
+      const dir = car.dataset.dir
+      const overCar = cars.some(({ picture }) => box.right > picture.left + 0.5 && box.left < picture.left + picture.width - 0.5 && box.bottom > picture.top + 0.5 && box.top < picture.top + picture.height - 0.5)
+      const [length, head] = dir === 'N' || dir === 'S' ? [box.height, box.width] : [box.width, box.height]
+      return [{ car: car.dataset.car ?? '', front: car.dataset.front ?? '', length, head, overCar }]
+    })
+    const lane = board.querySelector('.lane')
+    const [farTop, farBottom] = project(board, [
+      [first.left, first.top],
+      [first.left, first.bottom],
+    ])
+    return {
+      window: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+      rows,
+      cols,
+      gap,
+      target: Number.parseFloat(style.getPropertyValue('--target-min')),
+      // The asphalt as seen: as wide as the plane at its near edge, its layer wider at its far edge (game.css).
+      asphalt: { ...trapezoid(board, { left: 0, top: 0, right: board.offsetWidth, bottom: board.offsetHeight }), far: trapezoid(board, flat(board, [board.querySelector('.asphalt')!])[0]).far },
+      lines,
+      rowWidths: { far: rowWidth(0), near: rowWidth(rows - 1) },
+      line: lane ? Math.max(...(['borderLeftWidth', 'borderTopWidth'] as const).map((side) => Number.parseFloat(getComputedStyle(lane, '::before')[side]))) : 0,
+      cars,
+      arrows,
+      // A deck shows a place per unit of the capacity of its ferry, in 2 columns where it has more than one.
+      decks: [...document.querySelectorAll<HTMLElement>('.berth .deck')].map((deck) => {
+        const units = [...deck.querySelectorAll<HTMLElement>('.deck-unit')]
+        return { places: units.length, columns: new Set(units.map((unit) => unit.style.gridColumn)).size }
+      }),
+      deckCars: [...document.querySelectorAll<HTMLElement>('.deck-unit[data-filled] .deck-sprite')].map((image) => pictureOf(image as HTMLImageElement).width),
+      // The bays of each deck as drawn and the pictures standing in them.
+      deckBays: [...document.querySelectorAll<HTMLElement>('.berth .deck')].map((deck) => [...deck.querySelectorAll('.deck-unit')].map(boxOf)),
+      deckPictures: [...document.querySelectorAll<HTMLElement>('.berth .deck')].map((deck) => [...deck.querySelectorAll<HTMLImageElement>('.deck-sprite')].map(pictureOf)),
+      queueCars: [...document.querySelectorAll<HTMLImageElement>('.queue .car .vehicle-sprite')].map(pictureOf),
+      slots: [...document.querySelectorAll('.queue .slot')].map(boxOf),
+      stage: boxOf(document.querySelector('.game .backdrop')!),
+      orientation: document.querySelector<HTMLElement>('section.game')!.dataset.orientation ?? '',
+      topBar: [...document.querySelector('.game .topbar')!.children].map(boxOf),
+      board: boxOf(board),
+      queue: boxOf(document.querySelector('.game .queue')!),
+      tools: boxOf(document.querySelector('.game .tools')!),
+      ferries: [...document.querySelectorAll<HTMLElement>('.berth .hull-sprite')].map((image) => pictureOf(image as HTMLImageElement)),
+      ramps: [...document.querySelectorAll('.berth .ramp-body')].map(boxOf),
+      boosters: [...document.querySelectorAll('.tools > .tool-round')].map(boxOf),
+      more: boxOf(document.querySelector('[data-tool="more"]')!),
+      rampChevrons: [...document.querySelectorAll('.berth .ramp-chevrons .chevron-paint')].map(boxOf),
+      farRow: farBottom.y - farTop.y,
+    }
+  })
+}

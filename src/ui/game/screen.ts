@@ -33,6 +33,7 @@ import {
   ASPHALT,
   asphaltSpread,
   bayMiddle,
+  carFat,
   DEPTH,
   HULL,
   PLANE,
@@ -688,9 +689,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
 
   /**
    * The places on the active ferry of `berth` (render/deck.ts), painted on the deck as bays shortened into the depth like
-   * the parking, an empty one with the outline of a car, a vehicle of 2 in a bay of both its places. A loaded vehicle
-   * stands upright in its place, seen from behind in the ferry colour, with its shadow. The boarding events remember each vehicle at the unit it started from, so the
-   * deck is read back from there after Undo or Shuffle too. `arriving` is drawn hidden: the boarding car drives there.
+   * the parking and filling the deck, an empty one with the outline of a car, a vehicle of 2 in a bay of both its
+   * places. A loaded vehicle stands upright in the middle of its bay, seen from behind in the ferry colour, with its
+   * shadow. The boarding events remember each vehicle at the unit it started from, so the deck is read back from there
+   * after Undo or Shuffle too. `arriving` is drawn hidden: the boarding car drives there.
    */
   function deckHtml(berth: Berth, ferryIndex: number, ferry: FerryRules | null, capacity: number, used: number, arriving: number | null): string {
     if (!ferry) return ''
@@ -702,12 +704,12 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     }
     const sizes = vehicles.map((carId) => (carId < 0 ? 1 : game.rules.cars[carId].size))
     return deckPlaces(capacity, sizes)
-      .map(({ column, row, span, vehicle }) => {
-        const grid = `grid-column: ${column + 1}; grid-row: ${row + 1} / span ${span}`
+      .map(({ column, row, columns, rows, vehicle }) => {
+        const grid = `grid-column: ${column + 1} / span ${columns}; grid-row: ${row + 1} / span ${rows}; --bay-rows: ${rows}`
         if (vehicle === null) return `<span class="deck-unit" style="${grid}">${deckMark}</span>`
         const carId = vehicles[vehicle]
         const sprite = vehicleSprite(carId < 0 ? 'car' : vehicleType(carId), 'N', ferry.color)?.url
-        const marks = `${span > 1 ? ' data-span="2"' : ''}${carId >= 0 && carId === arriving ? ' data-arriving' : ''}`
+        const marks = `${sizes[vehicle] > 1 ? ' data-span="2"' : ''}${carId >= 0 && carId === arriving ? ' data-arriving' : ''}`
         return `<span class="deck-unit" data-filled${marks} style="${grid}"><span class="deck-vehicle" data-color="${ferry.color}">${sprite ? spriteImg(sprite, 'deck-sprite') : ''}</span></span>`
       })
       .join('')
@@ -1391,6 +1393,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
         grid: { cols: width, rows: height },
         cellGap: px('--grid-gap'),
         pad: px('--board-pad'),
+        queuePad: px('--queue-pad'),
         places: game.board.queueCapacity + options.spaceLimit,
         badge,
         target: px('--target-min'),
@@ -1433,15 +1436,15 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const sidesSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${asphaltWidth} ${asphaltDepth}' preserveAspectRatio='none'><filter id='f' filterUnits='userSpaceOnUse' x='${-2 * fade}' y='${-2 * fade}' width='${asphaltWidth + 4 * fade}' height='${asphaltDepth + 4 * fade}'><feGaussianBlur stdDeviation='${fade / 3}'/></filter><polygon filter='url(#f)' points='${sides.map((point) => point.join(',')).join(' ')}'/></svg>`
     gameEl.style.setProperty('--asphalt-spread', `${spread}px`)
     gameEl.style.setProperty('--asphalt-sides', `url("data:image/svg+xml,${encodeURIComponent(sidesSvg)}")`)
-    gameEl.style.setProperty('--deck-cell', `${layout.deckCell}px`)
-    gameEl.style.setProperty('--deck-cell-h', `${Math.round(layout.deckCell * DEPTH)}px`)
+    gameEl.style.setProperty('--deck-car', `${layout.deckCar}px`)
+    gameEl.style.setProperty('--car-up-aspect', String(spriteAspect('car', 'N')))
+    gameEl.style.setProperty('--car-fat', String(carFat(plane, cell, px('--grid-gap'))))
     // The deck plane, drawn over the deck of the sprite in the perspective of the parking: two rows of places fill it
-    // (BRIEF v1.4, "Po náčrtu 4", 4), a pixel short of it so the rounding of the ship box never lifts a place over
-    // the bow rail.
-    const deckPlane = Math.floor(planeFor((HULL.deck.bottom - HULL.deck.top) * ship.height - 1, plane.perspective))
+    // (BRIEF v1.4, "Náčrt 6 schválen", 3), short of it by a pixel and by the 1 % the painted hulls differ from the
+    // measured one (layout.ts `SPRITE`), so neither rounding nor a hull a little lower lifts a place over the bow rail.
+    const deckPlane = Math.floor(planeFor((HULL.deck.bottom - HULL.deck.top) * ship.height * 0.98 - 1, plane.perspective))
     gameEl.style.setProperty('--deck-plane', `${deckPlane}px`)
     gameEl.style.setProperty('--deck-plane-h', `${(deckPlane - px('--grid-gap')) / 2}px`)
-    gameEl.style.setProperty('--deck-place', `${layout.deckPlace}px`)
     gameEl.style.setProperty('--ship-h', `${ship.height}px`)
     gameEl.style.setProperty('--hull-sprite', String(HULL.sprite))
     gameEl.style.setProperty('--hull-stern', String(HULL.stern))
