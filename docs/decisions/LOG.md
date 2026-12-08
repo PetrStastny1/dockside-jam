@@ -777,3 +777,14 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Kolečko nikdy nepřekrývá auto.
   Důvod: v mezeře 7–10 px by číslo nebylo čitelné. K potvrzení: ne, jde to levně změnit.
 - **Mapa (manažer).** Bod, který by cover ořízl nebo který leží na cíli jiného přístavu, se posune na nejbližší volné místo na viditelné mapě. Cíle 44 px se nikdy nepřekrývají. Ostatní body sedí na datech ±2 px. K potvrzení: ne.
+
+## 8. 12. 2026 – Verze 1.4: číslo mola u výhybky na autě (arbitr)
+
+- **Otázka:** kolečko s číslem mola v okrajovém pruhu (upřesnění výše) nejde přiřadit k autu. Vizuální reviewer to označil jako major. Kolečka se navíc na kraji překrývají (code reviewer, blocker; geiranger/20 a další).
+- **Rozhodnutí (arbitr, možnost d):** kolečko s číslem mola (aspoň 14 px) leží vždy na zadním rohu vlastního auta, proti směru jízdy. Ohnutá šipka zůstává před autem na asfaltu. Nahrazuje to větu o okrajovém pruhu, kód pro okrajový pruh a rozmisťování koleček se odstraní.
+- **Důvod:**
+  - přiřazení k autu je jednoznačné;
+  - kolečka se nikdy nepřekrývají a není potřeba algoritmus rozmístění;
+  - odpovídá to precedentu čísla v ledu na autě.
+  Pravidlo „bez symbolů přes auto“ se týkalo symbolů barev a šipek směru.
+- **K potvrzení Petrem:** ne, jde to levně změnit.
