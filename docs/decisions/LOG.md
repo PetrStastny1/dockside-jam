@@ -755,3 +755,25 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Dodávka tak vždy stojí jen na místech, která byla vidět jako otevřená, a zavřené místo se nikdy neotevře ani neobsadí.
 - **Důvod:** zavřené místo musí hráči spolehlivě říkat „sem nic nepřijde“. První místo dál leží u přídě. Jde jen o vykreslení, dá se levně vrátit.
 - **K potvrzení Petrem:** ano.
+
+## 8. 12. 2026 – Verze 1.4: kontrola celku a upřesnění mechanik
+
+- **Kontrola celku (reviewer opus, Codex, QA, vizuální kontrola) na dab3c3b.** Reviewer a Codex shodně našli tyto nálezy:
+  - při přestavbě zmizelo značení ledu a výhybky (blocker);
+  - kód dvojice je jen pro čtečky (blocker);
+  - chybí pořadí trajektů stejné barvy (major);
+  - posunuté body mapy se překrývají (major);
+  - auto na palubě je na obrazovce jen o 12,9–14,1 % větší (major).
+  QA ani vizuální kontrola blocker ani major nenašly. Opravy jdou ve větvích `wp/release-mechanics` a `wp/release-map`.
+- **Upřesnění bodu 3 rozhodnutí o mechanikách (arbitr), páry.** Data ani logika žádné dvojice aut neznají, páry jsou dva trajekty se stejným kódem (BRIEF §5 „Párový odjezd“). Proto:
+  - kód dvojice je jako cedulka u rampy každého spárovaného trajektu;
+  - když jsou oba aktivní trajekty spárované, spojí jejich rampy namalovaná čára na asfaltu nábřeží;
+  - informaci nese cedulka a text „Čeká na druhou loď“, čára je jen spojnice.
+  K potvrzení: ne. Jde o upřesnění v duchu potvrzeného rozhodnutí a BRIEF §5.
+- **Upřesnění bodu 3, výhybka (arbitr).**
+  - Ohnutá šipka zůstává před autem.
+  - Kolečko s číslem cílového trajektu (aspoň 14 px) leží před autem, když je políčko volné.
+  - Když je políčko před autem obsazené, leží kolečko v okrajovém pruhu asfaltu na konci dráhy auta. Víc koleček v jedné řadě stojí vedle sebe a nepřekrývají se.
+  - Kolečko nikdy nepřekrývá auto.
+  Důvod: v mezeře 7–10 px by číslo nebylo čitelné. K potvrzení: ne, jde to levně změnit.
+- **Mapa (manažer).** Bod, který by cover ořízl nebo který leží na cíli jiného přístavu, se posune na nejbližší volné místo na viditelné mapě. Cíle 44 px se nikdy nepřekrývají. Ostatní body sedí na datech ±2 px. K potvrzení: ne.
