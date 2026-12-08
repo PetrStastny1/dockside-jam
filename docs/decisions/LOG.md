@@ -653,3 +653,19 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
 - **Přijetí náčrtu:** shoda v překryvu – parkoviště ±3 % šířky okna, auto ±10 % velikosti, trajekty a tlačítka na stejném místě. Odchylky se změří a jdou do tabulky.
 - **Překryv jen ve vývoji** (ředitel, k potvrzení: ne): přepínač podmíněný `import.meta.env.DEV` nebo dev parametrem v adrese. Do produkčního buildu se nedostane obrázek předlohy ani kód přepínače, ověří se v build výstupu.
 - **RAMP-3D** se převede přes `tools/art/surfaces.ts`, chevrony kreslí kód.
+
+## 8. 12. 2026 – Verze 1.4: náčrt 6 (WP21e)
+
+- **WP21e** (`wp/wp21-view`, 07de85a, 9df8da9, 7895e3e). Rozložení herní obrazovky je doslova podle předlohy, laděné v překryvu (`?reference`, jen ve vývojovém buildu, v `dist` není):
+  - parkoviště vyplní pás (asfalt 0,98 šířky okna dole);
+  - buňka je nejvýš rozteč předlohy, takže auta nikdy nejsou větší než v předloze;
+  - zadní řada o 10 % menší;
+  - plochá mřížka s naznačenou perspektivou místo CSS 3D (bod 2b);
+  - pruhy 3 px, šipky jako v předloze;
+  - RAMP-3D zapojený, chevrony bílé v poměru předlohy.
+- **Shoda v překryvu (bod 2c) na 432 × 768:** parkoviště 2,4 bodu (limit 3), auto 4,5 % (limit 10), trajekty 1,3 bodu, tlačítka 1,1 bodu. Na 390 × 844 trajekty o 3,4 bodu širší, protože úzký sloupec je záměrně zvětšuje (v1.4, 40 % na telefonu).
+- **Šipky** (volba manažera, k potvrzení: ne): ve volném políčku je šipka v plné velikosti předlohy. V mezeře mezi auty je co největší, ale nikdy nepřekryje auto, takže tam je kratší (0,029–0,072 šířky okna). Mezera mezi auty je jako v předloze (0,033).
+- **Visual review:**
+  - Kontrola celku: rozložení sedí, šipky byly slabé (major) a na 390 nad mřížkou zůstávala prázdná plocha asfaltu (major).
+  - Kontrola oprav: prázdná plocha, čáry 3 px a „…“ 44 px opraveny. Šipky vyřešil další krok, náčrt zkontroloval manažer.
+  - Otevřené minor: tvar aut (brouci proti sedanům předlohy; sprity jsou Petrovy), chybějící scenérie předlohy (dům, maják, lana), na 390 dlažba mezi frontou a parkovištěm, „…“ navíc proti předloze.

@@ -18,7 +18,7 @@ Integrační větev `release/dockside-jam-v1.4` z `main` c398d0b. Plán: `docs/p
 | WP22 no-symbols (zrušení symbolů barev, oprava řezání spritů, ΔE barev aut) | hotovo, review bez blocker/major, mergnuto do `wp/wp21-view` (fc87afa), worktree odstraněn |
 | WP21c sketch4: náčrt 4 podle „Po náčrtu 3“ (390 × 844 a 432 × 768, všechny obrázky, červená skriptem) | hotovo (`wp/wp21-view` 6078c19), visual review 1 kolo bez blockeru; odesláno 8. 12., Petr: „zatím ne OK“ (BRIEF „Po náčrtu 4“) |
 | WP21d sketch5 (bez obrubníku, stání podle směru, hustá úroveň + L5, 3D rampa, silnější perspektiva, tmavší červená) | hotovo (`wp/wp21-view` 6a4e1b3), visual review 1 kolo bez blockeru; náčrt 5 odeslán 8. 12., Petr: NE (BRIEF „Po náčrtu 5“) |
-| WP21e sketch6 (doslovně podle předlohy, rovinj/12, 390 × 844 a 432 × 768) | běží ve `.worktrees/wp21-view`; manažer porovná sám, visual review 1 kolo, STOP do OK. Nepushovat, nemergovat |
+| WP21e sketch6 (doslovně podle předlohy, rovinj/12, 390 × 844 a 432 × 768) | hotovo (`wp/wp21-view` 7895e3e), překryv v tolerancích 2c, visual review + kontrola oprav; náčrt 6 odeslán řediteli 8. 12.; ČEKÁ NA PETROVO OK. Nepushovat, nemergovat |
 | WP21 zbytek kola (cover úvodu a mapy, mechaniky, snímky D6) | čeká na OK |
 | Kontrola celku, PR, CI | čeká. **Nepushovat release/** před OK (push nasadí rozpracovanou hru).** |
 
