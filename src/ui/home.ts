@@ -137,14 +137,17 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
     sceneEl.style.setProperty('--scene-w', `${sceneEl.getBoundingClientRect().width / currentShellScale()}px`)
     // The scene is zoomed with the layout, so its translation is in zoomed pixels. Each fit changes the height of the
     // scene and so where its quay edge falls, which is why the move is made again for each.
-    const actions = actionsEl.getBoundingClientRect()
     for (const fit of SCENE_FITS) {
       sceneEl.dataset.fit = fit
       sceneBox.style.translate = ''
       const shift = cover.quayY - (quay.getBoundingClientRect().bottom - frame.top)
       sceneBox.style.translate = `0 ${shift / currentShellScale()}px`
+      // The card is measured for each fit too: a taller scene pushes it down.
+      const actions = actionsEl.getBoundingClientRect()
       const scene = sceneEl.getBoundingClientRect()
-      const clash = scene.left < actions.right && actions.left < scene.right && scene.bottom > actions.top - 4
+      // The row and the parking keep a small gap above the card; the ferries only must not reach under it.
+      const gap = fit === 'none' ? 0 : 4
+      const clash = scene.left < actions.right && actions.left < scene.right && scene.bottom > actions.top - gap
       if (fit === 'hidden' || (!clash && scene.bottom <= frame.bottom)) break
     }
     Object.assign(picture.style, {

@@ -385,7 +385,7 @@
 }
 
 .scene[data-fit='queue'] .scene-lot,
-.scene[data-fit='none'] :is(.scene-queue, .scene-lot) {
+.scene:is([data-fit='none'], [data-fit='hidden']) :is(.scene-queue, .scene-lot) {
   display: none;
 }
 

@@ -11,6 +11,9 @@ import { dialog, openWith, playerProfile } from './shell-helpers.ts'
 test.use({ reducedMotion: 'reduce' })
 
 const VIEWPORTS = [
+  { width: 320, height: 568 },
+  { width: 360, height: 640 },
+  { width: 375, height: 667 },
   { width: 390, height: 844 },
   { width: 1366, height: 768 },
   { width: 1920, height: 1080 },
@@ -60,7 +63,8 @@ for (const viewport of VIEWPORTS) {
     const orientation = orientationOf(viewport)
 
     test('the title screen is a cover, its ramps lie on the quay edge of the picture and the controls are whole on screen', async ({ page }) => {
-      await openWith(page, playerProfile(3))
+      // A new player has no badges under the menu, so the card is at its lowest and the ferries have the most room.
+      await openWith(page, viewport.height <= 667 ? null : playerProfile(3))
       const home = page.locator('main.home')
       await expect(home).toHaveAttribute('data-backdrop', 'ready')
       const picture = await rectOf(home.locator('.home-picture'))
@@ -71,10 +75,20 @@ for (const viewport of VIEWPORTS) {
       const quay = picture.y + (intro[orientation].quayEdgeY / intro[orientation].height) * picture.height
       const ships = await home.locator('.scene-ship[data-state="docked"]').all()
       expect(ships).toHaveLength(2)
+      const card = await rectOf(home.locator('.home-actions'))
+      const hidden = (await home.locator('.scene').getAttribute('data-fit')) === 'hidden'
       for (const ship of ships) {
         const box = await rectOf(ship)
         expect(Math.abs(box.y + box.height - quay), `ramp at ${box.y + box.height}, quay edge at ${quay}`).toBeLessThanOrEqual(TOLERANCE)
+        if (hidden) {
+          // The ferries are left out only when they cannot stand on the edge above the card.
+          expect(box.y + box.height, 'ferries hidden though they fit above the card').toBeGreaterThan(card.y)
+        } else {
+          await expect(ship).toBeVisible()
+          expect(box.y + box.height).toBeLessThanOrEqual(card.y + 0.5 + (card.x + card.width <= box.x || box.x + box.width <= card.x ? 1e6 : 0))
+        }
       }
+      if (viewport.height >= 640) expect(hidden, 'the ferries show on a phone of this height').toBe(false)
 
       for (const control of ['main', 'map', 'harbour', 'logbook', 'settings']) {
         const box = await rectOf(home.locator(`[data-action="${control}"]`))
