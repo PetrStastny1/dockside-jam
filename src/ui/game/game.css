@@ -11,7 +11,7 @@
  * and the sprites. The parking and the waiting row are planes in perspective (BRIEF v1.4, "Po náčrtu 2", A1): square
  * cells tipped back by `--tilt` through the perspective `--plane-p` (layout.ts `PLANE`), so the lines, chevrons and
  * "P" painted on them shorten and converge with them, while the cars stand upright on them. The deck is still shortened
- * by `--depth` (layout.ts `DEPTH`). The textures of the ground are tokens (tokens.css, "TEXTURES WAITING FOR PETR").
+ * by `--depth` (layout.ts `DEPTH`). The textures of the ground are tokens (tokens.css, "Surfaces of the parking").
  */
 
 .game {
@@ -675,11 +675,12 @@
  * stone curb with sand blown against it on both sides, so it passes into the paving without a sharp grey edge. */
 .board,
 .queue-slots {
-  /* Width of the side curbs; their top face is shortened into the depth, and the face below it is 12 / 44 of that
-   * (the bands of the curb picture, tokens.css). */
+  /* Width of the side curbs; the top face of the far and near curbs is as deep, and the face below it keeps its share
+   * of the band in the curb picture (tokens.css): far 109 px band with an 84 px top face, near 120 px with 87. */
   --curb-side: calc(var(--ground-cell) * 0.12);
   --curb-top: calc(var(--curb-side) * var(--depth));
-  --curb-band: calc(var(--curb-top) * 56 / 44);
+  --curb-far: calc(var(--curb-top) * 109 / 84);
+  --curb-near: calc(var(--curb-top) * 120 / 87);
   --dust: calc(var(--ground-cell) * 0.16);
   /* The perspective shortens everything on the plane. */
   --depth: 1;
@@ -687,7 +688,7 @@
   position: relative;
   margin-bottom: var(--plane-lift);
   background: var(--asphalt-texture) 0 0 / var(--asphalt-tile) calc(var(--asphalt-tile) * var(--depth)), var(--quay-asphalt);
-  box-shadow: inset 0 0 var(--dust) calc(var(--dust) * 0.3) var(--quay-dust);
+  box-shadow: inset 0 0 var(--dust) var(--quay-dust);
   transform: perspective(var(--plane-p)) rotateX(var(--tilt));
   transform-origin: 50% 100%;
   transform-style: preserve-3d;
@@ -708,9 +709,9 @@
 .queue-slots::before {
   position: absolute;
   z-index: -1;
-  inset: calc(-1 * var(--curb-top)) calc(-1 * var(--curb-side)) calc(-1 * var(--curb-band));
+  inset: calc(-1 * var(--curb-top)) calc(-1 * var(--curb-side)) calc(-1 * var(--curb-near));
   border: solid transparent;
-  border-width: var(--curb-band) var(--curb-side);
+  border-width: var(--curb-far) var(--curb-side) var(--curb-near);
   border-image-source: var(--curb-image);
   border-image-slice: var(--curb-slice);
   border-image-repeat: round;

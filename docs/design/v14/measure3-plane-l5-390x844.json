@@ -59,15 +59,15 @@
     },
     "sketch": {
       "far": {
-        "hex": "#998983",
-        "oklch": "oklch(64.2% 0.022 39.8)"
+        "hex": "#988780",
+        "oklch": "oklch(63.6% 0.023 43.1)"
       },
       "near": {
-        "hex": "#7c6d66",
-        "oklch": "oklch(54.6% 0.022 48)"
+        "hex": "#7a6b63",
+        "oklch": "oklch(53.9% 0.023 49.4)"
       },
-      "oklchLightnessFar": 64.2,
-      "oklchLightnessNear": 54.6
+      "oklchLightnessFar": 63.6,
+      "oklchLightnessNear": 53.9
     }
   },
   "asphalt": {
@@ -76,11 +76,11 @@
       "oklch": "oklch(59.2% 0.018 31.3)"
     },
     "sketch": {
-      "hex": "#8e7e78",
-      "oklch": "oklch(60.5% 0.021 41.1)"
+      "hex": "#8c7c75",
+      "oklch": "oklch(59.8% 0.023 44.9)"
     },
-    "hueGapDegrees": 9.8,
-    "deltaE2000": 2.08
+    "hueGapDegrees": 13.6,
+    "deltaE2000": 2.3
   },
   "carToBay": {
     "method": "widest row of saturated pixels of the body (chrome left out) against the near edge of its bay; rows from far (0) to near (2)",
@@ -154,8 +154,8 @@
       "perFarCell": 0.031
     },
     "sketch": {
-      "px": 1.99,
-      "perFarCell": 0.026
+      "px": 2.18,
+      "perFarCell": 0.028
     }
   },
   "tapAreas": {

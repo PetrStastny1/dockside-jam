@@ -634,7 +634,7 @@ landscape 3:2, 1536 × 1024 px PNG illustrated nautical map of Europe for a harb
 
 # Herní plocha v1.4
 
-Obrázky herní plochy podle BRIEF v1.4 („jeden pohled“, doplňky A–D). Do jejich dodání kreslí hra zástupce: šum ve stejných tónech, ploché barvy a stíny, žádný přechod (gradient). Každý zástupce je v kódu jedna hodnota (`src/styles/tokens.css`, blok „TEXTURES WAITING FOR PETR“, a `src/ui/game/game.css` u tlačítek a trupů), výměna obrázku nemění rozměry ani řezy.
+Obrázky herní plochy podle BRIEF v1.4 („jeden pohled“, doplňky A–D). Do jejich dodání kreslí hra zástupce: šum ve stejných tónech, ploché barvy a stíny, žádný přechod (gradient). Každý zástupce je v kódu jedna hodnota (`src/styles/tokens.css` u povrchů, `src/ui/game/game.css` u tlačítek a trupů), výměna obrázku nemění rozměry ani řezy.
 
 Postup v ChatGPT je stejný jako u kulis: na začátku chatu nahraj `docs/game/reference/pristav-uroven.png` a napiš „Z tohoto obrázku vezmi jen styl kresby a barevnost. Zatím nic nekresli.“ Obrázek ulož jako `<ID>.png` do `~/Documents/Projekty/hry/dockside-jam-obrazky/hotove/`. Hra ho převede na WebP a uloží na cílovou cestu z tabulky.
 
@@ -644,7 +644,7 @@ Postup v ChatGPT je stejný jako u kulis: na začátku chatu nahraj `docs/game/r
 |---|---|---|---|---|---|
 | ASPHALT | `src/game/render/surfaces/asphalt.webp` | 1024 × 1024, hra zmenší na 512 × 512 | dlaždice bez švu, kolmo shora | ne | jeden |
 | PAINT-WEAR | `src/game/render/surfaces/paint-wear.webp` | 1024 × 1024, hra zmenší na 256 × 256 | dlaždice bez švu, maska v alfa kanálu | ano | jeden |
-| CURB | `src/game/render/surfaces/curb.webp` | 1024 × 1024, hra zmenší na 512 × 512 | 9-slice, řezy 56 / 64 / 56 / 64 px (při 512 px) | ano, prostředek prázdný | jeden |
+| CURB | `src/game/render/surfaces/curb.webp` | 1024 × 1024, hra zmenší na 512 × 512 | 9-slice, ve hře řezy 59 / 51 / 65 / 51 px (při 512 px, změřeno na dodaném obrázku) | ano, prostředek prázdný | jeden |
 | RAMP | `src/game/render/surfaces/ramp.webp` | 1024 × 1024, hra zmenší na 256 × 256 | dlaždice bez švu, kolmo shora, neutrálně šedá | ne | jeden |
 | FERRY-1-PAINT … FERRY-5-PAINT | `src/game/render/sprites/ferry-<n>-<barva>.webp` (např. `ferry-1-r.webp`) | 1536 × 1024, arch 10 trupů | arch jako `FERRY.png`, pohled 62° | ano | 10 barev nákladu |
 | BUTTON-ROUND | `src/ui/game/buttons/round.webp`, `round-pressed.webp`, `plaque.webp` | 1024 × 1024 | samostatné obrázky, pohled 62° | ano | normální, stisknuté; štítek počtu |
@@ -656,7 +656,7 @@ Postup v ChatGPT je stejný jako u kulis: na začátku chatu nahraj `docs/game/r
 - Formát: PNG 1024 × 1024 px, dlaždice, která navazuje na všech čtyřech stranách.
 - Obsah (cz): teplý prašný asfalt předlohy, jemné zrno, světlejší prach, pár měkkých skvrn, žádné čáry ani předměty.
 - Barva: průměr má odpovídat asfaltu předlohy, změřený tón `#907f79` (`oklch(61.1% 0.023 39.9)`); hra kontroluje odchylku odstínu do 15° a ΔE2000 do 8.
-- Zástupce teď: tři vrstvy šumu (`--asphalt-texture`) přes `--quay-asphalt`.
+- Ve hře od 8. 12. 2026: `asphalt.webp` 512 × 512, dlaždice 256 CSS px (`--asphalt-tile`). Průměr dodaného obrázku `#907f79`, odstín 39°, bez švu a bez přechodu přes dlaždici.
 
 ```
 seamless tileable texture, 1024 × 1024 px PNG, seen exactly straight from above (orthographic top view, no perspective, no horizon). Warm, slightly dusty sun-baked asphalt of a Mediterranean harbour parking lot, in the same hand-painted style and colour as the parking surface of the attached reference image: average colour warm grey-taupe close to #907f79, fine grain, light sandy dust in soft patches, a few faint darker oil stains and small cracks, very low contrast so cars on top stay readable. The texture must tile perfectly on all four edges with no visible seams and no repeating landmarks. Even lighting, no cast shadows, no vignette, no gradient across the tile. Strictly no painted lines, no markings, no letters, no 'P', no arrows, no cars, no objects, no curb, no frame, no text, no watermark.
@@ -666,7 +666,7 @@ seamless tileable texture, 1024 × 1024 px PNG, seen exactly straight from above
 
 - Formát: PNG 1024 × 1024 px s průhledností, dlaždice bez švu.
 - Obsah (cz): bílá plocha s průhlednými místy, kde je barva čar ošoupaná. Hra jí maskuje bílé čáry, šipky ramp a „P“.
-- Zástupce teď: šum jako maska (`--paint-wear`).
+- Ve hře od 8. 12. 2026: `paint-wear.webp` 256 × 256, dlaždice 128 CSS px (`--paint-wear-tile`). Dodaný obrázek má mezi ošoupanými místy krytí 190/255 (74 %), čímž by zesvětlil všechny bílé čáry a šipky na rampě by na bílém trajektu zmizely; při převodu se proto alfa násobí 255/190. Ošoupaných míst je málo (0,3 % plochy průhledné), čáry tak působí skoro rovnoměrně.
 
 ```
 seamless tileable alpha mask texture, 1024 × 1024 px PNG with transparency, straight top view. Pure white paint that is about 75% opaque overall, with irregular worn-off spots, tiny chips and scuffs where the paint is fully transparent, like old road paint on asphalt in the attached reference image. Only white and transparency, no other colour, no shading, no shapes or letters. Must tile perfectly on all four edges with no visible seams. No text, no watermark.
@@ -676,7 +676,7 @@ seamless tileable alpha mask texture, 1024 × 1024 px PNG with transparency, str
 
 - Formát: PNG 1024 × 1024 px s průhledností; hra zmenší na 512 × 512 px a použije jako 9-slice s řezy **nahoře 56, vpravo 64, dole 56, vlevo 64 px** (při 512 px; v obrázku 1024 px tedy 112 / 128 / 112 / 128).
 - Obsah (cz): rám z kamenných obrubníků kolem asfaltu, viděný pod úhlem 62°: nahoře horní plocha 44 px a pod ní vnitřní svislá stěna 12 px, dole horní plocha 44 px a pod ní vnější svislá stěna 12 px (v hloubce se stěny ukazují jen na straně k divákovi), po stranách jen horní plocha 64 px. Prostředek je průhledný, rohy jsou celé kameny. Spáry pravidelně.
-- Zástupce teď: tytéž pásy v barvě kamene se šumem a spárami (`--curb-image`), prach přechází na dlažbu měkkým stínem.
+- Ve hře od 8. 12. 2026: `curb.webp` 512 × 512. Dodaný rám nesahá k okraji obrázku (průhledný okraj 36–37 px), hra ho proto před zmenšením ořízne na kameny (x 36–987, y 37–984). Pásy v obrázku 1024 px: nahoře 109 (horní plocha 84 + vnitřní stěna 25), dole 120 (87 + vnější stěna 33), po stranách 95; ve hře řezy `--curb-slice: 59 51 65 51` a poměry stěn v `game.css` (`--curb-far`, `--curb-near`). Prach přechází na dlažbu měkkým stínem.
 
 ```
 1024 × 1024 px PNG with transparent background, a rectangular frame of pale warm limestone curb stones around an empty transparent centre, drawn in the hand-painted style of the curbs of the attached reference image and seen from the same high three-quarter view (about 62 degrees from the ground). Exact band widths in pixels: top band 112 px (88 px top face of the stones and below it 24 px of the inner vertical face in shade), bottom band 112 px (88 px top face and below it 24 px of the outer vertical face in shade), left and right bands 128 px of top face only. Square corner stones, joints every 128 px along the bands, slight wear and a little sand dust on the inner edge. Everything outside the frame and the whole centre are fully transparent. No asphalt, no lines, no objects, no text, no watermark.

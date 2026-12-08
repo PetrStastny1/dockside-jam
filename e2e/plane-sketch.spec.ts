@@ -121,12 +121,12 @@ function readPlanes(page: Page) {
       [placesLeft, placesBottom],
       [placesRight, placesBottom],
     ])
-    // The inner face of the far curb: 12 of the 56 px of its band, below its top face of 44 (game.css `--curb-band`),
-    // the top face 0.12 of a cell wide.
+    // The inner face of the far curb: 25 of the 109 px of its band, below its top face of 84 that ends at the edge of
+    // the asphalt (game.css `--curb-far`), the top face 0.12 of a cell deep.
     const curbTop = Number.parseFloat(getComputedStyle(game).getPropertyValue('--cell')) * 0.12
     const [faceTop, faceBottom] = project(board, [
-      [left, -curbTop * (12 / 44)],
       [left, 0],
+      [left, curbTop * (25 / 84)],
     ])
     // The way of a car from its sprite: one seen from the side lies across the row.
     const wayOf = (car: Element) => (car.querySelector('.vehicle-sprite[src*="-left-"]') ? 'across' : 'along')
@@ -235,7 +235,16 @@ test('plane-l5-390x844: rovinj/5, the parking and the waiting row in perspective
   // A car against its bay, per row: the width of its body against the near edge of its bay.
   const [refBodies, sketchBodies] = await Promise.all([
     bodyWidths(page, referencePng, REFERENCE_PLANE.cars.map(({ box }) => box)),
-    bodyWidths(page, png, planes.cars.map(({ picture }) => picture)),
+    // Within its bay only: the roof of a far car rises past the bay onto the stone of the curb, which is as saturated
+    // as a body.
+    bodyWidths(
+      page,
+      png,
+      planes.cars.map(({ picture, bay }) => {
+        const top = Math.max(picture.top, bay.top)
+        return { left: picture.left, top, width: picture.width, height: picture.top + picture.height - top }
+      }),
+    ),
   ])
   const referenceBay = (row: number) => {
     const [left, right] = referenceSides(refParking.rows[row + 1])
