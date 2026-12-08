@@ -304,6 +304,13 @@ Má přednost před vším výše v sekci v1.4. Ruší obrubník kolem parkoviš
 >
 > Pak pošli náčrt 5 na 390×844 a 432×768 vedle předlohy (hustá úroveň i úroveň 5) a čekej na OK.
 
+#### Oprava k bodu 2 náčrtu 4 a nový PAINT-WEAR (Petr, 8. 12. 2026, verze 1.4)
+
+Má přednost před bodem 2 v „Po náčrtu 4“: místo stání pro každé auto jízdní pruhy.
+
+> Nový PAINT-WEAR je v /Users/petrstastny/Documents/Projekty/hry/dockside-jam-obrazky/hotove/PAINT-WEAR.png (1024×1024, bílá 100 % + plně průhledná ošoupaná místa 23 %, dlaždice bez švu). Zapoj ho do náčrtu 5; fullAlpha převod už není potřeba, krytí je binární.
+> Oprava k bodu 2: předloha nemá mřížku stání, ale jízdní pruhy s bílými čárami a směrovými šipkami, ve kterých auta stojí natěsno. Udělej to stejně jako v předloze – čáry oddělují pruhy, ne jednotlivá auta.
+
 #### Symboly barev zrušené (Petr, 8. 12. 2026, verze 1.4)
 
 Má přednost před vším výše i níže. Ruší pravidla o symbolech barev a přístupnosti barev: §9 (symbol stejného tvaru a barvy na autě, palubní kartě, příští kartě a v Rozpisu, sloupce „Tvar“ a „Barva tvaru“ v tabulce barev, nášivky s kontrastním okrajem, rozlišení bez barev), volbu „Symboly barev“ z rozhodnutí arbitra v1.4 i Petrovo potvrzení „Symboly barev ve výchozím stavu vypnuté“ v „Doplnění po náčrtu“. Název barvy zůstává jen v přístupném popisku (`aria-label`) a v textu Rozpisu.
