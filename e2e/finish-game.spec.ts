@@ -140,9 +140,10 @@ async function measure(page: Page, viewport: { width: number; height: number }) 
       cellPitchPx: round(pitch, 1),
     },
     queue: {
-      // Under the waiting places down to the parking, as a share of the window height.
-      gapToAsphalt: { ofWindowHeight: round((scene.asphalt.top - slotBottom) / H, 4), reference: round((ref.asphalt.from - REFERENCE_QUEUE.bottom) / REFERENCE_SIZE.height, 4) },
-      gapToOuterLine: { ofWindowHeight: round((scene.lines.top - slotBottom) / H, 4), reference: round((885.5 - REFERENCE_QUEUE.bottom) / REFERENCE_SIZE.height, 4) },
+      // Portrait only: under the waiting places down to the parking, as a share of the window height. On a landscape
+      // window the parking lies on the square beside them.
+      gapToAsphalt: portrait && { ofWindowHeight: round((scene.asphalt.top - slotBottom) / H, 4), reference: round((ref.asphalt.from - REFERENCE_QUEUE.bottom) / REFERENCE_SIZE.height, 4) },
+      gapToOuterLine: portrait && { ofWindowHeight: round((scene.lines.top - slotBottom) / H, 4), reference: round((885.5 - REFERENCE_QUEUE.bottom) / REFERENCE_SIZE.height, 4) },
       car: queueCar && { widthPx: round(queueCar.width), heightPx: round(queueCar.height), perPitch: round(queueCar.width / pitch, 3), reference: round(REFERENCE_QUEUE.car / referencePitch, 3), againstFarRowAlong: percent(queueCar.width / meanOf(scene.cars.filter((car) => car.way === 'along' && car.row === 0).map((car) => car.picture.width))) },
     },
     decks: {
@@ -150,11 +151,12 @@ async function measure(page: Page, viewport: { width: number; height: number }) 
       carOfFerry: { now: deckCar, sketch6: own.decks.carOfFerry.sketch.map((value) => round(value, 3)), reference: round(ref.deckCar / (ref.ferries[0].right - ref.ferries[0].left), 3) },
       growthPercent: deckCar.map((value) => percent(value / own.decks.carOfFerry.sketch[0])),
       baysOverRails: overRails,
-      debug: { deckRails, bays: scene.deckBays },
     },
     ferries: ships.map((ship, index) => ({ widthPx: round(ship.width), ofWindowWidth: round(ship.width / W, 4), rampOffQuayPx: round(scene.ramps[index].bottom - quay, 2) })),
     quayEdgePx: round(quay, 1),
-    topBarOverFerries: coveredFerries,
+    // Landscape only (add-on C): the top bar lies over the sea and covers no ferry. On a portrait window it may cut the
+    // mast and the top of the bridge (layout.ts `HULL.crop`).
+    topBarOverFerries: portrait ? null : coveredFerries,
     boosters: scene.boosters.map((button) => round(button.width)),
     taps: {
       method: 'the box of each car on screen; a small car takes taps up to `reach` around it besides (layout.ts tapReach)',

@@ -1,22 +1,22 @@
 // Layout of the game screen (BRIEF, "Přestavba herní obrazovky podle předlohy s předností", v1.4 with its add-ons C
-// and D, and the reference docs/game/reference/pristav-uroven.png). The backdrop of the window's orientation covers
-// the whole window (`coverBox`), and the parts are placed by the coordinates of that picture, so the ramps land on its
-// quay edge (`QUAY_EDGE`).
+// and D, "Po náčrtu 2" B2 and "Náčrt 6 schválen", and the reference docs/game/reference/pristav-uroven.png). The
+// backdrop of the window's orientation covers the window (`coverBox`), and the parts are placed by the coordinates of
+// that picture, so the ramps land on its quay edge (`QUAY_EDGE`).
 //
-// Portrait: one centred column as wide as the window and at most as wide as the reference (941 : 1672), cut into bands
-// by shares of the picture height: the top bar, the ferries with their ramps on the quay edge, the waiting row, the
-// parking and the boosters. The parking is the width of the column (less a margin) and the cell is its width over the
-// columns of the grid, limited by the band height for a tall grid. A vehicle may be smaller on a deck.
+// Portrait: one centred column as wide as the window and at most as wide as the reference (941 : 1672): the top bar
+// and the ferries with their ramps on the quay edge in bands of the picture height, then the waiting row, the parking
+// right under it and the boosters right under the parking, as far apart as in the reference (`GAPS`); a window taller
+// than the reference keeps the paving under the boosters. The parking is the width of the column (less a margin) and
+// the cell is its width over the columns of the grid, at most the pitch of the reference, less for a tall grid.
 //
-// Landscape (add-on C): the free places of the landscape picture (backdrop.ts `BACKDROP_ZONES`): the two ferries in the
-// sea at the top left under the top bar, the waiting row on the quay under them, the boosters below it and the parking
-// centred on the square at the right. A vehicle is one size on the parking, in the waiting row and on a deck: the
-// largest that fits two rows on the deck of the largest ferry the sea takes. When the grid or the waiting row does not
-// fit at that size, the whole scene is smaller by one factor. A window wider than 16:9 lays the scene as a 16:9 window
-// of its height; its blurred continuation fills the sides.
+// Landscape (add-on C, B2): the free places of the landscape picture (backdrop.ts `BACKDROP_ZONES`), each part at its
+// own scale: the two ferries fill the sea at the top left under the top bar, the waiting row lies on the quay under
+// them, the boosters at the bottom of the quay and the parking fills the square at the right. A window wider than 16:9
+// lays the scene as a 16:9 window of its height; its blurred continuation fills the sides.
 //
 // Everything on the ground is seen from above like the backdrop and the sprites, so cells are shortened into the depth
-// (`DEPTH`), in one perspective (`parkingPlane`) shared by the parking, the waiting row and the decks.
+// (`DEPTH`), in one perspective (`parkingPlane`) shared by the parking, the waiting row and the decks. A car on the
+// parking, in the waiting row and on a deck is drawn about 18 % larger than in sketch 6 (`LANE`, `DECK_CAR`).
 
 import { BACKDROP_SIZE, BACKDROP_ZONES, type Orientation, type ZoneShare } from './backdrop.ts'
 import { spriteAspect } from './spriteNames.ts'

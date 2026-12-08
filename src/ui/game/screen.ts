@@ -1010,7 +1010,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
               }).finished
             })
             element.dataset.moving = ''
-            // A deck smaller than the waiting places takes the vehicle smaller (layout.ts `deckCell`).
+            // A car on the deck is drawn at its own size (layout.ts `DECK_CAR`), smaller or larger than in the row.
             const scale = Math.min(target.width, target.height) / Math.min(first.width, first.height)
             const boarding = motion.animate(element, [{ transform: 'none' }, { transform: `translate(${target.x + target.width / 2 - (first.x + first.width / 2)}px, ${target.y + target.height / 2 - (first.y + first.height / 2)}px) scale(${scale})` }], {
               duration,
