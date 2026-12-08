@@ -93,6 +93,28 @@ function dilate(mask: Uint8Array, width: number, height: number, radius: number)
   return result
 }
 
+/**
+ * Sprites grouped into rows. Rows are the bands of the sheet that no sprite crosses, each with the same number of
+ * sprites, ordered left to right. The layout is read from the sheet, not from its proportions: a sheet of tall sprites
+ * (bus, truck) is portrait yet still two rows of five. Without such bands the centres are sliced into `grid.rows`.
+ */
+function rowsOf(bounds: Region[], grid: SheetGrid): { box: Region; index: number }[][] {
+  const items = bounds.map((box, index) => ({ box, index }))
+  const bands: typeof items[] = []
+  let bandBottom = -Infinity
+  for (const item of [...items].sort((a, b) => a.box.top - b.box.top)) {
+    if (item.box.top > bandBottom) bands.push([])
+    bands[bands.length - 1].push(item)
+    bandBottom = Math.max(bandBottom, item.box.bottom)
+  }
+  const sliced = bands.every((band) => band.length === bands[0].length) && bands.length * bands[0].length === grid.rows * grid.columns
+    ? bands
+    : Array.from({ length: grid.rows }, (_, row) =>
+        [...items].sort((a, b) => a.box.top + a.box.bottom - (b.box.top + b.box.bottom)).slice(row * grid.columns, (row + 1) * grid.columns),
+      )
+  return sliced.map((row) => row.sort((a, b) => a.box.left + a.box.right - (b.box.left + b.box.right)))
+}
+
 const gap = (a: Region, b: Region) => Math.max(0, a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom)
 
 /**
@@ -132,12 +154,7 @@ export function cutSheet(alpha: Uint8Array, width: number, height: number, grid:
     box.bottom = Math.max(box.bottom, speck.bottom)
   }
 
-  const order = bounds
-    .map((box, index) => ({ box, index, centerY: (box.top + box.bottom) / 2 }))
-    .sort((a, b) => a.centerY - b.centerY)
-  const ordered = Array.from({ length: grid.rows }, (_, row) =>
-    order.slice(row * grid.columns, (row + 1) * grid.columns).sort((a, b) => (a.box.left + a.box.right) / 2 - (b.box.left + b.box.right) / 2),
-  ).flat()
+  const ordered = rowsOf(bounds, grid).flat()
 
   return ordered.map(({ box, index }) => {
     const x = Math.max(0, box.left - MARGIN)

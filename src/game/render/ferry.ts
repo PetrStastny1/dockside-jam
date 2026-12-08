@@ -1,5 +1,5 @@
 // A ferry seen from above, bow towards the sea and the open stern towards the ramp. The skin changes only hull,
-// stripe, cabin, ornament and the gold trim; the ferry colour, symbol, capacity, berth mark and pair code are drawn by
+// stripe, cabin, ornament and the gold trim; the ferry colour, capacity, berth mark and pair code are drawn by
 // the screen around it, so a skin can never hide game information (BRIEF §9).
 
 import type { FerrySkin, Ornament, SkinLook } from '../../content/types.ts'
@@ -46,7 +46,7 @@ export function ferrySvg({ look, gold }: FerryLook): string {
  * The skin over a hull sprite (`ferry-<n>.webp`, in its pixel box): a swallow-tailed pennant on the front of the bridge,
  * between the lifebuoys, with the ornament, in the cabin and stripe colours, gold for the gold variant. Several skins
  * share a hull, so the pennant tells them apart; it stays under the cut top of the ferry (layout.ts `HULL.crop`) and
- * clear of the deck, the ramp and their colour symbols. It is positioned so it paints over the sprite, whose shadow
+ * clear of the deck and the ramp. It is positioned so it paints over the sprite, whose shadow
  * filter would otherwise lift the sprite above it.
  */
 export function ferrySkinOverlaySvg({ look, gold }: FerryLook): string {

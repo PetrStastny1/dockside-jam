@@ -49,6 +49,23 @@ describe('cutting a sheet', () => {
     })
   })
 
+  test('a portrait sheet of tall sprites of different heights is still two rows of five, row by row', () => {
+    // Like BUS-UP: the sheet is portrait because the sprites are tall, and the heights in a row differ so much that the
+    // centres of the second row's tall sprites lie above those of the first row's short ones.
+    const heights = [60, 40, 56, 44, 50]
+    const rects: Rect[] = []
+    for (let row = 0; row < 2; row++) {
+      for (let column = 0; column < 5; column++) rects.push({ x: 10 + column * 24, y: 10 + row * 70 + (row === 0 ? 60 - heights[column] : 0), w: 12, h: heights[column] })
+    }
+    const width = 140
+    const height = 150
+    const cuts = cutSheet(sheet(width, height, rects), width, height, vehicleSheetGrid(width, height))
+    assert.deepEqual(
+      cuts.map(({ box }) => [box.x + 3, box.y + 3]),
+      rects.map((rect) => [rect.x, rect.y]),
+    )
+  })
+
   test('a portrait sheet is 2 sprites wide and 5 tall', () => {
     const { rects, width, height } = irregular(2, 5)
     assert.deepEqual(vehicleSheetGrid(width, height), { rows: 5, columns: 2 })
