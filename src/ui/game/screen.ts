@@ -28,12 +28,13 @@ import { backdropImageUrl } from '../../game/render/backdropImages.ts'
 import { cascadeDurations, type Step } from '../../game/render/cascade.ts'
 import { ferrySkinOverlaySvg, ferrySvg, type FerryLook } from '../../game/render/ferry.ts'
 import { deckPlaces } from '../../game/render/deck.ts'
-import { chevronSvg, coinSvg, deckCarSvg, iconSvg, paintedArrowHeadSvg, paintedArrowSvg, parkingSvg } from '../../game/render/icons.ts'
+import { chevronSvg, coinSvg, deckCarSvg, iconSvg, paintedArrowHeadSvg, paintedArrowSvg, parkingSvg, switchArrowSvg } from '../../game/render/icons.ts'
 import {
   ASPHALT,
   asphaltSpread,
   bayMiddle,
   carFat,
+  DECK_GAP,
   DEPTH,
   HULL,
   PLANE,
@@ -56,7 +57,7 @@ import { hullSprite, paintedHullSprite, vehicleSprite } from '../../game/render/
 import { patchStyle } from '../../game/render/patchColour.ts'
 import { vehicleSvg } from '../../game/render/vehicles.ts'
 import { createTranslator, type MessageKey } from '../../i18n/index.ts'
-import { colorName, ferryInfoHtml, scheduleListHtml } from './ferryCards.ts'
+import { colorName, ferryInfoHtml, ferryMarksHtml, scheduleListHtml } from './ferryCards.ts'
 import { ARROW_KEYS, nearestCar, type GridCar } from './keyboard.ts'
 import { createLessons, type Lesson } from './lessons.ts'
 import { createMotion, motionMs, type MotionName } from './motion.ts'
@@ -146,6 +147,8 @@ const UI_REFERENCE_HEIGHT = 900
 const TIP_MS = 3000
 /** Share of a departure after which the next ferry starts to arrive (the short overlap of §8). */
 const DEPARTURE_LEAD = 2 / 3
+/** Pieces the ice of a car breaks into when it thaws. */
+const ICE_SHARDS = 6
 
 const BERTHS: readonly Berth[] = [0, 1]
 const BOOSTERS: readonly BoosterId[] = ['undo', 'shuffle', 'space']
@@ -218,7 +221,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
             <div class="deck"></div>
             <div class="ramp"><span class="ramp-shadow"></span><span class="ramp-body"><span class="ramp-plate"></span><span class="ramp-chevrons">${chevronSvg()}</span></span></div>
             <div class="ferry-info visually-hidden"></div>
+            <div class="ferry-marks" aria-hidden="true" hidden></div>
           </div>
+          <span class="ramp-barrier" aria-hidden="true"><span class="barrier-post"></span><span class="barrier-arm"></span><span class="barrier-post"></span></span>
           <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
         </div>
       </div>
@@ -301,6 +306,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const berthEls = BERTHS.map((berth) => find(`.berth[data-berth="${berth}"]`))
   const part = (berth: Berth, selector: string) => find(selector, berthEls[berth])
   const motion = createMotion(gameEl, find('.motion-timer'))
+  const reduced = () => gameEl.dataset.motion === 'reduced'
   const carEls = new Map<number, HTMLButtonElement>()
   /** Car ID per `berth:ferry:deck unit` it boarded from (see `deckHtml`). */
   const boarded = new Map<string, number>()
@@ -391,9 +397,25 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     element.dataset.pose = key
     const type = vehicleType(carId)
     const sprite = vehicleSprite(type, pose, covered ? 'W' : game.rules.cars[carId].color)
-    find('.car-body', element).innerHTML = sprite
-      ? `<img class="vehicle-sprite" src="${sprite.url}" alt="" draggable="false"${sprite.mirrored ? ' data-mirrored' : ''}>`
-      : vehicleSvg(type)
+    // Only the picture is replaced: the ice over it stays (`renderIce`).
+    const body = find('.car-body', element)
+    body.querySelector(':scope > .vehicle-sprite, :scope > .vehicle-body')?.remove()
+    body.insertAdjacentHTML(
+      'afterbegin',
+      sprite ? `<img class="vehicle-sprite" src="${sprite.url}" alt="" draggable="false"${sprite.mirrored ? ' data-mirrored' : ''}>` : vehicleSvg(type),
+    )
+  }
+
+  /**
+   * The frost over the picture of a frozen car with the departures it still needs in it (LOG, v1.4 "Mechaniky"); gone
+   * when the car has thawed.
+   */
+  function renderIce(element: HTMLButtonElement, left: number) {
+    const body = find('.car-body', element)
+    const shell = body.querySelector('.car-ice')
+    if (left === 0) return shell?.remove()
+    if (shell) return void (find('.ice-number', shell).textContent = String(left))
+    body.insertAdjacentHTML('beforeend', `<span class="car-ice" aria-hidden="true"><b class="ice-number">${left}</b></span>`)
   }
 
   /**
@@ -461,9 +483,14 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     if (element.dataset.covered !== String(covered)) {
       element.dataset.covered = String(covered)
       delete element.dataset.pose
-      element.innerHTML = `<span class="car-chevron">${paintedArrowSvg()}${paintedArrowHeadSvg()}<span class="arrow-stem"></span></span><span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
+      // A switch turns the arrow: it is painted bent, the number of the ferry whose departures turn it beside it.
+      const arrow = car.switchBerth === null ? `${paintedArrowSvg()}${paintedArrowHeadSvg()}<span class="arrow-stem"></span>` : switchArrowSvg()
+      const mark =
+        car.switchBerth === null ? '' : `<span class="switch-mark" data-mechanic="switches" aria-hidden="true">${car.switchBerth + 1}</span>`
+      element.innerHTML = `<span class="car-chevron">${arrow}</span>${mark}<span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
     }
     setPose(element, carId, pose)
+    renderIce(element, ice)
     element.style.setProperty('--body', covered ? 'var(--tarp)' : `var(--car-${car.color.toLowerCase()})`)
     const mechanics = [car.size === 2 && 'vans', car.switchBerth !== null && 'switches', ice > 0 && 'ice', covered && 'tarp'].filter(Boolean)
     if (mechanics.length > 0) element.dataset.mechanic = mechanics.join(' ')
@@ -733,8 +760,27 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     }
   }
 
+  /** The ferry at each berth as drawn, for the order of two ferries of one colour (`renderOrder`). */
+  const shownFerry: ({ color: FerryRules['color']; free: number; used: number } | null)[] = [null, null]
+
+  /**
+   * Two ferries of one colour that both have room (logic `leftHasPriority`): the later one, the right, is dimmed and
+   * its ramp closed by a striped barrier until it starts loading (LOG, v1.4 "Pořadí trajektů"). No number, no label.
+   */
+  function renderOrder() {
+    const [left, right] = shownFerry
+    const later = left !== null && right !== null && left.color === right.color && left.free > 0 && right.free > 0 && right.used === 0
+    part(1, '.ship').toggleAttribute('data-later', later)
+    part(0, '.ship').removeAttribute('data-later')
+  }
+
   function renderBerth(berth: Berth, ferry: FerryRules | null, ferryIndex: number, capacity: number, used: number, arriving: number | null = null) {
+    shownFerry[berth] = ferry && { color: ferry.color, free: capacity - used, used }
+    renderOrder()
     part(berth, '.ferry-info').innerHTML = ferryInfoHtml(t, ferry, capacity, used)
+    const marks = part(berth, '.ferry-marks')
+    marks.innerHTML = ferryMarksHtml(t, ferry, capacity)
+    marks.hidden = marks.innerHTML === ''
     berthEls[berth].setAttribute('aria-label', ferry ? berthName(berth) : `${berthName(berth)}, ${t('game.berth.none')}`)
     const deck = part(berth, '.deck')
     deck.innerHTML = deckHtml(berth, ferryIndex, ferry, capacity, used, arriving)
@@ -927,7 +973,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       case 'oneway':
         return flash(boardEl.querySelector(`.oneway[data-cell="${rejection.cell.join(',')}"]`), 'wrong-tap')
       case 'ice':
-        return flash(carEls.get(carId), 'wrong-tap')
+        return flash(carEls.get(carId)?.querySelector('.car-ice'), 'wrong-tap')
       case 'queue':
         return flash(queueEl, 'full-queue')
       case 'notOnGrid':
@@ -1096,10 +1142,45 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
             setPose(element, event.carId, event.dir)
           },
         }
-      // The ice is not drawn over the car until its look comes (WP21): the label tells the taps left.
+      // The number in the ice counts down with a short pop; at 0 the ice breaks into shards. With reduced motion both
+      // change at once.
       case 'thaw':
+        return {
+          step: step('ice', 0),
+          run(duration) {
+            const element = carEls.get(event.carId)
+            if (!element) return Promise.resolve()
+            renderIce(element, event.remaining)
+            const number = element.querySelector('.ice-number')
+            if (!number || reduced()) return Promise.resolve()
+            return motion.animate(number, [{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration, easing: easing('out') }).finished
+          },
+        }
       case 'iceCrack':
-        return { step: step(null, 0), run: async () => undefined }
+        return {
+          step: step('ice', 0),
+          run(duration) {
+            const element = carEls.get(event.carId)
+            const shell = element?.querySelector('.car-ice')
+            if (!element || !shell) return Promise.resolve()
+            if (reduced()) return Promise.resolve(renderIce(element, 0))
+            shell.replaceChildren()
+            const shards = Array.from({ length: ICE_SHARDS }, (_, index) => {
+              const shard = document.createElement('span')
+              shard.className = 'ice-shard'
+              shell.append(shard)
+              const angle = (index / ICE_SHARDS) * Math.PI * 2
+              return motion.animate(
+                shard,
+                [{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(angle) * 60}%, ${Math.sin(angle) * 60}%) rotate(${index * 40}deg)`, opacity: 0 }],
+                { duration, easing: easing('out'), fill: 'forwards' },
+              ).finished
+            })
+            return Promise.all(shards).then(() => {
+              if (alive()) renderIce(element, 0)
+            })
+          },
+        }
       case 'tide':
         return {
           step: step('tide', 0),
@@ -1447,7 +1528,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     // measured one (layout.ts `SPRITE`), so neither rounding nor a hull a little lower lifts a place over the bow rail.
     const deckPlane = Math.floor(planeFor((HULL.deck.bottom - HULL.deck.top) * ship.height * 0.98 - 1, plane.perspective))
     gameEl.style.setProperty('--deck-plane', `${deckPlane}px`)
-    gameEl.style.setProperty('--deck-plane-h', `${(deckPlane - px('--grid-gap')) / 2}px`)
+    gameEl.style.setProperty('--deck-gap', `${px('--grid-gap') * DECK_GAP}px`)
+    gameEl.style.setProperty('--deck-plane-h', `${(deckPlane - px('--grid-gap') * DECK_GAP) / 2}px`)
     gameEl.style.setProperty('--ship-h', `${ship.height}px`)
     gameEl.style.setProperty('--hull-sprite', String(HULL.sprite))
     gameEl.style.setProperty('--hull-stern', String(HULL.stern))

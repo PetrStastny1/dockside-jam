@@ -309,6 +309,65 @@
   content: '';
 }
 
+/* The later of two ferries of one colour (screen.ts `renderOrder`): dimmed, its ramp closed by a striped barrier at
+ * the quay end, red and white like the gates of the parking. The barrier is not dimmed with it. */
+.ship[data-later] {
+  filter: var(--ferry-later);
+}
+
+.ramp-barrier {
+  position: absolute;
+  right: calc(100% * var(--deck-left) - var(--ship-h) * 0.02);
+  bottom: calc(var(--ship-h) * 0.012);
+  left: calc(100% * var(--deck-left) - var(--ship-h) * 0.02);
+  display: none;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  height: calc(var(--ship-h) * 0.05);
+  pointer-events: none;
+}
+
+.ship[data-later]:not([data-away], [data-empty]) ~ .ramp-barrier {
+  display: grid;
+}
+
+.barrier-post {
+  width: calc(var(--ship-h) * 0.022);
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-panel-text);
+}
+
+.barrier-arm {
+  height: 55%;
+  border: 1px solid var(--color-panel-text);
+  background: repeating-linear-gradient(135deg, var(--gate-arm) 0 calc(var(--ship-h) * 0.022), var(--gate-closed) calc(var(--ship-h) * 0.022) calc(var(--ship-h) * 0.044));
+  box-shadow: 0 1px 2px var(--paint-edge);
+}
+
+/* The pair code and the tide capacities, small beside the ramp on the side away from the other berth. */
+.ferry-marks {
+  position: absolute;
+  bottom: calc(var(--ship-h) * 0.02);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: calc(var(--font-size-small) * var(--ui-scale));
+  line-height: 1;
+}
+
+.berth[data-berth='0'] .ferry-marks {
+  right: calc(100% * (1 - var(--deck-left)) + var(--ship-h) * 0.03);
+}
+
+.berth[data-berth='1'] .ferry-marks {
+  left: calc(100% * var(--deck-right) + var(--ship-h) * 0.03);
+}
+
+.ferry-marks[hidden] {
+  display: none;
+}
+
 /* The hull sprite takes the top of the ferry box (layout.ts `HULL.sprite`, set by screen.ts), the ramp hangs below it. */
 .ship-picture {
   display: grid;
@@ -355,7 +414,7 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(2, var(--deck-plane-h));
-  gap: var(--grid-gap);
+  gap: var(--deck-gap);
   transform: perspective(var(--scene-p)) rotateX(var(--tilt));
   transform-origin: 50% 100%;
   transform-style: preserve-3d;
@@ -382,7 +441,7 @@
 /* Neighbouring bays share their lines: each outline lies on the middle of the gap. */
 .deck-unit::before {
   position: absolute;
-  inset: calc(var(--grid-gap) / -2 - var(--deck-line) / 2);
+  inset: calc(var(--deck-gap) / -2 - var(--deck-line) / 2);
   border: var(--deck-line) solid var(--paint);
   mask: var(--paint-wear) 0 0 / var(--paint-wear-tile) repeat;
   content: '';
@@ -424,7 +483,7 @@
 }
 
 .deck-unit[data-span='2'] .deck-vehicle {
-  height: calc((2 * var(--deck-plane-h) + var(--grid-gap)) * 0.92);
+  height: calc((2 * var(--deck-plane-h) + var(--deck-gap)) * 0.92);
 }
 
 .deck-sprite {
@@ -1027,13 +1086,16 @@
  * as the room. Drawn on the ground: turned to the arrow, then shortened into the depth. `--shown` is how long it looks
  * along the arrow, `--lead` how far it starts from the edge of the car's cells; its head is as wide against its length
  * as in the reference (34 of 68 px as seen, the arrow in a free cell 0.147 of a cell wide and 0.39 long). */
-.car-chevron {
+.car-chevron,
+.switch-mark {
   --axis: 1;
   --arrow: calc(var(--cell) * 0.39 * var(--axis));
   --across: calc(var(--along) * 0.377);
   --along: calc(var(--shown) / var(--axis));
   --d: calc(var(--lead) + var(--shown) / 2);
+}
 
+.car-chevron {
   position: absolute;
   z-index: -1;
   width: var(--across);
@@ -1043,43 +1105,43 @@
   transform: translate(-50%, -50%) translate(var(--shift)) scaleY(var(--depth)) rotate(var(--turn));
 }
 
-.car[data-dir='N'] .car-chevron,
-.car[data-dir='S'] .car-chevron {
+.car[data-dir='N'] :is(.car-chevron, .switch-mark),
+.car[data-dir='S'] :is(.car-chevron, .switch-mark) {
   --axis: var(--depth);
   --edge-room: var(--asphalt-far);
 }
 
-.car[data-dir='S'] .car-chevron {
+.car[data-dir='S'] :is(.car-chevron, .switch-mark) {
   --edge-room: var(--asphalt-near);
 }
 
-.car[data-dir='E'] .car-chevron,
-.car[data-dir='W'] .car-chevron {
+.car[data-dir='E'] :is(.car-chevron, .switch-mark),
+.car[data-dir='W'] :is(.car-chevron, .switch-mark) {
   --edge-room: var(--asphalt-side);
 }
 
-.car[data-dir='N'] .car-chevron {
+.car[data-dir='N'] :is(.car-chevron, .switch-mark) {
   --shift: 0px, calc(-1 * var(--d));
 
   top: 0;
   left: 50%;
 }
 
-.car[data-dir='S'] .car-chevron {
+.car[data-dir='S'] :is(.car-chevron, .switch-mark) {
   --shift: 0px, var(--d);
 
   top: 100%;
   left: 50%;
 }
 
-.car[data-dir='E'] .car-chevron {
+.car[data-dir='E'] :is(.car-chevron, .switch-mark) {
   --shift: var(--d), 0px;
 
   top: 50%;
   left: 100%;
 }
 
-.car[data-dir='W'] .car-chevron {
+.car[data-dir='W'] :is(.car-chevron, .switch-mark) {
   --shift: calc(-1 * var(--d)), 0px;
 
   top: 50%;
@@ -1087,7 +1149,7 @@
 }
 
 /* In a free cell as in the reference: 68 of 227 px long as drawn (the plane shortens it), in the middle of the cell. */
-.car[data-front='free'] .car-chevron {
+.car[data-front='free'] :is(.car-chevron, .switch-mark) {
   --shown: var(--arrow);
   --lead: calc(var(--grid-gap) + (var(--cell) * var(--axis) - var(--shown)) / 2);
 }
@@ -1097,14 +1159,17 @@
  * plane, from the edge of its cells outward), in its middle: as long as in the reference or as the room leaves, its
  * head (`paintedArrowHeadSvg`, 25 of the 68 px of the arrow long, as wide across as in a free cell) first, then as much
  * of its stem as fits. */
-.car[data-front='gap'] .car-chevron,
-.car[data-front='edge'] .car-chevron {
+.car[data-front='gap'] :is(.car-chevron, .switch-mark),
+.car[data-front='edge'] :is(.car-chevron, .switch-mark) {
   --along: min(calc(var(--cell) * 0.39), calc(var(--room) * 0.9));
   --shown: calc(var(--along) * var(--axis));
   --head: min(var(--along), calc(var(--cell) * 0.39 * 25 / 68));
   --across: calc(var(--head) * 1.025);
   --lead: calc((var(--room-from) + (var(--room) - var(--along)) / 2) * var(--axis));
+}
 
+.car[data-front='gap'] .car-chevron,
+.car[data-front='edge'] .car-chevron {
   display: grid;
   grid-template-rows: var(--head) minmax(0, 1fr);
   justify-items: center;
@@ -1124,9 +1189,86 @@
 .car[data-front='free'] .arrow-stem,
 .car[data-front='free'] .arrow-head,
 .car:not([data-front='free']) .arrow-paint,
-.queue .car .car-chevron,
-.car[data-moving] .car-chevron {
+.queue .car :is(.car-chevron, .switch-mark),
+.car[data-moving] :is(.car-chevron, .switch-mark) {
   display: none;
+}
+
+/* The bent arrow of a switch takes the whole room of the arrow, head and stem. */
+.switch-arrow {
+  grid-row: 1 / -1;
+}
+
+/* The number of the ferry whose departures turn a switch (LOG, v1.4 "Mechaniky"): in a small white disc painted on
+ * the asphalt beside its bent arrow, at the middle of the arrow along it, as long as the room in front of the car
+ * leaves, so it never lies over a car. Not turned with the arrow, so the number stays upright. */
+.switch-mark {
+  --mark: min(calc(var(--cell) * 0.24), var(--along));
+  --beside: calc(var(--across) / 2 + var(--mark) / 2 + var(--cell) * 0.03);
+
+  position: absolute;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  width: var(--mark);
+  height: var(--mark);
+  border-radius: 50%;
+  background: var(--paint);
+  color: var(--switch-number);
+  font-size: calc(var(--mark) * 0.72);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%) translate(var(--shift)) translate(var(--aside)) scaleY(var(--depth));
+}
+
+.car:is([data-dir='N'], [data-dir='S']) .switch-mark {
+  --aside: var(--beside), 0px;
+}
+
+.car:is([data-dir='E'], [data-dir='W']) .switch-mark {
+  --aside: 0px, calc(var(--beside) * var(--depth));
+}
+
+/* The frost over the picture of a frozen car, the departures it still needs in a small disc in the ice. */
+.car-ice {
+  position: absolute;
+  inset: 4%;
+  display: grid;
+  place-items: center;
+  border: var(--border-strong) solid var(--ice-edge);
+  border-radius: 22%;
+  background:
+    linear-gradient(135deg, var(--ice-shine) 0 14%, transparent 14% 40%, var(--ice-shine) 40% 45%, transparent 45%),
+    var(--ice-frost);
+  box-shadow: inset 0 0 0 1px var(--ice-shine);
+  pointer-events: none;
+}
+
+.ice-number {
+  display: grid;
+  place-items: center;
+  width: max(16px, calc(var(--ground-cell) * 0.24));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--car-edge-light);
+  color: var(--ice-number);
+  font-size: max(11px, calc(var(--ground-cell) * 0.17));
+  line-height: 1;
+}
+
+.ice-shard {
+  position: absolute;
+  top: 35%;
+  left: 35%;
+  width: 30%;
+  height: 30%;
+  background: var(--ice);
+  clip-path: polygon(50% 0, 100% 60%, 30% 100%);
+}
+
+.car-ice[data-obstacle] {
+  box-shadow: 0 0 0 3px var(--color-danger);
 }
 
 .car-cover {

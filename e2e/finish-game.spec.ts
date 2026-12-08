@@ -115,6 +115,10 @@ async function measure(page: Page, viewport: { width: number; height: number }) 
   const overRails = scene.deckBays.flatMap((bays, index) =>
     bays.filter((bay) => bay.left < deckRails[index].left - 1 || bay.right > deckRails[index].right + 1 || bay.top < deckRails[index].top - 1 || bay.bottom > deckRails[index].bottom + 1),
   ).length
+  // The boarded cars as drawn stay between the side rails as well (BRIEF v1.4, upraveného znění 1).
+  const picturesOverRails = scene.deckPictures.flatMap((pictures, index) =>
+    pictures.filter((picture) => picture.left < deckRails[index].left - 1 || picture.left + picture.width > deckRails[index].right + 1),
+  ).length
   const picture = BACKDROP_SIZE[portrait ? 'portrait' : 'landscape']
   const quay = scene.stage.top + (QUAY_EDGE[portrait ? 'portrait' : 'landscape'] / picture.height) * scene.stage.height
   const reach = tapReach(scene.farRow, scene.gap, scene.target)
@@ -154,6 +158,7 @@ async function measure(page: Page, viewport: { width: number; height: number }) 
       carOfFerry: { now: deckCar, sketch6: own.decks.carOfFerry.sketch.map((value) => round(value, 3)), reference: round(ref.deckCar / (ref.ferries[0].right - ref.ferries[0].left), 3) },
       growthPercent: deckCar.map((value) => percent(value / own.decks.carOfFerry.sketch[0])),
       baysOverRails: overRails,
+      carsOverRails: picturesOverRails,
     },
     ferries: ships.map((ship, index) => ({ widthPx: round(ship.width), ofWindowWidth: round(ship.width / W, 4), rampOffQuayPx: round(scene.ramps[index].bottom - quay, 2) })),
     quayEdgePx: round(quay, 1),
@@ -190,6 +195,8 @@ for (const viewport of WINDOWS) {
     writeFileSync(`${FINAL}/measure-${size}.json`, `${JSON.stringify({ ...measured, fullestLane: fullest }, null, 2)}\n`)
     if (!fit.fits) writeFileSync(`${FINAL}/fullest-${size}.png`, await fullestPage.screenshot({ type: 'png' }))
     expect(fit.fits).toBe(true)
+    expect(measured.arrows.overCar).toBe(0)
+    expect(measured.decks.baysOverRails + measured.decks.carsOverRails).toBe(0)
   })
 }
 

@@ -47,6 +47,13 @@ export const paintedArrowSvg = (): string =>
 export const paintedArrowHeadSvg = (): string =>
   '<svg class="chevron-paint arrow-head" viewBox="0 0 34 25" preserveAspectRatio="none" aria-hidden="true"><path d="M17 0 34 25H0z" fill="currentColor"/></svg>'
 
+/**
+ * The arrow of a car on a switch: the same head, its stem bent back to the left, so the arrow reads as one that turns
+ * (LOG, v1.4 "Mechaniky"); drawn in the box of `paintedArrowSvg`.
+ */
+export const switchArrowSvg = (): string =>
+  '<svg class="chevron-paint switch-arrow" viewBox="0 0 34 68" preserveAspectRatio="none" aria-hidden="true"><path d="M17 0 34 25H23.5V44C23.5 58 15 66 2 66H0V53H2C7 53 10.5 50 10.5 44V25H0z" fill="currentColor"/></svg>'
+
 /** Painted outline of a car seen from the front, in an empty place on a ferry deck (as in the reference). */
 export const deckCarSvg = (): string =>
   '<svg class="deck-mark" viewBox="0 0 24 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7.5 7 3h10l2 4.5"/><path d="M2.5 7.5h19v5h-19z"/><path d="M4.5 12.5v2M19.5 12.5v2M9.5 10.5h5"/></g><g fill="currentColor"><circle cx="5.8" cy="10" r="1.1"/><circle cx="18.2" cy="10" r="1.1"/></g></svg>'
