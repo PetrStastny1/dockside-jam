@@ -73,18 +73,22 @@ test('title screen: CSS zoom grows the card by the shell scale and keeps it insi
   await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--shell-scale'))).toBe(String(shellScaleFor(2560, 1440)))
   const at2560 = await rectOf(card)
   const layout = await rectOf(page.locator('main.home .home-layout'))
-  const picture = await rectOf(page.locator('main.home .home-picture'))
+  const coverPicture = await rectOf(page.locator('main.home .home-picture'))
+  expect(coverPicture.x, 'up to 16:9 the picture covers the window').toBeLessThanOrEqual(0.5)
 
   const ratio = shellScaleFor(2560, 1440) / shellScaleFor(1920, 1080)
   expect(at2560.height / at1920.height).toBeGreaterThan(ratio * 0.95)
   expect(at2560.height / at1920.height).toBeLessThan(ratio * 1.05)
   expect(at2560.width / at1920.width).toBeGreaterThan(ratio * 0.95)
   expect(at2560.width / at1920.width).toBeLessThan(ratio * 1.05)
-  expect(at2560.x, 'the card does not hang over the picture').toBeGreaterThanOrEqual(picture.x - 0.5)
-  expect(at2560.x + at2560.width).toBeLessThanOrEqual(picture.x + picture.width + 0.5)
+  expect(at2560.x, 'the card does not hang over the picture').toBeGreaterThanOrEqual(coverPicture.x - 0.5)
+  expect(at2560.x + at2560.width).toBeLessThanOrEqual(coverPicture.x + coverPicture.width + 0.5)
   expect(layout.x + layout.width).toBeLessThanOrEqual(2560 + 0.5)
-  // The strips beside the picture are its blurred continuation, not the flat sea colour of `.home`: WebKit leaves a
+  // A window wider than 16:9 keeps the scale of a 16:9 one; the strips beside the picture are its blurred continuation, not the flat sea colour of `.home`: WebKit leaves a
   // blurred layer as large as this window on a 2x screen unpainted.
+  await page.setViewportSize({ width: 2560, height: 1080 })
+  await expect.poll(async () => (await rectOf(page.locator('main.home .home-picture'))).x).toBeGreaterThan(40)
+  const picture = await rectOf(page.locator('main.home .home-picture'))
   const strip = await page.screenshot({ type: 'png' })
   const sea = await page.evaluate(() => {
     const probe = document.createElement('i')

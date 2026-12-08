@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { dialog, gameScreen, openWith, playerProfile, winLevel1 } from './shell-helpers.ts'
 
-// Second round of the release visual fixes: the title picture whole in height, map targets, the result window on a
+// Second round of the release visual fixes: the title picture as a cover, map targets, the result window on a
 // low screen and what lies under the dimming of an open window.
 
 const home = (page: Page) => page.locator('main.home')
@@ -13,17 +13,22 @@ for (const viewport of [
   { width: 844, height: 390 },
   { width: 390, height: 844 },
 ]) {
-  test(`the title picture is whole in height at ${viewport.width} × ${viewport.height}`, async ({ page }) => {
+  test(`the title picture covers the window at ${viewport.width} × ${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await openWith(page, playerProfile(3))
     const picture = home(page).locator('.home-picture')
     await expect(picture).toHaveJSProperty('complete', true)
     const box = (await picture.boundingBox())!
-    expect(box.y).toBeGreaterThanOrEqual(-0.5)
-    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 0.5)
-    expect(box.height).toBeGreaterThan(viewport.height * 0.5)
-    // A wide window shows the blurred continuation, not a crop.
-    if (box.width < viewport.width) await expect(home(page).locator('.home-fill')).toBeVisible()
+    // Add-on D: a cover, the surplus cut at the sides or the top and bottom, never a strip of the blurred continuation
+    // up to 16:9. Only a wider window shows it, beside a picture of the width of a 16:9 one.
+    expect(box.y).toBeLessThanOrEqual(0.5)
+    expect(box.y + box.height).toBeGreaterThanOrEqual(viewport.height - 0.5)
+    if (viewport.width <= viewport.height * (16 / 9) + 1) {
+      expect(box.x).toBeLessThanOrEqual(0.5)
+      expect(box.x + box.width).toBeGreaterThanOrEqual(viewport.width - 0.5)
+    } else {
+      await expect(home(page).locator('.home-fill')).toBeVisible()
+    }
   })
 }
 

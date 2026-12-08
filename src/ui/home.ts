@@ -11,7 +11,7 @@ import { isLevelUnlocked, MAX_STARS, portWins, totalStars } from '../game/meta/p
 import { dailyTasksView, weeklyView } from '../game/meta/tasks.ts'
 import { equippedLook } from './looks.ts'
 import { shellIcon } from './icons.ts'
-import { introFullHeight, introPlacement, introSceneHtml, playIntroScene } from './introScene.ts'
+import { introCover, introSceneHtml, playIntroScene } from './introScene.ts'
 import { LANDSCAPE_PICTURE_QUERY, screenPictureUrl } from './pictures.ts'
 import { currentShellScale, installShellScale } from './shellScale.ts'
 import { streakHtml } from './streak.ts'
@@ -28,6 +28,9 @@ export function continueLevel(shell: Shell): { portId: string; levelNumber: numb
   }
   return null
 }
+
+/** What the scene below the quay edge shows, from the most to the least (shell.css `.scene[data-fit]`). */
+const SCENE_FITS = ['full', 'small', 'queue', 'none', 'hidden']
 
 /** How long the title screen waits for its picture before it shows without it. */
 const BACKDROP_WAIT_MS = 3000
@@ -113,8 +116,8 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
   }
 
   /**
-   * The picture at full height when the scene can move down or up to its quay edge without leaving the screen or
-   * running into the actions; otherwise the picture is fitted to the quay of the scene where it stands.
+   * The picture covers the window and the scene is moved so its quay edge (where the ramps end) lies on the quay edge
+   * of the picture.
    */
   function place() {
     const orientation: Orientation = landscape.matches ? 'landscape' : 'portrait'
@@ -125,32 +128,38 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
     }
     sceneBox.style.translate = ''
     const frame = homeEl.getBoundingClientRect()
+    const cover = introCover(intro[orientation], frame)
     // The layout never grows wider than the picture, so the card does not hang over its edge on a wide window.
-    const full = introFullHeight(intro[orientation], frame)
-    homeEl.style.setProperty('--picture-width', `${full.width / currentShellScale()}px`)
-    homeEl.style.setProperty('--quay-y', `${(full.quayY / frame.height) * 100}%`)
+    homeEl.style.setProperty('--picture-width', `${Math.min(cover.width, frame.width) / currentShellScale()}px`)
+    homeEl.style.setProperty('--quay-y', `${(cover.quayY / frame.height) * 100}%`)
     // The scene width in the units of the zoomed layout, for the ferry size (shell.css `.scene`): `cqw` under `zoom`
     // differs between WebKit and Chromium.
     sceneEl.style.setProperty('--scene-w', `${sceneEl.getBoundingClientRect().width / currentShellScale()}px`)
-    const quayY = quay.getBoundingClientRect().bottom - frame.top
-    // The scene is zoomed with the layout, so its translation is in zoomed pixels.
-    const shift = full.quayY - quayY
-    const scene = sceneEl.getBoundingClientRect()
+    // The scene is zoomed with the layout, so its translation is in zoomed pixels. Each fit changes the height of the
+    // scene and so where its quay edge falls, which is why the move is made again for each.
     const actions = actionsEl.getBoundingClientRect()
-    const top = scene.top + shift
-    const bottom = scene.bottom + shift
-    const clash = scene.left < actions.right && actions.left < scene.right && top < actions.bottom && actions.top < bottom
-    const fits = top >= frame.top && bottom <= frame.bottom && !clash
-    if (fits) sceneBox.style.translate = `0 ${shift / currentShellScale()}px`
-    const placement = fits ? full : introPlacement(intro[orientation], { width: frame.width, height: frame.height, quayY })
+    for (const fit of SCENE_FITS) {
+      sceneEl.dataset.fit = fit
+      sceneBox.style.translate = ''
+      const shift = cover.quayY - (quay.getBoundingClientRect().bottom - frame.top)
+      sceneBox.style.translate = `0 ${shift / currentShellScale()}px`
+      const scene = sceneEl.getBoundingClientRect()
+      const clash = scene.left < actions.right && actions.left < scene.right && scene.bottom > actions.top - 4
+      if (fit === 'hidden' || (!clash && scene.bottom <= frame.bottom)) break
+    }
     Object.assign(picture.style, {
-      left: `${placement.left}px`,
-      top: `${placement.top}px`,
-      width: `${placement.width}px`,
-      height: `${placement.height}px`,
+      left: `${cover.left}px`,
+      top: `${cover.top}px`,
+      width: `${cover.width}px`,
+      height: `${cover.height}px`,
     })
   }
-  const observer = new ResizeObserver(place)
+  // Placing changes the size of the scene, so it runs on the next frame, outside the observer's own delivery.
+  let frameRequest = 0
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frameRequest)
+    frameRequest = requestAnimationFrame(place)
+  })
   observer.observe(homeEl)
   observer.observe(sceneEl)
   landscape.addEventListener('change', place)
@@ -176,6 +185,7 @@ export function renderHome(shell: Shell, root: HTMLElement): { destroy(): void }
       destroyed = true
       scene.stop()
       clearTimeout(revealTimer)
+      cancelAnimationFrame(frameRequest)
       observer.disconnect()
       landscape.removeEventListener('change', place)
     },
