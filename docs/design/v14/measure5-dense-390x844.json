@@ -1,0 +1,303 @@
+{
+  "shot": "sketch5-dense-390x844",
+  "level": "marseille/15",
+  "campaignNumber": 435,
+  "why": "the most cars at the start of the levels with 3 columns (16 on 3 × 6); only cars and three switches, no tarp, gate or ice",
+  "grid": {
+    "cols": 3,
+    "rows": 6,
+    "carsOnGrid": 10
+  },
+  "window": {
+    "width": 390,
+    "height": 844
+  },
+  "reference": {
+    "size": {
+      "width": 941,
+      "height": 1672
+    },
+    "shownAt": {
+      "width": 475,
+      "height": 844
+    }
+  },
+  "carInBay": {
+    "method": "the picture of each car as drawn against the white lines of its bay on screen: width against the bay width at its middle, height against the bay depth (Petr: 0.85–0.90 in both)",
+    "target": [
+      0.85,
+      0.9
+    ],
+    "across": {
+      "cars": 6,
+      "width": {
+        "mean": 0.876,
+        "range": [
+          0.876,
+          0.877
+        ]
+      },
+      "depth": {
+        "mean": 0.872,
+        "range": [
+          0.87,
+          0.874
+        ]
+      },
+      "perRow": [
+        {
+          "row": 2,
+          "width": 0.876,
+          "depth": 0.874
+        },
+        {
+          "row": 3,
+          "width": 0.876,
+          "depth": 0.87
+        },
+        {
+          "row": 4,
+          "width": 0.876,
+          "depth": 0.874
+        },
+        {
+          "row": 5,
+          "width": 0.877,
+          "depth": 0.87
+        }
+      ]
+    },
+    "along": {
+      "cars": 4,
+      "width": {
+        "mean": 0.874,
+        "range": [
+          0.871,
+          0.876
+        ]
+      },
+      "depth": {
+        "mean": 0.876,
+        "range": [
+          0.876,
+          0.876
+        ]
+      },
+      "perRow": [
+        {
+          "row": 1,
+          "width": 0.871,
+          "depth": 0.876
+        },
+        {
+          "row": 4,
+          "width": 0.873,
+          "depth": 0.876
+        },
+        {
+          "row": 5,
+          "width": 0.876,
+          "depth": 0.876
+        }
+      ]
+    },
+    "reference": {
+      "across": {
+        "width": 0.824,
+        "depth": 0.799
+      },
+      "along": {
+        "depthOfRow": 1.013
+      }
+    },
+    "lineWidth": {
+      "sketch": 1,
+      "referenceAtWindowWidth": 3.32
+    }
+  },
+  "backRow": {
+    "method": "width of one pitch of the raster at the middle of the far row against the near row, and how much smaller (Petr: 25–30 %)",
+    "sketch": {
+      "far": 45.3,
+      "near": 62.5,
+      "smallerPercent": 27.5
+    },
+    "reference": {
+      "smallerPercent": 14.2,
+      "note": "its outer lines, top against bottom: its far row is less smaller still"
+    }
+  },
+  "convergence": {
+    "method": "far width against near width of the plane (parking and waiting row: the asphalt; decks: the plane of the places); sketch 4: parking 0.886–0.899",
+    "reference": {
+      "parking": 0.858,
+      "queue": 0.938,
+      "deck": 1.033
+    },
+    "sketch": {
+      "parking": 0.672,
+      "queue": 0.948,
+      "decks": [
+        {
+          "far": 62.2,
+          "near": 71,
+          "ratio": 0.876
+        },
+        {
+          "far": 62.2,
+          "near": 71,
+          "ratio": 0.876
+        }
+      ]
+    }
+  },
+  "deckCars": {
+    "method": "the picture of a car on a deck against the width of its ferry",
+    "sketch": [
+      {
+        "width": 29.4,
+        "height": 43.1,
+        "ofFerry": 0.206
+      }
+    ],
+    "reference": {
+      "ofFerry": 0.203
+    }
+  },
+  "ferry": {
+    "method": "width of the hull sprite against the window width",
+    "reference": {
+      "px": 313,
+      "share": 0.333
+    },
+    "sketch": [
+      {
+        "px": 142.7,
+        "share": 0.366
+      },
+      {
+        "px": 142.7,
+        "share": 0.366
+      }
+    ]
+  },
+  "asphalt": {
+    "method": "mean of the asphalt pixels of the parking (no car, paint or dark gap), OKLCH lightness and ΔE2000 against the reference",
+    "reference": {
+      "hex": "#887a77",
+      "oklch": "oklch(59.2% 0.018 31.3)",
+      "lightness": 59.2
+    },
+    "sketch": {
+      "hex": "#a3928a",
+      "oklch": "oklch(67.2% 0.023 45.8)",
+      "lightness": 67.2
+    },
+    "hueGapDegrees": 14.5,
+    "deltaE2000": 8.85
+  },
+  "tapAreas": {
+    "method": "the box of each car on screen (its cells), and with the reach that takes taps around a small car (layout.ts tapReach)",
+    "reach": 3,
+    "smallest": {
+      "width": 48.4,
+      "height": 40.5
+    },
+    "smallestWithReach": {
+      "width": 54.3,
+      "height": 46.4
+    },
+    "cars": [
+      {
+        "car": "0",
+        "width": 56.8,
+        "height": 48.6,
+        "withReach": {
+          "width": 62.7,
+          "height": 54.6
+        }
+      },
+      {
+        "car": "1",
+        "width": 55,
+        "height": 45.8,
+        "withReach": {
+          "width": 61,
+          "height": 51.7
+        }
+      },
+      {
+        "car": "2",
+        "width": 58.7,
+        "height": 48.6,
+        "withReach": {
+          "width": 64.6,
+          "height": 54.6
+        }
+      },
+      {
+        "car": "6",
+        "width": 58.7,
+        "height": 48.6,
+        "withReach": {
+          "width": 64.6,
+          "height": 54.6
+        }
+      },
+      {
+        "car": "8",
+        "width": 51.6,
+        "height": 43.1,
+        "withReach": {
+          "width": 57.5,
+          "height": 49
+        }
+      },
+      {
+        "car": "9",
+        "width": 48.4,
+        "height": 40.5,
+        "withReach": {
+          "width": 54.3,
+          "height": 46.4
+        }
+      },
+      {
+        "car": "11",
+        "width": 62.6,
+        "height": 51.7,
+        "withReach": {
+          "width": 68.5,
+          "height": 57.6
+        }
+      },
+      {
+        "car": "12",
+        "width": 62.6,
+        "height": 51.7,
+        "withReach": {
+          "width": 68.5,
+          "height": 57.6
+        }
+      },
+      {
+        "car": "14",
+        "width": 53.3,
+        "height": 45.8,
+        "withReach": {
+          "width": 59.2,
+          "height": 51.7
+        }
+      },
+      {
+        "car": "15",
+        "width": 49.9,
+        "height": 43.1,
+        "withReach": {
+          "width": 55.9,
+          "height": 49
+        }
+      }
+    ]
+  }
+}
