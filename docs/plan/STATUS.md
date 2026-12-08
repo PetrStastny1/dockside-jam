@@ -14,8 +14,9 @@ Integrační větev `release/dockside-jam-v1.4` z `main` c398d0b. Plán: `docs/p
 | Visual reviewer náčrtu (1 kolo) | hotovo: bez blockeru, 4 major a minor otevřené pro stavbu (LOG 8. 12.) |
 | Náčrt 2 Petrovi + specifikace obrázků (PROMPTY „Herní plocha v1.4“ ve `wp/wp21-view`) | odesláno řediteli 8. 12.; ČEKÁ NA PETROVO OK a obrázky, nic dalšího nedělat |
 | Petr k náčrtu 2 (BRIEF „Po náčrtu 2“, LOG B1/B2) | zapsáno 8. 12. |
-| WP21b plane-sketch: parkoviště a fronta v perspektivě, L5 390 × 844, s ASPHALT, PAINT-WEAR, CURB | běží ve `.worktrees/wp21-view` (1b777d0 + zapojení obrázků); pak visual review 1 kolo a STOP do OK |
-| WP22 no-symbols (zrušení symbolů barev, ΔE barev aut) | běží ve `.worktrees/wp22-nosymbols` (`wp/wp22-nosymbols`, E2E_PORT 43441) |
+| WP21b plane-sketch: parkoviště a fronta v perspektivě, L5 390 × 844, s ASPHALT, PAINT-WEAR, CURB | hotovo (`wp/wp21-view` b755267), visual review 1 kolo bez blockeru; náčrt 3 odeslán 8. 12., Petr: „ještě ne“ (BRIEF). Release nepushovat, wp/wp21-view nemergovat |
+| WP22 no-symbols (zrušení symbolů barev, oprava řezání spritů, ΔE barev aut) | hotovo, review bez blocker/major, mergnuto do `wp/wp21-view` (fc87afa), worktree odstraněn |
+| WP21c sketch4: náčrt 4 podle „Po náčrtu 3“ (390 × 844 a 432 × 768, všechny obrázky) | běží ve `.worktrees/wp21-view`; pak visual review 1 kolo a STOP do OK |
 | WP21 zbytek kola (cover úvodu a mapy, mechaniky, snímky D6) | čeká na OK |
 | Kontrola celku, PR, CI | čeká. **Nepushovat release/** před OK (push nasadí rozpracovanou hru).** |
 
