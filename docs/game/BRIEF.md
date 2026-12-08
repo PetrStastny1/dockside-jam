@@ -358,6 +358,10 @@ Platí spolu s textem výše a v rozporu má přednost. Upravené znění nahraz
 > 3. Paluby trajektů: místa na palubě jako v předloze – mřížka podle kapacity (2 sloupce), naložená auta velká, celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy. Prázdná místa se světlou ikonkou auta jako v předloze.
 > 4. Pak podle plánu: rozložení na šířku, úvod a mapa přes celou obrazovku, snímky v pěti rozlišeních, code review, PR a CI. Před PR mi pošli snímky (390×844, 432×768, 1366×768, 1920×1080, 844×390) vedle předlohy.
 
+#### Doplněk k WP21f: nejplnější pruh (Petr, 8. 12. 2026, verze 1.4)
+
+> Dockside Jam v1.4 – doplněk k WP21f: když se zvětšená auta s mezerami podle předlohy nevejdou do nejdelšího pruhu v kampani, zvětši parkoviště (na úkor prostoru pod tlačítky, na šířku na úkor okraje náměstí). Auta ani mezery kvůli tomu nezmenšuj. Do měření v JSON přidej nejplnější pruh v kampani a jestli se vešel. Pokud se nevejde ani tak, zastav se a pošli mi snímek.
+
 #### Symboly barev zrušené (Petr, 8. 12. 2026, verze 1.4)
 
 Má přednost před vším výše i níže. Ruší pravidla o symbolech barev a přístupnosti barev: §9 (symbol stejného tvaru a barvy na autě, palubní kartě, příští kartě a v Rozpisu, sloupce „Tvar“ a „Barva tvaru“ v tabulce barev, nášivky s kontrastním okrajem, rozlišení bez barev), volbu „Symboly barev“ z rozhodnutí arbitra v1.4 i Petrovo potvrzení „Symboly barev ve výchozím stavu vypnuté“ v „Doplnění po náčrtu“. Název barvy zůstává jen v přístupném popisku (`aria-label`) a v textu Rozpisu.
