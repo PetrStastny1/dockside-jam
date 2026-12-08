@@ -5,8 +5,9 @@ import { berthView, createGame, exitCar, legalExits } from '../src/game/logic/ga
 import type { Game } from '../src/game/logic/types.ts'
 import { campaignWins, gameScreen, idle, openLevel, openWith, playerProfile } from './shell-helpers.ts'
 
-// Shared by the sketches of v1.4 (layout-sketch.spec.ts, sketch4.spec.ts): the reference, the game state they
-// show, colour sampling and colour differences, and the sketch beside the reference.
+// Shared by the shots and measurements of the v1.4 game screen (finish-game, fullest-lane, deck-places) and the colour
+// checks (sprite-colours, webkit-smoke): the reference and its measurements, the game state shot, colour differences,
+// the screen beside the reference, and the screen read back (`readScene`).
 
 export const REFERENCE = 'docs/game/reference/pristav-uroven.png'
 export const REFERENCE_SIZE = { width: 941, height: 1672 }
@@ -61,44 +62,6 @@ export async function openShot(page: Page, port: string, level: number, number: 
   await page.evaluate(() => document.fonts.ready)
   await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))))
   return errors
-}
-
-export type Sampling = 'asphalt' | 'body'
-
-/**
- * Mean colour of the pixels of each box in a PNG, of the kind `sampling` keeps: asphalt is neither a vehicle (low
- * chroma) nor paint or a dark gap; a body is the saturated paint of a vehicle.
- */
-export function meanColours(page: Page, png: Buffer, boxes: Rect[], sampling: Sampling): Promise<[number, number, number][]> {
-  return page.evaluate(
-    async ({ data, boxes, sampling }) => {
-      const image = new Image()
-      image.src = `data:image/png;base64,${data}`
-      await image.decode()
-      const canvas = document.createElement('canvas')
-      canvas.width = image.naturalWidth
-      canvas.height = image.naturalHeight
-      const context = canvas.getContext('2d')!
-      context.drawImage(image, 0, 0)
-      return boxes.map((box) => {
-        const { data: pixels } = context.getImageData(Math.round(box.left), Math.round(box.top), Math.round(box.width), Math.round(box.height))
-        const sum = [0, 0, 0]
-        let count = 0
-        for (let index = 0; index < pixels.length; index += 4) {
-          const [r, g, b] = [pixels[index], pixels[index + 1], pixels[index + 2]]
-          const [high, low, light] = [Math.max(r, g, b), Math.min(r, g, b), (r + g + b) / 3]
-          const keep = sampling === 'asphalt' ? high - low < 45 && light > 70 && light < 185 : high - low > 90 && light > 60
-          if (!keep) continue
-          sum[0] += r
-          sum[1] += g
-          sum[2] += b
-          count++
-        }
-        return sum.map((value) => value / count) as [number, number, number]
-      })
-    },
-    { data: png.toString('base64'), boxes, sampling },
-  )
 }
 
 // Colour: sRGB to OKLab / OKLCH (Björn Ottosson) and to CIE Lab D65, CIEDE2000 (Sharma, Wu, Dalal 2005).
@@ -157,7 +120,6 @@ export const describe = (rgb: number[]) => {
   return { hex: hex(rgb), oklch: `oklch(${round(l * 100)}% ${round(c, 3)} ${round(h)})` }
 }
 export const mean = (colours: number[][]) => [0, 1, 2].map((channel) => colours.reduce((sum, colour) => sum + colour[channel], 0) / colours.length)
-export const hueGap = (one: number, two: number) => Math.min(Math.abs(one - two), 360 - Math.abs(one - two))
 
 
 /** The shot `png` of a window `viewport` beside the reference at the same height, rendered by the browser, saved to `path`. */
@@ -318,10 +280,10 @@ export function readScene(page: Page) {
       line: lane ? Math.max(...(['borderLeftWidth', 'borderTopWidth'] as const).map((side) => Number.parseFloat(getComputedStyle(lane, '::before')[side]))) : 0,
       cars,
       arrows,
-      // A deck shows a place per unit of the capacity of its ferry, in 2 columns where it has more than one.
+      // A deck shows its 2 × 2 places, as many open as its ferry takes (LOG, "místa na palubách").
       decks: [...document.querySelectorAll<HTMLElement>('.berth .deck')].map((deck) => {
         const units = [...deck.querySelectorAll<HTMLElement>('.deck-unit')]
-        return { places: units.length, columns: new Set(units.map((unit) => unit.style.gridColumn)).size }
+        return { places: units.length, open: units.filter((unit) => !unit.hasAttribute('data-closed')).length, columns: new Set(units.map((unit) => unit.style.gridColumn)).size }
       }),
       deckCars: [...document.querySelectorAll<HTMLElement>('.deck-unit[data-filled] .deck-sprite')].map((image) => pictureOf(image as HTMLImageElement).width),
       // The bays of each deck as drawn and the pictures standing in them.

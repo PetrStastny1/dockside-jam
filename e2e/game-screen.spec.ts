@@ -222,7 +222,7 @@ test('vehicles are drawn from the sheet of their arrow, never turned; east is th
   expect(seen.map((src) => /car-(\w+)-b/.exec(src)?.[1])).toEqual(['left', 'up'])
 })
 
-test('a ferry: the hull sprite of the skin painted in its colour, its ramp in that colour, a place per capacity, loaded cars from behind', async ({ page }) => {
+test('a ferry: the hull sprite of the skin painted in its colour, its ramp in that colour, an open place per capacity, loaded cars from behind', async ({ page }) => {
   await open(page, 'rovinj/1')
   const left = page.locator('.berth[data-berth="0"]')
   const right = page.locator('.berth[data-berth="1"]')
@@ -250,8 +250,12 @@ test('a ferry: the hull sprite of the skin painted in its colour, its ramp in th
   await expect(left.locator('.ferry-info')).toHaveClass(/visually-hidden/)
   await expect(left.locator('.ferry-info .ferry-main')).toHaveAttribute('aria-label', /Blue/)
   await expect(page.locator('.symbol')).toHaveCount(0)
-  await expect(left.locator('.deck-unit')).toHaveCount(2)
-  await expect(right.locator('.deck-unit')).toHaveCount(1)
+  // Every deck has its 2 × 2 places; as many are open as the ferry takes, the rest closed (LOG, "místa na palubách").
+  for (const [berth, open] of [[left, 2], [right, 1]] as const) {
+    await expect(berth.locator('.deck-unit')).toHaveCount(4)
+    await expect(berth.locator('.deck-unit:not([data-closed])')).toHaveCount(open)
+    await expect(berth.locator('.deck-unit[data-closed] .deck-mark')).toHaveCount(0)
+  }
   await expect(left.locator('.deck-unit[data-filled]')).toHaveCount(0)
   // The ramp lies on the sprite, inside the ferry, and reaches the quay edge.
   const inside = await left.evaluate((berth) => {
@@ -260,9 +264,9 @@ test('a ferry: the hull sprite of the skin painted in its colour, its ramp in th
     return ramp.left >= ship.left && ramp.right <= ship.right && ramp.top >= ship.top && Math.abs(ramp.bottom - ship.bottom) < 0.5
   })
   expect(inside).toBe(true)
-  // Empty places are bays painted on the deck in the worn white of the parking, with the outline of a car. The deck is
-  // a plane in perspective like the parking (its rows in the venice/8 test below); a ferry of 2 has its places side by
-  // side in one row (BRIEF v1.4, "Po náčrtu 4", 4).
+  // Places are painted on the deck in the worn white of the parking, an open empty one with the white outline of a car.
+  // The deck is a plane in perspective like the parking (its rows in the venice/8 test below); a ferry of 2 has its
+  // open places side by side at the bow.
   const outline = await left.evaluate((berth) => {
     const units = [...berth.querySelectorAll('.deck-unit')].map((unit) => unit.getBoundingClientRect())
     return {
@@ -278,11 +282,13 @@ test('a ferry: the hull sprite of the skin painted in its colour, its ramp in th
   expect(outline.first.top).toBeCloseTo(outline.second.top, 1)
   expect(outline.first.width).toBeCloseTo(outline.second.width, 1)
   await expect(left.locator('.deck-unit .deck-mark')).toHaveCount(2)
+  await expect(left.locator('.deck-mark').first()).toHaveCSS('color', await color('--deck-mark'))
   await car(page, 1).click()
   await idle(page)
   await expect(left.locator('.deck-unit[data-filled] img.deck-sprite')).toHaveCount(1)
   await expect(left.locator('.deck-unit[data-filled] img.deck-sprite')).toHaveAttribute('src', /car-up-b\.webp/)
-  await expect(left.locator('.deck-unit')).toHaveCount(2)
+  await expect(left.locator('.deck-unit')).toHaveCount(4)
+  await expect(left.locator('.deck-unit:not([data-closed]) .deck-mark')).toHaveCount(1)
 })
 
 test('a van covers its two cells on the grid and two places in the queue', async ({ page }) => {
@@ -1147,10 +1153,15 @@ for (const viewport of [
     await car(page, 1).click()
     await idle(page)
     const onDeck = await pictureOf(page.locator('.berth[data-berth="0"] .deck-unit[data-filled]'))
-    // On the deck about 18 % larger against its ferry than in the reference (63.5 of 313 px), within its place: a column
-    // of the deck between its rails (layout.ts `HULL.deck`), less the gap.
+    // On the deck about 18 % larger against its ferry than in the reference (63.5 of 313 px) in the plane of the deck
+    // (on screen a car at the bow is drawn a little smaller), within its place: a column of the deck between its rails
+    // (layout.ts `HULL.deck`), less the gap.
     const ship = await rect(page, '.berth[data-berth="0"] .ship')
-    expect(onDeck.width / ship.width).toBeGreaterThanOrEqual((63.5 / 313) * 1.12)
+    const inPlane = await page.locator('.berth[data-berth="0"] .deck-unit[data-filled] .deck-vehicle').evaluate((vehicle: HTMLElement) => {
+      const fat = Number.parseFloat(getComputedStyle(vehicle).getPropertyValue('--car-fat'))
+      return vehicle.offsetWidth * fat
+    })
+    expect(inPlane / ship.width).toBeGreaterThanOrEqual((63.5 / 313) * 1.12)
     expect(onDeck.width).toBeLessThanOrEqual(((HULL.deck.right - HULL.deck.left) * ship.width - 4) / 2 + 0.5)
     testInfo.annotations.push({ type: 'sizes', description: `fills ${fills.map((fill) => `${fill.ofPitch.toFixed(3)}/${fill.ofLane.toFixed(3)}`)}, cell ${cell}, waiting ${queueCar}, deck car ${onDeck.width}, landscape ${landscape}` })
     // At most the mast and the top of the bridge (layout.ts `HULL.crop`) are cut by the sea.

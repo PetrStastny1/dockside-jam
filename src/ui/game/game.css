@@ -339,12 +339,13 @@
     drop-shadow(0 0 4px var(--ship-rim)) drop-shadow(var(--ship-shadow));
 }
 
-/* The open deck of the sprite (layout.ts `HULL`): a grid of 2 columns and 2 rows cut into as many bays as the ferry
- * takes, filling the deck as in the reference (BRIEF v1.4, "Náčrt 6 schválen", 3), painted on it, an empty one with
- * the light outline of a car, a vehicle of 2 in a bay of two rows (render/deck.ts). The deck is a plane in the
- * perspective of the parking (`--scene-p`), tipped back by `--tilt`, so the bays are trapezoids narrower towards the
- * bow (`--deck-plane-h` a row). A boarded vehicle stands upright in the middle of its bay with a clear shadow under it,
- * `--deck-car` wide (layout.ts `DECK_CAR`). */
+/* The open deck of the sprite (layout.ts `HULL`): always 2 columns and 2 rows of places the size of a car, painted on
+ * it as in the reference (docs/decisions/LOG.md, "místa na palubách"; render/deck.ts): as many open as the ferry takes,
+ * from the bow, an empty one with the light outline of a car; the others closed, darkened and hatched; a vehicle of 2
+ * over both places of a column. The deck is a plane in the perspective of the parking (`--scene-p`), tipped back by
+ * `--tilt`, so the places are trapezoids narrower towards the bow (`--deck-plane-h` a row). A boarded vehicle stands
+ * upright in the middle of its place with a clear shadow under it, `--deck-car` wide (layout.ts `DECK_CAR`), alike for
+ * every capacity. */
 .deck {
   position: absolute;
   right: calc(100% * (1 - var(--deck-right)));
@@ -387,22 +388,33 @@
   content: '';
 }
 
-/* As in the reference: the outline of a car about as large as a car in the place. */
+/* As in the reference: the clean white outline of a car, a little smaller than a car in the place. */
 .deck-mark {
-  width: calc(var(--deck-car) * 0.9);
-  mask: var(--paint-wear) 0 0 / var(--paint-wear-tile) repeat;
+  width: calc(var(--deck-car) * 0.8);
+  color: var(--deck-mark);
+}
+
+/* A place beyond the capacity of the ferry: darkened and hatched, with no car outline. */
+.deck-unit[data-closed] {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      var(--deck-closed-hatch) 0 calc(var(--deck-line) * 0.6),
+      transparent calc(var(--deck-line) * 0.6) calc(var(--deck-line) * 2.4)
+    ),
+    var(--deck-closed);
 }
 
 .deck-unit[data-arriving] {
   visibility: hidden;
 }
 
-/* The vehicle stands up (the counter-tilt of the deck) from just above the near edge of its row, the middle row of a
- * bay of two rows for a car, in the middle across it, so its picture lies over the bay as drawn. Its box is narrower
+/* The vehicle stands up (the counter-tilt of the deck) from just above the near edge of its place, in the middle across
+ * it, so its picture lies over the place as drawn. Its box is narrower
  * by `--car-fat`, which the sprite widens back (`.deck-sprite`). */
 .deck-vehicle {
   position: absolute;
-  bottom: calc((var(--bay-rows) - 1) * (var(--deck-plane-h) + var(--grid-gap)) / 2 + var(--deck-plane-h) * 0.06);
+  bottom: calc(var(--deck-plane-h) * 0.06);
   left: 50%;
   z-index: 1;
   width: calc(var(--deck-car) / var(--car-fat));
@@ -412,7 +424,6 @@
 }
 
 .deck-unit[data-span='2'] .deck-vehicle {
-  bottom: calc(var(--deck-plane-h) * 0.06);
   height: calc((2 * var(--deck-plane-h) + var(--grid-gap)) * 0.92);
 }
 

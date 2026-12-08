@@ -421,66 +421,78 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
 })
 
 describe('places on the deck', () => {
+  /** `[column, row, rows, vehicle, open]` of each place. */
   const placed = (capacity: number, sizes: number[]) =>
-    deckPlaces(capacity, sizes).map(({ column, row, columns, rows, vehicle }) => [column, row, columns, rows, vehicle])
-  /** Each of the 2 × 2 cells of the deck lies in exactly one bay. */
-  const fillsDeck = (capacity: number, sizes: number[]) => {
-    const cells = deckPlaces(capacity, sizes).flatMap(({ column, row, columns, rows }) =>
-      Array.from({ length: columns * rows }, (_, index) => `${column + (index % columns)},${row + Math.floor(index / columns)}`),
-    )
+    deckPlaces(capacity, sizes).map(({ column, row, rows, vehicle, open }) => [column, row, rows, vehicle, open])
+  /** Each of the 2 × 2 places of the deck is drawn exactly once, and as many units are open as the ferry takes. */
+  const wholeDeck = (capacity: number, sizes: number[]) => {
+    const places = deckPlaces(capacity, sizes)
+    const cells = places.flatMap(({ column, row, rows }) => Array.from({ length: rows }, (_, index) => `${column},${row + index}`))
     assert.deepEqual(cells.sort(), ['0,0', '0,1', '1,0', '1,1'], `${capacity}: ${sizes}`)
+    assert.equal(places.filter((place) => place.open).reduce((sum, place) => sum + place.rows, 0), capacity, `${capacity}: ${sizes}`)
   }
 
-  test('the places of every capacity fill the deck in 2 columns: one bay, two long bays, three, four', () => {
-    assert.deepEqual(placed(1, []), [[0, 0, 2, 2, null]])
+  test('every capacity has the same 2 × 2 places the size of a car: as many open as it takes, from the bow, the rest closed', () => {
+    assert.deepEqual(placed(1, []), [
+      [0, 0, 1, null, true],
+      [1, 0, 1, null, false],
+      [0, 1, 1, null, false],
+      [1, 1, 1, null, false],
+    ])
     assert.deepEqual(placed(2, [1]), [
-      [0, 0, 1, 2, 0],
-      [1, 0, 1, 2, null],
+      [0, 0, 1, 0, true],
+      [1, 0, 1, null, true],
+      [0, 1, 1, null, false],
+      [1, 1, 1, null, false],
     ])
     assert.deepEqual(placed(3, [1]), [
-      [0, 0, 1, 1, 0],
-      [1, 0, 1, 2, null],
-      [0, 1, 1, 1, null],
+      [0, 0, 1, 0, true],
+      [1, 0, 1, null, true],
+      [0, 1, 1, null, true],
+      [1, 1, 1, null, false],
     ])
     assert.deepEqual(placed(4, [1, 1, 1]), [
-      [0, 0, 1, 1, 0],
-      [1, 0, 1, 1, 1],
-      [0, 1, 1, 1, 2],
-      [1, 1, 1, 1, null],
+      [0, 0, 1, 0, true],
+      [1, 0, 1, 1, true],
+      [0, 1, 1, 2, true],
+      [1, 1, 1, null, true],
     ])
     for (const [capacity, sizes] of [
+      [1, []],
       [1, [1]],
       [2, []],
+      [2, [1, 1]],
       [2, [2]],
+      [3, []],
       [3, [1, 1, 1]],
       [3, [1, 2]],
       [4, []],
       [4, [2, 1]],
+      [4, [1, 1, 2]],
       [4, [2, 2]],
-    ] as const) fillsDeck(capacity, [...sizes])
+    ] as const) wholeDeck(capacity, [...sizes])
   })
 
-  test('a vehicle of 2 takes two places that make one bay of two rows, even after a single car', () => {
-    // A ferry of 2 places with a vehicle of 2: both long bays, the whole deck.
-    assert.deepEqual(placed(2, [2]), [[0, 0, 2, 2, 0]])
-    assert.deepEqual(placed(4, [1, 2]), [
-      [0, 0, 1, 2, 1],
-      [1, 0, 1, 1, 0],
-      [1, 1, 1, 1, null],
+  test('a vehicle of 2 takes the two places of a column, one behind the other, even after single cars', () => {
+    // A ferry of 2: the left column; the right one is closed.
+    assert.deepEqual(placed(2, [2]), [
+      [0, 0, 2, 0, true],
+      [1, 0, 1, null, false],
+      [1, 1, 1, null, false],
     ])
-    // A ferry of 3: the left column; the long bay at the right is one place.
     assert.deepEqual(placed(3, [1, 2]), [
-      [0, 0, 1, 2, 1],
-      [1, 0, 1, 2, 0],
+      [0, 0, 2, 1, true],
+      [1, 0, 1, 0, true],
+      [1, 1, 1, null, false],
     ])
-    assert.deepEqual(placed(4, [1, 2, 1]), [
-      [0, 0, 1, 2, 1],
-      [1, 0, 1, 1, 0],
-      [1, 1, 1, 1, 2],
+    assert.deepEqual(placed(4, [1, 1, 2]), [
+      [0, 0, 2, 2, true],
+      [1, 0, 1, 0, true],
+      [1, 1, 1, 1, true],
     ])
     assert.deepEqual(placed(4, [2, 2]), [
-      [0, 0, 1, 2, 0],
-      [1, 0, 1, 2, 1],
+      [0, 0, 2, 0, true],
+      [1, 0, 2, 1, true],
     ])
   })
 })

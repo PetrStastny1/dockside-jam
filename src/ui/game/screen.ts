@@ -690,10 +690,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   // Berths and sea
 
   /**
-   * The places on the active ferry of `berth` (render/deck.ts), painted on the deck as bays shortened into the depth like
-   * the parking and filling the deck, an empty one with the outline of a car, a vehicle of 2 in a bay of both its
-   * places. A loaded vehicle stands upright in the middle of its bay, seen from behind in the ferry colour, with its
-   * shadow. The boarding events remember each vehicle at the unit it started from, so the deck is read back from there
+   * The places on the active ferry of `berth` (render/deck.ts), painted on the deck in 2 columns and 2 rows shortened into
+   * the depth like the parking: an open empty one with the light outline of a car, a closed one (beyond the capacity)
+   * darkened and hatched, a vehicle of 2 over both places of its column. A loaded vehicle stands upright in the middle of
+   * its place, seen from behind in the ferry colour, with its shadow. The boarding events remember each vehicle at the unit it started from, so the deck is read back from there
    * after Undo or Shuffle too. `arriving` is drawn hidden: the boarding car drives there.
    */
   function deckHtml(berth: Berth, ferryIndex: number, ferry: FerryRules | null, capacity: number, used: number, arriving: number | null): string {
@@ -706,9 +706,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     }
     const sizes = vehicles.map((carId) => (carId < 0 ? 1 : game.rules.cars[carId].size))
     return deckPlaces(capacity, sizes)
-      .map(({ column, row, columns, rows, vehicle }) => {
-        const grid = `grid-column: ${column + 1} / span ${columns}; grid-row: ${row + 1} / span ${rows}; --bay-rows: ${rows}`
-        if (vehicle === null) return `<span class="deck-unit" style="${grid}">${deckMark}</span>`
+      .map(({ column, row, rows, vehicle, open }) => {
+        const grid = `grid-column: ${column + 1}; grid-row: ${row + 1} / span ${rows}`
+        if (vehicle === null) return open ? `<span class="deck-unit" style="${grid}">${deckMark}</span>` : `<span class="deck-unit" data-closed style="${grid}"></span>`
         const carId = vehicles[vehicle]
         const sprite = vehicleSprite(carId < 0 ? 'car' : vehicleType(carId), 'N', ferry.color)?.url
         const marks = `${sizes[vehicle] > 1 ? ' data-span="2"' : ''}${carId >= 0 && carId === arriving ? ' data-arriving' : ''}`

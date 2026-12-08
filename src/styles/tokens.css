@@ -79,6 +79,11 @@
   --ground-shadow: rgb(40 28 18 / 42%);
   /* The shadow of a car on a deck, darker than on the asphalt so it reads on the dark deck. */
   --deck-car-shadow: rgb(8 10 14 / 62%);
+  /* An open empty place on a deck: the clean white outline of a car, as in the reference. A closed place (beyond the
+   * capacity of the ferry) is darkened and hatched, so it reads without its colour. */
+  --deck-mark: #fff;
+  --deck-closed: rgb(8 10 14 / 42%);
+  --deck-closed-hatch: rgb(255 255 255 / 16%);
   /* The shadow of a raised ramp on the water and the quay. */
   --ramp-cast-shadow: rgb(10 30 40 / 50%);
   /* The chevrons on a ramp: clean white, as on the ramps of the reference. */

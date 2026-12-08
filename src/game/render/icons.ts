@@ -49,4 +49,4 @@ export const paintedArrowHeadSvg = (): string =>
 
 /** Painted outline of a car seen from the front, in an empty place on a ferry deck (as in the reference). */
 export const deckCarSvg = (): string =>
-  '<svg class="deck-mark" viewBox="0 0 24 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7.5 7 3h10l2 4.5"/><path d="M2.5 7.5h19v5h-19z"/><path d="M4.5 12.5v2M19.5 12.5v2M9.5 10.5h5"/></g><g fill="currentColor"><circle cx="5.8" cy="10" r="1.1"/><circle cx="18.2" cy="10" r="1.1"/></g></svg>'
+  '<svg class="deck-mark" viewBox="0 0 24 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7.5 7 3h10l2 4.5"/><path d="M2.5 7.5h19v5h-19z"/><path d="M4.5 12.5v2M19.5 12.5v2M9.5 10.5h5"/></g><g fill="currentColor"><circle cx="5.8" cy="10" r="1.1"/><circle cx="18.2" cy="10" r="1.1"/></g></svg>'
