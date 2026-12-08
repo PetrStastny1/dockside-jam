@@ -32,7 +32,7 @@ import { chevronSvg, coinSvg, deckCarSvg, iconSvg, parkingSvg } from '../../game
 import { asphaltMargin, bayMiddle, DEPTH, PLANE, gameLayout, planeDepth, planePerspective, queuePlace, tapReach, type Box } from '../../game/render/layout.ts'
 import { DEFAULT_HULL } from '../../game/render/spriteNames.ts'
 import { hullSprite, paintedHullSprite, vehicleSprite } from '../../game/render/sprites.ts'
-import { patchStyle } from '../../game/render/symbols.ts'
+import { patchStyle } from '../../game/render/patchColour.ts'
 import { vehicleSvg } from '../../game/render/vehicles.ts'
 import { createTranslator, type MessageKey } from '../../i18n/index.ts'
 import { colorName, ferryInfoHtml, scheduleListHtml } from './ferryCards.ts'

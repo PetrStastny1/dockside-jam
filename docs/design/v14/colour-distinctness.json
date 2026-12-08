@@ -1,0 +1,597 @@
+{
+  "note": "Body colour per sprite: the fullest 10-unit Lab cell of the opaque pixels, mean of the pixels within 25 CIE76 units of it. See tools/art/colourDistinctness.ts.",
+  "tarp": "#8A8F98",
+  "meanColours": {
+    "R": {
+      "hex": "#e01410",
+      "oklch": {
+        "l": 0.575,
+        "c": 0.228,
+        "h": 28.9
+      }
+    },
+    "B": {
+      "hex": "#0766dd",
+      "oklch": {
+        "l": 0.536,
+        "c": 0.198,
+        "h": 258.4
+      }
+    },
+    "Y": {
+      "hex": "#f4b00d",
+      "oklch": {
+        "l": 0.8,
+        "c": 0.164,
+        "h": 80.2
+      }
+    },
+    "G": {
+      "hex": "#579d0f",
+      "oklch": {
+        "l": 0.625,
+        "c": 0.175,
+        "h": 134.2
+      }
+    },
+    "O": {
+      "hex": "#f36307",
+      "oklch": {
+        "l": 0.674,
+        "c": 0.195,
+        "h": 43.8
+      }
+    },
+    "V": {
+      "hex": "#9229db",
+      "oklch": {
+        "l": 0.536,
+        "c": 0.247,
+        "h": 305.9
+      }
+    },
+    "P": {
+      "hex": "#ef487d",
+      "oklch": {
+        "l": 0.652,
+        "c": 0.205,
+        "h": 5.8
+      }
+    },
+    "T": {
+      "hex": "#18a29e",
+      "oklch": {
+        "l": 0.645,
+        "c": 0.107,
+        "h": 191.6
+      }
+    },
+    "W": {
+      "hex": "#e0dede",
+      "oklch": {
+        "l": 0.902,
+        "c": 0.002,
+        "h": 17.2
+      }
+    },
+    "K": {
+      "hex": "#3a3836",
+      "oklch": {
+        "l": 0.342,
+        "c": 0.004,
+        "h": 67.7
+      }
+    }
+  },
+  "carUpDeltaE2000": {
+    "R": {
+      "R": 0,
+      "B": 47.4,
+      "Y": 41.7,
+      "G": 67.7,
+      "O": 17.9,
+      "V": 42.8,
+      "P": 23.5,
+      "T": 58.2,
+      "W": 41.9,
+      "K": 36.8
+    },
+    "B": {
+      "R": 47.4,
+      "B": 0,
+      "Y": 66.9,
+      "G": 65.1,
+      "O": 54.3,
+      "V": 20.9,
+      "P": 39.2,
+      "T": 35,
+      "W": 44.2,
+      "K": 33
+    },
+    "Y": {
+      "R": 41.7,
+      "B": 66.9,
+      "Y": 0,
+      "G": 33.8,
+      "O": 24.4,
+      "V": 74.1,
+      "P": 54.1,
+      "T": 44.8,
+      "W": 30.3,
+      "K": 59.4
+    },
+    "G": {
+      "R": 67.7,
+      "B": 65.1,
+      "Y": 33.8,
+      "G": 0,
+      "O": 53.1,
+      "V": 91.3,
+      "P": 76,
+      "T": 31.7,
+      "W": 35.9,
+      "K": 44.8
+    },
+    "O": {
+      "R": 17.9,
+      "B": 54.3,
+      "Y": 24.4,
+      "G": 53.1,
+      "O": 0,
+      "V": 55.1,
+      "P": 34.7,
+      "T": 50.8,
+      "W": 35.4,
+      "K": 44.6
+    },
+    "V": {
+      "R": 42.8,
+      "B": 20.9,
+      "Y": 74.1,
+      "G": 91.3,
+      "O": 55.1,
+      "V": 0,
+      "P": 29.7,
+      "T": 41.8,
+      "W": 47.8,
+      "K": 33.8
+    },
+    "P": {
+      "R": 23.5,
+      "B": 39.2,
+      "Y": 54.1,
+      "G": 76,
+      "O": 34.7,
+      "V": 29.7,
+      "P": 0,
+      "T": 62,
+      "W": 34.4,
+      "K": 40.4
+    },
+    "T": {
+      "R": 58.2,
+      "B": 35,
+      "Y": 44.8,
+      "G": 31.7,
+      "O": 50.8,
+      "V": 41.8,
+      "P": 62,
+      "T": 0,
+      "W": 36.1,
+      "K": 41.8
+    },
+    "W": {
+      "R": 41.9,
+      "B": 44.2,
+      "Y": 30.3,
+      "G": 35.9,
+      "O": 35.4,
+      "V": 47.8,
+      "P": 34.4,
+      "T": 36.1,
+      "W": 0,
+      "K": 58.6
+    },
+    "K": {
+      "R": 36.8,
+      "B": 33,
+      "Y": 59.4,
+      "G": 44.8,
+      "O": 44.6,
+      "V": 33.8,
+      "P": 40.4,
+      "T": 41.8,
+      "W": 58.6,
+      "K": 0
+    }
+  },
+  "pairMinimum": [
+    {
+      "pair": "R/B",
+      "minDeltaE": 47.3,
+      "sheet": "CARAVAN-UP",
+      "R": "#dc1215",
+      "B": "#0760d9"
+    },
+    {
+      "pair": "R/Y",
+      "minDeltaE": 39.5,
+      "sheet": "BUS-LEFT",
+      "R": "#cd0e0a",
+      "Y": "#eda211"
+    },
+    {
+      "pair": "R/G",
+      "minDeltaE": 63.7,
+      "sheet": "BUS-LEFT",
+      "R": "#cd0e0a",
+      "G": "#48890c"
+    },
+    {
+      "pair": "R/O",
+      "minDeltaE": 14.2,
+      "sheet": "VAN-UP",
+      "R": "#e31815",
+      "O": "#f15c08"
+    },
+    {
+      "pair": "R/V",
+      "minDeltaE": 41.4,
+      "sheet": "CARAVAN-UP",
+      "R": "#dc1215",
+      "V": "#9134ce"
+    },
+    {
+      "pair": "R/P",
+      "minDeltaE": 21.5,
+      "sheet": "VAN-UP",
+      "R": "#e31815",
+      "P": "#ec4b7a"
+    },
+    {
+      "pair": "R/T",
+      "minDeltaE": 58.2,
+      "sheet": "CAR-UP",
+      "R": "#e92321",
+      "T": "#16a1a3"
+    },
+    {
+      "pair": "R/W",
+      "minDeltaE": 41.2,
+      "sheet": "CAR-DOWN",
+      "R": "#e81917",
+      "W": "#d9d6d5"
+    },
+    {
+      "pair": "R/K",
+      "minDeltaE": 33.3,
+      "sheet": "BUS-DOWN",
+      "R": "#da120e",
+      "K": "#403b37"
+    },
+    {
+      "pair": "B/Y",
+      "minDeltaE": 62.8,
+      "sheet": "TRUCK-UP",
+      "B": "#086ed6",
+      "Y": "#f7ae0f"
+    },
+    {
+      "pair": "B/G",
+      "minDeltaE": 60.9,
+      "sheet": "BUS-LEFT",
+      "B": "#0664d2",
+      "G": "#48890c"
+    },
+    {
+      "pair": "B/O",
+      "minDeltaE": 51.5,
+      "sheet": "BUS-LEFT",
+      "B": "#0664d2",
+      "O": "#e95508"
+    },
+    {
+      "pair": "B/V",
+      "minDeltaE": 20.8,
+      "sheet": "VAN-LEFT",
+      "B": "#0455ce",
+      "V": "#9722d5"
+    },
+    {
+      "pair": "B/P",
+      "minDeltaE": 38.2,
+      "sheet": "VAN-LEFT",
+      "B": "#0455ce",
+      "P": "#e5377d"
+    },
+    {
+      "pair": "B/T",
+      "minDeltaE": 32.6,
+      "sheet": "TRUCK-UP",
+      "B": "#086ed6",
+      "T": "#189f9e"
+    },
+    {
+      "pair": "B/W",
+      "minDeltaE": 41.5,
+      "sheet": "CAR-DOWN",
+      "B": "#056de6",
+      "W": "#d9d6d5"
+    },
+    {
+      "pair": "B/K",
+      "minDeltaE": 31.9,
+      "sheet": "CAR-LEFT",
+      "B": "#0767dd",
+      "K": "#474543"
+    },
+    {
+      "pair": "Y/G",
+      "minDeltaE": 32,
+      "sheet": "CAR-LEFT",
+      "Y": "#f9bb11",
+      "G": "#66a612"
+    },
+    {
+      "pair": "Y/O",
+      "minDeltaE": 23.5,
+      "sheet": "TRUCK-UP",
+      "Y": "#f7ae0f",
+      "O": "#f66806"
+    },
+    {
+      "pair": "Y/V",
+      "minDeltaE": 71.5,
+      "sheet": "VAN-UP",
+      "Y": "#f1ac0c",
+      "V": "#9233cd"
+    },
+    {
+      "pair": "Y/P",
+      "minDeltaE": 48.6,
+      "sheet": "BUS-LEFT",
+      "Y": "#eda211",
+      "P": "#e93d73"
+    },
+    {
+      "pair": "Y/T",
+      "minDeltaE": 42.6,
+      "sheet": "VAN-LEFT",
+      "Y": "#f9bc11",
+      "T": "#11beae"
+    },
+    {
+      "pair": "Y/W",
+      "minDeltaE": 28.8,
+      "sheet": "CARAVAN-UP",
+      "Y": "#f0ac0b",
+      "W": "#e4dfdc"
+    },
+    {
+      "pair": "Y/K",
+      "minDeltaE": 55.3,
+      "sheet": "CAR-LEFT",
+      "Y": "#f9bb11",
+      "K": "#474543"
+    },
+    {
+      "pair": "G/O",
+      "minDeltaE": 53.1,
+      "sheet": "CAR-UP",
+      "G": "#5da415",
+      "O": "#f26b09"
+    },
+    {
+      "pair": "G/V",
+      "minDeltaE": 84.9,
+      "sheet": "CARAVAN-UP",
+      "G": "#58910d",
+      "V": "#9134ce"
+    },
+    {
+      "pair": "G/P",
+      "minDeltaE": 70.5,
+      "sheet": "CARAVAN-UP",
+      "G": "#58910d",
+      "P": "#ec4e7c"
+    },
+    {
+      "pair": "G/T",
+      "minDeltaE": 26.2,
+      "sheet": "VAN-LEFT",
+      "G": "#49c61f",
+      "T": "#11beae"
+    },
+    {
+      "pair": "G/W",
+      "minDeltaE": 33.8,
+      "sheet": "CAR-DOWN",
+      "G": "#60a714",
+      "W": "#d9d6d5"
+    },
+    {
+      "pair": "G/K",
+      "minDeltaE": 36.1,
+      "sheet": "CARAVAN-UP",
+      "G": "#58910d",
+      "K": "#3e3d3a"
+    },
+    {
+      "pair": "O/V",
+      "minDeltaE": 50.8,
+      "sheet": "CARAVAN-LEFT",
+      "O": "#ef5406",
+      "V": "#8c20c5"
+    },
+    {
+      "pair": "O/P",
+      "minDeltaE": 26.6,
+      "sheet": "CARAVAN-LEFT",
+      "O": "#ef5406",
+      "P": "#ed386d"
+    },
+    {
+      "pair": "O/T",
+      "minDeltaE": 50.8,
+      "sheet": "CAR-UP",
+      "O": "#f26b09",
+      "T": "#16a1a3"
+    },
+    {
+      "pair": "O/W",
+      "minDeltaE": 34.5,
+      "sheet": "CAR-DOWN",
+      "O": "#f46308",
+      "W": "#d9d6d5"
+    },
+    {
+      "pair": "O/K",
+      "minDeltaE": 40.5,
+      "sheet": "CAR-LEFT",
+      "O": "#f46208",
+      "K": "#474543"
+    },
+    {
+      "pair": "V/P",
+      "minDeltaE": 25.9,
+      "sheet": "VAN-LEFT",
+      "V": "#9722d5",
+      "P": "#e5377d"
+    },
+    {
+      "pair": "V/T",
+      "minDeltaE": 41.8,
+      "sheet": "CAR-UP",
+      "V": "#902de5",
+      "T": "#16a1a3"
+    },
+    {
+      "pair": "V/W",
+      "minDeltaE": 45.4,
+      "sheet": "VAN-LEFT",
+      "V": "#9722d5",
+      "W": "#dbdde0"
+    },
+    {
+      "pair": "V/K",
+      "minDeltaE": 32.5,
+      "sheet": "BUS-UP",
+      "V": "#9331ea",
+      "K": "#393a3a"
+    },
+    {
+      "pair": "P/T",
+      "minDeltaE": 62,
+      "sheet": "CAR-UP",
+      "P": "#f3518d",
+      "T": "#16a1a3"
+    },
+    {
+      "pair": "P/W",
+      "minDeltaE": 33.7,
+      "sheet": "CAR-DOWN",
+      "P": "#f34f85",
+      "W": "#d9d6d5"
+    },
+    {
+      "pair": "P/K",
+      "minDeltaE": 36.9,
+      "sheet": "BUS-UP",
+      "P": "#f64d85",
+      "K": "#393a3a"
+    },
+    {
+      "pair": "T/W",
+      "minDeltaE": 27.5,
+      "sheet": "VAN-LEFT",
+      "T": "#11beae",
+      "W": "#dbdde0"
+    },
+    {
+      "pair": "T/K",
+      "minDeltaE": 37,
+      "sheet": "CARAVAN-DOWN",
+      "T": "#149994",
+      "K": "#413e3c"
+    },
+    {
+      "pair": "W/K",
+      "minDeltaE": 52.9,
+      "sheet": "CAR-LEFT",
+      "W": "#e2dedd",
+      "K": "#474543"
+    }
+  ],
+  "tarpMinimum": [
+    {
+      "pair": "R/tarp",
+      "minDeltaE": 34.4,
+      "sheet": "CAR-UP",
+      "R": "#e92321",
+      "tarp": "#8a8f98"
+    },
+    {
+      "pair": "B/tarp",
+      "minDeltaE": 23,
+      "sheet": "BUS-UP",
+      "B": "#096fdd",
+      "tarp": "#8a8f98"
+    },
+    {
+      "pair": "Y/tarp",
+      "minDeltaE": 34.6,
+      "sheet": "BUS-LEFT",
+      "Y": "#eda211",
+      "tarp": "#8a8f98"
+    },
+    {
+      "pair": "G/tarp",
+      "minDeltaE": 33.6,
+      "sheet": "CARAVAN-UP",
+      "G": "#58910d",
+      "tarp": "#8a8f98"
+    },
+    {
+      "pair": "O/tarp",
+      "minDeltaE": 33,
+      "sheet": "VAN-LEFT",
+      "O": "#ed6e07",
+      "tarp": "#8a8f98"
+    },
+    {
+      "pair": "V/tarp",
+      "minDeltaE": 25.8,
+      "sheet": "CAR-LEFT",
+      "V": "#973ae6",
+      "tarp": "#8a8f98"
+    },
+    {
+      "pair": "P/tarp",
+      "minDeltaE": 28.9,
+      "sheet": "CAR-UP",
+      "P": "#f3518d",
+      "tarp": "#8a8f98"
+    },
+    {
+      "pair": "T/tarp",
+      "minDeltaE": 22.1,
+      "sheet": "CAR-UP",
+      "T": "#16a1a3",
+      "tarp": "#8a8f98"
+    },
+    {
+      "pair": "W/tarp",
+      "minDeltaE": 20.6,
+      "sheet": "CARAVAN-LEFT",
+      "W": "#d8d5d4",
+      "tarp": "#8a8f98"
+    },
+    {
+      "pair": "K/tarp",
+      "minDeltaE": 28.7,
+      "sheet": "CAR-LEFT",
+      "K": "#474543",
+      "tarp": "#8a8f98"
+    }
+  ]
+}

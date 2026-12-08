@@ -23,27 +23,17 @@
   /* Translucent layer under the game elements, so they keep contrast over a detailed backdrop. */
   --color-scrim: rgb(255 244 221 / 72%);
 
-  /* Car colours in campaign order: patch background and symbol colour (contrast at least 4.9:1). */
+  /* Car colours in campaign order: ferry ramp, Schedule chip and car paint. */
   --car-r: #b3324a;
-  --car-r-symbol: #ffffff;
   --car-b: #245dbb;
-  --car-b-symbol: #ffffff;
   --car-y: #f2ce3c;
-  --car-y-symbol: #101923;
   --car-g: #2f803b;
-  --car-g-symbol: #ffffff;
   --car-o: #f0802b;
-  --car-o-symbol: #101923;
   --car-v: #653b9b;
-  --car-v-symbol: #ffffff;
   --car-p: #e878af;
-  --car-p-symbol: #101923;
   --car-t: #1ab5b0;
-  --car-t-symbol: #101923;
   --car-w: #fafaf5;
-  --car-w-symbol: #101923;
   --car-k: #25272e;
-  --car-k-symbol: #ffffff;
   /* Every patch has a double light and dark edge, so white and charcoal read like the rest. */
   --car-edge-light: #ffffff;
   --car-edge-dark: #101923;
@@ -181,8 +171,6 @@
   --font-weight-bold: 700;
   /* Line height of one-line labels in the game: priority marks, the tip and the tide. */
   --label-line: 1.2;
-  /* Ice number and colour symbols stay at least this big on the smallest phone. */
-  --size-symbol-min: 14px;
 
   /* Space and shape */
   --space-1: 4px;
