@@ -570,3 +570,19 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
 - **Červená (bod 7):** cíl se ztmaví tak, aby ΔE2000 R/O byla aspoň 20 i v nejhorším spritu. Test se upraví na nový cíl.
 - **Obrázky:** CURB se přestává používat. RAMP a okraj plochy: když je bez nového obrázku nejde udělat, pošle se Petrovi přesná specifikace a pokračuje se nejlepší verzí s nynějšími obrázky. PAINT-WEAR se zapojí, až ho Petr dodá.
 - **Postup:** WP21d sketch5 ve `wp/wp21-view`, jedno kolo vizuální kontroly, pak STOP do Petrova OK. Nepushovat, nemergovat.
+
+## 8. 12. 2026 – Verze 1.4: jízdní pruhy místo stání, nový PAINT-WEAR (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Oprava k bodu 2 náčrtu 4 a nový PAINT-WEAR“:
+  > Nový PAINT-WEAR je v /Users/petrstastny/Documents/Projekty/hry/dockside-jam-obrazky/hotove/PAINT-WEAR.png (1024×1024, bílá 100 % + plně průhledná ošoupaná místa 23 %, dlaždice bez švu). Zapoj ho do náčrtu 5; fullAlpha převod už není potřeba, krytí je binární.
+  > Oprava k bodu 2: předloha nemá mřížku stání, ale jízdní pruhy s bílými čárami a směrovými šipkami, ve kterých auta stojí natěsno. Udělej to stejně jako v předloze – čáry oddělují pruhy, ne jednotlivá auta.
+- **Co ruší:** stání pro každé auto z bodu 2 „Po náčrtu 4“ i volbu manažera ke stáním (LOG výše). Parkoviště má jízdní pruhy oddělené tenkými bílými čarami, se směrovými šipkami, a auta v nich stojí natěsno jako v předloze. Vyplnění auta 85–90 % platí dál vůči šířce pruhu a rozteči aut.
+- **PAINT-WEAR:** nový soubor (bílá 100 %, 23 % plně průhledných míst) se zapojí bez převodu `fullAlpha`.
+- **Hustá úroveň pro srovnání** (volba manažera, k potvrzení: ano): Petr napsal „3 sloupce, podobné úrovni 12 v předloze“, ale předloha má 4 sloupce. Náčrt 5 proto ukáže marseille/15 (3 × 6, nejvíc aut ze 3sloupcových úrovní), rovinj/12 (4 × 3 jako předloha) a úroveň 5. Petr vybere, kterou hustou úroveň chce pro srovnání dál.
+- **Výsledky prvního průchodu WP21d** (stání, a63bb6c až 44cf5f6):
+  - zadní řada o 27,5 % menší;
+  - sbíhání boků 0,61–0,67 (předloha 0,858, Petr chtěl víc);
+  - asfalt světlejší, ΔE k předloze asi 9;
+  - R/O 22,9;
+  - rampa skloněná deska bez nového obrázku.
+  Pruhy se doplní ve stejném balíčku.
