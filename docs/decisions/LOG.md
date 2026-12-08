@@ -467,3 +467,17 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - **B1:** velikost auta se řídí parkovištěm podle předlohy (auto vyplní stání), fronta má stejnou velikost aut, na palubě se auto zmenší tak, aby se vešlo (v předloze asi o čtvrtinu). Nahrazuje volbu manažera „poměr podle auta na palubě“.
   - **B2:** na šířku parkoviště vyplní náměstí (s okrajem) a trajekty vyplní moře, každé se škáluje samo. Ruší na šířku „zmenši celou scénu jedním faktorem“ a „nikdy přes celou plochu roztažené“ z doplňku C. Políčka zůstávají čtvercová v rovině parkoviště a v perspektivě.
 - **Postup:** rychlý náčrt jen parkoviště a fronty P v perspektivě roviny (úroveň 5, 390 × 844, vedle předlohy), sbíhání změřené z předlohy, jedno kolo vizuální kontroly zaměřené na to, jestli plocha působí 3D. Pak STOP do Petrova OK. Práce pokračuje ve `wp/wp21-view` nad náčrtem 2. Nepushovat, nemergovat.
+
+## 8. 12. 2026 – Verze 1.4: Petr dodal obrázky herní plochy
+
+- **Petr dodal všech 12 obrázků** podle PROMPTY „Herní plocha v1.4“ do `~/Documents/Projekty/hry/dockside-jam-obrazky/hotove/`: ASPHALT, PAINT-WEAR, CURB, RAMP, BUTTON-ROUND, BUTTON-ROUND-PRESSED, BUTTON-PLAQUE, FERRY-1-PAINT až FERRY-5-PAINT.
+- **Petrovy poznámky (doslova):**
+  > - ASPHALT: průměr barvy dorovnaný na #907f79.
+  > - PAINT-WEAR: bílá s alfou ~75 % a průhlednými ošoupanými místy.
+  > - CURB: pásy neodpovídají přesně 112/128 px – řezy 9-slice změř z obrázku.
+  > - FERRY-*-PAINT: celý trup v barvě nákladu (jako v předloze), ne jen pruh; bez rampy. Některé trupy se v archu dotýkají, takže je řež pevnou mřížkou 5 × 2, ne podle průhlednosti. Rozšiř art:sprites o tyto archy.
+  > - Všechny obrázky vizuálně zkontroluj ve hře; když něco nesedí, napiš mi přesně co a vygeneruju to znovu.
+  >
+  > Zapoj je a pak pokračuj podle mé předchozí zprávy (parkoviště v perspektivě – nejdřív náčrt jen parkoviště a fronty na 390 × 844, pak čekej na OK).
+- **Důsledky:** řezy CURB se měří z obrázku, ne ze specifikace. Archy FERRY-<n>-PAINT se řežou pevnou mřížkou 5 × 2 a `art:sprites` se o ně rozšíří (WP04 vlastní `tools/`, rozšíření skriptu povoluje manažer v rámci WP21; `package.json` beze změny, pokud skript už existuje). Celý trup je v barvě nákladu, takže tónovaný pás z náčrtu 2 odpadá.
+- **Postup:** náčrt WP21b (parkoviště a fronta v perspektivě, 390 × 844) použije ASPHALT, PAINT-WEAR a CURB. Ostatní obrázky (RAMP, tlačítka, trupy) se zapojí v kole po Petrově OK, pokud je vývojář nezapojí už teď bez zdržení náčrtu. Obrázek, který ve hře nesedí, se Petrovi nahlásí přesně: soubor, co je špatně, jak upravit prompt.
