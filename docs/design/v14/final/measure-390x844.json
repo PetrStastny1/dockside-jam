@@ -151,7 +151,7 @@
     ],
     "carOfFerry": {
       "now": [
-        0.227
+        0.234
       ],
       "sketch6": [
         0.199
@@ -159,9 +159,10 @@
       "reference": 0.203
     },
     "growthPercent": [
-      14.1
+      17.6
     ],
-    "baysOverRails": 0
+    "baysOverRails": 0,
+    "carsOverRails": 0
   },
   "ferries": [
     {
