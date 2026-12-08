@@ -644,7 +644,7 @@ Postup v ChatGPT je stejný jako u kulis: na začátku chatu nahraj `docs/game/r
 |---|---|---|---|---|---|
 | ASPHALT | `src/game/render/surfaces/asphalt.webp` | 1024 × 1024, hra zmenší na 512 × 512 | dlaždice bez švu, kolmo shora | ne | jeden |
 | PAINT-WEAR | `src/game/render/surfaces/paint-wear.webp` | 1024 × 1024, hra zmenší na 256 × 256 | dlaždice bez švu, maska v alfa kanálu | ano | jeden |
-| CURB | `src/game/render/surfaces/curb.webp` | 1024 × 1024, hra zmenší na 512 × 512 | 9-slice, ve hře řezy 60 / 52 / 66 / 52 px (při 512 px, změřeno na dodaném obrázku) | ano, prostředek prázdný | jeden |
+| CURB (nepoužívá se) | ~~`src/game/render/surfaces/curb.webp`~~ | 1024 × 1024, hra zmenší na 512 × 512 | 9-slice, ve hře řezy 60 / 52 / 66 / 52 px (při 512 px, změřeno na dodaném obrázku) | ano, prostředek prázdný | jeden |
 | RAMP | `src/game/render/surfaces/ramp.webp` | 1024 × 1024, hra zmenší na 256 × 256 | dlaždice bez švu, kolmo shora, neutrálně šedá | ne | jeden |
 | FERRY-1-PAINT … FERRY-5-PAINT | `src/game/render/sprites/ferry-<n>-<barva>.webp` (např. `ferry-1-r.webp`) | 1536 × 1024, arch 10 trupů | arch jako `FERRY.png`, pohled 62° | ano | 10 barev nákladu |
 | BUTTON-ROUND | `src/ui/game/buttons/round.webp`, `round-pressed.webp`, `plaque.webp` | 1024 × 1024 | samostatné obrázky, pohled 62° | ano | normální, stisknuté; štítek počtu |
@@ -678,7 +678,9 @@ seamless tileable alpha mask texture, 1024 × 1024 px PNG with transparency, str
 seamless tileable alpha mask texture, 1024 × 1024 px PNG with transparency, straight top view. Pure white paint at 100% opacity (fully opaque white, no semi-transparency in the painted parts), broken by irregular worn-off spots where the paint is fully transparent: the transparent spots must cover about 20–25% of the whole area, scattered evenly over the tile, a mix of many tiny chips (2–6 px), scuffs and scratches (up to 60 px long, 2–8 px wide) and a few larger worn patches (20–40 px), like old road paint on asphalt in the attached reference image. Only pure white and full transparency, no grey, no other colour, no shading, no shapes or letters. Must tile perfectly on all four edges with no visible seams and no repeating pattern. No text, no watermark.
 ```
 
-## CURB · Obruba parkoviště a čekací řady
+## CURB · Obruba parkoviště a čekací řady (nepoužívá se)
+
+**Nepoužívá se od náčrtu 5 (Petr, 8. 12. 2026, „Po náčrtu 4“, body 1 a 8).** Parkoviště a fronta nemají obrubník; okraj plochy kreslí hra jako tenkou světlou linku prolnutou do dlažby. `curb.webp` a jeho hodnoty v `tokens.css` a `surfaces.json` jsou odstraněné. Text níže zůstává jen pro historii.
 
 - Formát: PNG 1024 × 1024 px s průhledností; hra zmenší na 512 × 512 px a použije jako 9-slice s řezy **nahoře 56, vpravo 64, dole 56, vlevo 64 px** (při 512 px; v obrázku 1024 px tedy 112 / 128 / 112 / 128).
 - Obsah (cz): rám z kamenných obrubníků kolem asfaltu, viděný pod úhlem 62°: nahoře horní plocha 44 px a pod ní vnitřní svislá stěna 12 px, dole horní plocha 44 px a pod ní vnější svislá stěna 12 px (v hloubce se stěny ukazují jen na straně k divákovi), po stranách jen horní plocha 64 px. Prostředek je průhledný, rohy jsou celé kameny. Spáry pravidelně.
@@ -711,7 +713,7 @@ seamless tileable texture, 1024 × 1024 px PNG, straight top view, no perspectiv
 - Ve hře od 8. 12. 2026: celý trup v barvě nákladu podle barvy trajektu, rampu pod zádí kreslí hra. Změřeno na dodaných arších (`SPRITE` v `src/game/render/layout.ts`): poměr 300 : 496, paluba 42–89 % výšky a 25–75 % šířky, záď 90,5 %; pět trupů se liší do 1 %.
 
 ```
-1536 × 1024 px PNG sprite sheet with fully transparent background: the same car ferry drawn 10 times, each one separate with clear transparent space around it, in two rows of five, left to right: red, blue, yellow, green, orange, violet, pink, teal, white, black. Use the attached ferry sprite (ferry-<n>) as the exact model of the hull and superstructure and keep them identical; only the lower hull band around the stern is painted in the listed colour, glossy, with the same shading and outlines. View: from behind and above at about 62 degrees, bow at the top, open stern at the bottom, like the ferries in the attached reference image. The open car deck is empty, dark grey, without lines or markings, and a little deeper than on the model: from about 35% to 78% of the sprite height, between 20% and 80% of its width. No ramp at the stern (the game draws it), no cars, no people, no water, no shadow on the ground, no text, no numbers, no flags with names, no watermark.
+1536 × 1024 px PNG sprite sheet with fully transparent background: the same car ferry drawn 10 times, each one separate with clear transparent space around it, in two rows of five, left to right: red, blue, yellow, green, orange, violet, pink, teal, white, black. Use the attached ferry sprite (ferry-<n>) as the exact model of the hull and superstructure and keep them identical; only the lower hull band around the stern is painted in the listed colour, glossy, with the same shading and outlines. View: from behind and above at about 62 degrees, bow at the top, open stern at the bottom, like the ferries in the attached reference image. The open car deck is empty, dark grey, without lines or markings, and a little deeper than on the model: from about 35% to 78% of the sprite height, between 20% and 80% of its width. No ramp at the stern (the game draws it), no cars, no people, no water, no shadow on the ground, no text, no numbers, no flags with names, no watermark. Leave at least 24 px of fully transparent space between neighbouring ferries, all ten hulls exactly the same width.
 ```
 
 ## BUTTON-ROUND · Kulaté tlačítko pomůcek

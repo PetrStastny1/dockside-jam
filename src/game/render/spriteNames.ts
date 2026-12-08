@@ -18,6 +18,21 @@ const SHEET_OF_DIRECTION: Record<Direction, { sprite: SpriteDirection; mirrored:
   E: { sprite: 'left', mirrored: true },
 }
 
+/**
+ * Width per height of the vehicle sprites of each type and sheet, the same in every colour within 2 % (measured on the
+ * cut sprites, sprites.test.ts): the bay of a vehicle on the parking is painted around its picture (layout.ts `standing`).
+ */
+export const SPRITE_ASPECTS: Record<VehicleTypeId, Record<SpriteDirection, number>> = {
+  car: { up: 0.684, down: 0.652, left: 1.316 },
+  van: { up: 0.447, down: 0.527, left: 1.855 },
+  caravan: { up: 0.543, down: 0.57, left: 1.355 },
+  bus: { up: 0.334, down: 0.342, left: 2.46 },
+  truck: { up: 0.318, down: 0.303, left: 2.227 },
+}
+
+/** Width per height of the picture of `type` facing `direction` (east mirrors the left one). */
+export const spriteAspect = (type: VehicleTypeId, direction: Direction): number => SPRITE_ASPECTS[type][SHEET_OF_DIRECTION[direction].sprite]
+
 export const vehicleSpriteFile = (type: VehicleTypeId, direction: SpriteDirection, color: ColorId): string => `${type}-${direction}-${color.toLowerCase()}.webp`
 export const hullSpriteFile = (hull: number): string => `ferry-${hull}.webp`
 /** The hull painted in the colour of the cargo (docs/art/PROMPTY.md, "Herní plocha v1.4", FERRY-<n>-PAINT). */

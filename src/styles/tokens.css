@@ -62,13 +62,15 @@
   --kerb-edge: #b49e78;
   /*
    * Ground of the game screen in one view with the backdrop (BRIEF v1.4, "jeden pohled" and add-on A;
-   * docs/art/PROMPTY.md, "Herní plocha v1.4"). The asphalt of the parking and the waiting row is the warm, dusty tone
-   * of the reference (sampled there, e2e/layout-sketch.spec.ts), with sand blown onto its edge; the paint a worn warm
-   * white; the soft shadow of the low sun at the top right of the backdrops (as fractions of a cell); the shade of the
-   * front edge of a ramp.
+   * docs/art/PROMPTY.md, "Herní plocha v1.4"): the asphalt of the parking and the waiting row is the picture ASPHALT,
+   * lifted to the light warm tone of the reference by a warm light wash, laid a little translucent on the paving and
+   * ending in a thin light edge, no curb (BRIEF v1.4, "Po náčrtu 4", 1); the paint a worn warm white; the soft shadow of
+   * the low sun at the top right of the backdrops (as fractions of a cell); the shade of the front edge of a ramp.
    */
-  --quay-asphalt: #8a7877;
-  --quay-dust: rgb(214 186 140 / 60%);
+  --asphalt-lift: rgb(238 222 216 / 24%);
+  --asphalt-opacity: 0.96;
+  --asphalt-edge: rgb(246 236 220 / 70%);
+  --asphalt-edge-width: 1.5px;
   --paint: #efe4d3;
   /* Depth of light on the parking and the waiting row (BRIEF v1.4, "Po náčrtu 2", A5): the asphalt of the reference is
    * lighter far away than near, OKLCH lightness 63 % against 54 % (measure3-plane JSON). Nearly neutral, so the warm
@@ -77,6 +79,11 @@
   --plane-near-shade: rgb(52 38 38 / 6%);
   --paint-edge: rgb(16 25 35 / 60%);
   --ground-shadow: rgb(40 28 18 / 42%);
+  /* The shadow of a car on a deck, darker than on the asphalt so it reads on the dark deck. */
+  --deck-car-shadow: rgb(8 10 14 / 62%);
+  /* The shadow of a raised ramp on the water and the quay, and the shade where it meets the stern. */
+  --ramp-cast-shadow: rgb(10 30 40 / 50%);
+  --ramp-hinge-shade: rgb(16 25 35 / 45%);
   --sun-shadow-x: -0.06;
   --sun-shadow-y: 0.13;
   --sun-shadow-blur: 0.05;
@@ -112,13 +119,6 @@
    * fully opaque, so the paint keeps its own opacity. */
   --paint-wear: url('../game/render/surfaces/paint-wear.webp');
   --paint-wear-tile: 128px;
-  /* CURB (9-slice 512 × 512, transparent middle, cut to its stones by the converter): the slices are the opaque bands
-   * it prints (top, right, bottom, left); the far band is 109 / 84 of its top face deep (the inner face below it), the
-   * near band 120 / 87 (the outer face), measured on the 1024 px picture. */
-  --curb-image: url('../game/render/surfaces/curb.webp');
-  --curb-slice: 60 52 66 52;
-  --curb-far-band: calc(109 / 84);
-  --curb-near-band: calc(120 / 87);
   /* RAMP (tile 256 × 256, neutral light grey): tread plate of a ramp, multiplied with the ferry colour. */
   --ramp-texture: url('../game/render/surfaces/ramp.webp');
   /* BUTTON-ROUND, BUTTON-ROUND-PRESSED and BUTTON-PLAQUE (256 × 256, the plaque cut to itself): the round boosters with

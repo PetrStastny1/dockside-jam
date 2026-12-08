@@ -1,7 +1,8 @@
-// Places on the open deck of a ferry (BRIEF, revision of 7 Dec 2026): columns of `DECK_ROWS` cells side by side, as
-// many as the capacity needs, every vehicle upright at the scale of the parking. A vehicle of 2 always lies in one
-// column as one picture, so vehicles of 2 take whole columns first and single cars fill the places left, whatever order
-// they boarded in.
+// Places on the open deck of a ferry (BRIEF v1.4, "Po náčrtu 4", 4): in rows of two side by side from the bow, as in
+// the reference, a single place in the middle of the deck; every vehicle upright at the scale of the deck. A vehicle of
+// 2 lies along the deck as one picture over two rows of one column, so vehicles of 2 take whole columns first and single
+// cars fill the places left, whatever order they boarded in. A ferry of 2 places with a vehicle of 2 aboard has one
+// column of two rows in the middle.
 
 import { DECK_ROWS } from './layout.ts'
 
@@ -16,21 +17,26 @@ export interface DeckPlace {
 
 /** Places for `capacity` units holding vehicles of the given sizes (1 or 2) in boarding order; they fit the capacity. */
 export function deckPlaces(capacity: number, sizes: readonly number[]): DeckPlace[] {
-  const columns = Array.from({ length: Math.ceil(capacity / DECK_ROWS) }, (_, column) => Math.min(DECK_ROWS, capacity - column * DECK_ROWS))
-  const taken = columns.map((rows) => Array<boolean>(rows).fill(false))
+  const across = capacity === 1 || (capacity === DECK_ROWS && sizes.includes(DECK_ROWS)) ? 1 : 2
+  const units = Array.from({ length: capacity }, (_, unit) => ({ column: unit % across, row: Math.floor(unit / across), taken: false }))
   const places: DeckPlace[] = []
   sizes.forEach((size, vehicle) => {
     if (size !== DECK_ROWS) return
-    const column = taken.findIndex((rows) => rows.length === DECK_ROWS && !rows.includes(true))
-    taken[column].fill(true)
-    places.push({ column, row: 0, span: DECK_ROWS, vehicle })
+    const column = Array.from({ length: across }, (_, index) => index).find((index) => {
+      const free = units.filter((unit) => unit.column === index && !unit.taken)
+      return free.length >= DECK_ROWS
+    })
+    if (column === undefined) return
+    const lane = units.filter((unit) => unit.column === column).slice(0, DECK_ROWS)
+    for (const unit of lane) unit.taken = true
+    places.push({ column, row: lane[0].row, span: DECK_ROWS, vehicle })
   })
-  const free = taken.flatMap((rows, column) => rows.flatMap((place, row) => (place ? [] : [{ column, row }])))
+  const free = units.filter((unit) => !unit.taken)
   sizes.forEach((size, vehicle) => {
     if (size === DECK_ROWS) return
-    const place = free.shift()
-    if (place) places.push({ ...place, span: 1, vehicle })
+    const unit = free.shift()
+    if (unit) places.push({ column: unit.column, row: unit.row, span: 1, vehicle })
   })
-  for (const place of free) places.push({ ...place, span: 1, vehicle: null })
-  return places.sort((a, b) => a.column - b.column || a.row - b.row)
+  for (const unit of free) places.push({ column: unit.column, row: unit.row, span: 1, vehicle: null })
+  return places.sort((a, b) => a.row - b.row || a.column - b.column)
 }

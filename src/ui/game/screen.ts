@@ -29,8 +29,24 @@ import { cascadeDurations, type Step } from '../../game/render/cascade.ts'
 import { ferrySkinOverlaySvg, ferrySvg, type FerryLook } from '../../game/render/ferry.ts'
 import { deckPlaces } from '../../game/render/deck.ts'
 import { chevronSvg, coinSvg, deckCarSvg, iconSvg, parkingSvg } from '../../game/render/icons.ts'
-import { asphaltMargin, bayMiddle, DEPTH, HULL, PLANE, gameLayout, planeDepth, planePerspective, queuePlace, tapReach, type Box } from '../../game/render/layout.ts'
-import { DEFAULT_HULL } from '../../game/render/spriteNames.ts'
+import {
+  BAY,
+  bayMiddle,
+  DEPTH,
+  HULL,
+  PLANE,
+  gameLayout,
+  planeConvergence,
+  planeDepth,
+  planeFor,
+  queuePlace,
+  standing,
+  tapReach,
+  type Box,
+  type ParkingPlane,
+  type Standing,
+} from '../../game/render/layout.ts'
+import { DEFAULT_HULL, spriteAspect } from '../../game/render/spriteNames.ts'
 import { hullSprite, paintedHullSprite, vehicleSprite } from '../../game/render/sprites.ts'
 import { patchStyle } from '../../game/render/patchColour.ts'
 import { vehicleSvg } from '../../game/render/vehicles.ts'
@@ -132,9 +148,6 @@ const BOOSTERS: readonly BoosterId[] = ['undo', 'shuffle', 'space']
 const ROUND_TOOLS: readonly BoosterId[] = ['undo', 'shuffle']
 const TURN: Record<Direction, number> = { N: 0, E: 90, S: 180, W: 270 }
 const STEP: Record<Direction, Cell> = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }
-/** Sides of a cell, named as the CSS borders that paint them (game.css `.lot`). */
-const SIDE_OF: Record<Direction, string> = { N: 'top', E: 'right', S: 'bottom', W: 'left' }
-const OPPOSITE: Record<Direction, Direction> = { N: 'S', E: 'W', S: 'N', W: 'E' }
 const berthMark = (berth: Berth) => `var(--berth-${berth === 0 ? 'left' : 'right'})`
 
 interface Track {
@@ -198,7 +211,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           <div class="ship">
             <div class="ship-picture"></div>
             <div class="deck"></div>
-            <div class="ramp"><span class="ramp-shadow"></span><span class="ramp-plate">${chevronSvg(2)}</span><span class="ramp-rail" data-side="left"></span><span class="ramp-rail" data-side="right"></span></div>
+            <div class="ramp"><span class="ramp-shadow"></span><span class="ramp-body"><span class="ramp-plate">${chevronSvg(2)}</span><span class="ramp-rail" data-side="left"></span><span class="ramp-rail" data-side="right"></span></span></div>
             <div class="ferry-info visually-hidden"></div>
           </div>
           <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
@@ -226,10 +239,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       </div>
       <section class="queue zone" aria-label="${t('game.queue.label')}">
         <p class="queue-free visually-hidden"></p>
-        <div class="queue-slots"></div>
+        <div class="queue-slots"><span class="asphalt"></span></div>
       </section>
       <div class="board-area zone">
-        <div class="board" role="group" aria-label="${t('game.screen.parking')}"></div>
+        <div class="board" role="group" aria-label="${t('game.screen.parking')}"><span class="asphalt"></span></div>
       </div>
       <nav class="tools zone">
         ${ROUND_TOOLS.map(roundToolHtml).join('')}
@@ -291,6 +304,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   let tapSize = 0
   let queueBox: Box | null = null
   let queueCapacity = game.board.queueCapacity
+  /** The parking in perspective of the current layout (`layoutScreen`). */
+  let parking: ParkingPlane | null = null
 
   // -------------------------------------------------------------------------------------------------------------
   // Static board: parking lots, gates and one-way lanes
@@ -301,48 +316,12 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
   const directionName = (dir: Direction) => t(`game.car.directions.${dir}`)
 
-  // Bays painted as in the reference (BRIEF v1.4, "Po náčrtu 3"): every cell is a bay lined on all sides, a regular grid
-  // that stays when cars leave or are shuffled. Each line is drawn once: a lot paints its top and left side, and its
-  // bottom and right side on the grid edge.
-  // A car facing a neighbour leaves the line between them out, so the chevron in that gap stays on bare asphalt.
-  const open = new Set<string>()
-  const sideKey = ([x, y]: Cell, side: string) => `${x},${y}:${side}`
-  const taken = new Set(gridCars().flatMap(({ cells }) => cells.map((cell) => cell.join(','))))
-  for (const { id, cells } of gridCars()) {
-    const front = arrowOf(game, id)
-    const [head] = cells
-    const [fx, fy] = STEP[front]
-    const ahead: Cell = [head[0] + fx, head[1] + fy]
-    if (taken.has(ahead.join(',')) && !cells.some(([x, y]) => x === ahead[0] && y === ahead[1])) {
-      open.add(sideKey(head, SIDE_OF[front]))
-      open.add(sideKey(ahead, SIDE_OF[OPPOSITE[front]]))
-    }
-  }
-  // A vehicle of 2 lies in one bay of both its cells: no line between them.
-  const within = new Set<string>()
-  for (const { cells } of gridCars()) {
-    for (const [index, cell] of cells.entries()) {
-      for (const other of cells.slice(index + 1)) {
-        const dir = (['N', 'E', 'S', 'W'] as const).find((side) => cell[0] + STEP[side][0] === other[0] && cell[1] + STEP[side][1] === other[1])
-        if (dir) {
-          within.add(sideKey(cell, SIDE_OF[dir]))
-          within.add(sideKey(other, SIDE_OF[OPPOSITE[dir]]))
-        }
-      }
-    }
-  }
+  // The cells of the grid are bare asphalt (BRIEF v1.4, "Po náčrtu 4", 2): they only hold the grid together; every
+  // vehicle has its own bay painted around it (`renderBays`).
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const lot = document.createElement('span')
       lot.className = 'lot'
-      const lined = (side: string) => !open.has(sideKey([x, y], side)) && !within.has(sideKey([x, y], side))
-      const painted = [
-        lined('top') && 'top',
-        lined('left') && 'left',
-        y === height - 1 && lined('bottom') && 'bottom',
-        x === width - 1 && lined('right') && 'right',
-      ].filter(Boolean)
-      if (painted.length > 0) lot.dataset.paint = painted.join(' ')
       place(lot, [x, y])
       boardEl.append(lot)
     }
@@ -470,19 +449,66 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     return element
   }
 
-  /** A van spans its head and tail cells. */
+  /** Grid lines of the cells of a vehicle: a van spans its head and tail cells. */
+  function spanCells(element: HTMLElement, cells: readonly Cell[]) {
+    const [xs, ys] = [cells.map(([x]) => x), cells.map(([, y]) => y)]
+    element.style.gridColumn = `${Math.min(...xs) + 1} / span ${Math.max(...xs) - Math.min(...xs) + 1}`
+    element.style.gridRow = `${Math.min(...ys) + 1} / span ${Math.max(...ys) - Math.min(...ys) + 1}`
+  }
+
+  /** The picture of a car on the parking and its bay in the current layout (layout.ts `standing`). */
+  function standingOf(carId: number): Standing | null {
+    if (parking === null) return null
+    const cells = cellsOf(game, carId)
+    const [xs, ys] = [cells.map(([x]) => x), cells.map(([, y]) => y)]
+    const dir = arrowOf(game, carId)
+    const way = dir === 'N' || dir === 'S' ? 'along' : 'across'
+    const aspect = spriteAspect(vehicleType(carId), dir)
+    return standing(parking, cellSize, px('--grid-gap'), [Math.min(...ys), Math.max(...ys)], Math.max(...xs) - Math.min(...xs) + 1, way, aspect)
+  }
+
+  /** Stands the picture of a car upright in the middle of its bay (game.css `.board .car-body`). */
+  function standOnGrid(element: HTMLButtonElement, carId: number) {
+    const stand = standingOf(carId)
+    if (stand === null) return
+    element.style.setProperty('--picture-w', `${stand.picture.width}px`)
+    element.style.setProperty('--picture-h', `${stand.picture.height}px`)
+    element.style.setProperty('--car-base', `${stand.base}px`)
+    element.style.setProperty('--plane-k', String(stand.shrink))
+    element.style.setProperty('--bay-bottom', `${stand.bay.bottom}px`)
+    element.style.setProperty('--bay-depth', `${stand.bay.depth}px`)
+    element.style.setProperty('--bay-width', `${stand.bay.width}px`)
+  }
+
   function placeOnGrid(element: HTMLButtonElement, carId: number) {
     if (element.parentElement !== boardEl) boardEl.append(element)
     element.disabled = false
     const cells = cellsOf(game, carId)
-    place(element, cells[0])
+    spanCells(element, cells)
     // Middle of the car across the grid, in cells from its left: its upright picture leans with the plane (game.css).
     const xs = cells.map(([x]) => x)
     element.style.setProperty('--car-x', String((Math.min(...xs) + Math.max(...xs) + 1) / 2))
-    if (cells.length === 1) return
-    const [[headX, headY], [tailX, tailY]] = cells
-    element.style.gridColumn = `${Math.min(headX, tailX) + 1} / span ${Math.abs(headX - tailX) + 1}`
-    element.style.gridRow = `${Math.min(headY, tailY) + 1} / span ${Math.abs(headY - tailY) + 1}`
+    standOnGrid(element, carId)
+  }
+
+  /**
+   * Every vehicle on the parking has its own bay painted around it in its way, open at its front (BRIEF v1.4, "Po
+   * náčrtu 4", 2); a free cell is bare asphalt. Painted again when the vehicles move or the layout changes.
+   */
+  function renderBays() {
+    for (const bay of boardEl.querySelectorAll('.bay')) bay.remove()
+    for (const { id, cells } of gridCars()) {
+      const stand = standingOf(id)
+      if (stand === null) continue
+      const bay = document.createElement('span')
+      bay.className = 'bay'
+      bay.dataset.open = arrowOf(game, id)
+      spanCells(bay, cells)
+      bay.style.setProperty('--bay-bottom', `${stand.bay.bottom}px`)
+      bay.style.setProperty('--bay-depth', `${stand.bay.depth}px`)
+      bay.style.setProperty('--bay-width', `${stand.bay.width}px`)
+      boardEl.prepend(bay)
+    }
   }
 
   function placeInQueue(element: HTMLButtonElement, start: number, size: number) {
@@ -509,25 +535,26 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
 
   /** The waiting places share the width of the row (layout.ts `queuePlace`); set again when a place is added. */
   function sizeQueue(capacity: number) {
-    if (queueBox === null) return
-    const place = queuePlace(queueBox, capacity, px('--grid-gap'), px('--queue-pad'), cellSize, height, boardEl.offsetHeight)
+    if (queueBox === null || parking === null) return
+    const place = queuePlace(queueBox, capacity, px('--grid-gap'), px('--queue-pad'), cellSize, parking)
     queueSlots.style.setProperty('--place-w', `${place.width}px`)
     queueSlots.style.setProperty('--place-h', `${place.height}px`)
     queueSlots.style.setProperty('--queue-car', `${place.size}px`)
-    tipPlane(queueSlots, queueBox.height, PLANE.convergence.queue, 0.5, place.size)
+    tipPlane(queueSlots, queueBox.height, 0.5)
+    // A waiting car stands up from the near edge of its place: `--plane-k` brings its picture back to the middle of it.
+    const depth = queueSlots.offsetHeight
+    queueSlots.style.setProperty('--plane-k', String(bayMiddle(place.size / depth, planeConvergence(parking.perspective, depth))))
   }
 
   /**
-   * Tips the parking or the waiting row back into its perspective (layout.ts `PLANE`) and lifts it so the drawn plane,
-   * shorter than its box, lies at `place` of the free height of its band (0 its bottom, 1 its top). A car stands up from
-   * the near edge of its bay, where the plane is drawn larger than in the middle of the bay: `--plane-k` brings its
-   * picture back to the middle of a bay `bay` deep (game.css).
+   * Tips the parking or the waiting row back into the perspective of the parking (layout.ts `parkingPlane`) and lifts
+   * it so the drawn plane, shorter than its box, lies at `place` of the free height of its band (0 its bottom, 1 its top).
    */
-  function tipPlane(plane: HTMLElement, band: number, convergence: number, place: number, bay: number) {
+  function tipPlane(plane: HTMLElement, band: number, place: number) {
+    if (parking === null) return
     const depth = plane.offsetHeight
-    plane.style.setProperty('--plane-p', `${planePerspective(depth, convergence)}px`)
-    plane.style.setProperty('--plane-lift', `${Math.max(0, (band - depth * planeDepth(convergence)) * place)}px`)
-    plane.style.setProperty('--plane-k', String(bayMiddle(bay / depth, convergence)))
+    const drawn = depth * planeDepth(planeConvergence(parking.perspective, depth))
+    plane.style.setProperty('--plane-lift', `${Math.max(0, (band - drawn) * place)}px`)
   }
 
   function renderQueue(queue: readonly number[], capacity: number) {
@@ -707,6 +734,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       else placeInQueue(element, start ?? 0, car.size)
     })
     renderQueue(board.queue, board.queueCapacity)
+    renderBays()
     for (const berth of BERTHS) {
       const view = berthView(game, berth)
       renderBerth(berth, view.active, board.ferry[berth], view.capacity, view.used)
@@ -1269,27 +1297,42 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       },
     )
     showBackdrop(layout.orientation)
-    const { stage, zones, cell, cellDepth, ship } = layout
+    const { stage, zones, cell, cellDepth, ship, plane } = layout
     cellSize = cell
     tapSize = cellDepth
     queueBox = zones.queue
+    parking = plane
     gameEl.style.height = `${screenHeight}px`
     gameEl.style.setProperty('--depth', String(DEPTH))
     gameEl.style.setProperty('--cell', `${cell}px`)
     gameEl.style.setProperty('--tilt', `${PLANE.tilt}deg`)
-    // Cells are square in the plane of the parking; the perspective draws them shorter.
+    gameEl.style.setProperty('--car-across', String(BAY.across))
+    gameEl.style.setProperty('--car-along', String(BAY.along))
+    // Cells are square in the plane of the parking, and the rows deeper in it the farther they lie, so each is drawn as
+    // deep as its width there (layout.ts `parkingPlane`).
     gameEl.style.setProperty('--cell-h', `${cell}px`)
+    gameEl.style.setProperty('--board-rows', plane.rows.map((row) => `${row}px`).join(' '))
     // A narrow margin of asphalt around the grid for the chevrons at its edge, as in the reference: no empty strip; wider
     // only to hold the tap reach of small cars.
-    gameEl.style.setProperty('--asphalt-y', `${asphaltMargin(px('--board-pad'), tapReach(cellDepth, px('--grid-gap'), px('--target-min')))}px`)
+    gameEl.style.setProperty('--asphalt-far', `${plane.margin.far}px`)
+    gameEl.style.setProperty('--asphalt-near', `${plane.margin.near}px`)
+    gameEl.style.setProperty('--asphalt-side', `${plane.margin.side}px`)
+    gameEl.style.setProperty('--scene-p', `${plane.perspective}px`)
     gameEl.style.setProperty('--deck-cell', `${layout.deckCell}px`)
     gameEl.style.setProperty('--deck-cell-h', `${Math.round(layout.deckCell * DEPTH)}px`)
-    // The deck plane, drawn over the deck of the sprite: its rows as deep in the plane as makes them as deep on screen as
-    // rows shortened by `DEPTH`.
-    const deckPlane = ((HULL.deck.bottom - HULL.deck.top) * ship.height) / planeDepth(PLANE.convergence.deck)
+    // The deck plane, drawn over the deck of the sprite in the perspective of the parking: two rows of places fill it
+    // (BRIEF v1.4, "Po náčrtu 4", 4).
+    const deckPlane = Math.floor(planeFor((HULL.deck.bottom - HULL.deck.top) * ship.height, plane.perspective))
     gameEl.style.setProperty('--deck-plane', `${deckPlane}px`)
-    gameEl.style.setProperty('--deck-plane-h', `${(layout.deckCell * DEPTH) / planeDepth(PLANE.convergence.deck)}px`)
-    gameEl.style.setProperty('--deck-p', `${planePerspective(deckPlane, PLANE.convergence.deck)}px`)
+    gameEl.style.setProperty('--deck-plane-h', `${(deckPlane - px('--grid-gap')) / 2}px`)
+    // The ramp from the quay up to the stern, narrower by the same share per pixel up the screen, tipped more steeply.
+    const rampDrawn = (1 - HULL.stern) * ship.height
+    const rampTilt = (PLANE.ramp * Math.PI) / 180
+    const rampFar = 1 - plane.slope * rampDrawn
+    gameEl.style.setProperty('--ramp-tilt', `${PLANE.ramp}deg`)
+    gameEl.style.setProperty('--ramp-narrow', String(1 - rampFar))
+    gameEl.style.setProperty('--ramp-p', `${Math.tan(rampTilt) / plane.slope}px`)
+    gameEl.style.setProperty('--ramp-plane', `${rampDrawn / (Math.cos(rampTilt) * rampFar)}px`)
     gameEl.style.setProperty('--deck-place', `${layout.deckPlace}px`)
     gameEl.style.setProperty('--ship-h', `${ship.height}px`)
     gameEl.style.setProperty('--hull-sprite', String(HULL.sprite))
@@ -1310,7 +1353,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     sizeQueue(queueCapacity)
     // On a portrait window the parking lies right under the waiting row; the landscape square keeps it in its middle until
     // the landscape layout of v1.4 B2.
-    tipPlane(boardEl, zones.board.height, PLANE.convergence.board, layout.orientation === 'portrait' ? 1 : 0.5, cell)
+    tipPlane(boardEl, zones.board.height, layout.orientation === 'portrait' ? 1 : 0.5)
+    for (const [carId, element] of carEls) if (element.parentElement === boardEl) standOnGrid(element, carId)
+    renderBays()
 
     // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the top bar or the
     // boosters is hidden.

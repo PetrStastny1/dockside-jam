@@ -1,8 +1,11 @@
 // Lookup of the drawn sprites by type, direction and colour (spriteNames.ts).
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { createSpriteLookup, hullSpriteFile, paintedHullFile, vehicleSheetFile, vehicleSpriteFile } from './spriteNames.ts'
+import { COLOR_IDS, VEHICLE_TYPE_IDS } from '../../content/types.ts'
+import { webpSize } from '../../../tools/art/webp.ts'
+import { createSpriteLookup, hullSpriteFile, paintedHullFile, SPRITE_ASPECTS, SPRITE_DIRECTIONS, vehicleSheetFile, vehicleSpriteFile } from './spriteNames.ts'
 
 const lookup = createSpriteLookup({
   './sprites/car-up-b.webp': '/up-b.webp',
@@ -35,4 +38,17 @@ describe('sprite lookup', () => {
     assert.equal(paintedHullFile(5, 'O'), 'ferry-5-o.webp')
     assert.equal(vehicleSheetFile('caravan', 'left'), 'CARAVAN-LEFT.png')
   })
+})
+
+test('the aspect of every vehicle sprite is that of its type and sheet within 2 %', () => {
+  const off = VEHICLE_TYPE_IDS.flatMap((type) =>
+    SPRITE_DIRECTIONS.flatMap((direction) =>
+      COLOR_IDS.flatMap((color) => {
+        const file = vehicleSpriteFile(type, direction, color)
+        const { width, height } = webpSize(readFileSync(new URL(`./sprites/${file}`, import.meta.url)))
+        return Math.abs(width / height / SPRITE_ASPECTS[type][direction] - 1) <= 0.02 ? [] : [`${file} ${(width / height).toFixed(3)}`]
+      }),
+    ),
+  )
+  assert.deepEqual(off, [])
 })

@@ -1,11 +1,10 @@
 {
   "pictures": [
-    { "source": "ASPHALT.png", "target": "src/game/render/surfaces/asphalt.webp", "size": 512, "crop": false, "fullAlpha": false, "frame": false, "maxBytes": 60000 },
-    { "source": "PAINT-WEAR.png", "target": "src/game/render/surfaces/paint-wear.webp", "size": 256, "crop": false, "fullAlpha": true, "frame": false, "maxBytes": 20000 },
-    { "source": "CURB.png", "target": "src/game/render/surfaces/curb.webp", "size": 512, "crop": true, "fullAlpha": false, "frame": true, "maxBytes": 70000 },
-    { "source": "RAMP.png", "target": "src/game/render/surfaces/ramp.webp", "size": 256, "crop": false, "fullAlpha": false, "frame": false, "maxBytes": 30000 },
-    { "source": "BUTTON-ROUND.png", "target": "src/ui/game/buttons/round.webp", "size": 256, "crop": false, "fullAlpha": false, "frame": false, "maxBytes": 30000 },
-    { "source": "BUTTON-ROUND-PRESSED.png", "target": "src/ui/game/buttons/round-pressed.webp", "size": 256, "crop": false, "fullAlpha": false, "frame": false, "maxBytes": 30000 },
-    { "source": "BUTTON-PLAQUE.png", "target": "src/ui/game/buttons/plaque.webp", "size": 128, "crop": true, "fullAlpha": false, "frame": false, "maxBytes": 12000 }
+    { "source": "ASPHALT.png", "target": "src/game/render/surfaces/asphalt.webp", "size": 512, "crop": false, "fullAlpha": false, "maxBytes": 60000 },
+    { "source": "PAINT-WEAR.png", "target": "src/game/render/surfaces/paint-wear.webp", "size": 256, "crop": false, "fullAlpha": true, "maxBytes": 20000 },
+    { "source": "RAMP.png", "target": "src/game/render/surfaces/ramp.webp", "size": 256, "crop": false, "fullAlpha": false, "maxBytes": 30000 },
+    { "source": "BUTTON-ROUND.png", "target": "src/ui/game/buttons/round.webp", "size": 256, "crop": false, "fullAlpha": false, "maxBytes": 30000 },
+    { "source": "BUTTON-ROUND-PRESSED.png", "target": "src/ui/game/buttons/round-pressed.webp", "size": 256, "crop": false, "fullAlpha": false, "maxBytes": 30000 },
+    { "source": "BUTTON-PLAQUE.png", "target": "src/ui/game/buttons/plaque.webp", "size": 128, "crop": true, "fullAlpha": false, "maxBytes": 12000 }
   ]
 }

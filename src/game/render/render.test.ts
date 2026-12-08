@@ -7,28 +7,30 @@ import { ferrySkinOverlaySvg } from './ferry.ts'
 import { deckPlaces } from './deck.ts'
 import {
   BANDS,
+  BAY,
   bayMiddle,
-  boardPlane,
   coverBox,
   DEPTH,
-  drawnBoard,
-  farRowDepth,
   FERRY,
   gameLayout,
   HULL,
   orientationOf,
+  parkingPlane,
   PLANE,
-  planeDepth,
+  planeConvergence,
+  planeFor,
   planePerspective,
   planeScale,
   QUAY_EDGE,
   QUEUE_PLACE_MIN,
   queuePlace,
+  standing,
   tapReach,
   WIDEST_SCENE,
   type Box,
   type LayoutParts,
   type LayoutScreen,
+  type ParkingPlane,
 } from './layout.ts'
 
 const exit: Step = { duration: 260, lead: 1, departure: false }
@@ -70,11 +72,16 @@ describe('cascade timing', () => {
   })
 })
 
-/** A car of the far row of `rows` as drawn in the middle of its bay, in a parking `depth` px deep (game.css `--plane-k`). */
-const drawnFar = (cell: number, rows: number, depth: number) =>
-  cell * planeScale((rows - 1) / rows, PLANE.convergence.board) * (1 - bayMiddle(cell / depth, PLANE.convergence.board))
+/** A car of the far row as drawn in the middle of its row. */
+const drawnFar = (cell: number, plane: ParkingPlane) => cell * plane.rowScale[0]
 /** A waiting car of `size` as drawn in the middle of its place, the row `pad` px padded around it. */
-const drawnWaiting = (size: number, pad: number) => size * (1 - bayMiddle(size / (size + 2 * pad), PLANE.convergence.queue))
+const drawnWaiting = (size: number, pad: number, plane: ParkingPlane) =>
+  size * (1 - bayMiddle(size / (size + 2 * pad), planeConvergence(plane.perspective, size + 2 * pad)))
+/** Height on screen of a point `depth` deep in the parking `plane` above its near edge. */
+const screenAt = (plane: ParkingPlane, depth: number) => {
+  const cos = Math.cos((PLANE.tilt * Math.PI) / 180)
+  return (depth * cos) / (1 + plane.slope * depth * cos)
+}
 
 describe('layout: the backdrop covers the window, the parts lie on its free places', () => {
   const inset = { top: 8, right: 8, bottom: 8, left: 8 }
@@ -120,20 +127,19 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
       const at = (share: number) => stage.top + share * stage.height
       // The quay edge of the picture is y 614–620 of 1536; the ramps land on its middle.
       for (const ferry of layout.ferries) assert.ok(near(bottom(ferry), at(QUAY_EDGE.portrait / 1536)) && QUAY_EDGE.portrait >= 614 && QUAY_EDGE.portrait <= 620)
-      // The parking is its grid and curb as drawn in its band 52–87 %: the whole band unless the width limits the grid.
+      // The parking is its grid as drawn in its band 52–87 %: the whole band unless the width limits the grid.
       // Of what it leaves, the waiting row (41–50 %) takes what its cars need to be as large as in the far row, the
       // parking moving down by it, and the boosters move up by the rest.
       const band = (BANDS.board[1] - BANDS.board[0]) * stage.height
       const grow = bottom(zones.queue) - at(BANDS.queue[1])
       assert.ok(near(zones.queue.top, at(BANDS.queue[0])) && grow >= 0, 'waiting row from 41 % to at least 50 %')
-      assert.ok(near(zones.board.top, at(BANDS.board[0]) + grow) && near(zones.board.height, Math.min(band, drawnBoard(layout.cell, parts(4, 3)))), 'parking')
+      assert.ok(near(zones.board.top, at(BANDS.board[0]) + grow) && near(zones.board.height, Math.min(band, Math.ceil(layout.plane.height))), 'parking')
       const rise = band - zones.board.height - grow
       assert.ok(rise >= -1e-6 && near(zones.tools.top, at(BANDS.tools[0]) - rise) && near(bottom(zones.tools), height - 8 - rise), 'boosters right under it')
       // A waiting car (padding of 8 px at most) as large as in the far row, unless the parking leaves too little.
-      const depth = boardPlane(layout.cell, parts(4, 3))
-      const waiting = drawnWaiting(queuePlace(zones.queue, 5, 4, 8, layout.cell, 3, depth).size, 8)
-      if (rise > 1e-6) assert.ok(Math.abs(waiting - drawnFar(layout.cell, 3, depth)) <= 1, 'as large as in the far row')
-      else assert.ok(waiting <= drawnFar(layout.cell, 3, depth) + 1, 'at most as large as in the far row')
+      const waiting = drawnWaiting(queuePlace(zones.queue, 5, 4, 8, layout.cell, layout.plane).size, 8, layout.plane)
+      if (rise > 1e-6) assert.ok(Math.abs(waiting - drawnFar(layout.cell, layout.plane)) <= 1, 'as large as in the far row')
+      else assert.ok(waiting <= drawnFar(layout.cell, layout.plane) + 1, 'at most as large as in the far row')
       // The waiting row and the parking span the column less a margin of 8 px, the column at most 941 : 1672 wide.
       const column = Math.min(width, (height * 941) / 1672)
       const [left, edge] = [Math.max((width - column) / 2 + 8, 8), Math.min((width + column) / 2 - 8, width - 8)]
@@ -165,22 +171,21 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
     const board = wide.zones.board
     const band = (BANDS.board[1] - BANDS.board[0]) * 844
     assert.equal(wide.cell, Math.floor((board.width - 16 - 3 * 4) / 4), '4 × 3 fills the width')
-    assert.ok(drawnBoard(wide.cell, parts(4, 3)) < band, 'and leaves part of the band')
-    // The plane of the parking is drawn shorter than it is deep, so a tall grid fits the band height with larger cells:
-    // the largest whose plane and near curb fit the band.
+    assert.ok(wide.plane.height < band, 'and leaves part of the band')
+    // A tall grid is limited by the band height: the largest cell whose parking as drawn fits the band.
     for (const [cols, rows] of [
       [4, 6],
-      [5, 5],
+      [3, 6],
     ]) {
       const tall = gameLayout(screen(390, 844), parts(cols, rows))
       assert.ok(tall.cell < Math.floor((board.width - 16 - (cols - 1) * 4) / cols), `${cols} × ${rows} is limited by the height`)
-      assert.ok(drawnBoard(tall.cell, parts(cols, rows)) <= band + 1, `${cols} × ${rows} fits the band`)
-      assert.ok(drawnBoard(tall.cell + 1, parts(cols, rows)) > band, `${cols} × ${rows} fills the band`)
-      assert.ok(near(tall.zones.board.height, Math.min(band, drawnBoard(tall.cell, parts(cols, rows)))))
+      assert.ok(tall.plane.height <= band + 1, `${cols} × ${rows} fits the band`)
+      assert.ok(parkingPlane(tall.cell + 1, parts(cols, rows)).height > band, `${cols} × ${rows} fills the band`)
+      assert.ok(near(tall.zones.board.height, Math.min(band, Math.ceil(tall.plane.height))))
     }
     assert.equal(gameLayout(screen(390, 844), parts(3, 2)).cell, Math.floor((board.width - 16 - 2 * 4) / 3))
-    for (const layout of [wide, gameLayout(screen(390, 844), parts(4, 6)), gameLayout(screen(390, 844), parts(5, 5))]) {
-      assert.equal(layout.cellDepth, farRowDepth(layout.cell), 'the far row as drawn')
+    for (const layout of [wide, gameLayout(screen(390, 844), parts(4, 6)), gameLayout(screen(390, 844), parts(5, 5)), gameLayout(screen(390, 844), parts(3, 6))]) {
+      assert.equal(layout.cellDepth, layout.plane.farRow, 'the far row as drawn')
       // A vehicle may be smaller on a portrait deck: two rows of it fit the deck of the ferry.
       assert.ok(layout.deckCell <= layout.cell && layout.deckCell > 0)
       const deck = ((HULL.deck.bottom - HULL.deck.top) * layout.ship.width) / HULL.aspect
@@ -230,15 +235,13 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
         const deck = ((HULL.deck.bottom - HULL.deck.top) * ship.width) / HULL.aspect
         assert.ok(near(2 * layout.cell * DEPTH + 4, deck, 1e-6), `${label}: the deck fits two rows`)
         // The grid fits the parking with its padding, never stretched over it.
-        const drawn = planeDepth(PLANE.convergence.board)
-        assert.ok(cols * layout.cell + (cols - 1) * 4 + 16 <= zones.board.width + 1e-6 && (rows * layout.cell + (rows - 1) * 4 + 16) * drawn <= zones.board.height + 1e-6, label)
+        assert.ok(layout.plane.width <= zones.board.width + 1e-6 && layout.plane.height <= zones.board.height + 1e-6, label)
         // Every waiting place at least QUEUE_PLACE_MIN of a cell wide less the perspective, a waiting vehicle as large on
         // screen as one in the far row of the parking.
-        const farRow = planeScale((rows - 1) / rows, PLANE.convergence.board)
-        const depth = rows * layout.cell + (rows - 1) * 4 + 16
-        assert.ok(queuePlace(zones.queue, 6, 4, 8, layout.cell, rows, depth).width >= QUEUE_PLACE_MIN * layout.cell * farRow - 1, label)
-        const { size } = queuePlace(zones.queue, 6, 4, 4, layout.cell, rows, depth)
-        assert.ok(Math.abs(drawnWaiting(size, 4) - drawnFar(layout.cell, rows, depth)) <= 1, `${label}: as large as in the far row`)
+        const farRow = layout.plane.rowScale[0]
+        assert.ok(queuePlace(zones.queue, 6, 4, 8, layout.cell, layout.plane).width >= QUEUE_PLACE_MIN * layout.cell * farRow - 1, label)
+        const { size } = queuePlace(zones.queue, 6, 4, 4, layout.cell, layout.plane)
+        assert.ok(Math.abs(drawnWaiting(size, 4, layout.plane) - drawnFar(layout.cell, layout.plane)) <= 1, `${label}: as large as in the far row`)
         assert.ok(layout.button >= 44)
       }
     })
@@ -277,37 +280,88 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
   })
 
   test('the waiting places: square, shared across the row; a waiting vehicle as large as in the far row, less in a low band', () => {
-    const queue = { left: 8, top: 0, width: 374, height: 70 }
-    // 86 px cells, 3 rows in a parking 282 px deep: a car of the far row stands where the parking is drawn at 0.927 and
-    // is drawn as in the middle of its bay, 78.4 px; a waiting car as large in the middle of its shallower place is
-    // 82 px. The band of 70 px drawn at cos 16° × 0.905 takes 72 less the padding.
-    assert.ok(near(planeScale(2 / 3, PLANE.convergence.board), 0.927, 0.001))
-    assert.ok(near(drawnFar(86, 3, 282), 78.4, 0.1))
-    assert.deepEqual(queuePlace(queue, 5, 4, 4, 86, 3, 282), { width: 70, height: 72, size: 72 })
-    assert.deepEqual(queuePlace(queue, 6, 4, 4, 86, 3, 282), { width: 57, height: 72, size: 72 })
-    const high = queuePlace({ ...queue, height: 90 }, 5, 4, 4, 86, 3, 282)
-    assert.deepEqual(high, { width: 70, height: 82, size: 82 })
-    assert.ok(Math.abs(drawnWaiting(high.size, 4) - drawnFar(86, 3, 282)) <= 1)
-    const small = queuePlace(queue, 5, 4, 4, 40, 3, 144)
-    assert.ok(small.size === small.width && small.size === small.height && Math.abs(drawnWaiting(small.size, 4) - drawnFar(40, 3, 144)) <= 1)
+    const queue = { left: 8, top: 0, width: 374, height: 50 }
+    const plane = parkingPlane(86, { grid: { cols: 4, rows: 3 }, cellGap: 4, pad: 8, places: 5, badge: 8, target: 44 })
+    // A low band of 50 px takes the deepest place drawn within it less the padding of 4 px, smaller than a car of the far
+    // row is drawn.
+    const low = queuePlace(queue, 5, 4, 4, 86, plane)
+    assert.ok(drawnWaiting(low.size, 4, plane) < drawnFar(86, plane))
+    assert.ok(near(planeFor(50, plane.perspective) - 8, low.size, 1))
+    // Seven places share the row: narrower than they are deep.
+    assert.deepEqual(queuePlace(queue, 7, 4, 4, 86, plane), { ...low, width: Math.floor((374 - 8 - 6 * 4) / 7) })
+    // A higher band takes a waiting car as large as in the far row, its place square.
+    const high = queuePlace({ ...queue, height: 80 }, 5, 4, 4, 86, plane)
+    assert.ok(high.width === high.size && high.height === high.size)
+    assert.ok(Math.abs(drawnWaiting(high.size, 4, plane) - drawnFar(86, plane)) <= 1)
   })
 
-  test('the parking, the waiting row and the deck are planes at the tilt of the reference, converging to be seen', () => {
-    // The tilt: the outer line of the reference parking is 907.3 px near at 0.858 and 561 px high over 4 × 3 square cells.
-    const { tilt, convergence } = PLANE
-    assert.ok(Math.abs((907.3 * 3) / 4 * Math.cos((tilt * Math.PI) / 180) * 0.858 - 561) < 561 * 0.01)
-    // BRIEF v1.4, "Po náčrtu 3", 3: the sides seen to converge, 0.88–0.92 of the near width at the far edge; the short
-    // deck of a ferry converges more to show over its few pixels.
-    for (const plane of [convergence.board, convergence.queue]) assert.ok(plane >= 0.88 && plane <= 0.92)
-    assert.ok(convergence.deck < convergence.board)
+  test('the parking: its far row 27.5 % smaller than its near row, every row drawn DEPTH of its width deep', () => {
+    // BRIEF v1.4, "Po náčrtu 4", 6: the back row 25–30 % smaller; the rows of the reference about as deep as wide.
+    assert.ok(PLANE.backRow >= 0.7 && PLANE.backRow <= 0.75)
+    for (const rows of [2, 3, 4, 5, 6]) {
+      const parts: LayoutParts = { grid: { cols: 4, rows }, cellGap: 4, pad: 8, places: 5, badge: 8, target: 44 }
+      const plane = parkingPlane(80, parts)
+      // A grid of two rows narrows per row as one of three.
+      const expected = rows < PLANE.shallowest ? PLANE.backRow ** (1 / (PLANE.shallowest - 1)) : PLANE.backRow
+      assert.ok(near(plane.rowScale[0] / plane.rowScale[rows - 1], expected, 1e-9), `${rows} rows`)
+      // Each row with its gap is drawn DEPTH of its width at its middle deep.
+      let depth = plane.margin.near
+      for (let row = rows - 1; row >= 0; row--) {
+        const end = depth + plane.rows[row] + 4
+        assert.ok(near(screenAt(plane, end) - screenAt(plane, depth), DEPTH * 84 * plane.rowScale[row], 1e-6), `${rows} rows, row ${row}`)
+        depth = end
+      }
+      assert.ok(near(depth - 4 + plane.margin.far, plane.depth, 1e-9))
+      // The CSS perspective draws the far edge as the screen mapping does.
+      assert.ok(near(planeConvergence(plane.perspective, plane.depth), 1 - plane.slope * plane.height, 1e-9))
+      assert.ok(near(plane.height, screenAt(plane, plane.depth), 1e-9))
+      assert.equal(plane.width, 4 * 80 + 3 * 4 + 2 * plane.margin.side)
+    }
+  })
+
+  test('a car stands in the middle of its bay, its picture BAY.fill of the bay as drawn in both directions', () => {
+    const parts: LayoutParts = { grid: { cols: 4, rows: 4 }, cellGap: 4, pad: 8, places: 5, badge: 8, target: 44 }
+    const plane = parkingPlane(80, parts)
+    const scaleAt = (depth: number) => 1 - plane.slope * screenAt(plane, depth)
+    for (const [rows, columns, way, aspect] of [
+      [[0, 0], 1, 'across', 1.316],
+      [[3, 3], 1, 'across', 1.316],
+      [[0, 0], 1, 'along', 0.684],
+      [[2, 2], 1, 'along', 0.684],
+      [[1, 2], 1, 'along', 0.447],
+      [[3, 3], 2, 'across', 1.855],
+    ] as const) {
+      const label = `${way} in rows ${rows.join('–')}`
+      const stand = standing(plane, 80, 4, [rows[0], rows[1]], columns, way, aspect)
+      const bottom = plane.margin.near + plane.rows.slice(rows[1] + 1).reduce((sum, row) => sum + row + 4, 0)
+      const [near0, far0] = [screenAt(plane, bottom + stand.bay.bottom), screenAt(plane, bottom + stand.bay.bottom + stand.bay.depth)]
+      const foot = screenAt(plane, bottom + stand.base)
+      const drawn = stand.picture.height * scaleAt(bottom + stand.base) * (1 - stand.shrink)
+      assert.ok(near(drawn / (far0 - near0), BAY.fill, 1e-9), `${label}: depth`)
+      assert.ok(near(foot - near0, far0 - (foot + drawn), 1e-9), `${label}: in the middle`)
+      assert.ok(near(stand.picture.width / stand.bay.width, BAY.fill, 1e-9), `${label}: width`)
+      assert.ok(near(stand.picture.width / stand.picture.height, aspect, 1e-9), label)
+      const length = way === 'across' ? columns * 80 + (columns - 1) * 4 : (rows[1] - rows[0] + 1) * 80 + (rows[1] - rows[0]) * 4
+      assert.ok(near(way === 'across' ? stand.picture.width : stand.picture.height, (way === 'across' ? BAY.across : BAY.along) * length, 1e-9), label)
+    }
+  })
+
+  test('the waiting row, the decks and the ramps narrow as the parking does: one perspective', () => {
+    const plane = parkingPlane(80, { grid: { cols: 4, rows: 3 }, cellGap: 4, pad: 8, places: 5, badge: 8, target: 44 })
+    // A plane drawn `drawn` px high under the perspective of the parking narrows by `slope` per pixel up.
+    for (const drawn of [30, 60, 120]) {
+      const depth = planeFor(drawn, plane.perspective)
+      assert.ok(near(depth * Math.cos((PLANE.tilt * Math.PI) / 180) * planeConvergence(plane.perspective, depth), drawn, 1e-9))
+      assert.ok(near(planeConvergence(plane.perspective, depth), 1 - plane.slope * drawn, 1e-9))
+    }
     // The perspective distance draws the far edge of a plane of any depth at its convergence.
     for (const depth of [80, 300, 520]) {
-      const distance = planePerspective(depth, convergence.board)
-      assert.ok(near(distance / (distance + depth * Math.sin((tilt * Math.PI) / 180)), convergence.board))
+      const distance = planePerspective(depth, 0.8)
+      assert.ok(near(planeConvergence(distance, depth), 0.8))
     }
-    assert.equal(planeScale(0, convergence.board), 1)
-    assert.ok(near(planeScale(1, convergence.board), convergence.board))
-    assert.ok(planeScale(0.5, convergence.board) > convergence.board && planeScale(0.5, convergence.board) < 1)
+    assert.equal(planeScale(0, 0.8), 1)
+    assert.ok(near(planeScale(1, 0.8), 0.8))
+    assert.ok(PLANE.ramp > PLANE.tilt, 'a ramp is steeper than the ground')
   })
 
   test('the tap area of a small car reaches 44 px, at most to the middle of the neighbouring cell', () => {
@@ -321,16 +375,22 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
 describe('places on the deck', () => {
   const placed = (capacity: number, sizes: number[]) => deckPlaces(capacity, sizes).map(({ column, row, span, vehicle }) => [column, row, span, vehicle])
 
-  test('one place per unit in columns of two from the bow', () => {
+  test('one place per unit in rows of two from the bow, a single place in the middle', () => {
     assert.deepEqual(placed(1, []), [[0, 0, 1, null]])
+    assert.deepEqual(placed(2, [1]), [
+      [0, 0, 1, 0],
+      [1, 0, 1, null],
+    ])
     assert.deepEqual(placed(3, [1]), [
       [0, 0, 1, 0],
-      [0, 1, 1, null],
       [1, 0, 1, null],
+      [0, 1, 1, null],
     ])
   })
 
-  test('a vehicle of 2 always takes a whole column, even after a single car', () => {
+  test('a vehicle of 2 always takes a whole column of two rows, even after a single car', () => {
+    // A ferry of 2 places with a vehicle of 2 is one column of two rows.
+    assert.deepEqual(placed(2, [2]), [[0, 0, 2, 0]])
     assert.deepEqual(placed(4, [1, 2]), [
       [0, 0, 2, 1],
       [1, 0, 1, 0],
@@ -344,6 +404,12 @@ describe('places on the deck', () => {
       [0, 0, 2, 1],
       [1, 0, 1, 0],
       [1, 1, 1, 2],
+    ])
+    assert.deepEqual(placed(4, [1, 1, 1]), [
+      [0, 0, 1, 0],
+      [1, 0, 1, 1],
+      [0, 1, 1, 2],
+      [1, 1, 1, null],
     ])
     assert.deepEqual(placed(4, [2, 2]), [
       [0, 0, 2, 0],

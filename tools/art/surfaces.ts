@@ -3,12 +3,11 @@
 // Run again after a picture is delivered anew: node tools/art/surfaces.ts [folder with the PNG pictures]
 //
 // Like convert.ts the pictures are decoded, scaled and encoded in the canvas of the Playwright Chromium. Per picture
-// (surfaces.json): the size of the square it is scaled to, `crop` to cut it to its opaque part first (the curb frame and
-// the plaque do not reach the edges of the picture), `frame` to print the bands of a 9-slice frame, `fullAlpha` to scale
-// a mask's alpha so its usual value becomes fully opaque (the paint wear lies at about 190 of 255 between its worn spots,
-// which would fade every white line).
-// Everything else about a picture in the game (tile size, the 9-slice of the curb) is in src/styles/tokens.css, so a new
-// picture needs at most its new values there; the bands of the curb are printed to set them.
+// (surfaces.json): the size of the square it is scaled to, `crop` to cut it to its opaque part first (the plaque does not
+// reach the edges of the picture), `fullAlpha` to scale a mask's alpha so its usual value becomes fully opaque (the paint
+// wear lies at about 190 of 255 between its worn spots, which would fade every white line).
+// Everything else about a picture in the game (its tile size) is in src/styles/tokens.css, so a new picture needs at most
+// its new values there.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -27,8 +26,6 @@ const sourceDir = process.argv[2] ?? join(homedir(), 'Documents/Projekty/hry/doc
 
 interface Converted {
   webp: string
-  /** Opaque bands of the cut picture from its edges inwards near its middle, in px of the output (for a frame). */
-  bands: { top: number; right: number; bottom: number; left: number }
   /** The alpha the mask had between its spots and was scaled up from. */
   usualAlpha: number
 }
@@ -92,31 +89,15 @@ try {
           const canvas = document.createElement('canvas')
           canvas.width = size
           canvas.height = size
-          const context = canvas.getContext('2d', { willReadFrequently: true })!
+          const context = canvas.getContext('2d')!
           context.imageSmoothingQuality = 'high'
           context.drawImage(current, 0, 0, size, size)
-          const out = context.getImageData(0, 0, size, size).data
-          const opaque = (x: number, y: number) => out[(y * size + x) * 4 + 3] >= visible
-          const run = (from: number, step: number, at: (index: number) => boolean) => {
-            let length = 0
-            for (let index = from; index >= 0 && index < size && at(index); index += step) length++
-            return length
-          }
-          // Across a few lines near the middle, the widest: a joint between two stones is transparent.
-          const lines = [0.35, 0.45, 0.55, 0.65].map((share) => Math.floor(size * share))
-          const widest = (measure: (line: number) => number) => Math.max(...lines.map(measure))
-          const bands = {
-            top: widest((line) => run(0, 1, (y) => opaque(line, y))),
-            right: widest((line) => run(size - 1, -1, (x) => opaque(x, line))),
-            bottom: widest((line) => run(size - 1, -1, (y) => opaque(line, y))),
-            left: widest((line) => run(0, 1, (x) => opaque(x, line))),
-          }
           const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality))
           if (!blob || blob.type !== 'image/webp') throw new Error('the browser cannot encode WebP')
           const bytes = new Uint8Array(await blob.arrayBuffer())
           let binary = ''
           for (let at = 0; at < bytes.length; at += 0x8000) binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000))
-          return { webp: btoa(binary), bands, usualAlpha }
+          return { webp: btoa(binary), usualAlpha }
         },
         { base64: readFileSync(source).toString('base64'), size: job.size, crop: job.crop, fullAlpha: job.fullAlpha, quality, visible: VISIBLE_ALPHA },
       )
@@ -131,11 +112,8 @@ try {
     const target = join(rootDir, job.target)
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, webp)
-    const notes = [
-      job.frame && `opaque bands top ${result!.bands.top}, right ${result!.bands.right}, bottom ${result!.bands.bottom}, left ${result!.bands.left} px`,
-      job.fullAlpha && `alpha ${result!.usualAlpha} scaled to 255`,
-    ].filter(Boolean)
-    process.stdout.write(`${job.target}  ${Math.round(webp.length / 1000)} kB${notes.length > 0 ? `  (${notes.join('; ')})` : ''}\n`)
+    const note = job.fullAlpha ? `  (alpha ${result!.usualAlpha} scaled to 255)` : ''
+    process.stdout.write(`${job.target}  ${Math.round(webp.length / 1000)} kB${note}\n`)
   }
 } finally {
   await browser.close()
