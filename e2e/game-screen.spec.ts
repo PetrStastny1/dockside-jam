@@ -3,7 +3,7 @@ import campaign from '../src/content/campaign.json' with { type: 'json' }
 import ROVINJ_5 from '../src/content/ports/rovinj/levels/05.json' with { type: 'json' }
 import type { Level } from '../src/content/types.ts'
 import { createGame, legalExits } from '../src/game/logic/game.ts'
-import { farRowDepth, PLANE, planeDepth, planeScale } from '../src/game/render/layout.ts'
+import { BANDS, drawnBoard, farRowDepth, HULL, PLANE, planeDepth } from '../src/game/render/layout.ts'
 import { campaignWins, dialog, LAST_PORT, LEVEL_1_WIN, LEVELS_PER_PORT, openLevel, openWith, playerProfile, savedProfile } from './shell-helpers.ts'
 
 // Game screen (WP05), opened through the shell: home → Levels → port → level. `<portId>/<n>` opens level n with the
@@ -59,6 +59,29 @@ test.describe('on a phone', () => {
     await open(page, 'rovinj/1')
     await winLevel1(page, (target) => target.tap())
   })
+})
+
+test('a round booster is the BUTTON-ROUND picture, the pressed picture while held (mouse or keyboard), greyed when used up', async ({ page }) => {
+  await open(page, 'rovinj/1')
+  const pictureOf = (tool: string) => page.locator(`.tools [data-tool="${tool}"]`).evaluate((button) => getComputedStyle(button).backgroundImage)
+  const more = page.locator('.tools [data-tool="more"]')
+  expect(await pictureOf('more')).toMatch(/round\.webp/)
+  const box = (await more.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  expect(await pictureOf('more')).toMatch(/round-pressed\.webp/)
+  await page.mouse.up()
+  expect(await pictureOf('more')).toMatch(/round\.webp/)
+  await more.focus()
+  await page.keyboard.down('Space')
+  expect(await pictureOf('more')).toMatch(/round-pressed\.webp/)
+  await page.keyboard.up('Space')
+  expect(await pictureOf('more')).toMatch(/round\.webp/)
+  // A booster not usable now (undo before the first move) keeps the picture, greyed.
+  const undo = page.locator('.tools [data-tool="undo"]')
+  await expect(undo).toBeDisabled()
+  expect(await pictureOf('undo')).toMatch(/round\.webp/)
+  await expect(undo).toHaveCSS('filter', /grayscale/)
 })
 
 test('level 1 is won with the keyboard', async ({ page }) => {
@@ -201,8 +224,11 @@ test('a ferry: the hull sprite of the skin painted in its colour, its ramp in th
   await open(page, 'rovinj/1')
   const left = page.locator('.berth[data-berth="0"]')
   const right = page.locator('.berth[data-berth="1"]')
-  // The default skin has hull 1; blue ferry of 2 places left, yellow of 1 place right.
-  await expect(left.locator('.ship-picture img.hull-sprite')).toHaveAttribute('src', /ferry-1\.webp/)
+  // The default skin has hull 1; blue ferry of 2 places left, yellow of 1 place right. BRIEF v1.4 point 6: the whole
+  // hull painted in the colour of the cargo (FERRY-1-PAINT), no tinted band over the plain sprite.
+  await expect(left.locator('.ship-picture img.hull-sprite')).toHaveAttribute('src', /ferry-1-b\.webp/)
+  await expect(right.locator('.ship-picture img.hull-sprite')).toHaveAttribute('src', /ferry-1-y\.webp/)
+  await expect(page.locator('.hull-paint, .hull-shade')).toHaveCount(0)
   await expect(left.locator('.ferry-skin')).toBeVisible()
   const color = (name: string) => page.evaluate((token) => {
     const probe = document.createElement('span')
@@ -212,14 +238,10 @@ test('a ferry: the hull sprite of the skin painted in its colour, its ramp in th
     probe.remove()
     return value
   }, name)
-  // BRIEF v1.4 point 6: the hull band in the colour of the cargo (a painted hull sprite once delivered; until then the
-  // band of the plain sprite multiplied with the colour), and the ramp drawn over the sprite's ramp in that colour.
+  // The ramp hangs from the stern: the tread plate of RAMP over the colour of the cargo.
   for (const [berth, token] of [[left, '--car-b'], [right, '--car-y']] as const) {
-    const paint = berth.locator('.ship-picture .hull-paint')
-    await expect(paint).toHaveCSS('background-color', await color(token))
-    await expect(paint).toHaveCSS('mix-blend-mode', 'multiply')
-    await expect(paint).toHaveCSS('mask-image', /ferry-1\.webp/)
     await expect(berth.locator('.ramp-plate')).toHaveCSS('background-color', await color(token))
+    await expect(berth.locator('.ramp-plate')).toHaveCSS('background-image', /ramp\.webp/)
     await expect(berth.locator('.ramp-plate .chevron-paint')).toBeVisible()
     await expect(berth.locator('.ramp-rail')).toHaveCount(2)
   }
@@ -237,15 +259,27 @@ test('a ferry: the hull sprite of the skin painted in its colour, its ramp in th
     return ramp.left >= ship.left && ramp.right <= ship.right && ramp.top >= ship.top && Math.abs(ramp.bottom - ship.bottom) < 0.5
   })
   expect(inside).toBe(true)
-  // Empty places are bays painted on the deck in the worn white of the parking, with the outline of a car, as deep as
-  // a vehicle on the deck in the view of the scene.
-  const outline = await left.locator('.deck-unit').first().evaluate((unit) => ({
-    border: getComputedStyle(unit, '::before').borderTopColor,
-    height: unit.getBoundingClientRect().height,
-    depth: Number.parseFloat(getComputedStyle(unit).getPropertyValue('--deck-cell-h')),
-  }))
+  // Empty places are bays painted on the deck in the worn white of the parking, with the outline of a car. The deck is
+  // a plane in perspective like the parking (BRIEF v1.4, "Po náčrtu 3", 4): the far place is drawn narrower and
+  // shorter than the near one, and the two rows together are as deep on screen as two rows of a vehicle in the view of
+  // the scene.
+  const outline = await left.evaluate((berth) => {
+    const units = [...berth.querySelectorAll('.deck-unit')].map((unit) => unit.getBoundingClientRect())
+    const first = berth.querySelector('.deck-unit')!
+    return {
+      border: getComputedStyle(first, '::before').borderTopColor,
+      transform: getComputedStyle(berth.querySelector('.deck')!).transform,
+      far: units[0],
+      near: units[1],
+      depth: Number.parseFloat(getComputedStyle(first).getPropertyValue('--deck-cell-h')),
+    }
+  })
   expect(outline.border).toBe(await color('--paint'))
-  expect(outline.height).toBeCloseTo(outline.depth, 0)
+  expect(outline.transform).toMatch(/^matrix3d/)
+  expect(outline.far.bottom).toBeLessThanOrEqual(outline.near.top + 0.5)
+  expect(outline.far.width).toBeLessThan(outline.near.width - 1)
+  expect(outline.far.height).toBeLessThan(outline.near.height)
+  expect(Math.abs(outline.far.height + outline.near.height - 2 * outline.depth)).toBeLessThanOrEqual(2)
   await expect(left.locator('.deck-unit .deck-mark')).toHaveCount(2)
   await car(page, 1).click()
   await idle(page)
@@ -325,6 +359,39 @@ test('the ramp in the ferry colour keeps its chevrons in view for white, light a
   for (const [token, value] of Object.entries(spread)) expect(value, `${token}: ${JSON.stringify(spread)}`).toBeGreaterThan(0.2)
 })
 
+// BRIEF v1.4, "Po náčrtu 3", 4: the places of a ferry of 4 lie inside the rails of its deck, on a phone with a 5 × 5 grid
+// and on a landscape window.
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1366, height: 768 },
+]) {
+  test(`${viewport.width} × ${viewport.height} venice/8 (5 × 5): the 4 places of a ferry lie inside the rails of its deck`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await open(page, 'venice/8')
+    const berth = page.locator('.berth[data-berth="1"]')
+    await expect(berth.locator('.deck-unit')).toHaveCount(4)
+    const { deck, units } = await berth.evaluate(async (element) => {
+      const image = element.querySelector<HTMLImageElement>('.hull-sprite')!
+      await image.decode()
+      const box = image.getBoundingClientRect()
+      const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight)
+      const [width, height] = [image.naturalWidth * scale, image.naturalHeight * scale]
+      return {
+        deck: { left: box.left + (box.width - width) / 2, top: box.bottom - height, width, height },
+        units: [...element.querySelectorAll('.deck-unit')].map((unit) => unit.getBoundingClientRect().toJSON() as DOMRect),
+      }
+    })
+    // The deck of the painted hull in shares of the sprite (layout.ts `HULL`, in shares of the ferry with its ramp).
+    const [top, bottom] = [HULL.deck.top / HULL.sprite, HULL.deck.bottom / HULL.sprite]
+    for (const unit of units) {
+      expect(unit.left).toBeGreaterThanOrEqual(deck.left + HULL.deck.left * deck.width - 0.5)
+      expect(unit.right).toBeLessThanOrEqual(deck.left + HULL.deck.right * deck.width + 0.5)
+      expect(unit.top).toBeGreaterThanOrEqual(deck.top + top * deck.height - 0.5)
+      expect(unit.bottom).toBeLessThanOrEqual(deck.top + bottom * deck.height + 0.5)
+    }
+  })
+}
+
 test('a van on the deck is one sprite in a place of two cells, not two small cars', async ({ page }) => {
   await open(page, 'split/5')
   // Car 8 is a van whose colour matches a ferry of 3 or 4 places, so it boards at once and the ferry stays.
@@ -333,12 +400,17 @@ test('a van on the deck is one sprite in a place of two cells, not two small car
   const wide = page.locator('.deck-unit[data-span="2"]')
   await expect(wide).toHaveCount(1)
   await expect(wide.locator('img.deck-sprite')).toHaveAttribute('src', /(van|bus|truck)-up-\w\.webp/)
-  const [unit, vehicle] = await Promise.all([wide.boundingBox(), wide.locator('.deck-vehicle').boundingBox()])
-  if (!unit || !vehicle) throw new Error('missing box')
+  // Sizes in the plane of the deck and of the upright vehicle, before the perspective draws them.
+  const flat = (selector: string) =>
+    wide.evaluate((unit, inner) => {
+      const element = inner ? unit.querySelector<HTMLElement>(inner)! : (unit as HTMLElement)
+      return { width: element.offsetWidth, height: element.offsetHeight }
+    }, selector)
+  const [unit, vehicle] = await Promise.all([flat(''), flat('.deck-vehicle')])
   const size = (name: string) => screen(page).evaluate((game, property) => Number.parseFloat(getComputedStyle(game).getPropertyValue(property)), name)
-  const [deckPlace, deckCell, deckDepth] = await Promise.all([size('--deck-place'), size('--deck-cell'), size('--deck-cell-h')])
+  const [deckPlace, deckCell, deckDepth, deckRow] = await Promise.all([size('--deck-place'), size('--deck-cell'), size('--deck-cell-h'), size('--deck-plane-h')])
   expect(unit.width, 'one place wide').toBeCloseTo(deckPlace, 0)
-  expect(unit.height, 'two places and their gap deep').toBeGreaterThan(2 * deckDepth)
+  expect(Math.abs(unit.height - (2 * deckRow + 4)), 'two places and their gap deep').toBeLessThanOrEqual(1)
   // The van in the box of two cells, as on the parking.
   expect(vehicle.width).toBeCloseTo(deckCell, 0)
   expect(vehicle.height).toBeCloseTo(2 * deckDepth + 4, 0)
@@ -746,9 +818,11 @@ async function bandsOf(page: Page) {
 }
 
 // The bands of the reference (BRIEF v1.4), ±1.5 percentage points of the column height, on level 5 (rovinj/5, 4 × 3) on
-// a phone. The phone's picture is as tall as the window, so its bands are the window's.
+// a phone. The phone's picture is as tall as the window, so its bands are the window's. The parking is its grid and curb
+// from the top of its band (BRIEF v1.4, "Po náčrtu 3", 2): a grid limited by the width ends above 87 %, and the boosters
+// move up to stand right under it.
 for (const [viewport, ferryWidth] of [[{ width: 390, height: 844 }, [35, 40]]] as const) {
-  test(`${viewport.width} × ${viewport.height} level 5: top bar 0–9 %, ferries 9–40 %, waiting row 41–50 %, parking 52–87 %, boosters 88–100 % of the column`, async ({ page }, testInfo) => {
+  test(`${viewport.width} × ${viewport.height} level 5: top bar 0–9 %, ferries 9–40 %, waiting row 41–50 %, parking from 52 % to at most 87 %, boosters right under it`, async ({ page }, testInfo) => {
     await page.setViewportSize(viewport)
     await open(page, 'rovinj/5')
     const bands = await bandsOf(page)
@@ -765,10 +839,14 @@ for (const [viewport, ferryWidth] of [[{ width: 390, height: 844 }, [35, 40]]] a
     near(bands.queue[0], 41, 'waiting row top')
     near(bands.queue[1], 50, 'waiting row bottom')
     near(bands.board[0], 52, 'parking top')
-    near(bands.board[1], 87, 'parking bottom')
-    near(bands.tools[0], 88, 'boosters top')
+    expect(bands.board[1], 'parking bottom').toBeLessThanOrEqual(87 + 0.1)
+    // No empty paving under the grid: the parking ends with the near curb under the plane of the grid.
+    const [cell, plane, area] = await Promise.all([cellOf(page), rect(page, '.board'), rect(page, '.board-area')])
+    expect(area.bottom - plane.bottom).toBeGreaterThanOrEqual(0)
+    expect(area.bottom - plane.bottom).toBeLessThanOrEqual(0.22 * cell + 1)
+    near(bands.tools[0] - bands.board[1], 1, 'boosters right under the parking')
     expect(bands.tools[1]).toBeLessThanOrEqual(100)
-    expect(bands.buttons[0], 'the buttons inside their band').toBeGreaterThanOrEqual(88 - 1.5)
+    expect(bands.buttons[0], 'the buttons inside their band').toBeGreaterThanOrEqual(bands.tools[0] - 0.1)
     expect(bands.buttons[1]).toBeLessThanOrEqual(100)
     // The waiting row and the parking span the column less its margin of 8 px on each side.
     expect(bands.queueWidth).toBeCloseTo(bands.width - 16, 0)
@@ -789,10 +867,17 @@ test('390 × 844: the cell is the parking width over the grid columns, limited b
     await open(target, route)
     expect(await screen(target).getAttribute('style')).toContain(`--cols: ${cols}; --rows: ${rows}`)
     const [cell, area, board] = await Promise.all([cellOf(target), rect(target, '.board-area'), rect(target, '.board')])
-    // Padding of 8 px inside the parking, gaps of 4 px between the cells, the plane drawn shorter by its perspective.
-    const drawn = planeDepth(PLANE.convergence.board)
-    const expected = Math.floor(Math.min((area.width - 16 - (cols - 1) * 4) / cols, (area.height / drawn - 16 - (rows - 1) * 4) / rows))
-    expect(cell, route).toBe(expected)
+    // Padding of 8 px inside the parking and gaps of 4 px between the cells across; down, the largest cell whose plane,
+    // drawn shorter by its perspective, and near curb fit the band of the parking (52–87 % of the window).
+    const parts = { grid: { cols, rows }, cellGap: 4, pad: 8, places: 5, badge: 0, target: 44 }
+    const band = (BANDS.board[1] - BANDS.board[0]) * viewport.height
+    const across = Math.floor((area.width - 16 - (cols - 1) * 4) / cols)
+    expect(cell, route).toBeLessThanOrEqual(across)
+    if (cell < across) {
+      expect(drawnBoard(cell, parts), route).toBeLessThanOrEqual(band + 1)
+      expect(drawnBoard(cell + 1, parts), route).toBeGreaterThan(band)
+      expect(area.height, `${route}: fills its band`).toBeCloseTo(band, 0)
+    } else expect(area.height, `${route}: grid and curb`).toBeCloseTo(drawnBoard(cell, parts), 0)
     expect(board.left).toBeGreaterThanOrEqual(area.left - 0.5)
     expect(board.right).toBeLessThanOrEqual(area.right + 0.5)
     expect(board.top).toBeGreaterThanOrEqual(area.top - 0.5)
@@ -897,7 +982,7 @@ for (const viewport of [
     const landscape = viewport.width > viewport.height
     const size = (name: string) => screen(page).evaluate((game, property) => Number.parseFloat(getComputedStyle(game).getPropertyValue(property)), name)
     const cell = await size('--cell')
-    const rows = Number((await screen(page).getAttribute('style'))?.match(/--rows: (\d+)/)?.[1])
+    const fills: number[] = []
     for (const target of await page.locator('.board .car').all()) {
       const box = await target.boundingBox()
       const picture = await pictureOf(target)
@@ -910,12 +995,14 @@ for (const viewport of [
       // One cell: its box at most the cell and the slant of an outer column of the plane.
       expect(box.width, 'a car takes one cell').toBeLessThan(cell * 1.1)
       expect(box.height).toBeLessThan(cell)
-      // Large as in the reference (game.css `--car-across`, `--car-along`): a car across the row 0.89 of its bay wide,
-      // one along it 0.72 of a cell high, which is about 3 / 4 of the bay as drawn.
+      // The car fills its bay (BRIEF v1.4, "Po náčrtu 3", 1; game.css `--car-across`, `--car-along`): a car across the row
+      // about 85 % of its bay wide, one along it about 85 % of the bay as drawn deep, ±5 pp.
       const across = (await target.locator('img.vehicle-sprite').getAttribute('src'))?.includes('-left-')
-      // (The box of a bay in an outer column also holds the slant of its sides.)
-      if (across) expect(picture.width / box.width).toBeGreaterThanOrEqual(0.75)
-      else expect(picture.height / box.height).toBeGreaterThanOrEqual(0.72)
+      const fill = across ? picture.width / box.width : picture.height / box.height
+      fills.push(fill)
+      // (The box of a bay in an outer column also holds the slant of its sides, which lowers the share a little.)
+      expect(fill, across ? 'across the row' : 'along the row').toBeGreaterThanOrEqual(0.8)
+      expect(fill).toBeLessThanOrEqual(0.92)
     }
     // Car 1 (blue, up) boards the blue left ferry at once; red car 3 waits in the queue, facing the ferries.
     await car(page, 3).click()
@@ -923,28 +1010,30 @@ for (const viewport of [
     const queueSize = (name: string) => screen(page).locator('.queue-slots').evaluate((slots, property) => Number.parseFloat(getComputedStyle(slots).getPropertyValue(property)), name)
     const [queueCar, placeHeight] = await Promise.all([queueSize('--queue-car'), queueSize('--place-h')])
     const band = await rect(page, '.queue')
-    // As large on screen as a car of the far row (its near edge (rows - 1) / rows deep in the parking), or less when a
-    // portrait band is too low for it (padding of 4 px); square in the plane of the row.
-    const farRow = Math.floor(cell * planeScale((rows - 1) / rows, PLANE.convergence.board))
-    expect(queueCar).toBe(Math.min(farRow, Math.floor(band.height / planeDepth(PLANE.convergence.queue) - 8)))
+    // As large on screen as a car of the far row (car 0 in rovinj/1), or less when a portrait band is too low for it
+    // (padding of 4 px); square in the plane of the row.
+    const bandLimit = Math.floor(band.height / planeDepth(PLANE.convergence.queue) - 8)
+    expect(queueCar).toBeLessThanOrEqual(bandLimit)
     expect(placeHeight).toBe(queueCar)
     const [waiting, farCar] = await Promise.all([
       rect(page, '.queue .car[data-car="3"] .car-body'),
       page.locator('.board .car').first().locator('.car-body').evaluate((element) => element.getBoundingClientRect().toJSON() as DOMRect),
     ])
-    if (queueCar === farRow) expect(Math.abs(waiting.width - farCar.width), 'as large as in the far row').toBeLessThanOrEqual(1.5)
+    testInfo.annotations.push({ type: 'queue', description: `waiting ${waiting.width}, far row ${farCar.width}, band limit ${bandLimit}` })
+    if (queueCar < bandLimit) expect(Math.abs(waiting.width - farCar.width), 'as large as in the far row').toBeLessThanOrEqual(1.5)
+    else expect(waiting.width, 'at most as large as in the far row').toBeLessThanOrEqual(farCar.width + 1.5)
     await car(page, 1).click()
     await idle(page)
     const deckCell = await size('--deck-cell')
     expect(deckCell).toBeLessThanOrEqual(cell)
     const onDeck = await pictureOf(page.locator('.berth[data-berth="0"] .deck-unit[data-filled]'))
-    // Two rows of vehicles fit the deck of the ferry sprite (layout.ts `HULL.deck`, 39–76.5 % of its height).
+    // Two rows of vehicles fit the deck of the ferry sprite (layout.ts `HULL.deck`).
     const ship = await rect(page, '.berth[data-berth="0"] .ship')
-    expect(2 * Math.round(deckCell * 0.88) + 4).toBeLessThanOrEqual((0.765 - 0.39) * ship.height + 1)
-    testInfo.annotations.push({ type: 'sizes', description: `cell ${cell}, waiting ${queueCar}, deck ${deckCell}, deck car ${onDeck.width}, landscape ${landscape}` })
-    // At most the top fifth of the ferry (mast and top of the bridge) is cut by the sea.
+    expect(2 * Math.round(deckCell * 0.88) + 4).toBeLessThanOrEqual((HULL.deck.bottom - HULL.deck.top) * ship.height + 1)
+    testInfo.annotations.push({ type: 'sizes', description: `fills ${fills.map((fill) => fill.toFixed(3))}, cell ${cell}, waiting ${queueCar}, deck ${deckCell}, deck car ${onDeck.width}, landscape ${landscape}` })
+    // At most the mast and the top of the bridge (layout.ts `HULL.crop`) are cut by the sea.
     const visible = await rect(page, '.berth[data-berth="0"] .ship-wrap')
-    expect(visible.height / ship.height).toBeGreaterThanOrEqual(0.8 - 0.01)
+    expect(visible.height / ship.height).toBeGreaterThanOrEqual(1 - HULL.crop - 0.01)
     expect(visible.bottom).toBeCloseTo(ship.bottom, 0)
   })
 }

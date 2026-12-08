@@ -80,15 +80,22 @@ test('the controls under an open result window lie under its dimming', async ({ 
   await openWith(page, null)
   await home(page).getByRole('button', { name: 'Play' }).click()
   await expect(gameScreen(page)).toBeVisible()
-  const button = gameScreen(page).getByRole('button', { name: 'More' })
-  const box = (await button.boundingBox())!
-  const clip = { x: box.x, y: box.y, width: box.width, height: box.height }
-  const before = await colourOf(page, await page.screenshot({ clip }))
+  // A control may lie under the window itself: the first of these the window does not cover is measured.
+  const controls = await Promise.all(
+    ['More', 'Pause'].map(async (name) => {
+      const box = (await gameScreen(page).getByRole('button', { name, exact: true }).boundingBox())!
+      const clip = { x: box.x, y: box.y, width: box.width, height: box.height }
+      return { clip, before: await colourOf(page, await page.screenshot({ clip })) }
+    }),
+  )
   await winLevel1(page)
   await expect(dialog(page, 'win')).toBeVisible()
-  // The button may lie under the window itself: measure it only where the window does not cover it.
-  const covered = await dialog(page, 'win').locator('.window-frame').boundingBox()
-  expect(covered && covered.x < box.x + box.width && box.x < covered.x + covered.width && covered.y < box.y + box.height && box.y < covered.y + covered.height).toBe(false)
+  const covered = (await dialog(page, 'win').locator('.window-frame').boundingBox())!
+  const free = controls.find(
+    ({ clip }) => !(covered.x < clip.x + clip.width && clip.x < covered.x + covered.width && covered.y < clip.y + clip.height && clip.y < covered.y + covered.height),
+  )
+  if (!free) throw new Error('every control lies under the window')
+  const { clip, before } = free
   const after = await colourOf(page, await page.screenshot({ clip }))
   test.info().annotations.push({ type: 'rgb', description: `${before} -> ${after}` })
   // Under the dimming (84 % of rgb 8 24 31) every channel is darker; above it the button would keep its colour.

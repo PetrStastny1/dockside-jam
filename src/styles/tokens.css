@@ -82,11 +82,10 @@
   --sun-shadow-blur: 0.05;
   --ramp-edge-shade: #101923;
   /*
-   * Filters over the orange, red and yellow vehicle sprites, so the three read apart on a phone (BRIEF v1.4, point 8):
-   * measured on 390 × 844, hue 24° / 351° / 52° and CIE L* 61 / 42 / 82 (before 22° / 0° / 42°, L* 58 / 49 / 75).
+   * Filter over the yellow vehicle sprites, so it reads apart from the orange on a phone (BRIEF v1.4, point 8). The red
+   * and orange sprites are shown as they are: the red is repainted crimson in the sprites themselves and the orange
+   * keeps #F26B09 ("Červená auta přebarvená skriptem", tools/art/recolour.ts).
    */
-  --sprite-tone-o: hue-rotate(5deg) brightness(1.06);
-  --sprite-tone-r: hue-rotate(-10deg) brightness(0.84);
   --sprite-tone-y: hue-rotate(10deg) brightness(1.12);
   /* Stripes of the raised edges of a ramp, a pattern drawn in code (a mask: black is painted). */
   --rail-stripes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 16 16 0H8L0 8zM16 8v8H8z'/%3E%3C/svg%3E");
@@ -102,24 +101,31 @@
   --button-gloss: rgb(255 255 255 / 42%);
   --button-shadow: rgb(46 30 12 / 45%);
   /*
-   * Surfaces of the parking and the waiting row, Petr's pictures of docs/art/PROMPTY.md, "Herní plocha v1.4"
-   * (1024 px PNG, scaled down and encoded to WebP).
+   * Petr's pictures of the playing field (docs/art/PROMPTY.md, "Herní plocha v1.4"), converted by
+   * `node tools/art/surfaces.ts` (tools/art/surfaces.json): a picture delivered anew needs that run and at most its
+   * values here.
    */
   /* ASPHALT (tile 512 × 512, straight from above): average #907f79, drawn at half size for a fine grain. */
   --asphalt-texture: url('../game/render/surfaces/asphalt.webp');
   --asphalt-tile: 256px;
-  /* PAINT-WEAR (tile 256 × 256, alpha mask): worn spots of the white paint. The delivered mask lies at alpha 190 of
-   * 255 between its spots; the alpha is scaled by 255 / 190 on conversion so the paint keeps its own opacity. */
+  /* PAINT-WEAR (tile 256 × 256, alpha mask): worn spots of the white paint; the converter scales its usual alpha to
+   * fully opaque, so the paint keeps its own opacity. */
   --paint-wear: url('../game/render/surfaces/paint-wear.webp');
   --paint-wear-tile: 128px;
-  /* CURB (9-slice 512 × 512, transparent middle): the frame of the picture cropped to its stones (x 36–987,
-   * y 37–984 of the 1024 px PNG). Bands measured there: top 109 px (84 top face + 25 inner face), bottom 120 px
-   * (87 top face + 33 outer face), sides 95 px; at 512 px the slices top 59, sides 51, bottom 65. */
+  /* CURB (9-slice 512 × 512, transparent middle, cut to its stones by the converter): the slices are the opaque bands
+   * it prints (top, right, bottom, left); the far band is 109 / 84 of its top face deep (the inner face below it), the
+   * near band 120 / 87 (the outer face), measured on the 1024 px picture. */
   --curb-image: url('../game/render/surfaces/curb.webp');
-  --curb-slice: 59 51 65 51;
-  /* RAMP (ramp.webp, tile 256 × 256, neutral light grey): tread plate of a ramp, multiplied with the ferry colour; a
-   * stand-in (the grain of the asphalt) until it is wired. */
-  --ramp-texture: var(--asphalt-grain);
+  --curb-slice: 60 52 66 52;
+  --curb-far-band: calc(109 / 84);
+  --curb-near-band: calc(120 / 87);
+  /* RAMP (tile 256 × 256, neutral light grey): tread plate of a ramp, multiplied with the ferry colour. */
+  --ramp-texture: url('../game/render/surfaces/ramp.webp');
+  /* BUTTON-ROUND, BUTTON-ROUND-PRESSED and BUTTON-PLAQUE (256 × 256, the plaque cut to itself): the round boosters with
+   * their shadow, the button about 90 % of the picture, and the plaque of the count. */
+  --button-round: url('../ui/game/buttons/round.webp');
+  --button-round-pressed: url('../ui/game/buttons/round-pressed.webp');
+  --button-plaque: url('../ui/game/buttons/plaque.webp');
   --ramp-tile: 96px;
   --path-dot: #ffffff;
   --slot-line: rgb(18 45 55 / 60%);

@@ -61,11 +61,26 @@ export const COLUMN_ASPECT = 941 / 1672
 export const FERRY = { width: 0.35, widest: 0.4, centres: [0.28, 0.72] } as const
 
 /**
- * The ferry sprite `ferry-<n>.webp` (317 × 512): width per height, the open deck the places are painted on in fractions
- * of the sprite (from just under the bridge to the top of the ramp) and the largest share of its height the top bar
- * may cut at the top (only the mast and the top of the bridge).
+ * The painted hull sprite `ferry-<n>-<colour>.webp` (about 300 × 496, docs/art/PROMPTY.md FERRY-<n>-PAINT), bow up and
+ * the stern open, without a ramp: width per height, the open deck between the bridge and the stern band, narrowed to
+ * the opening between the stern posts, the stern edge the ramp hangs from, and how far below it the screen draws the
+ * ramp (as in the reference: 60 of 313 px of a ferry, 0.19 of its width), all in shares of the sprite height (width for
+ * `left` and `right`). Measured on the delivered sheets, the same for the five hulls within 1 %.
  */
-export const HULL = { aspect: 317 / 512, deck: { top: 0.39, bottom: 0.765, left: 0.2, right: 0.8 }, crop: 0.2 } as const
+const SPRITE = { aspect: 300 / 496, deck: { top: 0.42, bottom: 0.89, left: 0.25, right: 0.75 }, stern: 0.905, ramp: 0.115, mast: 0.2 } as const
+const box = 1 + SPRITE.ramp
+/**
+ * A ferry as drawn: the hull sprite with its ramp below, in shares of that box. Width per height; `sprite`, the share of
+ * the height the sprite takes; the deck the places are painted on; `stern`, where the ramp starts; `crop`, the largest
+ * share the top bar may cut at the top (only the mast and the top of the bridge).
+ */
+export const HULL = {
+  aspect: SPRITE.aspect / box,
+  sprite: 1 / box,
+  deck: { top: SPRITE.deck.top / box, bottom: SPRITE.deck.bottom / box, left: SPRITE.deck.left, right: SPRITE.deck.right },
+  stern: SPRITE.stern / box,
+  crop: SPRITE.mast / box,
+} as const
 /** Places on the deck one behind the other; the ferry capacity (at most 4) fills columns of this many. */
 export const DECK_ROWS = 2
 
@@ -80,11 +95,12 @@ export const DEPTH = 0.88
 /**
  * The parking and the waiting row are planes in perspective (BRIEF v1.4, "Po náčrtu 2", A1): square cells on a plane
  * tipped back by `tilt` degrees about its near edge, seen through a perspective that draws its far edge `convergence`
- * of its near edge wide. Measured on the reference (docs/design/v14/measure3-plane-l5-390x844.json): the outer line of
- * the parking is 778.8 px wide at the top and 907.3 px at the bottom (0.858) and 561 px high, the waiting row 626.1 and
- * 667.5 px (0.938). With square cells 4 × 3, 561 = 907.3 × 3 / 4 × cos(tilt) × 0.858 gives the tilt.
+ * of its near edge wide. The convergence is chosen to be seen by eye, which goes before matching the tilt (BRIEF v1.4,
+ * "Po náčrtu 3", 3: the outer curb 0.88–0.92 as wide at the top as at the bottom): the parking 0.895, the waiting row
+ * 0.905 and the short ferry deck 0.85. The tilt is that of the reference parking (docs/design/v14/measure3-plane-l5-
+ * 390x844.json: 561 px high over 907.3 px near at 0.858, 4 × 3 square cells).
  */
-export const PLANE = { tilt: 16, convergence: { board: 0.858, queue: 0.938 } } as const
+export const PLANE = { tilt: 16, convergence: { board: 0.895, queue: 0.905, deck: 0.85 } } as const
 
 const tilt = (PLANE.tilt * Math.PI) / 180
 /** Depth on screen per depth in the plane, over the whole plane: the tilt and the far edge pulled in. */
@@ -212,13 +228,20 @@ const deckFit = (shipWidth: number, gap: number) => fitCells(deckDepth(shipWidth
 const shipFor = (cell: number, gap: number) => ((DECK_ROWS * cell * DEPTH + (DECK_ROWS - 1) * gap) * HULL.aspect) / (HULL.deck.bottom - HULL.deck.top)
 
 /**
- * The largest cell of `grid` in `board`, its rows drawn in perspective. Small cells take taps around them; the parking
- * keeps that reach around its grid, which in turn makes cells smaller. The far row is the shortest on screen, so it sets
- * the reach.
+ * Room for the near curb below the plane of the parking, in cells: game.css draws it 0.125 of a cell deep times the
+ * share of its band in the curb picture (tokens.css `--curb-near-band`, 1.38 now), kept with a margin so a new picture
+ * needs no change here.
+ */
+export const CURB_BELOW = 0.22
+
+/**
+ * The largest cell of `grid` in `board`, its rows drawn in perspective with the near curb below them (`drawnBoard`).
+ * Small cells take taps around them; the parking keeps that reach around its grid, which in turn makes cells smaller.
+ * The far row is the shortest on screen, so it sets the reach.
  */
 function boardCell(board: Box, { grid, cellGap: g, pad, target }: LayoutParts): number {
-  const cellFor = (reach: number) =>
-    Math.floor(Math.min(fitCells(board.width, grid.cols, g, Math.max(pad, reach)), fitCells(board.height / boardDepth, grid.rows, g, asphaltMargin(pad, reach))))
+  const deep = (reach: number) => (board.height / boardDepth - 2 * asphaltMargin(pad, reach) - (grid.rows - 1) * g) / (grid.rows + CURB_BELOW / boardDepth)
+  const cellFor = (reach: number) => Math.floor(Math.min(fitCells(board.width, grid.cols, g, Math.max(pad, reach)), deep(reach)))
   let cell = cellFor(0)
   for (let reach = 0; tapReach(farRowDepth(cell), g, target) > reach; ) {
     reach = tapReach(farRowDepth(cell), g, target)
@@ -226,6 +249,13 @@ function boardCell(board: Box, { grid, cellGap: g, pad, target }: LayoutParts): 
   }
   return cell
 }
+
+/** Depth in its plane of the parking of `cell`: the rows and the asphalt margins (screen.ts sets them so). */
+export const boardPlane = (cell: number, { grid, cellGap: g, pad, target }: LayoutParts): number =>
+  grid.rows * cell + (grid.rows - 1) * g + 2 * asphaltMargin(pad, tapReach(farRowDepth(cell), g, target))
+
+/** Height on screen of the parking of `cell`: its plane, and the near curb below it. */
+export const drawnBoard = (cell: number, parts: LayoutParts): number => Math.ceil(boardPlane(cell, parts) * boardDepth + CURB_BELOW * cell)
 
 const roundButton = (ship: number, tools: Box, parts: LayoutParts) =>
   Math.max(parts.target, Math.min(ship * ROUND_BUTTON, tools.height - parts.badge))
@@ -257,10 +287,22 @@ function portraitLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
     height: ship.visible,
   })
 
-  const queue = span(left, edge, at(BANDS.queue[0]), at(BANDS.queue[1]))
-  const board = span(left, edge, at(BANDS.board[0]), at(BANDS.board[1]))
-  const tools = span(left, edge, at(BANDS.tools[0]), height - inset.bottom)
-  const cell = boardCell(board, parts)
+  const band = span(left, edge, at(BANDS.board[0]), at(BANDS.board[1]))
+  // The parking fills its band (BRIEF v1.4, "Po náčrtu 3", 2) and the waiting row takes from the top of it what its cars
+  // need to be as large as in the far row (B1): a grid limited by the width leaves room for that, one that fills the
+  // band gives it up with a smaller cell. The parking moves down by it, and the boosters move up by what is left to
+  // stand right under the parking (as in v1.3); the rest of the window is below them.
+  const queueBand = at(BANDS.queue[1]) - at(BANDS.queue[0])
+  const growFor = (size: number) =>
+    Math.max(0, Math.ceil((waitingSize(size, parts.grid.rows, boardPlane(size, parts), parts.pad) + 2 * parts.pad) * queueDepth) - queueBand)
+  let cell = boardCell(band, parts)
+  while (growFor(cell) > 0 && drawnBoard(cell, parts) + growFor(cell) > band.height) cell--
+  const grow = growFor(cell)
+  const drawn = Math.min(band.height - grow, drawnBoard(cell, parts))
+  const queue = span(left, edge, at(BANDS.queue[0]), at(BANDS.queue[1]) + grow)
+  const board = span(left, edge, band.top + grow, band.top + grow + drawn)
+  const rise = band.height - drawn - grow
+  const tools = span(left, edge, at(BANDS.tools[0]) - rise, height - inset.bottom - rise)
   const deckCell = Math.floor(Math.min(cell, deckFit(ship.width, parts.cellGap)))
   return {
     orientation: 'portrait',
@@ -348,15 +390,35 @@ export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout
 }
 
 /**
+ * The size of a waiting vehicle drawn as large as a car of the far row of `rows` rows in a parking `board` px deep, both
+ * drawn as in the middle of their place (`bayMiddle`), which takes more of the shallow waiting row (`pad` around it).
+ */
+function waitingSize(cell: number, rows: number, board: number, pad: number): number {
+  const farCar = cell * planeScale((rows - 1) / rows, PLANE.convergence.board) * (1 - bayMiddle(cell / board, PLANE.convergence.board))
+  let size = farCar
+  // The shrink of the waiting place depends on its size: a few steps settle it well under a pixel.
+  for (let step = 0; step < 4; step++) size = farCar / (1 - bayMiddle(size / (size + 2 * pad), PLANE.convergence.queue))
+  return size
+}
+
+/**
  * The waiting places for `places` places across the waiting row: as wide as a cell or narrower to share the row, square
  * in the plane of the row. A waiting vehicle is drawn at `size`: as large on screen as a car in the far row of the
  * parking (`rows` rows) next to it (BRIEF v1.4, "Po náčrtu 2", B1), or less when the band of the row is lower (a portrait
  * window); its sprite is narrower than its cell, so a narrower place still holds it. A car stands on the near edge of
- * its place: that of the far row lies (rows - 1) / rows deep in the parking, that of the waiting row at its near edge.
+ * its place: that of the far row lies (rows - 1) / rows deep in the parking (`board` px deep, `waitingSize`), that of
+ * the waiting row at its near edge.
  */
-export function queuePlace(queue: Box, places: number, gap: number, pad: number, cell: number, rows: number): { width: number; height: number; size: number } {
-  const farRow = planeScale((rows - 1) / rows, PLANE.convergence.board)
-  const size = Math.floor(Math.min(cell * farRow, queue.height / queueDepth - 2 * pad))
+export function queuePlace(
+  queue: Box,
+  places: number,
+  gap: number,
+  pad: number,
+  cell: number,
+  rows: number,
+  board: number,
+): { width: number; height: number; size: number } {
+  const size = Math.floor(Math.min(waitingSize(cell, rows, board, pad), queue.height / queueDepth - 2 * pad))
   return { width: Math.floor(Math.min(size, fitCells(queue.width, places, gap, pad))), height: size, size }
 }
 

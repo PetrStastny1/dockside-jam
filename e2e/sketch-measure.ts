@@ -5,7 +5,7 @@ import { berthView, createGame, exitCar, legalExits } from '../src/game/logic/ga
 import type { Game } from '../src/game/logic/types.ts'
 import { campaignWins, gameScreen, idle, openLevel, openWith, playerProfile } from './shell-helpers.ts'
 
-// Shared by the sketches of v1.4 (layout-sketch.spec.ts, plane-sketch.spec.ts): the reference, the game state they
+// Shared by the sketches of v1.4 (layout-sketch.spec.ts, sketch4.spec.ts): the reference, the game state they
 // show, colour sampling and colour differences, and the sketch beside the reference.
 
 export const REFERENCE = 'docs/game/reference/pristav-uroven.png'
