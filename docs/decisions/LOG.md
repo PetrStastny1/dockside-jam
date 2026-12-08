@@ -545,3 +545,28 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - ASPHALT, RAMP a BUTTON-* jsou v pořádku.
   - PAINT-WEAR a CURB: Petr je přegeneruje podle PROMPTY.
   - FERRY-*-PAINT: trupy se dotýkají a mají různou šířku (293–312 px). Do promptu doplnit: „at least 24 px of fully transparent space between neighbouring ferries, all ten hulls exactly the same width“.
+
+## 8. 12. 2026 – Verze 1.4: Petr k náčrtu 4 („zatím ne OK“)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Po náčrtu 4: ještě jedno kolo“:
+  > Dockside Jam v1.4 – náčrt 4: zatím ne OK, ještě jedno kolo úprav. Pořád nepushovat ani nemergovat.
+  >
+  > 1. Hrací plocha (parkoviště) celkově: v předloze je to lehký, světlejší asfalt, který přirozeně navazuje na dlažbu, s jemným tenkým okrajem a mírnou průhledností / prolnutím do dlažby. Žádný vyvýšený obrubník, žádné patníky kolem, žádný tmavý těžký blok. Obrubník (CURB) z parkoviště odstraň a okraj udělej jako v předloze. Barva asfaltu teplá a světlejší, ať plocha nepůsobí jako tmavý ostrov na dlažbě.
+  > 2. Parkoviště: pravidelná hustá mřížka jako v předloze. Každé auto má vlastní stání odpovídající jeho směru (svislá auta úzká a dlouhá stání, vodorovná naopak), auto vyplní stání asi na 85–90 % v obou rozměrech. Žádná velká prázdná pole různých velikostí. Čáry stání tenké a bílé jako v předloze.
+  > 3. Srovnávej férově: udělej snímek husté úrovně se 3 sloupci a plným parkovištěm (podobné úrovni 12 v předloze), ne řídkou úroveň 5. Úroveň 5 ukaž navíc.
+  > 4. Paluba trajektu: místa na palubě ve 2 sloupcích jako v předloze, naložená auta velká a dobře viditelná, se stínem. Paluba v perspektivě (vzadu užší), ne obdélník.
+  > 5. Nakládací rampa je pořád plochá 2D. V předloze je to šikmá rampa ve 3D: vede z mola nahoru na palubu, má viditelnou tloušťku (boční hranu), stín na vodě a molu a chevrony v perspektivě (vzadu menší). Udělej ji ve stejné perspektivě jako zbytek scény. Pokud to s nynějším obrázkem RAMP nepůjde, napiš mi, jaký obrázek potřebuješ, a já ho vygeneruju.
+  > 6. Perspektiva celé scény výrazněji: zadní řada parkoviště zhruba o 25–30 % menší než přední, boky se sbíhají víc. Klidně zvyš úhel, dokud to nebude odpovídat předloze.
+  > 7. Červenou ztmav o další stupeň, ať je ΔE proti oranžové aspoň 20. Aktualizuj tabulku.
+  > 8. PAINT-WEAR dodám nový, zapoj ho, až přijde. CURB už nepotřebujeme. Pokud by se pro nový okraj plochy hodil jiný obrázek, napiš jaký.
+  > 9. Do promptu pro trajekty doplň: „at least 24 px of fully transparent space between neighbouring ferries, all ten hulls exactly the same width“.
+  >
+  > Pak pošli náčrt 5 na 390×844 a 432×768 vedle předlohy (hustá úroveň i úroveň 5) a čekej na OK.
+- **Co ruší:**
+  - obrubník kolem parkoviště a fronty (Doplnění po náčrtu bod 2, Doplněk A „obrubník + písek/prach“, Po náčrtu 2 bod A3) a obrázek CURB; okraj plochy je tenký, světlý a prolnutý do dlažby jako v předloze;
+  - kreslení čtvercových políček: každé auto má stání podle svého směru (svislé auto úzké a dlouhé, vodorovné široké a krátké), auto ho vyplní na 85–90 % v obou rozměrech. Logická mřížka úrovně a pravidla tahu se nemění.
+- **Volba manažera ke stáním** (k potvrzení: ne): logická buňka zůstává; stání se kreslí kolem auta v jeho směru (délka auta podél směru, šířka napříč, auto 85–90 % stání), v pravidelném rastru buněk. Prázdná buňka je holý asfalt bez vlastního rámu, takže nevznikají velká pole různých velikostí. Dvoupolíčková vozidla mají jedno stání přes dvě buňky.
+- **Hustá úroveň pro srovnání (bod 3):** úroveň kampaně se 3 sloupci a nejvyšším počtem aut na začátku; vybere vývojář a zapíše ji do měření.
+- **Červená (bod 7):** cíl se ztmaví tak, aby ΔE2000 R/O byla aspoň 20 i v nejhorším spritu. Test se upraví na nový cíl.
+- **Obrázky:** CURB se přestává používat. RAMP a okraj plochy: když je bez nového obrázku nejde udělat, pošle se Petrovi přesná specifikace a pokračuje se nejlepší verzí s nynějšími obrázky. PAINT-WEAR se zapojí, až ho Petr dodá.
+- **Postup:** WP21d sketch5 ve `wp/wp21-view`, jedno kolo vizuální kontroly, pak STOP do Petrova OK. Nepushovat, nemergovat.
