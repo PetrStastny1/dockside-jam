@@ -20,20 +20,20 @@ const SHEET_OF_DIRECTION: Record<Direction, { sprite: SpriteDirection; mirrored:
 
 export const vehicleSpriteFile = (type: VehicleTypeId, direction: SpriteDirection, color: ColorId): string => `${type}-${direction}-${color.toLowerCase()}.webp`
 export const hullSpriteFile = (hull: number): string => `ferry-${hull}.webp`
-/**
- * The hull with its paint in the colour of the cargo (docs/art/PROMPTY.md, "Herní plocha v1.4", FERRY-<n>-PAINT).
- * Optional: until it is delivered the screen tones the plain hull.
- */
+/** The hull painted in the colour of the cargo (docs/art/PROMPTY.md, "Herní plocha v1.4", FERRY-<n>-PAINT). */
 export const paintedHullFile = (hull: number, color: ColorId): string => `ferry-${hull}-${color.toLowerCase()}.webp`
 /** Sheet in the art folder, e.g. `CAR-UP.png`; the ferry sheet is `FERRY.png`. */
 export const vehicleSheetFile = (type: VehicleTypeId, direction: SpriteDirection): string => `${type.toUpperCase()}-${direction.toUpperCase()}.png`
 export const HULL_SHEET_FILE = 'FERRY.png'
+/** Sheet of hull `hull` painted in the 10 colours, e.g. `FERRY-1-PAINT.png`. */
+export const paintedHullSheetFile = (hull: number): string => `FERRY-${hull}-PAINT.png`
 
 /** Every file the game expects once all sheets are delivered. */
 export function allSpriteFiles(): string[] {
   return [
     ...VEHICLE_TYPE_IDS.flatMap((type) => SPRITE_DIRECTIONS.flatMap((direction) => COLOR_IDS.map((color) => vehicleSpriteFile(type, direction, color)))),
     ...Array.from({ length: HULL_COUNT }, (_, index) => hullSpriteFile(index + 1)),
+    ...Array.from({ length: HULL_COUNT }, (_, index) => COLOR_IDS.map((color) => paintedHullFile(index + 1, color))).flat(),
   ]
 }
 
