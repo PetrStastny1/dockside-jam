@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import campaign from '../src/content/campaign.json' with { type: 'json' }
 import intro from '../src/content/ui/intro.json' with { type: 'json' }
-import { dialog, openWith, playerProfile } from './shell-helpers.ts'
+import { campaignWins, dialog, LAST_LEVEL, openWith, playerProfile } from './shell-helpers.ts'
 
 // The title screen and the map as covers (BRIEF v1.4 add-on D, points 4–6): the picture fills the window (the surplus
 // cut, evenly), nothing blurred shows up to 16:9, a wider window keeps the scale of a 16:9 one with the blurred
@@ -13,8 +13,11 @@ test.use({ reducedMotion: 'reduce' })
 const VIEWPORTS = [
   { width: 320, height: 568 },
   { width: 360, height: 640 },
+  { width: 360, height: 800 },
   { width: 375, height: 667 },
   { width: 390, height: 844 },
+  { width: 412, height: 915 },
+  { width: 844, height: 390 },
   { width: 1366, height: 768 },
   { width: 1920, height: 1080 },
   { width: 2560, height: 1080 },
@@ -123,12 +126,19 @@ for (const viewport of VIEWPORTS) {
         bottom: Math.min(viewport.height, picture.y + picture.height),
       }
       let moved = 0
-      for (const portId of campaign) {
+      const idealOf = async (portId: string) => {
         const { mapPos } = JSON.parse(readFileSync(`src/content/ports/${portId}/port.json`, 'utf8')) as { mapPos: Record<string, { x: number; y: number }> }
-        const ideal = { x: picture.x + (mapPos[orientation].x / 100) * picture.width, y: picture.y + (mapPos[orientation].y / 100) * picture.height }
+        return { x: picture.x + (mapPos[orientation].x / 100) * picture.width, y: picture.y + (mapPos[orientation].y / 100) * picture.height }
+      }
+      const centres: { id: string; x: number; y: number }[] = []
+      const ideals = new Map<string, { x: number; y: number }>()
+      for (const portId of campaign) ideals.set(portId, await idealOf(portId))
+      for (const portId of campaign) {
+        const ideal = ideals.get(portId)!
         const point = map.locator(`.map-point[data-port="${portId}"]`)
         const box = await rectOf(point)
         const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+        centres.push({ id: portId, ...centre })
         expect(box.width).toBeGreaterThanOrEqual(44)
         expect(box.height).toBeGreaterThanOrEqual(44)
         // The whole target is on the visible map, not under the bar.
@@ -141,10 +151,11 @@ for (const viewport of VIEWPORTS) {
           expect(Math.abs(centre.y - ideal.y), `${portId} y`).toBeLessThanOrEqual(TOLERANCE)
         } else {
           moved++
-          // Only a port whose place would not leave its whole target on the visible map is moved.
+          // Only a port whose place would not leave its whole target on the visible map, or lies on another target, is moved.
           const half = box.width / 2
           const fits = ideal.x - half >= visible.left && ideal.x + half <= visible.right && ideal.y - half >= visible.top && ideal.y + half <= visible.bottom
-          expect(fits, `${portId} was moved though it fits`).toBe(false)
+          const lies = [...ideals].some(([other, at]) => other !== portId && Math.abs(at.x - ideal.x) < 44 && Math.abs(at.y - ideal.y) < 44)
+          expect(fits && !lies, `${portId} was moved though it fits`).toBe(false)
         }
         const label = await rectOf(map.locator(`.map-label[data-port-label="${portId}"]`))
         expect(label.x, `${portId} name`).toBeGreaterThanOrEqual(visible.left - 0.5)
@@ -152,10 +163,33 @@ for (const viewport of VIEWPORTS) {
         expect(label.y, `${portId} name`).toBeGreaterThanOrEqual(visible.top - 0.5)
         expect(label.y + label.height, `${portId} name`).toBeLessThanOrEqual(visible.bottom + 0.5)
       }
+      let nearest = Infinity
+      for (const [index, a] of centres.entries()) {
+        for (const b of centres.slice(index + 1)) {
+          expect(Math.abs(a.x - b.x) >= 44 - 0.5 || Math.abs(a.y - b.y) >= 44 - 0.5, `${a.id} and ${b.id} targets overlap`).toBe(true)
+          nearest = Math.min(nearest, Math.hypot(a.x - b.x, a.y - b.y))
+        }
+      }
+      test.info().annotations.push({ type: 'nearest centres', description: nearest.toFixed(1) })
       test.info().annotations.push({ type: 'moved ports', description: String(moved) })
       // The route follows the ports where they are.
       const lines = await map.locator('.map-route line').count()
       expect(lines).toBe(campaign.length - 1)
+    })
+
+    test('a tap on a port that was moved away from a neighbour opens that port, not the neighbour', async ({ page }) => {
+      await openWith(page, playerProfile(3, { levels: campaignWins(LAST_LEVEL + 1) }))
+      await page.locator('main.home [data-action="map"]').click()
+      const map = dialog(page, 'map')
+      await expect(map.locator('.map-frame[data-labels="placed"]')).toBeVisible()
+      for (const portId of ['lisbon', 'barcelona', 'gibraltar', 'marseille']) {
+        const point = map.locator(`.map-point[data-port="${portId}"]`)
+        const name = ((await point.getAttribute('aria-label')) ?? '').split(',')[0]
+        await point.click()
+        await expect(dialog(page, 'levels')).toContainText(name)
+        await dialog(page, 'levels').getByRole('button', { name: /close|back|zavřít|zpět/i }).first().click()
+        await expect(dialog(page, 'levels')).toHaveCount(0)
+      }
     })
   })
 }

@@ -39,14 +39,39 @@ export function mapCover({ stage, picture, barBottom, margin, ports }: MapCoverO
   const bottom = Math.min(stage.height, frame.top + frame.height)
   const visible = { left, top, width: right - left, height: bottom - top }
   const between = (value: number, low: number, high: number) => Math.min(Math.max(value, low), Math.max(low, high))
+  const bounds = { left: left + margin, right: right - margin, top: top + margin, bottom: bottom - margin }
+  const spots = ports.map(({ id, x, y }) => {
+    const ideal = { x: frame.left + (x / 100) * frame.width, y: frame.top + (y / 100) * frame.height }
+    const cut = { x: between(ideal.x, bounds.left, bounds.right), y: between(ideal.y, bounds.top, bounds.bottom) }
+    return { id, ...cut, cut: Math.abs(cut.x - ideal.x) > 1e-9 || Math.abs(cut.y - ideal.y) > 1e-9 }
+  })
+  // Two targets must not overlap. A port the cut moved, or one that lies on another, takes the nearest free place (next
+  // to a neighbour along the edge or inward); the others stay where the data has them.
+  const size = margin * 2
+  const apart = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) >= size - 1e-6 || Math.abs(a.y - b.y) >= size - 1e-6
+  const stays = (spot: (typeof spots)[number]) => !spot.cut && spots.every((other) => other === spot || apart(spot, other))
+  const placed = spots.filter(stays)
+  const movable = spots.filter((spot) => !placed.includes(spot)).sort((a, b) => Number(a.cut) - Number(b.cut))
+  for (const spot of movable) {
+    const xs = [spot.x, ...placed.flatMap((other) => [other.x - size, other.x + size])].map((x) => between(x, bounds.left, bounds.right))
+    const ys = [spot.y, ...placed.flatMap((other) => [other.y - size, other.y + size])].map((y) => between(y, bounds.top, bounds.bottom))
+    let best = { x: spot.x, y: spot.y, distance: Infinity }
+    for (const x of xs) {
+      for (const y of ys) {
+        const distance = Math.hypot(x - spot.x, y - spot.y)
+        if (distance < best.distance && placed.every((other) => apart({ x, y }, other))) best = { x, y, distance }
+      }
+    }
+    spot.x = best.x
+    spot.y = best.y
+    placed.push(spot)
+  }
   return {
     frame,
     visible,
-    ports: ports.map(({ id, x, y }) => {
-      const px = between(frame.left + (x / 100) * frame.width, left + margin, right - margin)
-      const py = between(frame.top + (y / 100) * frame.height, top + margin, bottom - margin)
-      const placed = { x: ((px - frame.left) / frame.width) * 100, y: ((py - frame.top) / frame.height) * 100 }
-      return { id, ...placed, moved: Math.abs(placed.x - x) > 1e-9 || Math.abs(placed.y - y) > 1e-9 }
+    ports: ports.map(({ id, x, y }, index) => {
+      const placedAt = { x: ((spots[index].x - frame.left) / frame.width) * 100, y: ((spots[index].y - frame.top) / frame.height) * 100 }
+      return { id, ...placedAt, moved: Math.abs(placedAt.x - x) > 1e-9 || Math.abs(placedAt.y - y) > 1e-9 }
     }),
   }
 }
