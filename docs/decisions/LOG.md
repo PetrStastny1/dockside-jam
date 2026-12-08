@@ -525,3 +525,23 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   > Dockside Jam v1.4 – červená auta nepřegenerovávej v ChatGPT. Přebarvi červené sprity všech vozidel skriptem (posun do karmínové kolem #B80C0C, světla max #E04040, bez oranžového nádechu; oranžová zůstává #F26B09). Pak přepočítej ΔE2000 všech dvojic a do náčrtu 4 přidej tabulku. Skript dej do nástrojů pro sprity (art:sprites), ať jde zopakovat. PAINT-WEAR a CURB přegeneruju podle PROMPTY.md.
 - **Upřesnění ředitele** (k potvrzení: ne): přebarvení je deterministický krok uvnitř `art:sprites` nad zdrojovými archy, ne ruční úprava výstupu, takže nový běh skriptu dá stejný výsledek. Test hlídá, že červená je v karmínovém cíli a oranžová se nezměnila. ΔE2000 se přepočítá pro všechny dvojice (O/R/Y, W/šedá/K a plachta) a tabulka jde s náčrtem 4. PAINT-WEAR a CURB přegeneruje Petr, ve hře musí jít vyměnit.
 - **Postup:** součást WP21c (náčrt 4).
+
+## 8. 12. 2026 – Verze 1.4: náčrt 4 (WP21c)
+
+- **WP21c** (`wp/wp21-view`, b5235a1, 6078c19):
+  - auta vyplní stání (obrázek 0,89 / 0,85);
+  - parkoviště vyplní pás;
+  - viditelné sbíhání (obrubník parkoviště 0,886, fronty 0,881; úhel 16° zůstal, upravená síla perspektivy);
+  - zapojené všechny obrázky: trupy FERRY-*-PAINT řezané mřížkou 5 × 2, RAMP, BUTTON-*, povrchy přes `tools/art/surfaces.ts`;
+  - paluba v perspektivě;
+  - červená přebarvená skriptem v `art:sprites`.
+  Kontroly manažera: lint, typecheck, test, build OK. Vývojář: celá e2e v Chromiu 202 prošlo, WebKit smoke 3.
+- **Fronta bere hloubku z pásu parkoviště**, aby auto ve frontě mělo stejnou velikost jako v zadní řadě (B1). Na 432 × 768 je proto políčko menší (0,191 šířky okna). Předloha má 0,241, ale jen 3 sloupce, úroveň 5 jich má 4. K potvrzení: ne.
+- **Červená:** průměr karoserie #be090a, oranžová beze změny. R/O je 23,4 na průměrných barvách, ale nejhorší sprite (BUS-LEFT) má 19,0, tedy těsně pod prahem 20. Otevřený bod: buď o stupeň tmavší cíl, nebo přijmout. Rozhodne Petr nad náčrtem.
+- **Visual reviewer náčrtu 4 (1 kolo):** bez blockeru.
+  - Major, otevřené pro stavbu po OK: stín naloženého auta na palubě není čitelný; lichoběžník paluby je skoro obdélník.
+  - Minor: zadní řady jen o ~13 % menší; karoserie podél stání vyplňuje méně než v předloze; obrubník tenčí; užší políčko kvůli 4 sloupcům.
+- **Obrázky:**
+  - ASPHALT, RAMP a BUTTON-* jsou v pořádku.
+  - PAINT-WEAR a CURB: Petr je přegeneruje podle PROMPTY.
+  - FERRY-*-PAINT: trupy se dotýkají a mají různou šířku (293–312 px). Do promptu doplnit: „at least 24 px of fully transparent space between neighbouring ferries, all ten hulls exactly the same width“.
