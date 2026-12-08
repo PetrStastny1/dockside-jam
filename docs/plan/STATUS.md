@@ -13,6 +13,8 @@ Integrační větev `release/dockside-jam-v1.4` z `main` c398d0b. Plán: `docs/p
 | WP21a view-sketch (3D pohled, A–D, náčrt 390 × 844 a 1920 × 1080 L5 + největší mřížka) | hotovo, `wp/wp21-view` b79c9df ve `.worktrees/wp21-view` (E2E_PORT 43421), NEmergnuto (merge až po OK a code review) |
 | Visual reviewer náčrtu (1 kolo) | hotovo: bez blockeru, 4 major a minor otevřené pro stavbu (LOG 8. 12.) |
 | Náčrt 2 Petrovi + specifikace obrázků (PROMPTY „Herní plocha v1.4“ ve `wp/wp21-view`) | odesláno řediteli 8. 12.; ČEKÁ NA PETROVO OK a obrázky, nic dalšího nedělat |
+| Petr k náčrtu 2 (BRIEF „Po náčrtu 2“, LOG B1/B2) | zapsáno 8. 12. |
+| WP21b plane-sketch: parkoviště a fronta v perspektivě, L5 390 × 844 | běží ve `.worktrees/wp21-view`; pak visual review 1 kolo a STOP do OK |
 | WP21 zbytek kola (cover úvodu a mapy, mechaniky, snímky D6) | čeká na OK |
 | Kontrola celku, PR, CI | čeká. **Nepushovat release/** před OK (push nasadí rozpracovanou hru).** |
 

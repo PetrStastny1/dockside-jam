@@ -459,3 +459,11 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - fronta P má tmavé zaoblené rámečky míst (působí jako krabice);
   - poměr auto : trajekt na šířku (viz výše).
   - Minor: tlačítka na 1920 stojí na kamenném lemu kulisy; plaketa počtu na telefonu 18 px; v 5 × 5 auta přesahují čáry; auto na palubě na telefonu 29 px.
+
+## 8. 12. 2026 – Verze 1.4: Petr k náčrtu 2, parkoviště a fronta ve 3D
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Po náčrtu 2: parkoviště a fronta ve 3D“. Směr náčrtu 2 je OK, hlavní problém je rovné (2D) parkoviště a fronta.
+- **Rozhodnuto Petrem (dřívější body „k potvrzení“ z 8. 12. tím končí):**
+  - **B1:** velikost auta se řídí parkovištěm podle předlohy (auto vyplní stání), fronta má stejnou velikost aut, na palubě se auto zmenší tak, aby se vešlo (v předloze asi o čtvrtinu). Nahrazuje volbu manažera „poměr podle auta na palubě“.
+  - **B2:** na šířku parkoviště vyplní náměstí (s okrajem) a trajekty vyplní moře, každé se škáluje samo. Ruší na šířku „zmenši celou scénu jedním faktorem“ a „nikdy přes celou plochu roztažené“ z doplňku C. Políčka zůstávají čtvercová v rovině parkoviště a v perspektivě.
+- **Postup:** rychlý náčrt jen parkoviště a fronty P v perspektivě roviny (úroveň 5, 390 × 844, vedle předlohy), sbíhání změřené z předlohy, jedno kolo vizuální kontroly zaměřené na to, jestli plocha působí 3D. Pak STOP do Petrova OK. Práce pokračuje ve `wp/wp21-view` nad náčrtem 2. Nepushovat, nemergovat.
