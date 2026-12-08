@@ -238,6 +238,34 @@ Platí spolu s textem výše a v rozporu má přednost. Ruší pravidlo z revize
 
 > Náčrt pak udělej znovu, se všemi body (3D pohled, A–D): úroveň 5 na 390 × 844 a úroveň 5 + největší mřížka na 1920 × 1080, vedle předlohy. Pak STOP a čekej na moje OK. Pokud potřebuješ textury nebo obrázky tlačítek, pošli mi s náčrtem přesné parametry pro ChatGPT. PR nemerguj.
 
+#### Po náčrtu 2: parkoviště a fronta ve 3D (Petr, 8. 12. 2026, verze 1.4)
+
+Platí spolu s textem výše a v rozporu má přednost. Bod B2 ruší v doplňku C na šířku „zmenši celou scénu jedním faktorem“ a „nikdy přes celou plochu roztažené“. Bod B1 upřesňuje měřítko auta z doplňku C: řídí se parkovištěm, na palubě se auto zmenší.
+
+> Dockside Jam v1.4 – náčrt 2: směr OK, ale parkoviště je pořád 2D. To je hlavní problém.
+>
+> A) Parkoviště a fronta ve 3D jako v předloze docs/game/reference/pristav-uroven.png (změř si ji):
+> 1. Perspektiva plochy: parkoviště i fronta P jsou lichoběžník, dole širší než nahoře (v předloze cca o 10 %), zadní řady užší a nižší, čáry se mírně sbíhají. Udělej to skutečnou perspektivou roviny (CSS 3D / transformace roviny nebo kreslení v canvasu), ne jen zkrácením výšky políčka. Míru sbíhání odečti z předlohy.
+> 2. Auta na té rovině: sprite se nedeformuje (zůstává svislý), jen se zmenšuje podle hloubky řady a stojí na svém stání; pod ním měkký stín na asfaltu.
+> 3. Obrubník: kolem parkoviště kamenný obrubník s viditelnou přední boční hranou (tloušťka jako v předloze), aby plocha měla výšku proti dlažbě.
+> 4. Čáry, chevrony a P namalované na rovině, zkracují se s perspektivou spolu s plochou.
+> 5. Hloubka světla: vzdálenější část asfaltu lehce světlejší, bližší sytější – jako v předloze.
+> 6. Klepnutí musí trefit auto i v perspektivě (zásahová plocha podle skutečné polohy na obrazovce, min. 44 px).
+> Platí na výšku i na šířku.
+>
+> B) K potvrzení:
+> 1. Velikost auta se řídí PARKOVIŠTĚM podle předlohy (auto vyplní stání jako v předloze). Fronta má stejnou velikost aut. Na palubě se auto zmenší tak, aby se vešlo (v předloze asi o čtvrtinu) – odpovídá bodu 3 v1.4.
+> 2. Na šířku: parkoviště vyplní náměstí (s okrajem), trajekty vyplní moře, každé se škáluje samo. Žádný malý ostrov uprostřed náměstí.
+>
+> C) Další opravy z náčrtu 2:
+> - auta jsou v políčkách moc malá, mají vyplnit stání jako v předloze;
+> - čáry pravidelné, každé stání ohraničené; žádný prázdný pás asfaltu nad mřížkou – plocha parkoviště odpovídá mřížce;
+> - místa na palubě nesmí přesahovat přes zábradlí (5 × 5).
+>
+> D) Obrázky podle PROMPTY.md („Herní plocha v1.4“) dodám. Mezitím stav vše, co na nich nezávisí; až budou uložené, zapoj je.
+>
+> Nejdřív mi pošli rychlý náčrt jen parkoviště a fronty v perspektivě (úroveň 5, 390 × 844, vedle předlohy) a počkej na OK. PR nemerguj, nepushuj.
+
 ### Výzva k otočení a rozložení nábřeží s předností (Petr, 7. 12. 2026, verze 1.3)
 
 Má přednost před vším výše i níže, včetně sekce verze 1.2. Petr v ní potvrdil dvě věci z v1.2: poměr trajektu k autu (stejné měřítko, ořez vrchu trajektu) a mřížku 5 × 5 jako největší. Kolo 1.3 ruší výjimku v1.2 pro nízká okna na šířku na dotykových zařízeních: místo hry je tam výzva k otočení. Na desktopu výjimka platí dál. Krok 0 udělal ředitel. Merge PR dělá ředitel.
