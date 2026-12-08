@@ -131,12 +131,13 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
       const at = (share: number) => stage.top + share * stage.height
       // The quay edge of the picture is y 614–620 of 1536; the ramps land on its middle.
       for (const ferry of layout.ferries) assert.ok(near(bottom(ferry), at(QUAY_EDGE.portrait / 1536)) && QUAY_EDGE.portrait >= 614 && QUAY_EDGE.portrait <= 620)
-      // The asphalt fills its band 52–87 % (BRIEF v1.4, "Po náčrtu 5", 2): down to the boosters, which keep their band.
+      // The parking takes its band 52–87 % (BRIEF v1.4, "Po náčrtu 5", 2) down to the boosters, which keep their band;
+      // its asphalt is the grid and its margins as wide as the band, the paving above it takes what the grid leaves.
       // The waiting row (41–50 %) takes from its top what its cars need to be as large as a car along the far row.
       const grow = bottom(zones.queue) - at(BANDS.queue[1])
       assert.ok(near(zones.queue.top, at(BANDS.queue[0])) && grow >= 0, 'waiting row from 41 % to at least 50 %')
       assert.ok(near(zones.board.top, at(BANDS.board[0]) + grow) && near(bottom(zones.board), at(BANDS.board[1])), 'parking')
-      assert.ok(near(layout.plane.height, zones.board.height, 1e-6) && near(layout.plane.width, zones.board.width, 1e-6), 'the asphalt is the band')
+      assert.ok(layout.plane.height <= zones.board.height + 1e-6 && near(layout.plane.width, zones.board.width, 1e-6), 'the asphalt across the band')
       assert.ok(near(zones.tools.top, at(BANDS.tools[0])) && near(bottom(zones.tools), height - 8), 'boosters in their band')
       // A waiting car (padding of 8 px at most) at most as large as along the far row.
       const waiting = drawnWaiting(queuePlace(zones.queue, 5, 4, 8, layout.cell, layout.plane).size, 8, layout.plane)
@@ -180,7 +181,7 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
     const fits = Math.floor((board.width - 16 - 3 * 4) / 4)
     assert.equal(wide.cell, Math.min(Math.floor(REFERENCE_PITCH * 390 - 4), fits), '4 × 3 as in the reference')
     assert.ok(fits - wide.cell <= 1, 'or as wide as the parking takes')
-    assert.ok(Math.ceil(parkingPlane(wide.cell, parts(4, 3)).height) < band, 'and leaves part of the band to the asphalt')
+    assert.ok(Math.ceil(wide.plane.height) < band, 'and leaves part of the band to the paving')
     // A tall grid is limited by the band height: the largest cell whose parking as drawn fits the band.
     for (const [cols, rows] of [
       [4, 6],
@@ -190,7 +191,7 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
       assert.ok(tall.cell < Math.floor((board.width - 16 - (cols - 1) * 4) / cols), `${cols} × ${rows} is limited by the height`)
       assert.ok(tall.plane.height <= band + 1, `${cols} × ${rows} fits the band`)
       assert.ok(parkingPlane(tall.cell + 1, parts(cols, rows)).height > band, `${cols} × ${rows} fills the band`)
-      assert.ok(near(tall.zones.board.height, Math.min(band, Math.ceil(tall.plane.height))))
+      assert.ok(tall.plane.height <= tall.zones.board.height + 1e-6, `${cols} × ${rows} under the waiting row`)
     }
     // A grid of fewer columns keeps the cars of the reference, its asphalt wider around it.
     assert.equal(gameLayout(screen(390, 844), parts(3, 2)).cell, Math.floor(REFERENCE_PITCH * 390 - 4))

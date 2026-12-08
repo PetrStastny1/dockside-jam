@@ -28,7 +28,7 @@ import { backdropImageUrl } from '../../game/render/backdropImages.ts'
 import { cascadeDurations, type Step } from '../../game/render/cascade.ts'
 import { ferrySkinOverlaySvg, ferrySvg, type FerryLook } from '../../game/render/ferry.ts'
 import { deckPlaces } from '../../game/render/deck.ts'
-import { chevronSvg, coinSvg, deckCarSvg, iconSvg, paintedArrowSvg, parkingSvg } from '../../game/render/icons.ts'
+import { chevronSvg, coinSvg, deckCarSvg, iconSvg, paintedArrowHeadSvg, paintedArrowSvg, parkingSvg } from '../../game/render/icons.ts'
 import {
   ASPHALT,
   asphaltSpread,
@@ -215,7 +215,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           <div class="ship">
             <div class="ship-picture"></div>
             <div class="deck"></div>
-            <div class="ramp"><span class="ramp-shadow"></span><span class="ramp-body"><span class="ramp-plate"></span><span class="ramp-chevrons">${chevronSvg(2)}</span></span></div>
+            <div class="ramp"><span class="ramp-shadow"></span><span class="ramp-body"><span class="ramp-plate"></span><span class="ramp-chevrons">${chevronSvg()}</span></span></div>
             <div class="ferry-info visually-hidden"></div>
           </div>
           <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
@@ -424,7 +424,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     if (element.dataset.covered !== String(covered)) {
       element.dataset.covered = String(covered)
       delete element.dataset.pose
-      element.innerHTML = `<span class="car-chevron">${paintedArrowSvg()}${chevronSvg(1)}</span><span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
+      element.innerHTML = `<span class="car-chevron">${paintedArrowSvg()}${paintedArrowHeadSvg()}</span><span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
     }
     setPose(element, carId, pose)
     element.style.setProperty('--body', covered ? 'var(--tarp)' : `var(--car-${car.color.toLowerCase()})`)
@@ -1417,9 +1417,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       boxStyle(berthEls[berth], { ...box, left: box.left - zones.sea.left, top: box.top - zones.sea.top })
     }
     sizeQueue(queueCapacity)
-    // On a portrait window the parking lies right under the waiting row; the landscape square keeps it in its middle until
-    // the landscape layout of v1.4 B2.
-    tipPlane(boardEl, zones.board.height, layout.orientation === 'portrait' ? 1 : 0.5)
+    // On a portrait window the parking reaches down to the boosters, the paving above it takes the height its grid does
+    // not need (BRIEF v1.4, "Po náčrtu 5"); the landscape square keeps it in its middle.
+    tipPlane(boardEl, zones.board.height, layout.orientation === 'portrait' ? 0 : 0.5)
     for (const [carId, element] of carEls) if (element.parentElement === boardEl) standOnGrid(element, carId)
     renderLanes()
 

@@ -132,10 +132,15 @@ function readScene(page: Page) {
       const picture = pictureOf(car.querySelector<HTMLImageElement>('.vehicle-sprite')!)
       return { id: car.dataset.car ?? '', way: dir === 'N' || dir === 'S' ? 'along' : 'across', row: Number.parseInt(car.style.gridRow, 10) - 1, column: Number.parseInt(car.style.gridColumn, 10) - 1, size: Number(car.dataset.size), picture, tap: boxOf(car) }
     })
-    const arrows = [...board.querySelectorAll<HTMLElement>('.car[data-front="free"] .arrow-paint')].map((arrow) => {
+    // Every painted arrow in front of a car, and whether it reaches over the picture of any car.
+    const arrows = [...board.querySelectorAll<HTMLElement>('.car:not([data-moving]) :is(.arrow-paint, .arrow-head)')].flatMap((arrow) => {
       const box = arrow.getBoundingClientRect()
-      const dir = arrow.closest<HTMLElement>('.car')!.dataset.dir
-      return dir === 'N' || dir === 'S' ? { length: box.height, head: box.width } : { length: box.width, head: box.height }
+      if (box.width === 0) return []
+      const car = arrow.closest<HTMLElement>('.car')!
+      const dir = car.dataset.dir
+      const overCar = cars.some(({ picture }) => box.right > picture.left + 0.5 && box.left < picture.left + picture.width - 0.5 && box.bottom > picture.top + 0.5 && box.top < picture.top + picture.height - 0.5)
+      const [length, head] = dir === 'N' || dir === 'S' ? [box.height, box.width] : [box.width, box.height]
+      return [{ car: car.dataset.car ?? '', front: car.dataset.front ?? '', length, head, overCar }]
     })
     const lane = board.querySelector('.lane')
     const [farTop, farBottom] = project(board, [
@@ -154,11 +159,16 @@ function readScene(page: Page) {
       line: lane ? Math.max(...(['borderLeftWidth', 'borderTopWidth'] as const).map((side) => Number.parseFloat(getComputedStyle(lane, '::before')[side]))) : 0,
       cars,
       arrows,
-      deckColumns: [...document.querySelectorAll<HTMLElement>('.berth .deck')].map((deck) => new Set([...deck.querySelectorAll<HTMLElement>('.deck-unit')].map((unit) => unit.style.gridColumn)).size),
+      // A deck shows a place per unit of the capacity of its ferry, in 2 columns where it has more than one.
+      decks: [...document.querySelectorAll<HTMLElement>('.berth .deck')].map((deck) => {
+        const units = [...deck.querySelectorAll<HTMLElement>('.deck-unit')]
+        return { places: units.length, columns: new Set(units.map((unit) => unit.style.gridColumn)).size }
+      }),
       deckCars: [...document.querySelectorAll<HTMLElement>('.deck-unit[data-filled] .deck-sprite')].map((image) => pictureOf(image as HTMLImageElement).width),
       ferries: [...document.querySelectorAll<HTMLElement>('.berth .hull-sprite')].map((image) => pictureOf(image as HTMLImageElement)),
       ramps: [...document.querySelectorAll('.berth .ramp-body')].map(boxOf),
       boosters: [...document.querySelectorAll('.tools > .tool-round')].map(boxOf),
+      more: boxOf(document.querySelector('[data-tool="more"]')!),
       farRow: farBottom.y - farTop.y,
     }
   })
@@ -240,9 +250,13 @@ for (const viewport of WINDOWS) {
       parking,
       cars: { ...cars, apartNoseToTail: pair(meanOf(apart), ref.across.apart) },
       lines: { sketchPx: round(scene.line, 2), ...pair(scene.line, ref.line) },
-      arrows: { count: scene.arrows.length, length: pair(meanOf(scene.arrows.map((arrow) => arrow.length)), ref.arrow.length), head: pair(meanOf(scene.arrows.map((arrow) => arrow.head)), ref.arrow.head) },
+      arrows: {
+        method: 'every arrow in front of a car; as large as in the reference where the room in front of the car takes it, else as long as that room',
+        overCar: scene.arrows.filter((arrow) => arrow.overCar).length,
+        each: scene.arrows.map(({ car, front, length, head }) => ({ car, front, length: pair(length, ref.arrow.length), head: pair(head, ref.arrow.head) })),
+      },
       decks: {
-        columns: scene.deckColumns,
+        places: scene.decks,
         carOfFerry: { sketch: scene.deckCars.map((width) => round(width / scene.ferries[0].width, 3)), reference: round(ref.deckCar / (ref.ferries[0].right - ref.ferries[0].left), 3) },
       },
       ferries,
@@ -251,6 +265,7 @@ for (const viewport of WINDOWS) {
         method: 'the box of each car on screen (its cells); a small car takes taps up to `reach` around it besides (layout.ts tapReach)',
         reach: round(reach, 1),
         smallest: { width: Math.min(...taps.map((tap) => tap.width)), height: Math.min(...taps.map((tap) => tap.height)) },
+        more: { width: round(scene.more.width), height: round(scene.more.height) },
         cars: taps,
       },
     }

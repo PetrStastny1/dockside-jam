@@ -182,20 +182,21 @@ test('vehicles are drawn from the sheet of their arrow, never turned; east is th
     // To 5 places: the matrix comes back in single precision.
     turned.forEach((value, index) => expect(value, `car ${carId} stands upright, not turned`).toBeCloseTo(upright[index], 5))
   }
-  // Nothing lies over the sprite: no arrow, colour mark or ×2 (BRIEF v1.4 point 1). The direction is painted as
-  // chevrons on the asphalt in front of the car, outside its cell and under it.
+  // Nothing lies over the sprite: no arrow, colour mark or ×2 (BRIEF v1.4 point 1). The direction is painted as the
+  // white arrow of the reference on the asphalt in front of the car, under it and clear of every car.
   for (const carId of [0, 1, 3, 4]) {
     await expect(car(page, carId).locator(':scope > :not(.car-body, .car-chevron)')).toHaveCount(0)
     const apart = await car(page, carId).evaluate((element) => {
-      // The drawn sprite (object-fit: contain) against the painted chevrons.
-      const image = element.querySelector<HTMLImageElement>('img.vehicle-sprite')!
-      const frame = image.getBoundingClientRect()
-      const scale = Math.min(frame.width / image.naturalWidth, frame.height / image.naturalHeight)
-      const [width, height] = [image.naturalWidth * scale, image.naturalHeight * scale]
-      const own = new DOMRect(frame.left + (frame.width - width) / 2, frame.top + (frame.height - height) / 2, width, height)
+      // The drawn sprites (object-fit: contain) against the painted arrow.
+      const pictures = [...document.querySelectorAll<HTMLImageElement>('.board img.vehicle-sprite')].map((image) => {
+        const frame = image.getBoundingClientRect()
+        const scale = Math.min(frame.width / image.naturalWidth, frame.height / image.naturalHeight)
+        const [width, height] = [image.naturalWidth * scale, image.naturalHeight * scale]
+        return new DOMRect(frame.left + (frame.width - width) / 2, frame.top + (frame.height - height) / 2, width, height)
+      })
       const chevron = element.querySelector('.car-chevron')!
-      const paint = chevron.getBoundingClientRect()
-      const clear = paint.right <= own.left + 0.5 || paint.left >= own.right - 0.5 || paint.bottom <= own.top + 0.5 || paint.top >= own.bottom - 0.5
+      const paint = chevron.querySelector('.arrow-paint')!.getBoundingClientRect()
+      const clear = pictures.every((own) => paint.right <= own.left + 0.5 || paint.left >= own.right - 0.5 || paint.bottom <= own.top + 0.5 || paint.top >= own.bottom - 0.5)
       return { clear, under: Number(getComputedStyle(chevron).zIndex) < 0 }
     })
     expect(apart, `car ${carId}`).toEqual({ clear: true, under: true })
@@ -786,8 +787,8 @@ for (const viewport of [
     expect(far.width).toBeLessThan(near.width)
     expect(far.height).toBeLessThan(near.height)
     expect(Math.abs(board.left + board.right - area.left - area.right)).toBeLessThan(1)
-    // Right under the waiting row on a portrait window, in the middle of the square on a landscape one.
-    if (orientation === 'portrait') expect(board.top).toBeCloseTo(area.top, 0)
+    // Down to the boosters on a portrait window (BRIEF v1.4, "Po náčrtu 5"), in the middle of the square on a landscape one.
+    if (orientation === 'portrait') expect(board.bottom).toBeCloseTo(area.bottom, 0)
     else expect(Math.abs(board.top + board.bottom - area.top - area.bottom)).toBeLessThan(1)
   })
 }
@@ -869,7 +870,7 @@ for (const [viewport, ferryWidth] of [[{ width: 390, height: 844 }, [33.2, 40]]]
 // BRIEF v1.4, "Po náčrtu 5": the asphalt fills its band, and a car is never larger against the window than in the
 // reference, whatever the grid: the cell is at most the pitch of its columns (907 of 941 px over 4 columns), less where
 // the band takes no more.
-test('390 × 844: the parking fills its band, its cell at most the pitch of the reference (4 × 3, 5 × 5, 3 × 6, 4 × 6)', async ({ page, browser, baseURL }, testInfo) => {
+test('390 × 844: the parking down to the boosters, its cell at most the pitch of the reference (4 × 3, 5 × 5, 3 × 6, 4 × 6)', async ({ page, browser, baseURL }, testInfo) => {
   const viewport = { width: 390, height: 844 }
   await page.setViewportSize(viewport)
   const measured: Record<string, number> = {}
@@ -895,11 +896,13 @@ test('390 × 844: the parking fills its band, its cell at most the pitch of the 
     expect(fits.height, route).toBeLessThanOrEqual(area.height + 0.5)
     // A smaller cell only where a larger one leaves the band too little (its waiting row grows by a pixel or two with it).
     if (cell < Math.min(across, reference)) expect(Math.ceil(larger.height), `${route}: the largest cell that fits`).toBeGreaterThan(area.height - 2)
-    // The asphalt is the band: from under the waiting row to 87 %, the boosters right under it.
+    // The band runs from under the waiting row to 87 %, the boosters right under it. The asphalt is the grid and its
+    // margins, across the band and down to its bottom; the paving above it takes what the grid leaves.
     expect(area.bottom / viewport.height, route).toBeCloseTo(BANDS.board[1], 2)
     expect(tools.top - area.bottom, route).toBeGreaterThanOrEqual(0)
-    for (const [side, value] of Object.entries({ left: board.left - area.left, right: area.right - board.right, top: board.top - area.top, bottom: area.bottom - board.bottom }))
-      expect(Math.abs(value), `${route}: the asphalt fills the band, ${side}`).toBeLessThanOrEqual(0.5)
+    for (const [side, value] of Object.entries({ left: board.left - area.left, right: area.right - board.right, bottom: area.bottom - board.bottom }))
+      expect(Math.abs(value), `${route}: the asphalt across the band, ${side}`).toBeLessThanOrEqual(0.5)
+    expect(board.top, route).toBeGreaterThanOrEqual(area.top - 0.5)
     // Every car no wider against the window than the widest of the reference (197 px across the rows, 100 along them).
     const cars = await target.locator('.board .car[data-size="1"]').evaluateAll((elements) =>
       Promise.all(

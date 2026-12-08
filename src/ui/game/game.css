@@ -20,9 +20,9 @@
   /* A vehicle keeps this small margin inside its cell (or two). */
   --vehicle-inset: calc(var(--cell) * 0.02);
   /* A waiting car is `--car-along` of its place long and keeps `--car-across` of it across (screen.ts sets both from
-   * layout.ts `standing`, a car along the rows of the far row). Thin white lines of the parking lanes, as in the
-   * reference, and the thicker ones of the places on the deck. */
-  --lot-line: max(2px, calc(var(--cell) * 0.031));
+   * layout.ts `QUEUE`). Thin white lines of the parking lanes, as in the reference (7 of 941 px, at least 3 px), and
+   * the thicker ones of the places on the deck. */
+  --lot-line: max(3px, calc(var(--cell) * 0.031));
   --deck-line: max(var(--deck-line-min), calc(var(--deck-cell) * 0.06));
   /* Soft shadow of a vehicle on the ground, cast by the sun at the top right of the backdrops (tokens.css). */
   --car-shadow: drop-shadow(
@@ -994,12 +994,16 @@
   filter: grayscale(1) brightness(0.8) var(--car-shadow);
 }
 
-/* Chevrons of white paint on the asphalt in front of a car (LOG, v1.4 chevrons), never over a car: in the cell ahead
- * when it is free, small in the gap when it is taken, in the margin of the asphalt at the edge of the grid
- * (screen.ts `data-front`). Drawn on the ground: turned to the arrow, then shortened into the depth. `--shown` is how
- * long it looks along the arrow, `--lead` how far it starts from the edge of the car's cells. */
+/* The white arrow of the reference painted on the asphalt in front of a car (render/icons.ts `paintedArrowSvg`; LOG,
+ * v1.4 chevrons), never over a car: in the cell ahead when it is free, in the gap when it is taken, in the margin of the
+ * asphalt at the edge of the grid (screen.ts `data-front`); as large as in the reference where that fits, else as long
+ * as the room. Drawn on the ground: turned to the arrow, then shortened into the depth. `--shown` is how long it looks
+ * along the arrow, `--lead` how far it starts from the edge of the car's cells; its head is as wide against its length
+ * as in the reference (34 of 68 px as seen, the arrow in a free cell 0.147 of a cell wide and 0.39 long). */
 .car-chevron {
   --axis: 1;
+  --arrow: calc(var(--cell) * 0.39 * var(--axis));
+  --across: calc(var(--along) * 0.377);
   --along: calc(var(--shown) / var(--axis));
   --d: calc(var(--lead) + var(--shown) / 2);
 
@@ -1055,31 +1059,39 @@
   left: 0;
 }
 
-/* In a free cell the arrow of the reference (render/icons.ts `paintedArrowSvg`), as large against the pitch as there: 68
- * of 227 px long as drawn (the plane shortens it), 34 px wide, in the middle of the cell. */
+/* In a free cell as in the reference: 68 of 227 px long as drawn (the plane shortens it), in the middle of the cell. */
 .car[data-front='free'] .car-chevron {
-  --across: calc(var(--cell) * 0.147);
-  --shown: calc(var(--cell) * 0.39 * var(--axis));
+  --shown: var(--arrow);
   --lead: calc(var(--grid-gap) + (var(--cell) * var(--axis) - var(--shown)) / 2);
 }
 
-/* Between the sprites the gap and both margins are free; the chevron takes most of that, on the middle of the gap. */
+/* In a gap or a margin the stem does not fit: the head of the arrow alone (`paintedArrowHeadSvg`), as large as in the
+ * reference (25 of its 68 px long, as wide across as in a free cell) or as long as the room. */
+.car[data-front='gap'] .car-chevron,
+.car[data-front='edge'] .car-chevron {
+  --head: calc(var(--arrow) * 25 / 68);
+  --across: calc(var(--along) * 1.025);
+}
+
+/* Between the sprites the gap and both margins are free; the head takes most of that, on the middle of the gap. */
 .car[data-front='gap'] .car-chevron {
-  --across: calc(var(--cell) * 0.26);
-  --shown: calc((var(--grid-gap) + 2 * var(--vehicle-inset)) * 0.75);
+  --shown: min(var(--head), calc((var(--grid-gap) + 2 * var(--vehicle-inset)) * 0.8));
   --lead: calc(var(--grid-gap) / 2 - var(--shown) / 2);
 }
 
 /* On the asphalt beyond the grid, in the middle of its margin: an upright picture reaches up to the far edge of its
- * cell, so a chevron reaching into the cell would touch it. */
+ * cell, so a head reaching into the cell would touch it. */
 .car[data-front='edge'] .car-chevron {
-  --across: calc(var(--cell) * 0.36);
-  --shown: min(calc(var(--cell) * 0.3 * var(--axis)), calc(var(--edge-room) * 0.7));
+  --shown: min(var(--head), calc(var(--edge-room) * 0.8));
   --lead: calc((var(--edge-room) - var(--shown)) / 2);
 }
 
-/* The arrow in a free cell, a chevron in a narrow gap or margin. */
-.car[data-front='free'] .chevron-paint:not(.arrow-paint),
+/* The arrows of the reference are hardly worn: whole paint, unlike the lines. */
+.car-chevron .chevron-paint {
+  mask: none;
+}
+
+.car[data-front='free'] .arrow-head,
 .car:not([data-front='free']) .arrow-paint,
 .queue .car-chevron,
 .car[data-moving] .car-chevron {

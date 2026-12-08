@@ -272,10 +272,10 @@ const screenAt = (slope: number, depth: number) => (depth * cosTilt) / (1 + slop
 const depthAt = (slope: number, y: number) => y / (cosTilt * (1 - slope * y))
 
 /**
- * With `room`, the asphalt fills it (BRIEF v1.4, "Po náčrtu 5", 2): the plane is as wide as the room at its near edge
- * and as high on screen, the grid at its near edge; without it, the asphalt is only as large as the grid and its margins.
+ * The asphalt is the grid and its margins (BRIEF v1.4, "Po náčrtu 5", 2); with `room`, it is as wide as the room at its
+ * near edge, nearly the whole window as in the reference.
  */
-export function parkingPlane(cell: number, parts: LayoutParts, room?: { width: number; height: number }): ParkingPlane {
+export function parkingPlane(cell: number, parts: LayoutParts, room?: { width: number }): ParkingPlane {
   const { grid, cellGap: g, pad, target } = parts
   // Each row with its gap is a pitch drawn `DEPTH` of its width deep; the middles of two pitches are `ratio` apart.
   const ratio = PLANE.backRow ** (1 / (Math.max(grid.rows, PLANE.shallowest) - 1))
@@ -283,36 +283,28 @@ export function parkingPlane(cell: number, parts: LayoutParts, room?: { width: n
   const pitch = cell + g
   const slope = (2 * half) / (DEPTH * pitch)
   const [screen, plane] = [(depth: number) => screenAt(slope, depth), (y: number) => depthAt(slope, y)]
-  /** The rows of the grid standing `near` deep in the plane, and the least asphalt beyond them. */
-  const gridFrom = (near: number) => {
-    const rows: number[] = []
-    const rowScale: number[] = []
-    let depth = near
-    for (let row = 0; row < grid.rows; row++) {
-      const scale = 1 - slope * screen(depth)
-      const end = plane(screen(depth) + (DEPTH * pitch * scale) / (1 + half))
-      rows.unshift(end - depth - g)
-      rowScale.unshift(scale / (1 + half))
-      depth = end
-    }
-    const top = depth - g
-    const farRow = screen(top) - screen(top - rows[0])
-    // Small cars of the far row take taps around them; the asphalt beyond and beside the grid holds that reach.
-    const reach = tapReach(farRow, g, target)
-    return { rows, rowScale, top, farRow, reach, far: Math.max(pad, plane(screen(top) + reach) - top) }
+  const rows: number[] = []
+  const rowScale: number[] = []
+  let depth = pad
+  for (let row = 0; row < grid.rows; row++) {
+    const scale = 1 - slope * screen(depth)
+    const end = plane(screen(depth) + (DEPTH * pitch * scale) / (1 + half))
+    rows.unshift(end - depth - g)
+    rowScale.unshift(scale / (1 + half))
+    depth = end
   }
-  const near = pad
-  const { rows, rowScale, top, farRow, reach, far: least } = gridFrom(near)
-  // The spare height of the room goes beyond the grid: a grid standing deeper would be drawn smaller than the cars of
-  // the reference, which are measured at its near rows.
-  const far = room ? Math.max(least, plane(room.height) - top) : least
+  const top = depth - g
+  const farRow = screen(top) - screen(top - rows[0])
+  // Small cars of the far row take taps around them; the asphalt beyond and beside the grid holds that reach.
+  const reach = tapReach(farRow, g, target)
+  const far = Math.max(pad, plane(screen(top) + reach) - top)
   const gridWidth = grid.cols * cell + (grid.cols - 1) * g
   const side = Math.max(pad, reach, room ? (room.width - gridWidth) / 2 : 0)
   return {
     perspective: Math.tan(tilt) / slope,
     slope,
     rows,
-    margin: { far, near, side },
+    margin: { far, near: pad, side },
     depth: top + far,
     height: screen(top + far),
     width: gridWidth + 2 * side,
