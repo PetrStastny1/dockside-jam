@@ -633,3 +633,59 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Velikost parkoviště se bere z pásu, ne z pevného měřítka buňky ani z velikosti mřížky: asi 95 % šířky okna a výška až k tlačítkům.
   - Šířka auta odpovídá šířce auta v předloze jako podíl šířky okna.
   - Manažer před odesláním porovná složené snímky sám a když náčrt předlohu viditelně nepřipomíná, nechá ho opravit. Dvakrát po sobě „NE“ nesmí přijít.
+
+## 8. 12. 2026 – Verze 1.4: doplnění k náčrtu 6, RAMP-3D a překryv s předlohou (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Doplnění k náčrtu 6: RAMP-3D a překryv s předlohou“:
+  > Dockside Jam v1.4 – doplnění k náčrtu 6 (nový obrázek a změna postupu). Pořád nepushovat ani nemergovat.
+  >
+  > 1. RAMP-3D je hotový: /Users/petrstastny/Documents/Projekty/hry/dockside-jam-obrazky/hotove/RAMP-3D.png (1024×768, průhledné pozadí, šikmá rampa v pohledu ~62°, vzadu užší, viditelná tloušťka vpředu, zábradlí s červeno-bílými pruhy, plocha neutrálně šedá #d8d8d8 pro obarvení). Zapoj ho do náčrtu 6, chevrony přidej kódem.
+  >
+  > 2. Hlavní problém ale není rampa – je to parkoviště a velikost aut. Po pěti kolech měním postup:
+  >    a) Překryvné srovnání: ve vývojovém buildu udělej přepínač, který přes hru položí předlohu pristav-uroven.png se 50% průhledností (zarovnanou na šířku okna 432×768). Vývojář ladí rozložení přímo proti ní, dokud se parkoviště, auta, trajekty a tlačítka nekryjí s předlohou. Do náčrtu přidej i snímek tohoto překryvu.
+  >    b) Pokud se CSS 3D (rotateX) nedaří dostat na vzhled předlohy, zahoď ho. Předloha je ve skutečnosti skoro plochý pohled shora s mírnou perspektivou. Klidně postav plochou mřížku a perspektivu jen naznač (mírné zúžení vzadu, sprity aut kreslené z úhlu 62°). Cíl je vypadat jako předloha, ne technicky správné 3D.
+  >    c) Hotové je to, až se překryv s předlohou shoduje: parkoviště ±3 % šířky okna, auto ±10 % velikosti, trajekty a tlačítka na stejném místě.
+  >
+  > Zbytek zadání náčrtu 6 platí (Rovinj 12, parkoviště přes skoro celou šířku až k tlačítkům, auta stejně velká jako v předloze a natěsno, čáry 3 px, výrazné chevrony, prolnutý okraj asfaltu, paluby se 2 sloupci velkých aut se stínem, zadní řada max. 10–15 % menší).
+  >
+  > Pošli náčrt 6 na 390×844 a 432×768 vedle předlohy + snímek překryvu + tabulku měření a čekej na OK.
+- **Co ruší:** povinnost „skutečné perspektivy roviny (CSS 3D)“ z „Po náčrtu 2“ bod A1. Smí to být plochá mřížka s naznačenou perspektivou, rozhoduje shoda s předlohou.
+- **Přijetí náčrtu:** shoda v překryvu – parkoviště ±3 % šířky okna, auto ±10 % velikosti, trajekty a tlačítka na stejném místě. Odchylky se změří a jdou do tabulky.
+- **Překryv jen ve vývoji** (ředitel, k potvrzení: ne): přepínač podmíněný `import.meta.env.DEV` nebo dev parametrem v adrese. Do produkčního buildu se nedostane obrázek předlohy ani kód přepínače, ověří se v build výstupu.
+- **RAMP-3D** se převede přes `tools/art/surfaces.ts`, chevrony kreslí kód.
+
+## 8. 12. 2026 – Verze 1.4: náčrt 6 (WP21e)
+
+- **WP21e** (`wp/wp21-view`, 07de85a, 9df8da9, 7895e3e). Rozložení herní obrazovky je doslova podle předlohy, laděné v překryvu (`?reference`, jen ve vývojovém buildu, v `dist` není):
+  - parkoviště vyplní pás (asfalt 0,98 šířky okna dole);
+  - buňka je nejvýš rozteč předlohy, takže auta nikdy nejsou větší než v předloze;
+  - zadní řada o 10 % menší;
+  - plochá mřížka s naznačenou perspektivou místo CSS 3D (bod 2b);
+  - pruhy 3 px, šipky jako v předloze;
+  - RAMP-3D zapojený, chevrony bílé v poměru předlohy.
+- **Shoda v překryvu (bod 2c) na 432 × 768:** parkoviště 2,4 bodu (limit 3), auto 4,5 % (limit 10), trajekty 1,3 bodu, tlačítka 1,1 bodu. Na 390 × 844 trajekty o 3,4 bodu širší, protože úzký sloupec je záměrně zvětšuje (v1.4, 40 % na telefonu).
+- **Šipky** (volba manažera, k potvrzení: ne): ve volném políčku je šipka v plné velikosti předlohy. V mezeře mezi auty je co největší, ale nikdy nepřekryje auto, takže tam je kratší (0,029–0,072 šířky okna). Mezera mezi auty je jako v předloze (0,033).
+- **Visual review:**
+  - Kontrola celku: rozložení sedí, šipky byly slabé (major) a na 390 nad mřížkou zůstávala prázdná plocha asfaltu (major).
+  - Kontrola oprav: prázdná plocha, čáry 3 px a „…“ 44 px opraveny. Šipky vyřešil další krok, náčrt zkontroloval manažer.
+  - Otevřené minor: tvar aut (brouci proti sedanům předlohy; sprity jsou Petrovy), chybějící scenérie předlohy (dům, maják, lana), na 390 dlažba mezi frontou a parkovištěm, „…“ navíc proti předloze.
+
+## 8. 12. 2026 – Verze 1.4: náčrt 6 schválen, dodělávka (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Náčrt 6 schválen, dodělávka“:
+  > Dockside Jam v1.4 – náčrt 6: OK. Pokračuj na dodělávku s těmito úpravami (pořád nemergovat do main bez mého OK k PR):
+  >
+  > 1. 390 × 844 (a podobné úzké vysoké telefony): odstraň pás prázdné dlažby mezi frontou a parkovištěm. Parkoviště drž těsně pod frontou jako v předloze; volné místo nejdřív využij na větší parkoviště (auta ale nejvýš o 10 % větší než v předloze), zbytek dej pod tlačítka.
+  > 2. Paluby trajektů: místa na palubě jako v předloze – mřížka podle kapacity (2 sloupce), naložená auta velká (šířka auta na palubě ≈ 0,2 šířky trajektu jako teď, ale celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy). Prázdná místa se světlou ikonkou auta jako v předloze.
+  > 3. Pak podle plánu: rozložení na šířku, úvod a mapa přes celou obrazovku, snímky v pěti rozlišeních, code review, PR a CI. Před PR mi pošli snímky (390×844, 432×768, 1366×768, 1920×1080, 844×390) vedle předlohy.
+  >
+  > Sprity aut (brouci vs. sedany předlohy) teď neměň – řešíme samostatně po v1.4.
+- **Co mění:** na úzkých vysokých telefonech je parkoviště těsně pod frontou. Volné místo zvětší parkoviště, auta nejvýš o 10 % větší než v předloze, a zbytek jde pod tlačítka. Pevné pásy v1.4 pro frontu a parkoviště tam neplatí.
+- **Paluby:** celá paluba vyplněná místy podle kapacity ve 2 sloupcích. Auto na palubě má asi 0,2 šířky trajektu. Prázdná místa mají světlou ikonu auta.
+- **Sprity vozidel** se ve v1.4 nemění (brouci proti sedanům předlohy se řeší po v1.4).
+- **Brána (ředitel):** před pushem `release/**` (nasazuje sdílený náhled) a před otevřením PR STOP. Řediteli se pošlou snímky 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080 a 844 × 390 vedle předlohy a verdikt vizuální kontroly. U 844 × 390 se uvede, jestli jde o dotykové zařízení (výzva k otočení) nebo myš. Do `main` se nikdy nemerguje.
+- **Postup manažera** (k potvrzení: ne):
+  - Dva souběžné balíčky v oddělených souborech:
+    - WP21f ve `wp/wp21-view`: body 1 a 2, rozložení na šířku podle B2, snímky hry;
+    - WP23 cover ve `wp/wp23-cover`: úvod a mapa přes celou obrazovku (D4), body přístavů na mapě přepočtené podle ořezu.
+  - Potom code review celého WP21 a WP23, merge do `release/dockside-jam-v1.4` a kontrola celku (reviewer opus, QA, Codex, vizuální kontrola).

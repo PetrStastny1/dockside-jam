@@ -330,6 +330,35 @@ Má přednost před vším výše v sekci v1.4. Ruší cíl „zadní řada o 25
 >
 > Pošli náčrt 6 na 390×844 a 432×768 vedle předlohy, s tabulkou měření (šířka parkoviště, šířka auta, zmenšení zadní řady – vše jako podíl šířky okna, hra vs. předloha) a čekej na OK.
 
+#### Doplnění k náčrtu 6: RAMP-3D a překryv s předlohou (Petr, 8. 12. 2026, verze 1.4)
+
+Platí spolu s „Po náčrtu 5“ a v rozporu má přednost. Bod 2b dovoluje opustit CSS 3D (Doplnění po náčrtu bod 1 a Po náčrtu 2 bod A1 „skutečná perspektiva roviny“): rozhoduje shoda s předlohou v překryvu.
+
+> Dockside Jam v1.4 – doplnění k náčrtu 6 (nový obrázek a změna postupu). Pořád nepushovat ani nemergovat.
+>
+> 1. RAMP-3D je hotový: /Users/petrstastny/Documents/Projekty/hry/dockside-jam-obrazky/hotove/RAMP-3D.png (1024×768, průhledné pozadí, šikmá rampa v pohledu ~62°, vzadu užší, viditelná tloušťka vpředu, zábradlí s červeno-bílými pruhy, plocha neutrálně šedá #d8d8d8 pro obarvení). Zapoj ho do náčrtu 6, chevrony přidej kódem.
+>
+> 2. Hlavní problém ale není rampa – je to parkoviště a velikost aut. Po pěti kolech měním postup:
+>    a) Překryvné srovnání: ve vývojovém buildu udělej přepínač, který přes hru položí předlohu pristav-uroven.png se 50% průhledností (zarovnanou na šířku okna 432×768). Vývojář ladí rozložení přímo proti ní, dokud se parkoviště, auta, trajekty a tlačítka nekryjí s předlohou. Do náčrtu přidej i snímek tohoto překryvu.
+>    b) Pokud se CSS 3D (rotateX) nedaří dostat na vzhled předlohy, zahoď ho. Předloha je ve skutečnosti skoro plochý pohled shora s mírnou perspektivou. Klidně postav plochou mřížku a perspektivu jen naznač (mírné zúžení vzadu, sprity aut kreslené z úhlu 62°). Cíl je vypadat jako předloha, ne technicky správné 3D.
+>    c) Hotové je to, až se překryv s předlohou shoduje: parkoviště ±3 % šířky okna, auto ±10 % velikosti, trajekty a tlačítka na stejném místě.
+>
+> Zbytek zadání náčrtu 6 platí (Rovinj 12, parkoviště přes skoro celou šířku až k tlačítkům, auta stejně velká jako v předloze a natěsno, čáry 3 px, výrazné chevrony, prolnutý okraj asfaltu, paluby se 2 sloupci velkých aut se stínem, zadní řada max. 10–15 % menší).
+>
+> Pošli náčrt 6 na 390×844 a 432×768 vedle předlohy + snímek překryvu + tabulku měření a čekej na OK.
+
+#### Náčrt 6 schválen, dodělávka (Petr, 8. 12. 2026, verze 1.4)
+
+Platí spolu s textem výše a v rozporu má přednost. Bod 1 nahrazuje u úzkých vysokých telefonů pevné pásy v1.4 (fronta 41–50 %, parkoviště 52–87 %): parkoviště je těsně pod frontou.
+
+> Dockside Jam v1.4 – náčrt 6: OK. Pokračuj na dodělávku s těmito úpravami (pořád nemergovat do main bez mého OK k PR):
+>
+> 1. 390 × 844 (a podobné úzké vysoké telefony): odstraň pás prázdné dlažby mezi frontou a parkovištěm. Parkoviště drž těsně pod frontou jako v předloze; volné místo nejdřív využij na větší parkoviště (auta ale nejvýš o 10 % větší než v předloze), zbytek dej pod tlačítka.
+> 2. Paluby trajektů: místa na palubě jako v předloze – mřížka podle kapacity (2 sloupce), naložená auta velká (šířka auta na palubě ≈ 0,2 šířky trajektu jako teď, ale celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy). Prázdná místa se světlou ikonkou auta jako v předloze.
+> 3. Pak podle plánu: rozložení na šířku, úvod a mapa přes celou obrazovku, snímky v pěti rozlišeních, code review, PR a CI. Před PR mi pošli snímky (390×844, 432×768, 1366×768, 1920×1080, 844×390) vedle předlohy.
+>
+> Sprity aut (brouci vs. sedany předlohy) teď neměň – řešíme samostatně po v1.4.
+
 #### Symboly barev zrušené (Petr, 8. 12. 2026, verze 1.4)
 
 Má přednost před vším výše i níže. Ruší pravidla o symbolech barev a přístupnosti barev: §9 (symbol stejného tvaru a barvy na autě, palubní kartě, příští kartě a v Rozpisu, sloupce „Tvar“ a „Barva tvaru“ v tabulce barev, nášivky s kontrastním okrajem, rozlišení bez barev), volbu „Symboly barev“ z rozhodnutí arbitra v1.4 i Petrovo potvrzení „Symboly barev ve výchozím stavu vypnuté“ v „Doplnění po náčrtu“. Název barvy zůstává jen v přístupném popisku (`aria-label`) a v textu Rozpisu.
