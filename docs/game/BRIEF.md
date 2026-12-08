@@ -266,6 +266,12 @@ Platí spolu s textem výše a v rozporu má přednost. Bod B2 ruší v doplňku
 >
 > Nejdřív mi pošli rychlý náčrt jen parkoviště a fronty v perspektivě (úroveň 5, 390 × 844, vedle předlohy) a počkej na OK. PR nemerguj, nepushuj.
 
+#### Symboly barev zrušené (Petr, 8. 12. 2026, verze 1.4)
+
+Má přednost před vším výše i níže. Ruší pravidla o symbolech barev a přístupnosti barev: §9 (symbol stejného tvaru a barvy na autě, palubní kartě, příští kartě a v Rozpisu, sloupce „Tvar“ a „Barva tvaru“ v tabulce barev, nášivky s kontrastním okrajem, rozlišení bez barev), volbu „Symboly barev“ z rozhodnutí arbitra v1.4 i Petrovo potvrzení „Symboly barev ve výchozím stavu vypnuté“ v „Doplnění po náčrtu“. Název barvy zůstává jen v přístupném popisku (`aria-label`) a v textu Rozpisu.
+
+> Dockside Jam v1.4 – symboly barev úplně ruším. Na autech, trajektech, frontě ani nikde jinde nebudou a nebude ani volba „Symboly barev“ v nastavení. Odstraň je z kódu, z BRIEF (zapiš do LOG, že to ruší dřívější pravidlo o symbolech barev a přístupnosti barev) a z testů. Barvy aut musí být i bez nich jasně rozlišitelné (hlavně oranžová/červená/žlutá a bílá/šedá/černá na telefonu).
+
 ### Výzva k otočení a rozložení nábřeží s předností (Petr, 7. 12. 2026, verze 1.3)
 
 Má přednost před vším výše i níže, včetně sekce verze 1.2. Petr v ní potvrdil dvě věci z v1.2: poměr trajektu k autu (stejné měřítko, ořez vrchu trajektu) a mřížku 5 × 5 jako největší. Kolo 1.3 ruší výjimku v1.2 pro nízká okna na šířku na dotykových zařízeních: místo hry je tam výzva k otočení. Na desktopu výjimka platí dál. Krok 0 udělal ředitel. Merge PR dělá ředitel.
@@ -680,7 +686,7 @@ Při `prefers-reduced-motion` vyměň pohyb a blikání za okamžitou změnu neb
 Vycházej z [předlohy](reference/pristav-uroven.png). Sluncem ohřátý kámen, tyrkysové moře, živě zbarvená auta, dvě rampy a výrazná plocha čekání. Přístav má jednu statickou obrázkovou kulisu na kapitolu. Ve zkušební verzi stačí kresba jednoduchých tvarů v barvách místa. Později lze kulisu vyměnit za dodaný obrázek se stejným výřezem. Auta, lodě, rampy, závory, šipky, čekací sloty, pěna a kosmetická vylepšení jsou samostatné vrstvy. Kontrast interaktivní vrstvy zachovej i nad podrobnou kulisou.
 
 - Moře `#137C93`, kámen `#F4E4C8`, terracotta `#B34830`, hlavní panel `#FFF4DD` s textem `#122D37`, tmavé tlačítko `#0A4254` s textem `#FFFFFF`. Běžný text s kontrastem nejméně 4,5:1, grafika nutná k ovládání nejméně 3:1.
-- Symbol stejného tvaru a stejné barvy je na autě, palubní kartě, příští kartě i v úplném Rozpisu. Na minimálním mobilu je tvar nejméně 14 × 14 CSS px, čára obrysu alespoň 2 px. Každá barevná nášivka má dvojitý světlý a tmavý kontrastní okraj a stálý tvar. Šipku směru, značku ×2 a symbol barvy zobraz v oddělených vizuálních polích. Název barvy je součástí přístupného popisku a v Rozpisu je vidět i textově. Znaménka pro párový odjezd používej jako kód A–Z mimo barevný symbol.
+- (Zrušeno v1.4, „Symboly barev zrušené“.) Symbol stejného tvaru a stejné barvy je na autě, palubní kartě, příští kartě i v úplném Rozpisu. Na minimálním mobilu je tvar nejméně 14 × 14 CSS px, čára obrysu alespoň 2 px. Každá barevná nášivka má dvojitý světlý a tmavý kontrastní okraj a stálý tvar. Šipku směru, značku ×2 a symbol barvy zobraz v oddělených vizuálních polích. Název barvy je součástí přístupného popisku a v Rozpisu je vidět i textově. Znaménka pro párový odjezd používej jako kód A–Z mimo barevný symbol.
 
 | Pořadí | ID | Barva | Pozadí | Tvar | Barva tvaru |
 |---:|---|---|---|---|---|
