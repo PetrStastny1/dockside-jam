@@ -788,3 +788,41 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - odpovídá to precedentu čísla v ledu na autě.
   Pravidlo „bez symbolů přes auto“ se týkalo symbolů barev a šipek směru.
 - **K potvrzení Petrem:** ne, jde to levně změnit.
+
+## 8. 12. 2026 – Verze 1.4: brána, na výšku OK, na šířku oprav (Petr)
+
+- **Petrova zpráva doslova** (také v BRIEF, sekce v1.4, „Brána v1.4: na výšku OK, na šířku oprav“):
+  > Dockside Jam v1.4 – brána: na výšku OK, na šířku oprav před merge.
+  >
+  > Pushni release, otevři PR do main (bez merge) a nasaď Pages. Chci si to zahrát na telefonu.
+  > Na šířku (1366 × 768, 1920 × 1080, 2560 × 1440) to nesplňuje B2, oprav to ve stejné větvi před merge:
+  > Parkoviště vyplní náměstí, výšku i šířku s malým okrajem. Auta se zvětší úměrně, ne jen rozestupy.
+  > Fronta P je přímo nad parkovištěm nebo těsně vedle něj, ne dole vlevo daleko od něj.
+  > Tlačítka Zpět, Zamíchat a „…“ jsou pohromadě v jedné skupině. Mince a pauza jsou vpravo nahoře jako v předloze.
+  > Velká prázdná dlažba nesmí zůstat. Když náměstí v kulise nestačí, posuň výřez kulisy (cover) tak, aby náměstí zabralo víc okna.
+  > Před commitem mi pošli snímky 1366 × 768 a 1920 × 1080 vedle předlohy.
+  > Paluby: zavřená místa nejsou tmavá. Mají barvu paluby a jemné světlé šrafování, prázdná otevřená místa bílou ikonu auta jako v předloze. Paluba má celkově působit světle jako v předloze.
+  > Rozhodnutí k potvrzení beru: mřížka 2 × 2 s otevřenými místy podle kapacity, plnění po sloupcích od přídě, skryté trajekty na úvodu malých telefonů a čára dvojice mezi rampami.
+  > Zbytek (krátké šipky na úzkých mezerách, popisky Tallinn, Gdańsk a Helsinki na mapě) nech jako otevřené body po v1.4.
+- **Potvrzeno Petrem, už není k potvrzení:**
+  - paluby jako pevná mřížka 2 × 2, otevřených tolik míst, kolik je kapacita;
+  - místa na palubě se plní po sloupcích od přídě;
+  - na malých telefonech se trajekty na úvodu skryjí;
+  - čára dvojice vede mezi rampami.
+- **Otevřené body po v1.4:**
+  - krátké šipky v úzkých mezerách (např. split/10 na telefonu);
+  - popisky Tallinn, Gdańsk a Helsinki na mapě 390 × 844.
+- **Postup (manažer):**
+  1. Push `release/dockside-jam-v1.4`, který nasadí Pages, a PR do `main` bez merge. Počkat na CI a Pages.
+  2. Ve stejné větvi oprava na šířku (1366 × 768, 1920 × 1080, 2560 × 1440):
+     - parkoviště vyplní náměstí na výšku i na šířku s malým okrajem;
+     - auta se zvětší úměrně;
+     - fronta P je přímo nad parkovištěm nebo těsně vedle něj;
+     - Zpět, Zamíchat a „…“ jsou v jedné skupině;
+     - mince a pauza jsou vpravo nahoře;
+     - žádná velká prázdná dlažba, případně se posune výřez kulisy.
+  3. Oprava palub pro všechna rozložení:
+     - zavřená místa v barvě paluby s jemným světlým šrafováním;
+     - prázdná otevřená místa s bílou ikonou;
+     - paluba celkově světlá.
+  4. Brána: snímky 1366 × 768 a 1920 × 1080 vedle předlohy pošlu Petrovi před commitem opravy na šířku. Do jeho OK nic necommitovat ani nepushovat.

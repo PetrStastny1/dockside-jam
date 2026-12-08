@@ -358,6 +358,21 @@ Platí spolu s textem výše a v rozporu má přednost. Upravené znění nahraz
 > 3. Paluby trajektů: místa na palubě jako v předloze – mřížka podle kapacity (2 sloupce), naložená auta velká, celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy. Prázdná místa se světlou ikonkou auta jako v předloze.
 > 4. Pak podle plánu: rozložení na šířku, úvod a mapa přes celou obrazovku, snímky v pěti rozlišeních, code review, PR a CI. Před PR mi pošli snímky (390×844, 432×768, 1366×768, 1920×1080, 844×390) vedle předlohy.
 
+#### Brána v1.4: na výšku OK, na šířku oprav (Petr, 8. 12. 2026, verze 1.4)
+
+> Dockside Jam v1.4 – brána: na výšku OK, na šířku oprav před merge.
+>
+> Pushni release, otevři PR do main (bez merge) a nasaď Pages. Chci si to zahrát na telefonu.
+> Na šířku (1366 × 768, 1920 × 1080, 2560 × 1440) to nesplňuje B2, oprav to ve stejné větvi před merge:
+> Parkoviště vyplní náměstí, výšku i šířku s malým okrajem. Auta se zvětší úměrně, ne jen rozestupy.
+> Fronta P je přímo nad parkovištěm nebo těsně vedle něj, ne dole vlevo daleko od něj.
+> Tlačítka Zpět, Zamíchat a „…“ jsou pohromadě v jedné skupině. Mince a pauza jsou vpravo nahoře jako v předloze.
+> Velká prázdná dlažba nesmí zůstat. Když náměstí v kulise nestačí, posuň výřez kulisy (cover) tak, aby náměstí zabralo víc okna.
+> Před commitem mi pošli snímky 1366 × 768 a 1920 × 1080 vedle předlohy.
+> Paluby: zavřená místa nejsou tmavá. Mají barvu paluby a jemné světlé šrafování, prázdná otevřená místa bílou ikonu auta jako v předloze. Paluba má celkově působit světle jako v předloze.
+> Rozhodnutí k potvrzení beru: mřížka 2 × 2 s otevřenými místy podle kapacity, plnění po sloupcích od přídě, skryté trajekty na úvodu malých telefonů a čára dvojice mezi rampami.
+> Zbytek (krátké šipky na úzkých mezerách, popisky Tallinn, Gdańsk a Helsinki na mapě) nech jako otevřené body po v1.4.
+
 #### Doplněk k WP21f: nejplnější pruh (Petr, 8. 12. 2026, verze 1.4)
 
 > Dockside Jam v1.4 – doplněk k WP21f: když se zvětšená auta s mezerami podle předlohy nevejdou do nejdelšího pruhu v kampani, zvětši parkoviště (na úkor prostoru pod tlačítky, na šířku na úkor okraje náměstí). Auta ani mezery kvůli tomu nezmenšuj. Do měření v JSON přidej nejplnější pruh v kampani a jestli se vešel. Pokud se nevejde ani tak, zastav se a pošli mi snímek.
