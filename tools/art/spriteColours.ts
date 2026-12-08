@@ -10,8 +10,8 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
-import { COLOR_IDS, VEHICLE_TYPE_IDS, type ColorId } from '../../src/content/types.ts'
-import { SPRITE_DIRECTIONS, vehicleSpriteFile } from '../../src/game/render/spriteNames.ts'
+import { COLOR_IDS, VEHICLE_TYPE_IDS, type ColorId, type VehicleTypeId } from '../../src/content/types.ts'
+import { SPRITE_DIRECTIONS, vehicleSpriteFile, type SpriteDirection } from '../../src/game/render/spriteNames.ts'
 
 export type Lab = [number, number, number]
 export type Rgb = [number, number, number]
@@ -116,10 +116,7 @@ export function bodyColour(pixels: Uint8ClampedArray): Rgb {
   return labToRgb(sum.map((value) => value / count) as Lab)
 }
 
-
-const spriteFiles: { type: string; direction: string; color: ColorId; file: string }[] = VEHICLE_TYPE_IDS.flatMap((type) =>
-  SPRITE_DIRECTIONS.flatMap((direction) => COLOR_IDS.map((color) => ({ type, direction, color, file: vehicleSpriteFile(type, direction, color) }))),
-)
+const spriteFiles = VEHICLE_TYPE_IDS.flatMap((type) => SPRITE_DIRECTIONS.flatMap((direction) => COLOR_IDS.map((color) => vehicleSpriteFile(type, direction, color))))
 
 /** Body colour of every vehicle sprite, by file name. */
 export async function measureVehicleSprites(): Promise<Map<string, Rgb>> {
@@ -127,7 +124,7 @@ export async function measureVehicleSprites(): Promise<Map<string, Rgb>> {
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage()
-    for (const { file } of spriteFiles) {
+    for (const file of spriteFiles) {
       const base64 = readFileSync(spriteDir + file).toString('base64')
       const pixels = await page.evaluate(async (data) => {
         const image = new Image()
@@ -147,12 +144,12 @@ export async function measureVehicleSprites(): Promise<Map<string, Rgb>> {
     }
   } finally {
     await browser.close()
-}
+  }
   return measured
 }
 
-const bodyOf = (measured: Map<string, Rgb>, type: string, direction: string, color: ColorId) =>
-  measured.get(vehicleSpriteFile(type as never, direction as never, color))!
+const bodyOf = (measured: Map<string, Rgb>, type: VehicleTypeId, direction: SpriteDirection, color: ColorId) =>
+  measured.get(vehicleSpriteFile(type, direction, color))!
 
 /**
  * Sprites whose body is nearer to another colour than to its own, judged against the CAR sheets: they sit in the wrong

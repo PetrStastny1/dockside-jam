@@ -7,8 +7,8 @@
 
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { COLOR_IDS, VEHICLE_TYPE_IDS, type ColorId } from '../../src/content/types.ts'
-import { SPRITE_DIRECTIONS, vehicleSpriteFile } from '../../src/game/render/spriteNames.ts'
+import { COLOR_IDS, VEHICLE_TYPE_IDS, type ColorId, type VehicleTypeId } from '../../src/content/types.ts'
+import { SPRITE_DIRECTIONS, vehicleSpriteFile, type SpriteDirection } from '../../src/game/render/spriteNames.ts'
 import { deltaE2000, hex, labToRgb, measureVehicleSprites, mislabelledSprites, oklch, parseHex, rgbToLab, type Lab } from './spriteColours.ts'
 
 const outFile = fileURLToPath(new URL('../../docs/design/v14/colour-distinctness.json', import.meta.url))
@@ -16,12 +16,12 @@ const TARP = '#8A8F98'
 const measured = await measureVehicleSprites()
 
 const sets = VEHICLE_TYPE_IDS.flatMap((type) => SPRITE_DIRECTIONS.map((direction) => ({ type, direction })))
-const body = (type: string, direction: string, color: ColorId) => measured.get(vehicleSpriteFile(type as never, direction as never, color))!
+const body = (type: VehicleTypeId, direction: SpriteDirection, color: ColorId) => measured.get(vehicleSpriteFile(type, direction, color))!
 
 // A sprite in the wrong place of its sheet is listed and left out of the means and the pair minima, which would
 // otherwise measure the mix-up (spriteColours.ts, the test of the sheets fails on it).
 const mislabelled = mislabelledSprites(measured)
-const isMislabelled = (type: string, direction: string, color: ColorId) => mislabelled.some((entry) => entry.file === vehicleSpriteFile(type as never, direction as never, color))
+const isMislabelled = (type: VehicleTypeId, direction: SpriteDirection, color: ColorId) => mislabelled.some((entry) => entry.file === vehicleSpriteFile(type, direction, color))
 
 const mean: Record<string, { hex: string; oklch: ReturnType<typeof oklch> }> = {}
 for (const color of COLOR_IDS) {
