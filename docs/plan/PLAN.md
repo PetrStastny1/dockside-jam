@@ -181,6 +181,47 @@ Zadání: BRIEF, sekce „Přestavba herní obrazovky podle předlohy s přednos
 6. **Náčrt** (úroveň 5, 390 × 844 vedle předlohy) schválil Petr dřív, než se začalo s WP21.
 7. **Snímky a kontrola:** úroveň 1, úroveň 5 a největší mřížka (copenhagen/15, 5 × 5) na 390 × 844 a 1920 × 1080, každý v kompozici vedle předlohy ve stejném měřítku. Vizuální reviewer hodnotí body 1–5 známkou 1–5 a uvádí % odchylky pásů. CI zelené.
 
+**Platná akceptační kritéria celku v1.4 (po doplňcích A–D, náčrtu 6 a doplňku o nejplnějším pruhu, 8. 12. 2026)**
+
+Kritéria 1–7 výše nahradily Petrovy pozdější pokyny (BRIEF v1.4: doplňky A–D, „Po náčrtu 5: NE“, „Náčrt 6 schválen, dodělávka (… upravené znění)“, „Doplněk k WP21f: nejplnější pruh“). Kontrola celku se řídí tímto:
+
+1. **Herní obrazovka na výšku** odpovídá předloze (rovinj/12) podle schváleného náčrtu 6:
+   - auta na parkovišti, ve frontě a na palubách jsou o 15–20 % větší než v náčrtu 6;
+   - mezery mezi auty za sebou jsou jako v předloze (±10 %);
+   - šipky nikdy nepřekrývají auta;
+   - parkoviště leží těsně pod frontou (mezera jako v předloze ±1 % výšky okna) a mezi nimi není prázdný pás dlažby;
+   - volné místo jde nejdřív na parkoviště a zbytek pod tlačítka.
+2. **Paluby:**
+   - pevná mřížka 2 × 2;
+   - otevřeno je `capacity` míst, plní se po sloupcích od přídě a mají světlou ikonu auta;
+   - zavřená místa jsou šrafovaná a bez ikony;
+   - auto vyplní své místo a je stejně velké u všech kapacit;
+   - dodávka stojí jen na otevřených místech.
+   Rozhodnutí jsou v LOG.
+3. **Nejplnější pruh kampaně** (z dat všech 480 úrovní) se vejde na 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080, 2560 × 1440, 2560 × 1080 a 844 × 390 bez zmenšení aut a mezer. Měřicí JSON obsahuje `fullestLane`.
+4. **Na šířku podle C a B2:**
+   - pozadí L přes celé okno (cover), nad 16:9 rozmazané boky;
+   - trajekty v moři s rampami na hraně nábřeží (±2 px);
+   - fronta vlevo, tlačítka vlevo dole, parkoviště na náměstí;
+   - každá část má vlastní měřítko a nic se neořezává;
+   - 844 × 390: na dotyku výzva k otočení, s myší se dá hrát.
+5. **Úvod a mapa přes celou obrazovku (D4):**
+   - hrany nábřeží a body mapy sedí ±2 px;
+   - cíle mají aspoň 44 px na viditelné mapě;
+   - nad 16:9 rozmazaná záloha;
+   - žádné probliknutí ploché barvy.
+6. **Bez symbolů barev.** Červená je přebarvená skriptem a opakovatelně v `art:sprites`.
+7. **Obrázky Petrových podkladů** (ASPHALT, PAINT-WEAR, FERRY-*-PAINT, RAMP-3D) jsou použité a jdou znovu vygenerovat nástroji v `tools/art`.
+8. **Doménová pravidla** z CLAUDE.md:
+   - tokeny a i18n (en a cs mají stejné klíče);
+   - cíle 44 px;
+   - reduced-motion;
+   - překryv `?reference` jen ve vývoji, ne v buildu.
+9. **Snímky:**
+   - v `docs/design/v14/final/` 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080 a 844 × 390 (dotyk i myš) vedle předlohy;
+   - sada D6 v `docs/design/v14/d6/`.
+   CI je zelené.
+
 **Balíčky** (postupně, stejné soubory)
 
 | WP | Obsah | Model |
