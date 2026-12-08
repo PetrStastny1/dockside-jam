@@ -1,0 +1,10 @@
+{
+  "pictures": [
+    { "source": "ASPHALT.png", "target": "src/game/render/surfaces/asphalt.webp", "size": 512, "crop": false, "fullAlpha": false, "maxBytes": 60000 },
+    { "source": "PAINT-WEAR.png", "target": "src/game/render/surfaces/paint-wear.webp", "size": 256, "crop": false, "fullAlpha": false, "maxBytes": 20000 },
+    { "source": "RAMP-3D.png", "target": "src/game/render/surfaces/ramp-3d.webp", "size": 384, "keepAspect": true, "crop": true, "fullAlpha": false, "maxBytes": 40000 },
+    { "source": "BUTTON-ROUND.png", "target": "src/ui/game/buttons/round.webp", "size": 256, "crop": false, "fullAlpha": false, "maxBytes": 30000 },
+    { "source": "BUTTON-ROUND-PRESSED.png", "target": "src/ui/game/buttons/round-pressed.webp", "size": 256, "crop": false, "fullAlpha": false, "maxBytes": 30000 },
+    { "source": "BUTTON-PLAQUE.png", "target": "src/ui/game/buttons/plaque.webp", "size": 128, "crop": true, "fullAlpha": false, "maxBytes": 12000 }
+  ]
+}

@@ -357,3 +357,472 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Ve WebKitu se nevykreslila rozmazaná vrstva `.home-fill` velká jako okno 2560 na 2x displeji. Vrstva je teď čtvrtinová, s `blur/4` a zvětšená.
   - Herní snímek WebKitu byl v jiném stavu (jiný profil). Je přefocený ve stavu snímků Chromia a rozdíl vykreslení se nenašel (`zoom`, `mask`, `cqw`).
 - **Štítky přednosti.** Na úrovni 3 se nezobrazují, protože trajekty mají různé barvy a přednost tam nerozhoduje. Je to dosavadní chování. „Všude stejný krátký text“ manažer chápe jako „kde se štítky zobrazují“. K potvrzení: ne.
+
+## 7. 12. 2026 – Verze 1.4: přestavba herní obrazovky podle předlohy (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce „Přestavba herní obrazovky podle předlohy s předností“. Je nadřazené všem dřívějším pravidlům rozložení.
+- **Co ruší:**
+  - pevné měřítko podle největší mřížky (v1.2, v1.3, i potvrzení „největší mřížka 5 × 5“ jako základ měřítka);
+  - arbitrovo rozhodnutí B „stejné měřítko na palubě“, protože na palubě se teď auto smí zmenšit;
+  - kompaktní nábřeží v1.3 tam, kde se rozchází s pásy podle podílu výšky.
+- **Nově:** políčko = šířka parkoviště / počet sloupců mřížky úrovně, při vysoké mřížce omezené výškou pásu.
+- **PR se nemerguje.** Petr to říká výslovně a platí to i pro ředitele. Po dokončení se PR jen převede z konceptu.
+- **Upravené zadání (Petr, týž den).** Původní text v BRIEF nahradilo upravené znění:
+  - bod 2: směr ukazují bílé chevrony na asfaltu těsně před přední částí auta a nesmí auto překrývat;
+  - nový bod 6: nejdřív náčrt rozložení (úroveň 5, 390 × 844 vedle předlohy) a pokračovat až po Petrově OK.
+- **Arbitr: zobrazení informací bez symbolů na autech.**
+  1. Směr: sprite podle směru. Chevrony viz upřesnění manažera níže.
+  2. „Symboly barev“: malý tvar v rohu auta jen při zapnutém nastavení, výchozí stav vypnuto. Nastavení je v pauze i v nastavení úvodu. K potvrzení: ano.
+  3. Mechaniky:
+     - ×2 odpadá, dodávka je přes 2 políčka;
+     - plachta je kreslená přes auto;
+     - led je námraza přes auto s malým číslem zbývajících klepnutí přímo v ledu;
+     - výhybka: zahnutý chevron na asfaltu před autem s číslem cílového trajektu v malém bílém kolečku na asfaltu;
+     - páry: namalovaná čára na asfaltu mezi auty;
+     - brány a jednosměrky zůstávají jako malba na asfaltu.
+     - Riziko čitelnosti (led a výhybka na největší mřížce 390 × 844) ověří vizuální reviewer.
+  4. Pořadí trajektů: pozdější trajekt je ztlumený a jeho rampa je zavřená pruhovanou zábranou. Bez čísel a štítků. U různobarevných trajektů se nezdůrazňuje nic.
+  5. Příští trajekty jsou jen v okně Rozpis, žádná vlajka. K potvrzení: ano, hráč ztrácí přehled o příštím trajektu na hlavní obrazovce.
+  6. Obsazenost a volná místa ukazují samotná namalovaná místa. Texty „N volných míst“ a „0/1“ jsou pryč.
+  7. Tlačítka:
+     - Zpět a Zamíchat jsou velká kulatá;
+     - menší kulaté tlačítko otevře panel s „+1 místo“ a „Rozpis“;
+     - pauza zůstává v záhlaví;
+     - příliv je malá vlnka v záhlaví (jen v přístavech s `tide`), fáze moře se ukáže na kulise;
+     - tip „Napřed levá loď“ je jen v Rozpisu.
+- **Upřesnění manažera k chevronům (podle upraveného bodu 2).** Chevrony začínají hned za přední hranou auta ve směru jízdy:
+  - když je políčko před autem prázdné, leží v něm;
+  - když je obsazené, zmenší se do mezery mezi políčky a nikdy nepřekryjí žádné auto;
+  - u výjezdu z mřížky leží v okrajovém pruhu parkoviště.
+  - Arbitrovo „při blokaci šipku vynechat“ tím nahrazuje Petrovo nové znění. K potvrzení: ne.
+- **Postup.** Nejdřív balíček WP20 jen pro náčrt rozložení (pásy sloupce, parkoviště přes celou šířku, velká auta, fronta P, tlačítka). Pak náčrt Petrovi přes ředitele. Zbytek (WP21) až po jeho OK.
+
+## 7. 12. 2026 – WP20 rozložení: dílčí volby (vývojář, manažer)
+
+- **Trajekty:**
+  - na telefonu se trajekt rozšíří nejvýš na 40 % šířky sloupce, aby sahal k 9 % výšky (při 35 % by horní hrana byla na 13,9 %); na 1920 × 1080 má 35 %;
+  - středy trajektů jsou na 28 % a 72 % šířky.
+- **Sloupec:**
+  - šířka je nejvýš 941 : 1672 (poměr předlohy) a sloupec je vystředěný;
+  - fronta a parkoviště mají okraj 8 px od hrany sloupce.
+- **Políčko:** šířka parkoviště / sloupce mřížky, u vysoké mřížky omezené výškou pásu. Úroveň 5: 86 px na 390 × 844, 118 px na 1920 × 1080.
+- **Fronta:** auta ve frontě jsou menší z políčka a místa (68 px na 390 × 844). Fronta je užší než parkoviště a mají jiný počet míst.
+- **Tlačítka:**
+  - velká kulatá tlačítka mají jen ikonu (název je v `aria-label`);
+  - malé tlačítko „Další“ otevírá panel s „+1 místo“ a „Rozpis“; po „+1 místo“ se panel nezavírá;
+  - připomínka přednosti jednou rozpulzuje tlačítko „Další“ místo tipu. Lekce úrovně 2 už tip nezobrazuje a vysvětlení je v Rozpisu.
+- **Paluba:** místa na palubě se zmenší na velikost paluby. Arbitrovo B je zrušené zadáním v1.4.
+- **Změna mimo hranici přijatá manažerem.** `campaign.spec.ts`, `ads.spec.ts`, `release-visual.spec.ts`, `shell.spec.ts` a `webkit-smoke.spec.ts` otevírají panel „Další“ před Rozpisem nebo „+1 místo“. `campaign.spec.ts` už nečeká odstraněné `.next-ferry` a `.ferry-info`.
+- K potvrzení: ne.
+
+## 7. 12. 2026 – Verze 1.4: náčrt rozložení schválen, jeden pohled jako předloha (Petr)
+
+- **Rozložení náčrtu WP20 Petr schválil.** Doplnění je doslova v BRIEF („Doplnění po náčrtu: jeden pohled jako předloha“):
+  - celá hrací plocha v šikmém pohledu kulisy (~60°), políčko zkrácené do hloubky (0,85–0,9 šířky);
+  - asfalt s texturou a kamenný obrubník;
+  - opotřebované bílé čáry a chevrony;
+  - stín pod auty;
+  - fronta P namalovaná na dlažbě;
+  - trajekt v barvě nákladu, rampa jako sklopený nájezd, stání na palubě v perspektivě;
+  - textury generuje Petr podle přesné specifikace, ne gradient;
+  - rozlišitelná oranžová, červená a žlutá.
+- **Potvrzeno Petrem, už není k potvrzení:**
+  - „Symboly barev“ jsou ve výchozím stavu vypnuté;
+  - další trajekty jsou jen v Rozpisu;
+  - trajekt má na telefonu šířku 40 %;
+  - platí rozhodnutí arbitra o mechanikách.
+- **Postup.** Nejdřív specifikace textur (`docs/art/PROMPTY.md`, sekce „Herní plocha v1.4“) a nejlepší náčrt bez nich, s jasně označenými částmi, které na textury čekají. Pak STOP do Petrova OK a textur.
+
+## 7. 12. 2026 – Verze 1.4: doplňky A–D (Petr) a nový náčrt
+
+- **Doplňky Petra** jsou doslova v BRIEF, sekce verze 1.4: „Doplněk A: barva hrací plochy“, „Doplněk B: tlačítka“, „Doplněk C: na šířku kulisy L“, „Doplněk D: kulisa přes celou obrazovku, bez rozmazaných boků“ a „Postup po doplňcích A–D“. Do BRIEF se dostaly až v tomto běhu: předchozí manažer skončil s koncem session dřív, než je zapsal. Text „Doplnění po náčrtu“ v BRIEF je úplný (body 1–8, potvrzení a požadavek na nový náčrt).
+- **Co doplňky C a D ruší:**
+  - pravidlo „jeden sloupec všude“ z v1.2 (BRIEF, „Jeden sloupec a pevné měřítko s předností“) a „Platí dál: jeden vystředěný sloupec“ z úvodu v1.4. Na šířku (desktop a každé okno na šířku mimo telefon s výzvou k otočení) se hraje na kulise L s trajekty a frontou vlevo a parkovištěm vpravo. Na výšku zůstává sloupec s pásy v1.4;
+  - pravidlo v1 (revize 4. 12. 2026, potvrzené ve v1.2) „kulisa vždy celá na výšku, horní pás s památkami se nikdy neořezává, okraje vyplní rozmazané pokračování“ a zarovnání kulisy podle linie ramp v §9. Kulisa hry, úvodu i mapy je cover a herní prvky se počítají ze souřadnic kulisy. Rozmazané okraje zůstávají jen jako záloha pro okna širší než 16:9.
+- **Měřítko na šířku (C):** auto má na parkovišti, ve frontě i na palubě stejnou velikost a vůči trajektu poměr z předlohy. Když se scéna nevejde, zmenší se celá jedním faktorem. Výjimka v1.4 na výšku (auto se smí na palubě zmenšit) na šířku neplatí.
+- **Dílčí volby manažera** (k potvrzení: ne):
+  - Náčrt pokrývá herní obrazovku. Cover úvodu a mapy (D4) a snímky na všech pěti rozlišeních (D6) přijdou v kole po Petrově OK.
+  - Okno širší než 16:9: scéna má stejné měřítko jako okno 16:9 téže výšky (kulisa oříznutá nahoře a dole o stejných ~8 %) a boky vyplní rozmazané pokračování (záloha podle D5).
+  - Textury a obrázky tlačítek se nenahrazují přechodem barev. Náčrt je ukáže v nejlepší podobě bez nich a části, které čekají na obrázky, jsou v náčrtu a ve zprávě označené. Specifikace jsou v `docs/art/PROMPTY.md`, sekce „Herní plocha v1.4“.
+- **Postup.** Balíček WP21a „view-sketch“ ve worktree `.worktrees/wp21-view`: jednotný šikmý pohled, teplý asfalt, tlačítka podle B, rozložení na šířku podle kulisy L a cover. Kontrola náčrtu jedno kolo (visual reviewer, opravují se jen blocker), pak náčrt Petrovi a STOP do jeho OK.
+
+## 8. 12. 2026 – Verze 1.4: náčrt 2 (WP21a) a kontrola náčrtu
+
+- **Náčrt 2** je na větvi `wp/wp21-view` (commit `b79c9df`, worktree `.worktrees/wp21-view`), do `release/dockside-jam-v1.4` se mergne až po Petrově OK a po code review celého WP21. Kontroly manažera: lint, typecheck, test, build OK; e2e `game-screen` a `rotate-prompt` 78 prošlo.
+- **Měřítko auto : trajekt na šířku (C)** (rozhodnutí manažera, k potvrzení: ano). Předloha sama má auto na palubě 0,74× menší než na parkovišti, doplněk C ale chce stejnou velikost auta všude. Poměr k trajektu se proto bere podle auta na palubě (předloha 0,208 šířky trupu, náčrt 0,19, tj. −7 až −9 %). Proti autu na parkovišti předlohy (0,281) je auto o 31 % menší. Druhá možnost (poměr podle parkoviště) by zvětšila trajekty o 35 % a scéna by se musela celá zmenšit, aby se trajekty vešly do moře. Rozdíl dorovná hlubší paluba nových trupů (PROMPTY, FERRY-<n>-PAINT).
+- **Parkoviště na šířku je menší ostrov na náměstí** (důsledek C: jedno měřítko celé scény a políčko 122 px omezené velikostí trajektu; k potvrzení: ano).
+- **Stav na snímku úrovně 5:** rovinj/5 nedosáhne stavu 1 čekající + 1 na palubě (prohledáno do šířky), náčrt ukazuje 2 čekající + 1 na palubě. K potvrzení: ne.
+- **Největší mřížka kampaně:** kotor/15 (5 × 5).
+- **Kontrola náčrtu (visual reviewer, 1 kolo, Petr: jedno kolo stačí):** bez blockeru. Rampy na hraně nábřeží splněno (0 px), odstín asfaltu splněn (ΔE2000 0,4–0,6). Otevřené major, opraví se ve stavbě po OK a po dodání obrázků:
+  - jednotný pohled zatím nesplněn: místa na palubě jsou ploché obdélníky (na kotor/15 přesahují přes zábradlí), rampa je bez tloušťky, sklonu a stínu, parkoviště a fronta působí jako deska bez obrubníku s boční hranou, auta na parkovišti bez stínu;
+  - přechod asfaltu do dlažby je ostrý světlý rám bez prachu;
+  - fronta P má tmavé zaoblené rámečky míst (působí jako krabice);
+  - poměr auto : trajekt na šířku (viz výše).
+  - Minor: tlačítka na 1920 stojí na kamenném lemu kulisy; plaketa počtu na telefonu 18 px; v 5 × 5 auta přesahují čáry; auto na palubě na telefonu 29 px.
+
+## 8. 12. 2026 – Verze 1.4: Petr k náčrtu 2, parkoviště a fronta ve 3D
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Po náčrtu 2: parkoviště a fronta ve 3D“. Směr náčrtu 2 je OK, hlavní problém je rovné (2D) parkoviště a fronta.
+- **Rozhodnuto Petrem (dřívější body „k potvrzení“ z 8. 12. tím končí):**
+  - **B1:** velikost auta se řídí parkovištěm podle předlohy (auto vyplní stání), fronta má stejnou velikost aut, na palubě se auto zmenší tak, aby se vešlo (v předloze asi o čtvrtinu). Nahrazuje volbu manažera „poměr podle auta na palubě“.
+  - **B2:** na šířku parkoviště vyplní náměstí (s okrajem) a trajekty vyplní moře, každé se škáluje samo. Ruší na šířku „zmenši celou scénu jedním faktorem“ a „nikdy přes celou plochu roztažené“ z doplňku C. Políčka zůstávají čtvercová v rovině parkoviště a v perspektivě.
+- **Postup:** rychlý náčrt jen parkoviště a fronty P v perspektivě roviny (úroveň 5, 390 × 844, vedle předlohy), sbíhání změřené z předlohy, jedno kolo vizuální kontroly zaměřené na to, jestli plocha působí 3D. Pak STOP do Petrova OK. Práce pokračuje ve `wp/wp21-view` nad náčrtem 2. Nepushovat, nemergovat.
+
+## 8. 12. 2026 – Verze 1.4: Petr dodal obrázky herní plochy
+
+- **Petr dodal všech 12 obrázků** podle PROMPTY „Herní plocha v1.4“ do `~/Documents/Projekty/hry/dockside-jam-obrazky/hotove/`: ASPHALT, PAINT-WEAR, CURB, RAMP, BUTTON-ROUND, BUTTON-ROUND-PRESSED, BUTTON-PLAQUE, FERRY-1-PAINT až FERRY-5-PAINT.
+- **Petrovy poznámky (doslova):**
+  > - ASPHALT: průměr barvy dorovnaný na #907f79.
+  > - PAINT-WEAR: bílá s alfou ~75 % a průhlednými ošoupanými místy.
+  > - CURB: pásy neodpovídají přesně 112/128 px – řezy 9-slice změř z obrázku.
+  > - FERRY-*-PAINT: celý trup v barvě nákladu (jako v předloze), ne jen pruh; bez rampy. Některé trupy se v archu dotýkají, takže je řež pevnou mřížkou 5 × 2, ne podle průhlednosti. Rozšiř art:sprites o tyto archy.
+  > - Všechny obrázky vizuálně zkontroluj ve hře; když něco nesedí, napiš mi přesně co a vygeneruju to znovu.
+  >
+  > Zapoj je a pak pokračuj podle mé předchozí zprávy (parkoviště v perspektivě – nejdřív náčrt jen parkoviště a fronty na 390 × 844, pak čekej na OK).
+- **Důsledky:** řezy CURB se měří z obrázku, ne ze specifikace. Archy FERRY-<n>-PAINT se řežou pevnou mřížkou 5 × 2 a `art:sprites` se o ně rozšíří (WP04 vlastní `tools/`, rozšíření skriptu povoluje manažer v rámci WP21; `package.json` beze změny, pokud skript už existuje). Celý trup je v barvě nákladu, takže tónovaný pás z náčrtu 2 odpadá.
+- **Postup:** náčrt WP21b (parkoviště a fronta v perspektivě, 390 × 844) použije ASPHALT, PAINT-WEAR a CURB. Ostatní obrázky (RAMP, tlačítka, trupy) se zapojí v kole po Petrově OK, pokud je vývojář nezapojí už teď bez zdržení náčrtu. Obrázek, který ve hře nesedí, se Petrovi nahlásí přesně: soubor, co je špatně, jak upravit prompt.
+
+## 8. 12. 2026 – Verze 1.4: symboly barev zrušené (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Symboly barev zrušené“.
+- **Co ruší:**
+  - BRIEF §9: symbol barvy na autě, trajektu, frontě, palubní a příští kartě a v Rozpisu, tvary a barvy tvarů v tabulce barev, nášivky s kontrastním okrajem a pravidlo o rozlišení bez barev (přístupnost barev);
+  - rozhodnutí arbitra v1.4, bod 2 („Symboly barev“ jako malý tvar v rohu auta při zapnutém nastavení);
+  - Petrovo potvrzení „Symboly barev ve výchozím stavu vypnuté“ (Doplnění po náčrtu). Volba v nastavení nebude.
+- **Co zůstává:** název barvy v `aria-label` a jako text v Rozpisu (není to symbol).
+- **Nově:** barvy aut musí být rozlišitelné samy. Měří se ΔE2000 mezi všemi dvojicemi 10 barev na spritech, hlavně O/R/Y a W/šedá/K na telefonu. Dvojice pod prahem se nahlásí Petrovi s archem, barvou a přesnou úpravou promptu.
+- **Postup:** samostatný malý balíček WP22 no-symbols (worktree `.worktrees/wp22-nosymbols`), souběžně s WP21b, protože jde o jiné soubory (Rozpis, úvodní scéna, symboly, testy). Práh rozlišitelnosti zvolil manažer: ΔE2000 ≥ 20 pro každou dvojici barev karoserie (k potvrzení: ne).
+
+## 8. 12. 2026 – Verze 1.4: náčrt 3 (parkoviště a fronta v perspektivě), WP22 a rozlišitelnost barev
+
+- **WP21b** (`wp/wp21-view`, 1b777d0, fa14519): parkoviště a fronta jako roviny v CSS 3D (`rotateX` 16° podle předlohy), auta svislá a zmenšená podle hloubky, ASPHALT, PAINT-WEAR a CURB zapojené. Náčrt `docs/design/v14/sketch3-plane-l5-390x844.png` ve větvi.
+- **Odchylka od kritéria hloubek řad** (rozhodnutí manažera, k potvrzení: ne): předloha je malba a její řady nejsou pravidelné (156 / 217 / 187 px, prostřední nejhlubší). Skutečná perspektiva se sbíháním změřeným z předlohy (0,858, náčrt 0,864) dává pravidelně se zkracující řady (0,909 a 0,905). Poměr šířek, světlo a velikost aut odpovídají předloze. Kritérium ±2 p. b. pro hloubky řad se nepoužije.
+- **Visual reviewer náčrtu 3 (1 kolo):** plocha se čte jako 3D rovina, bez blockeru. Otevřené major na stavbu po OK: přední stěna obrubníku 2,2 px proti 6 px v předloze; prázdná stání nejsou ohraničená každé zvlášť (C „každé stání ohraničené“). Minor: zkracování řad mírné, obdélníkový stín pod autem, ošoupání čar není vidět.
+- **WP22 no-symbols** (mergnuto do `wp/wp21-view`, fc87afa): symboly barev pryč z kódu, CSS, tokenů a testů (volba „Symboly barev“ nikdy nevznikla). Opravena chyba řezání archů z v1.1: 16 spritů autobusů a kamionů nahoru a dolů mělo jinou barvu, než říká jejich název (např. oranžový autobus jedoucí nahoru se kreslil fialově). Zdrojové archy byly správně, chyba byla v `tools/art/slice.ts`. Nový e2e `sprite-colours.spec.ts` hlídá barvu každého spritu. Review: 1 major (test v CI přeskočený) opraven, minor opraveny; zbývá minor: `readProfile` propouští neznámá pole profilu (WP03).
+- **Rozlišitelnost barev** (ΔE2000, nejmenší přes všechny archy, práh 20): pod prahem je jen R/O 14,2 (VAN-UP). O/Y 23,5, R/Y 39,5, W/K 52,9, W proti plachtě 20,6, K proti plachtě 28,7. Petrovi navržena tmavší červená (#B80C0C) ve všech arších vozidel; oranžová zůstává.
+- **Obrázky:** ASPHALT v pořádku. PAINT-WEAR přegenerovat (skoro žádná ošoupaná místa). CURB funguje, přegenerování volitelné. Prompty jsou v PROMPTY.
+
+## 8. 12. 2026 – Verze 1.4: Petr k náčrtu 3 („ještě ne“)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Po náčrtu 3: ještě ne“:
+  > 1. Auta: sprite auta vyplní stání jako v předloze – cca 85 % šířky políčka (vodorovné auto) a 85 % hloubky (svislé), ne 65 %. Auto stojí uprostřed stání.
+  > 2. Parkoviště vyplní svůj pás: když má úroveň méně řad, zvětši políčka (omezeno šířkou), ať pod mřížkou nezůstává prázdná dlažba. Plocha parkoviště = mřížka + obrubník.
+  > 3. Perspektiva musí být vidět: boky parkoviště a fronty se sbíhají (dole o ~10 % širší než nahoře), zadní řady menší. Teď jsou boky svislé.
+  > 4. Trajekty: zapoj nové obrázky FERRY-1-PAINT až FERRY-5-PAINT (celý trup v barvě nákladu) a ASPHALT, PAINT-WEAR, CURB, RAMP, BUTTON-* z dockside-jam-obrazky/hotove/. Místa na palubě kresli v perspektivě paluby (lichoběžník, obrys čar + ikona auta jako v předloze), ne bílé obdélníky; naložené auto stojí na palubě se stínem.
+  > 5. Porovnání: náčrt ukazuj kromě 390 × 844 i v okně 9:16 (např. 432 × 768), kde se dá srovnat s předlohou 1:1 – včetně měření: šířka políčka, šířka auta v políčku, šířka trajektu vůči šířce obrazovky.
+  >
+  > Pošli náčrt 4 (úroveň 5, 390 × 844 a 432 × 768 vedle předlohy) a čekej na OK.
+- **Upřesnění ředitele a manažera** (k potvrzení: ne):
+  - Bod 3: sbíhání musí být vidět okem. Spodní hrana vnějšího obrubníku parkoviště i fronty má být asi o 10 % širší než horní (změřit i pohledem). Viditelné sbíhání má přednost před změřeným úhlem 16°: když ho 16° s nynější perspektivou nedá, mění se síla perspektivy nebo výška pohledu.
+  - Bod 4: zapojí se všechny zbývající obrázky (FERRY-*-PAINT řezané mřížkou 5 × 2 a rozšíření `art:sprites`, RAMP, BUTTON-*). PAINT-WEAR a CURB mohou přijít znovu, jejich parametry musí jít snadno vyměnit.
+  - Bod 5: pro obě okna se měří šířka políčka, šířka auta v políčku (%) a šířka trajektu vůči šířce obrazovky, vždy vedle hodnoty předlohy.
+  - Při úpravě políček podle bodu 2 se opraví i majory z kontroly náčrtu 3 (přední stěna obrubníku, každé stání ohraničené), protože jde o stejnou plochu.
+  - Kontrola: jedno kolo vizuální kontroly, která projde Petrovy body 1–5 jeden po druhém.
+
+## 8. 12. 2026 – Verze 1.4: červená auta přebarvená skriptem (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Červená auta přebarvená skriptem“:
+  > Dockside Jam v1.4 – červená auta nepřegenerovávej v ChatGPT. Přebarvi červené sprity všech vozidel skriptem (posun do karmínové kolem #B80C0C, světla max #E04040, bez oranžového nádechu; oranžová zůstává #F26B09). Pak přepočítej ΔE2000 všech dvojic a do náčrtu 4 přidej tabulku. Skript dej do nástrojů pro sprity (art:sprites), ať jde zopakovat. PAINT-WEAR a CURB přegeneruju podle PROMPTY.md.
+- **Upřesnění ředitele** (k potvrzení: ne): přebarvení je deterministický krok uvnitř `art:sprites` nad zdrojovými archy, ne ruční úprava výstupu, takže nový běh skriptu dá stejný výsledek. Test hlídá, že červená je v karmínovém cíli a oranžová se nezměnila. ΔE2000 se přepočítá pro všechny dvojice (O/R/Y, W/šedá/K a plachta) a tabulka jde s náčrtem 4. PAINT-WEAR a CURB přegeneruje Petr, ve hře musí jít vyměnit.
+- **Postup:** součást WP21c (náčrt 4).
+
+## 8. 12. 2026 – Verze 1.4: náčrt 4 (WP21c)
+
+- **WP21c** (`wp/wp21-view`, b5235a1, 6078c19):
+  - auta vyplní stání (obrázek 0,89 / 0,85);
+  - parkoviště vyplní pás;
+  - viditelné sbíhání (obrubník parkoviště 0,886, fronty 0,881; úhel 16° zůstal, upravená síla perspektivy);
+  - zapojené všechny obrázky: trupy FERRY-*-PAINT řezané mřížkou 5 × 2, RAMP, BUTTON-*, povrchy přes `tools/art/surfaces.ts`;
+  - paluba v perspektivě;
+  - červená přebarvená skriptem v `art:sprites`.
+  Kontroly manažera: lint, typecheck, test, build OK. Vývojář: celá e2e v Chromiu 202 prošlo, WebKit smoke 3.
+- **Fronta bere hloubku z pásu parkoviště**, aby auto ve frontě mělo stejnou velikost jako v zadní řadě (B1). Na 432 × 768 je proto políčko menší (0,191 šířky okna). Předloha má 0,241, ale jen 3 sloupce, úroveň 5 jich má 4. K potvrzení: ne.
+- **Červená:** průměr karoserie #be090a, oranžová beze změny. R/O je 23,4 na průměrných barvách, ale nejhorší sprite (BUS-LEFT) má 19,0, tedy těsně pod prahem 20. Otevřený bod: buď o stupeň tmavší cíl, nebo přijmout. Rozhodne Petr nad náčrtem.
+- **Visual reviewer náčrtu 4 (1 kolo):** bez blockeru.
+  - Major, otevřené pro stavbu po OK: stín naloženého auta na palubě není čitelný; lichoběžník paluby je skoro obdélník.
+  - Minor: zadní řady jen o ~13 % menší; karoserie podél stání vyplňuje méně než v předloze; obrubník tenčí; užší políčko kvůli 4 sloupcům.
+- **Obrázky:**
+  - ASPHALT, RAMP a BUTTON-* jsou v pořádku.
+  - PAINT-WEAR a CURB: Petr je přegeneruje podle PROMPTY.
+  - FERRY-*-PAINT: trupy se dotýkají a mají různou šířku (293–312 px). Do promptu doplnit: „at least 24 px of fully transparent space between neighbouring ferries, all ten hulls exactly the same width“.
+
+## 8. 12. 2026 – Verze 1.4: Petr k náčrtu 4 („zatím ne OK“)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Po náčrtu 4: ještě jedno kolo“:
+  > Dockside Jam v1.4 – náčrt 4: zatím ne OK, ještě jedno kolo úprav. Pořád nepushovat ani nemergovat.
+  >
+  > 1. Hrací plocha (parkoviště) celkově: v předloze je to lehký, světlejší asfalt, který přirozeně navazuje na dlažbu, s jemným tenkým okrajem a mírnou průhledností / prolnutím do dlažby. Žádný vyvýšený obrubník, žádné patníky kolem, žádný tmavý těžký blok. Obrubník (CURB) z parkoviště odstraň a okraj udělej jako v předloze. Barva asfaltu teplá a světlejší, ať plocha nepůsobí jako tmavý ostrov na dlažbě.
+  > 2. Parkoviště: pravidelná hustá mřížka jako v předloze. Každé auto má vlastní stání odpovídající jeho směru (svislá auta úzká a dlouhá stání, vodorovná naopak), auto vyplní stání asi na 85–90 % v obou rozměrech. Žádná velká prázdná pole různých velikostí. Čáry stání tenké a bílé jako v předloze.
+  > 3. Srovnávej férově: udělej snímek husté úrovně se 3 sloupci a plným parkovištěm (podobné úrovni 12 v předloze), ne řídkou úroveň 5. Úroveň 5 ukaž navíc.
+  > 4. Paluba trajektu: místa na palubě ve 2 sloupcích jako v předloze, naložená auta velká a dobře viditelná, se stínem. Paluba v perspektivě (vzadu užší), ne obdélník.
+  > 5. Nakládací rampa je pořád plochá 2D. V předloze je to šikmá rampa ve 3D: vede z mola nahoru na palubu, má viditelnou tloušťku (boční hranu), stín na vodě a molu a chevrony v perspektivě (vzadu menší). Udělej ji ve stejné perspektivě jako zbytek scény. Pokud to s nynějším obrázkem RAMP nepůjde, napiš mi, jaký obrázek potřebuješ, a já ho vygeneruju.
+  > 6. Perspektiva celé scény výrazněji: zadní řada parkoviště zhruba o 25–30 % menší než přední, boky se sbíhají víc. Klidně zvyš úhel, dokud to nebude odpovídat předloze.
+  > 7. Červenou ztmav o další stupeň, ať je ΔE proti oranžové aspoň 20. Aktualizuj tabulku.
+  > 8. PAINT-WEAR dodám nový, zapoj ho, až přijde. CURB už nepotřebujeme. Pokud by se pro nový okraj plochy hodil jiný obrázek, napiš jaký.
+  > 9. Do promptu pro trajekty doplň: „at least 24 px of fully transparent space between neighbouring ferries, all ten hulls exactly the same width“.
+  >
+  > Pak pošli náčrt 5 na 390×844 a 432×768 vedle předlohy (hustá úroveň i úroveň 5) a čekej na OK.
+- **Co ruší:**
+  - obrubník kolem parkoviště a fronty (Doplnění po náčrtu bod 2, Doplněk A „obrubník + písek/prach“, Po náčrtu 2 bod A3) a obrázek CURB; okraj plochy je tenký, světlý a prolnutý do dlažby jako v předloze;
+  - kreslení čtvercových políček: každé auto má stání podle svého směru (svislé auto úzké a dlouhé, vodorovné široké a krátké), auto ho vyplní na 85–90 % v obou rozměrech. Logická mřížka úrovně a pravidla tahu se nemění.
+- **Volba manažera ke stáním** (k potvrzení: ne): logická buňka zůstává; stání se kreslí kolem auta v jeho směru (délka auta podél směru, šířka napříč, auto 85–90 % stání), v pravidelném rastru buněk. Prázdná buňka je holý asfalt bez vlastního rámu, takže nevznikají velká pole různých velikostí. Dvoupolíčková vozidla mají jedno stání přes dvě buňky.
+- **Hustá úroveň pro srovnání (bod 3):** úroveň kampaně se 3 sloupci a nejvyšším počtem aut na začátku; vybere vývojář a zapíše ji do měření.
+- **Červená (bod 7):** cíl se ztmaví tak, aby ΔE2000 R/O byla aspoň 20 i v nejhorším spritu. Test se upraví na nový cíl.
+- **Obrázky:** CURB se přestává používat. RAMP a okraj plochy: když je bez nového obrázku nejde udělat, pošle se Petrovi přesná specifikace a pokračuje se nejlepší verzí s nynějšími obrázky. PAINT-WEAR se zapojí, až ho Petr dodá.
+- **Postup:** WP21d sketch5 ve `wp/wp21-view`, jedno kolo vizuální kontroly, pak STOP do Petrova OK. Nepushovat, nemergovat.
+
+## 8. 12. 2026 – Verze 1.4: jízdní pruhy místo stání, nový PAINT-WEAR (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Oprava k bodu 2 náčrtu 4 a nový PAINT-WEAR“:
+  > Nový PAINT-WEAR je v /Users/petrstastny/Documents/Projekty/hry/dockside-jam-obrazky/hotove/PAINT-WEAR.png (1024×1024, bílá 100 % + plně průhledná ošoupaná místa 23 %, dlaždice bez švu). Zapoj ho do náčrtu 5; fullAlpha převod už není potřeba, krytí je binární.
+  > Oprava k bodu 2: předloha nemá mřížku stání, ale jízdní pruhy s bílými čárami a směrovými šipkami, ve kterých auta stojí natěsno. Udělej to stejně jako v předloze – čáry oddělují pruhy, ne jednotlivá auta.
+- **Co ruší:** stání pro každé auto z bodu 2 „Po náčrtu 4“ i volbu manažera ke stáním (LOG výše). Parkoviště má jízdní pruhy oddělené tenkými bílými čarami, se směrovými šipkami, a auta v nich stojí natěsno jako v předloze. Vyplnění auta 85–90 % platí dál vůči šířce pruhu a rozteči aut.
+- **PAINT-WEAR:** nový soubor (bílá 100 %, 23 % plně průhledných míst) se zapojí bez převodu `fullAlpha`.
+- **Hustá úroveň pro srovnání** (volba manažera, k potvrzení: ano): Petr napsal „3 sloupce, podobné úrovni 12 v předloze“, ale předloha má 4 sloupce. Náčrt 5 proto ukáže marseille/15 (3 × 6, nejvíc aut ze 3sloupcových úrovní), rovinj/12 (4 × 3 jako předloha) a úroveň 5. Petr vybere, kterou hustou úroveň chce pro srovnání dál.
+- **Výsledky prvního průchodu WP21d** (stání, a63bb6c až 44cf5f6):
+  - zadní řada o 27,5 % menší;
+  - sbíhání boků 0,61–0,67 (předloha 0,858, Petr chtěl víc);
+  - asfalt světlejší, ΔE k předloze asi 9;
+  - R/O 22,9;
+  - rampa skloněná deska bez nového obrázku.
+  Pruhy se doplní ve stejném balíčku.
+
+## 8. 12. 2026 – Verze 1.4: náčrt 5 (WP21d)
+
+- **WP21d** (`wp/wp21-view`, a63bb6c až 6a4e1b3):
+  - obrubník a CURB pryč, asfalt světlejší (L 65–67, ΔE k předloze 7–9);
+  - jízdní pruhy místo stání, auto 0,86–0,88 pruhu i rozteče;
+  - zadní řada o 25,5 % menší, sbíhání parkoviště 0,63–0,70;
+  - paluba ve 2 sloupcích, vzadu užší (0,80–0,89);
+  - rampa jako skloněná deska;
+  - červená o stupeň tmavší (R/O nejméně 22,9);
+  - nový PAINT-WEAR bez fullAlpha.
+  Kontroly manažera: lint, typecheck, test, build OK. Vývojář: celá e2e v Chromiu 204 prošlo.
+- **Šipky pruhů** (volba vývojáře, k potvrzení: ano): samostatné šipky pruhů nejsou. Pruhy v našich úrovních nemají jeden směr (auta v pruhu míří proti sobě a mění se po zamíchání), směr ukazují chevrony před auty.
+- **Visual reviewer náčrtu 5 (1 kolo):** bez blockeru. Splněno: zadní řada, červená, auto v pruhu číselně, obrubník pryč. Major, otevřené:
+  - rampa pořád působí plochá, chce nový obrázek RAMP-3D;
+  - asfalt má ostrou hranu, není prolnutý; u marseille/15 je úzký ostrov;
+  - velká prázdná pole v řídkých řadách a slabé čáry a šipky pruhů;
+  - marseille/15 působí řídce, hustotou je předloze blíž rovinj/12.
+  Minor: nejmenší auto bez dosahu 40,8 px (s dosahem 46 px), trajekt o 10 % širší, slabý stín na palubě, PAINT-WEAR na snímku sotva znát.
+
+## 8. 12. 2026 – Verze 1.4: Petr k náčrtu 5 („NE, krok zpátky“)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Po náčrtu 5: NE, doslovně podle předlohy“:
+  > Dockside Jam v1.4 – náčrt 5: NE. Je to krok zpátky, parkoviště vypadá úplně jinak než předloha. Pořád nepushovat ani nemergovat.
+  >
+  > Oprava zadání: perspektivu jsem přehnal. Předloha má zadní řadu jen asi o 14 % menší a parkoviště je skoro obdélník. Vrať perspektivu na úroveň předlohy (zadní řada max. 10–15 % menší, boky jen mírně sbíhavé). Žádný výrazný lichoběžník.
+  >
+  > Náčrt 6 – drž se předlohy co nejdoslovněji, měř proti ní v pixelech:
+  > 1. Srovnávej na Rovinj 12 (4 × 3 jako předloha), úroveň 5 už nedávej.
+  > 2. Parkoviště přes skoro celou šířku obrazovky jako v předloze (okraje dlažby po stranách jen pár procent), výškou až k tlačítkům dole.
+  > 3. Auta stejně velká jako v předloze (změř šířku auta v px proti šířce okna a dodrž), stojí natěsno, mezery mezi auty jako v předloze.
+  > 4. Čáry pruhů bílé, cca 3 px, dobře viditelné. Mezi pruhy bílé šipky jako v předloze (↑ ← →). Tvoje řešení s chevrony před auty beru, ale musí být stejně výrazné jako šipky v předloze.
+  > 5. Okraj asfaltu prolnutý do dlažby (CSS), žádná ostrá hrana.
+  > 6. Paluby trajektů: 2 sloupce míst jako v předloze, naložená auta velká a se stínem.
+  > 7. Rampy: použij RAMP-3D, Petr ho dodá. Do té doby nech současnou.
+  >
+  > Pošli náčrt 6 na 390×844 a 432×768 vedle předlohy, s tabulkou měření (šířka parkoviště, šířka auta, zmenšení zadní řady – vše jako podíl šířky okna, hra vs. předloha) a čekej na OK.
+- **Co ruší:** cíl 25–30 % a silnější sbíhání z „Po náčrtu 4“ bod 6. Perspektiva se vrací na úroveň předlohy: zadní řada nejvýš o 10–15 % menší, parkoviště skoro obdélník.
+- **Rozhodnuto Petrem (dřívější body k potvrzení):**
+  - srovnávací úroveň je rovinj/12, úroveň 5 už se neukazuje;
+  - chevrony před auty místo samostatných šipek pruhů bere, musí ale být stejně výrazné jako šipky v předloze;
+  - RAMP-3D dodá Petr, do té doby zůstává nynější rampa.
+- **Upřesnění ředitele a manažera** (k potvrzení: ne):
+  - Náčrt 6 se doslovně měří proti předloze v pixelech.
+  - Velikost parkoviště se bere z pásu, ne z pevného měřítka buňky ani z velikosti mřížky: asi 95 % šířky okna a výška až k tlačítkům.
+  - Šířka auta odpovídá šířce auta v předloze jako podíl šířky okna.
+  - Manažer před odesláním porovná složené snímky sám a když náčrt předlohu viditelně nepřipomíná, nechá ho opravit. Dvakrát po sobě „NE“ nesmí přijít.
+
+## 8. 12. 2026 – Verze 1.4: doplnění k náčrtu 6, RAMP-3D a překryv s předlohou (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Doplnění k náčrtu 6: RAMP-3D a překryv s předlohou“:
+  > Dockside Jam v1.4 – doplnění k náčrtu 6 (nový obrázek a změna postupu). Pořád nepushovat ani nemergovat.
+  >
+  > 1. RAMP-3D je hotový: /Users/petrstastny/Documents/Projekty/hry/dockside-jam-obrazky/hotove/RAMP-3D.png (1024×768, průhledné pozadí, šikmá rampa v pohledu ~62°, vzadu užší, viditelná tloušťka vpředu, zábradlí s červeno-bílými pruhy, plocha neutrálně šedá #d8d8d8 pro obarvení). Zapoj ho do náčrtu 6, chevrony přidej kódem.
+  >
+  > 2. Hlavní problém ale není rampa – je to parkoviště a velikost aut. Po pěti kolech měním postup:
+  >    a) Překryvné srovnání: ve vývojovém buildu udělej přepínač, který přes hru položí předlohu pristav-uroven.png se 50% průhledností (zarovnanou na šířku okna 432×768). Vývojář ladí rozložení přímo proti ní, dokud se parkoviště, auta, trajekty a tlačítka nekryjí s předlohou. Do náčrtu přidej i snímek tohoto překryvu.
+  >    b) Pokud se CSS 3D (rotateX) nedaří dostat na vzhled předlohy, zahoď ho. Předloha je ve skutečnosti skoro plochý pohled shora s mírnou perspektivou. Klidně postav plochou mřížku a perspektivu jen naznač (mírné zúžení vzadu, sprity aut kreslené z úhlu 62°). Cíl je vypadat jako předloha, ne technicky správné 3D.
+  >    c) Hotové je to, až se překryv s předlohou shoduje: parkoviště ±3 % šířky okna, auto ±10 % velikosti, trajekty a tlačítka na stejném místě.
+  >
+  > Zbytek zadání náčrtu 6 platí (Rovinj 12, parkoviště přes skoro celou šířku až k tlačítkům, auta stejně velká jako v předloze a natěsno, čáry 3 px, výrazné chevrony, prolnutý okraj asfaltu, paluby se 2 sloupci velkých aut se stínem, zadní řada max. 10–15 % menší).
+  >
+  > Pošli náčrt 6 na 390×844 a 432×768 vedle předlohy + snímek překryvu + tabulku měření a čekej na OK.
+- **Co ruší:** povinnost „skutečné perspektivy roviny (CSS 3D)“ z „Po náčrtu 2“ bod A1. Smí to být plochá mřížka s naznačenou perspektivou, rozhoduje shoda s předlohou.
+- **Přijetí náčrtu:** shoda v překryvu – parkoviště ±3 % šířky okna, auto ±10 % velikosti, trajekty a tlačítka na stejném místě. Odchylky se změří a jdou do tabulky.
+- **Překryv jen ve vývoji** (ředitel, k potvrzení: ne): přepínač podmíněný `import.meta.env.DEV` nebo dev parametrem v adrese. Do produkčního buildu se nedostane obrázek předlohy ani kód přepínače, ověří se v build výstupu.
+- **RAMP-3D** se převede přes `tools/art/surfaces.ts`, chevrony kreslí kód.
+
+## 8. 12. 2026 – Verze 1.4: náčrt 6 (WP21e)
+
+- **WP21e** (`wp/wp21-view`, 07de85a, 9df8da9, 7895e3e). Rozložení herní obrazovky je doslova podle předlohy, laděné v překryvu (`?reference`, jen ve vývojovém buildu, v `dist` není):
+  - parkoviště vyplní pás (asfalt 0,98 šířky okna dole);
+  - buňka je nejvýš rozteč předlohy, takže auta nikdy nejsou větší než v předloze;
+  - zadní řada o 10 % menší;
+  - plochá mřížka s naznačenou perspektivou místo CSS 3D (bod 2b);
+  - pruhy 3 px, šipky jako v předloze;
+  - RAMP-3D zapojený, chevrony bílé v poměru předlohy.
+- **Shoda v překryvu (bod 2c) na 432 × 768:** parkoviště 2,4 bodu (limit 3), auto 4,5 % (limit 10), trajekty 1,3 bodu, tlačítka 1,1 bodu. Na 390 × 844 trajekty o 3,4 bodu širší, protože úzký sloupec je záměrně zvětšuje (v1.4, 40 % na telefonu).
+- **Šipky** (volba manažera, k potvrzení: ne): ve volném políčku je šipka v plné velikosti předlohy. V mezeře mezi auty je co největší, ale nikdy nepřekryje auto, takže tam je kratší (0,029–0,072 šířky okna). Mezera mezi auty je jako v předloze (0,033).
+- **Visual review:**
+  - Kontrola celku: rozložení sedí, šipky byly slabé (major) a na 390 nad mřížkou zůstávala prázdná plocha asfaltu (major).
+  - Kontrola oprav: prázdná plocha, čáry 3 px a „…“ 44 px opraveny. Šipky vyřešil další krok, náčrt zkontroloval manažer.
+  - Otevřené minor: tvar aut (brouci proti sedanům předlohy; sprity jsou Petrovy), chybějící scenérie předlohy (dům, maják, lana), na 390 dlažba mezi frontou a parkovištěm, „…“ navíc proti předloze.
+
+## 8. 12. 2026 – Verze 1.4: náčrt 6 schválen, dodělávka (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Náčrt 6 schválen, dodělávka“:
+  > Dockside Jam v1.4 – náčrt 6: OK. Pokračuj na dodělávku s těmito úpravami (pořád nemergovat do main bez mého OK k PR):
+  >
+  > 1. 390 × 844 (a podobné úzké vysoké telefony): odstraň pás prázdné dlažby mezi frontou a parkovištěm. Parkoviště drž těsně pod frontou jako v předloze; volné místo nejdřív využij na větší parkoviště (auta ale nejvýš o 10 % větší než v předloze), zbytek dej pod tlačítka.
+  > 2. Paluby trajektů: místa na palubě jako v předloze – mřížka podle kapacity (2 sloupce), naložená auta velká (šířka auta na palubě ≈ 0,2 šířky trajektu jako teď, ale celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy). Prázdná místa se světlou ikonkou auta jako v předloze.
+  > 3. Pak podle plánu: rozložení na šířku, úvod a mapa přes celou obrazovku, snímky v pěti rozlišeních, code review, PR a CI. Před PR mi pošli snímky (390×844, 432×768, 1366×768, 1920×1080, 844×390) vedle předlohy.
+  >
+  > Sprity aut (brouci vs. sedany předlohy) teď neměň – řešíme samostatně po v1.4.
+- **Co mění:** na úzkých vysokých telefonech je parkoviště těsně pod frontou. Volné místo zvětší parkoviště, auta nejvýš o 10 % větší než v předloze, a zbytek jde pod tlačítka. Pevné pásy v1.4 pro frontu a parkoviště tam neplatí.
+- **Paluby:** celá paluba vyplněná místy podle kapacity ve 2 sloupcích. Auto na palubě má asi 0,2 šířky trajektu. Prázdná místa mají světlou ikonu auta.
+- **Sprity vozidel** se ve v1.4 nemění (brouci proti sedanům předlohy se řeší po v1.4).
+- **Brána (ředitel):** před pushem `release/**` (nasazuje sdílený náhled) a před otevřením PR STOP. Řediteli se pošlou snímky 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080 a 844 × 390 vedle předlohy a verdikt vizuální kontroly. U 844 × 390 se uvede, jestli jde o dotykové zařízení (výzva k otočení) nebo myš. Do `main` se nikdy nemerguje.
+- **Postup manažera** (k potvrzení: ne):
+  - Dva souběžné balíčky v oddělených souborech:
+    - WP21f ve `wp/wp21-view`: body 1 a 2, rozložení na šířku podle B2, snímky hry;
+    - WP23 cover ve `wp/wp23-cover`: úvod a mapa přes celou obrazovku (D4), body přístavů na mapě přepočtené podle ořezu.
+  - Potom code review celého WP21 a WP23, merge do `release/dockside-jam-v1.4` a kontrola celku (reviewer opus, QA, Codex, vizuální kontrola).
+
+## 8. 12. 2026 – Verze 1.4: upravené znění OK k náčrtu 6 (Petr)
+
+- **Platí upravené znění** zprávy, doslova v BRIEF, sekce v1.4, „Náčrt 6 schválen, dodělávka (… upravené znění)“. Nahrazuje první verzi zapsanou výše:
+  > Dockside Jam v1.4 – náčrt 6: OK. Pokračuj na dodělávku s těmito úpravami (pořád nemergovat do main bez mého OK k PR):
+  >
+  > 1. Auta větší: brouci zůstávají, ale ať vyplní své pruhy jako sedany v předloze. Zvětši sprity aut na parkovišti zhruba o 15–20 % (u brouka hlavně do šířky a výšky, ať působí stejně „plně“ jako auta předlohy), tolerance ±10 % z bodu 2c pro velikost auta tím ruším. Mezery mezi auty za sebou drž jako v předloze, šipky nesmí překrýt auta. Stejně zvětši auta ve frontě a na palubách.
+  > 2. 390 × 844 (a podobné úzké vysoké telefony): odstraň pás prázdné dlažby mezi frontou a parkovištěm. Parkoviště drž těsně pod frontou jako v předloze; volné místo nejdřív využij na větší parkoviště, zbytek dej pod tlačítka.
+  > 3. Paluby trajektů: místa na palubě jako v předloze – mřížka podle kapacity (2 sloupce), naložená auta velká, celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy. Prázdná místa se světlou ikonkou auta jako v předloze.
+  > 4. Pak podle plánu: rozložení na šířku, úvod a mapa přes celou obrazovku, snímky v pěti rozlišeních, code review, PR a CI. Před PR mi pošli snímky (390×844, 432×768, 1366×768, 1920×1080, 844×390) vedle předlohy.
+- **Změny proti první verzi:**
+  - auta na parkovišti, ve frontě a na palubách jsou zhruba o 15–20 % větší, u brouka hlavně do šířky a výšky, aby vyplnila pruhy jako sedany předlohy;
+  - tolerance ±10 % velikosti auta (bod 2c) a strop „nejvýš o 10 % větší než předloha“ se ruší;
+  - mezery mezi auty za sebou zůstávají podle předlohy a šipky nesmí překrýt auta.
+- **Dál platí:** brána před pushem `release/**` a před PR (snímky 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080, 844 × 390 vedle předlohy, u 844 × 390 dotyk nebo myš), do `main` se nikdy nemerguje, sprity vozidel se nemění.
+
+## 8. 12. 2026 – Verze 1.4: doplněk k WP21f, nejplnější pruh (Petr)
+
+- **Petrova zpráva doslova** (také v BRIEF, sekce v1.4, „Doplněk k WP21f: nejplnější pruh“):
+  > Dockside Jam v1.4 – doplněk k WP21f: když se zvětšená auta s mezerami podle předlohy nevejdou do nejdelšího pruhu v kampani, zvětši parkoviště (na úkor prostoru pod tlačítky, na šířku na úkor okraje náměstí). Auta ani mezery kvůli tomu nezmenšuj. Do měření v JSON přidej nejplnější pruh v kampani a jestli se vešel. Pokud se nevejde ani tak, zastav se a pošli mi snímek.
+- **Jak to provedu (manažer):**
+  - nejplnější pruh se počítá z dat všech 480 úrovní, ne odhadem;
+  - do měřicího JSON přibude úroveň, pruh a počet aut nejplnějšího pruhu a to, jestli se vejde na 390 × 844, 432 × 768 a na velikostech na šířku;
+  - když se nevejde ani po zvětšení parkoviště, práce se zastaví a řediteli jde snímek té úrovně;
+  - brána před pushem `release/**` a před PR dál platí.
+
+## 8. 12. 2026 – Verze 1.4: scéna úvodu na malém telefonu (manažer, k potvrzení)
+
+- **Otázka:** úvod je teď přes celé okno (cover) a trajekty musí ležet na hraně nábřeží obrázku. Na malém telefonu se mezi hranu nábřeží a kartu menu nevejdou. Co s tím?
+- **Rozhodnutí:** karta menu má přednost. Scéna se zmenšuje po krocích: plná, jen fronta, jen trajekty, a nakonec se skryje.
+  - Na 390 × 844: trajekty a fronta (nový hráč), jen trajekty (vracející se hráč s řádkem odznaků).
+  - Na 360 × 640 a 375 × 667: trajekty u nového hráče, u vracejícího se hráče skryté.
+  - Na 320 × 568: skryté vždy.
+  - Obrázek přístavu je vidět vždy.
+- **Důvod:**
+  - ovládání musí zůstat celé vidět;
+  - zmenšovat trajekty mimo hranu nábřeží by porušilo doplněk D;
+  - zmenšovat kartu by šlo proti cílům 44 px.
+- **K potvrzení Petrem:** ano.
+
+## 8. 12. 2026 – Verze 1.4: místa na palubách (arbitr, k potvrzení)
+
+- **Otázka:** bod 3 dodělávky chce „mřížka podle kapacity (2 sloupce), … celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy“. Kapacitu 1 má 3497 trajektů, 2 má 1082, 3 má 435 a 4 má 163. Paluba dělená podle kapacity proto u 90 % trajektů nechává malé auto v dlouhém místě. Vizuální reviewer to označil jako major.
+- **Rozhodnutí (arbitr, možnost B):**
+  - paluba je vždy pevná mřížka 2 sloupce × 2 řady míst velikosti auta;
+  - otevřeno je přesně `capacity` míst se světlou ikonou auta a plní se od přídě;
+  - zbylá místa jsou zavřená: ztmavená nebo šrafovaná, bez ikony, odlišená i bez barvy;
+  - auto vyplní své místo a je stejně velké u všech kapacit;
+  - logika ani data se nemění.
+- **Důvod:** jen tak platí všechny části pokynu najednou (celá paluba v místech, velká auta, světlé ikony) a kapacitu ukazuje počet otevřených míst.
+  - Možnost „jen světlejší ikona“ nechává malé auto v dlouhém místě.
+  - Možnost „místa jen u přídě“ nechává prázdnou palubu.
+  - Možnost „auto velké jako místo“ by měnila velikost aut trajekt od trajektu.
+- **K potvrzení Petrem:** ano. „Mřížka podle kapacity“ se tu vykládá jako pevná mřížka 2 × 2, ve které je otevřeno tolik míst, kolik je kapacita.
+
+## 8. 12. 2026 – Verze 1.4: pořadí otevřených míst na palubě (manažer, k potvrzení)
+
+- **Otázka:** při kapacitě 2 se nedají splnit obě pravidla „otevřená místa od přídě“ a „dodávka zabírá dvě místa za sebou“. Prázdný trajekt ukazuje otevřenou přední řadu, dodávka pak zajede i na místo, které bylo vidět zavřené. Týká se to 401 trajektů s dodávkou stejné barvy.
+- **Rozhodnutí:** otevřená místa se plní po sloupcích od přídě: (levý, příď), (levý, záď), (pravý, příď), (pravý, záď).
+  - Kapacita 1: levé místo u přídě.
+  - Kapacita 2: celý levý sloupec.
+  - Kapacita 3: levý sloupec a pravé místo u přídě.
+  - Kapacita 4: všechna místa.
+  - Dodávka tak vždy stojí jen na místech, která byla vidět jako otevřená, a zavřené místo se nikdy neotevře ani neobsadí.
+- **Důvod:** zavřené místo musí hráči spolehlivě říkat „sem nic nepřijde“. První místo dál leží u přídě. Jde jen o vykreslení, dá se levně vrátit.
+- **K potvrzení Petrem:** ano.
+
+## 8. 12. 2026 – Verze 1.4: kontrola celku a upřesnění mechanik
+
+- **Kontrola celku (reviewer opus, Codex, QA, vizuální kontrola) na dab3c3b.** Reviewer a Codex shodně našli tyto nálezy:
+  - při přestavbě zmizelo značení ledu a výhybky (blocker);
+  - kód dvojice je jen pro čtečky (blocker);
+  - chybí pořadí trajektů stejné barvy (major);
+  - posunuté body mapy se překrývají (major);
+  - auto na palubě je na obrazovce jen o 12,9–14,1 % větší (major).
+  QA ani vizuální kontrola blocker ani major nenašly. Opravy jdou ve větvích `wp/release-mechanics` a `wp/release-map`.
+- **Upřesnění bodu 3 rozhodnutí o mechanikách (arbitr), páry.** Data ani logika žádné dvojice aut neznají, páry jsou dva trajekty se stejným kódem (BRIEF §5 „Párový odjezd“). Proto:
+  - kód dvojice je jako cedulka u rampy každého spárovaného trajektu;
+  - když jsou oba aktivní trajekty spárované, spojí jejich rampy namalovaná čára na asfaltu nábřeží;
+  - informaci nese cedulka a text „Čeká na druhou loď“, čára je jen spojnice.
+  K potvrzení: ne. Jde o upřesnění v duchu potvrzeného rozhodnutí a BRIEF §5.
+- **Upřesnění bodu 3, výhybka (arbitr).**
+  - Ohnutá šipka zůstává před autem.
+  - Kolečko s číslem cílového trajektu (aspoň 14 px) leží před autem, když je políčko volné.
+  - Když je políčko před autem obsazené, leží kolečko v okrajovém pruhu asfaltu na konci dráhy auta. Víc koleček v jedné řadě stojí vedle sebe a nepřekrývají se.
+  - Kolečko nikdy nepřekrývá auto.
+  Důvod: v mezeře 7–10 px by číslo nebylo čitelné. K potvrzení: ne, jde to levně změnit.
+- **Mapa (manažer).** Bod, který by cover ořízl nebo který leží na cíli jiného přístavu, se posune na nejbližší volné místo na viditelné mapě. Cíle 44 px se nikdy nepřekrývají. Ostatní body sedí na datech ±2 px. K potvrzení: ne.
+
+## 8. 12. 2026 – Verze 1.4: číslo mola u výhybky na autě (arbitr)
+
+- **Otázka:** kolečko s číslem mola v okrajovém pruhu (upřesnění výše) nejde přiřadit k autu. Vizuální reviewer to označil jako major. Kolečka se navíc na kraji překrývají (code reviewer, blocker; geiranger/20 a další).
+- **Rozhodnutí (arbitr, možnost d):** kolečko s číslem mola (aspoň 14 px) leží vždy na zadním rohu vlastního auta, proti směru jízdy. Ohnutá šipka zůstává před autem na asfaltu. Nahrazuje to větu o okrajovém pruhu, kód pro okrajový pruh a rozmisťování koleček se odstraní.
+- **Důvod:**
+  - přiřazení k autu je jednoznačné;
+  - kolečka se nikdy nepřekrývají a není potřeba algoritmus rozmístění;
+  - odpovídá to precedentu čísla v ledu na autě.
+  Pravidlo „bez symbolů přes auto“ se týkalo symbolů barev a šipek směru.
+- **K potvrzení Petrem:** ne, jde to levně změnit.
+
+## 8. 12. 2026 – Verze 1.4: brána, na výšku OK, na šířku oprav (Petr)
+
+- **Petrova zpráva doslova** (také v BRIEF, sekce v1.4, „Brána v1.4: na výšku OK, na šířku oprav“):
+  > Dockside Jam v1.4 – brána: na výšku OK, na šířku oprav před merge.
+  >
+  > Pushni release, otevři PR do main (bez merge) a nasaď Pages. Chci si to zahrát na telefonu.
+  > Na šířku (1366 × 768, 1920 × 1080, 2560 × 1440) to nesplňuje B2, oprav to ve stejné větvi před merge:
+  > Parkoviště vyplní náměstí, výšku i šířku s malým okrajem. Auta se zvětší úměrně, ne jen rozestupy.
+  > Fronta P je přímo nad parkovištěm nebo těsně vedle něj, ne dole vlevo daleko od něj.
+  > Tlačítka Zpět, Zamíchat a „…“ jsou pohromadě v jedné skupině. Mince a pauza jsou vpravo nahoře jako v předloze.
+  > Velká prázdná dlažba nesmí zůstat. Když náměstí v kulise nestačí, posuň výřez kulisy (cover) tak, aby náměstí zabralo víc okna.
+  > Před commitem mi pošli snímky 1366 × 768 a 1920 × 1080 vedle předlohy.
+  > Paluby: zavřená místa nejsou tmavá. Mají barvu paluby a jemné světlé šrafování, prázdná otevřená místa bílou ikonu auta jako v předloze. Paluba má celkově působit světle jako v předloze.
+  > Rozhodnutí k potvrzení beru: mřížka 2 × 2 s otevřenými místy podle kapacity, plnění po sloupcích od přídě, skryté trajekty na úvodu malých telefonů a čára dvojice mezi rampami.
+  > Zbytek (krátké šipky na úzkých mezerách, popisky Tallinn, Gdańsk a Helsinki na mapě) nech jako otevřené body po v1.4.
+- **Potvrzeno Petrem, už není k potvrzení:**
+  - paluby jako pevná mřížka 2 × 2, otevřených tolik míst, kolik je kapacita;
+  - místa na palubě se plní po sloupcích od přídě;
+  - na malých telefonech se trajekty na úvodu skryjí;
+  - čára dvojice vede mezi rampami.
+- **Otevřené body po v1.4:**
+  - krátké šipky v úzkých mezerách (např. split/10 na telefonu);
+  - popisky Tallinn, Gdańsk a Helsinki na mapě 390 × 844.
+- **Postup (manažer):**
+  1. Push `release/dockside-jam-v1.4`, který nasadí Pages, a PR do `main` bez merge. Počkat na CI a Pages.
+  2. Ve stejné větvi oprava na šířku (1366 × 768, 1920 × 1080, 2560 × 1440):
+     - parkoviště vyplní náměstí na výšku i na šířku s malým okrajem;
+     - auta se zvětší úměrně;
+     - fronta P je přímo nad parkovištěm nebo těsně vedle něj;
+     - Zpět, Zamíchat a „…“ jsou v jedné skupině;
+     - mince a pauza jsou vpravo nahoře;
+     - žádná velká prázdná dlažba, případně se posune výřez kulisy.
+  3. Oprava palub pro všechna rozložení:
+     - zavřená místa v barvě paluby s jemným světlým šrafováním;
+     - prázdná otevřená místa s bílou ikonou;
+     - paluba celkově světlá.
+  4. Brána: snímky 1366 × 768 a 1920 × 1080 vedle předlohy pošlu Petrovi před commitem opravy na šířku. Do jeho OK nic necommitovat ani nepushovat.

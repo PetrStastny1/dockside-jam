@@ -1,8 +1,8 @@
 // The harbour backdrop of a port (BRIEF §9 "Kulisa"): a delivered picture when the port has one, otherwise a drawn
 // stand-in from `placeholderBg`, with the bought upgrades on top. Used by the game screen and the Harbour screen.
 //
-// The picture leaves fixed places free for the game (docs/art/PROMPTY.md); the game screen lays its parts over them
-// (layout.ts) and always shows the picture whole in height.
+// The picture leaves fixed places free for the game (docs/art/PROMPTY.md); the game screen covers the window with it
+// and lays its parts over those places (layout.ts).
 
 import type { Port, Skyline, Upgrade, UpgradeShape } from '../../content/types.ts'
 
@@ -37,9 +37,10 @@ export const BACKDROP_ZONES: Record<Orientation, Record<ZoneName, ZoneShare>> = 
     tools: { x0: 0.05, x1: 0.95, y0: 0.88, y1: 1 },
   },
   landscape: {
-    sea: { x0: 0.03, x1: 0.47, y0: 0.08, y1: 0.52 },
+    sea: { x0: 0, x1: 0.49, y0: 0.08, y1: 0.52 },
     queue: { x0: 0.03, x1: 0.48, y0: 0.53, y1: 0.66 },
-    board: { x0: 0.52, x1: 0.97, y0: 0.08, y1: 0.95 },
+    // The paved square between the quay edge and the house, under the far shore.
+    board: { x0: 0.52, x1: 0.93, y0: 0.13, y1: 0.97 },
     tools: { x0: 0, x1: 0.5, y0: 0.66, y1: 1 },
   },
 }

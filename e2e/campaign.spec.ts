@@ -47,13 +47,13 @@ for (const viewport of [
   { width: 320, height: 568 },
   { width: 568, height: 320 },
 ]) {
-  test(`${viewport.width} × ${viewport.height}: the last level shows both schedules, all ${COLOURS} symbols and the board`, async ({ page }, testInfo) => {
+  test(`${viewport.width} × ${viewport.height}: the last level shows both schedules, all ${COLOURS} colours by name and the board`, async ({ page }, testInfo) => {
     await page.setViewportSize(viewport)
     const errors = await openLastLevel(page)
     await idle(page)
 
     for (const berth of [0, 1]) {
-      for (const part of ['.ship-wrap', '.ferry-info', '.next-ferry']) {
+      for (const part of ['.ship-wrap', '.ramp']) {
         await expect(page.locator(`.berth[data-berth="${berth}"] ${part}`)).toBeInViewport({ ratio: 1 })
       }
     }
@@ -67,15 +67,20 @@ for (const viewport of [
     expect(shownTypes.length, 'more than the two default vehicle types drive').toBeGreaterThan(2)
     await testInfo.attach(`board-${viewport.width}x${viewport.height}`, { body: await page.screenshot(), contentType: 'image/png' })
 
+    await page.locator('[data-tool="more"]').click()
     await page.locator('[data-tool="schedule"]').click()
     const schedule = page.locator('dialog.schedule')
     await expect(schedule).toBeVisible()
-    const colours = await schedule.locator('.patch[data-color]').evaluateAll((patches) => new Set(patches.map((patch) => patch.getAttribute('data-color'))).size)
+    const chips = schedule.locator('.colour-chip[data-color]')
+    const colours = await chips.evaluateAll((chips) => new Set(chips.map((chip) => chip.getAttribute('data-color'))).size)
     expect(colours).toBe(COLOURS)
-    for (const patch of await schedule.locator('.patch[data-color]').all()) {
-      await patch.scrollIntoViewIfNeeded()
-      await expect(patch).toBeInViewport()
+    // Every colour is its chip and its name, no symbol anywhere.
+    for (const row of await schedule.locator('li').all()) {
+      await row.scrollIntoViewIfNeeded()
+      await expect(row.locator('.colour-chip')).toBeInViewport()
+      await expect(row.locator('.schedule-color')).not.toHaveText('')
     }
+    await expect(page.locator('.symbol, .patch .symbol')).toHaveCount(0)
     // The list scrolls under the berth headings, which stay visible (BRIEF §10 "Rozpis").
     for (const heading of await schedule.locator('h3').all()) await expect(heading).toBeInViewport()
     await expect(schedule.locator('.schedule-close')).toBeInViewport()

@@ -73,18 +73,22 @@ test('title screen: CSS zoom grows the card by the shell scale and keeps it insi
   await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--shell-scale'))).toBe(String(shellScaleFor(2560, 1440)))
   const at2560 = await rectOf(card)
   const layout = await rectOf(page.locator('main.home .home-layout'))
-  const picture = await rectOf(page.locator('main.home .home-picture'))
+  const coverPicture = await rectOf(page.locator('main.home .home-picture'))
+  expect(coverPicture.x, 'up to 16:9 the picture covers the window').toBeLessThanOrEqual(0.5)
 
   const ratio = shellScaleFor(2560, 1440) / shellScaleFor(1920, 1080)
   expect(at2560.height / at1920.height).toBeGreaterThan(ratio * 0.95)
   expect(at2560.height / at1920.height).toBeLessThan(ratio * 1.05)
   expect(at2560.width / at1920.width).toBeGreaterThan(ratio * 0.95)
   expect(at2560.width / at1920.width).toBeLessThan(ratio * 1.05)
-  expect(at2560.x, 'the card does not hang over the picture').toBeGreaterThanOrEqual(picture.x - 0.5)
-  expect(at2560.x + at2560.width).toBeLessThanOrEqual(picture.x + picture.width + 0.5)
+  expect(at2560.x, 'the card does not hang over the picture').toBeGreaterThanOrEqual(coverPicture.x - 0.5)
+  expect(at2560.x + at2560.width).toBeLessThanOrEqual(coverPicture.x + coverPicture.width + 0.5)
   expect(layout.x + layout.width).toBeLessThanOrEqual(2560 + 0.5)
-  // The strips beside the picture are its blurred continuation, not the flat sea colour of `.home`: WebKit leaves a
+  // A window wider than 16:9 keeps the scale of a 16:9 one; the strips beside the picture are its blurred continuation, not the flat sea colour of `.home`: WebKit leaves a
   // blurred layer as large as this window on a 2x screen unpainted.
+  await page.setViewportSize({ width: 2560, height: 1080 })
+  await expect.poll(async () => (await rectOf(page.locator('main.home .home-picture'))).x).toBeGreaterThan(40)
+  const picture = await rectOf(page.locator('main.home .home-picture'))
   const strip = await page.screenshot({ type: 'png' })
   const sea = await page.evaluate(() => {
     const probe = document.createElement('i')
@@ -130,7 +134,7 @@ test('map: every port name is visible and apart from the others', async ({ page 
   names.forEach((name, index) => names.slice(index + 1).forEach((other, offset) => expect(apart(name, other), `labels ${index} and ${index + offset + 1}`).toBe(true)))
 })
 
-test('game screen: the ramp is toned through the mask, its arrows stay readable and the button labels fit on one line', async ({ page }) => {
+test('game screen: the painted hull sprite is drawn, the ramp arrows stay readable and the button labels fit on one line', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const errors = await openWith(page, SCREEN_PROFILE)
   await openLevel(page, FIRST_PORT, 3)
@@ -141,47 +145,36 @@ test('game screen: the ramp is toned through the mask, its arrows stay readable 
   }
   await idle(page)
 
+  // The hull is the sprite painted in the colour of the cargo (FERRY-<n>-PAINT, WebP), decoded and drawn.
   const ship = page.locator('.ship-picture').first()
-  const tint = ship.locator('.ramp-tint[data-blend="hue"]')
-  await expect(tint).toHaveCSS('mix-blend-mode', 'color')
-  // WebKit takes `mask` as `-webkit-mask-image`; without it the tone would cover the whole hull as a flat rectangle.
-  const mask = await tint.evaluate((element) => {
-    const style = getComputedStyle(element)
-    return style.maskImage || style.webkitMaskImage
-  })
-  expect(mask).toContain('url(')
-  expect((await rectOf(ship.locator('.hull-sprite'))).width).toBeGreaterThan(0)
+  const hull = ship.locator('.hull-sprite')
+  await expect(hull).toHaveAttribute('src', /ferry-\d-[a-z]\.webp/)
+  expect(await hull.evaluate(async (image: HTMLImageElement) => (await image.decode(), image.naturalWidth))).toBeGreaterThan(0)
+  expect((await rectOf(hull)).width).toBeGreaterThan(0)
 
-  // The tone is on the ramp: the picture of the ship differs with and without it, and the toned ramp still shows the
-  // chevrons and stripes of the sprite (its lightness varies) instead of one flat colour.
-  const toned = await ship.screenshot()
-  const detail = await ship.evaluate(async (_element, png) => {
+  // The ramp in the cargo colour still shows its chevrons with their dark edge (its lightness varies), not one flat colour.
+  const ramp = await page.locator('.berth[data-berth="0"] .ramp-chevrons').screenshot()
+  const detail = await page.evaluate(async (png) => {
     const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob())
     const canvas = document.createElement('canvas')
     canvas.width = bitmap.width
     canvas.height = bitmap.height
     const context = canvas.getContext('2d')!
     context.drawImage(bitmap, 0, 0)
-    const { width, height } = bitmap
-    // The ramp is the lower middle of the picture (game.css `.ramp-tint` clip: 76.5 % down, 30.5 % in from the sides).
-    const { data } = context.getImageData(Math.round(width * 0.31), Math.round(height * 0.77), Math.round(width * 0.38), Math.round(height * 0.2))
+    const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height)
     const lightness: number[] = []
     for (let i = 0; i < data.length; i += 4) lightness.push((data[i] + data[i + 1] + data[i + 2]) / 3)
     const mean = lightness.reduce((sum, value) => sum + value, 0) / lightness.length
     const deviation = Math.sqrt(lightness.reduce((sum, value) => sum + (value - mean) ** 2, 0) / lightness.length)
     return { deviation }
-  }, toned.toString('base64'))
-  expect(detail.deviation, 'the ramp keeps its chevrons and stripes').toBeGreaterThan(8)
-  // Shot before the tone is hidden below for the comparison, or the first ramp would be grey in the picture.
+  }, ramp.toString('base64'))
+  expect(detail.deviation, 'the ramp keeps its chevrons').toBeGreaterThan(8)
   await shoot(page, 'game')
-  await tint.evaluateAll((elements) => elements.forEach((element) => ((element as HTMLElement).style.display = 'none')))
-  await ship.locator('.ramp-tint[data-blend="light"]').evaluate((element) => ((element as HTMLElement).style.display = 'none'))
-  const plain = await ship.screenshot()
-  expect(Buffer.compare(toned, plain), 'the tone changes the picture of the ramp').not.toBe(0)
 
   // `cqw` sizes the button labels: not zero, and every label is one line inside its button.
-  const labels = page.locator('.tools .tool')
-  expect(await labels.count()).toBeGreaterThanOrEqual(4)
+  await page.locator('[data-tool="more"]').click()
+  const labels = page.locator('.tool-panel .tool')
+  expect(await labels.count()).toBe(2)
   for (const tool of await labels.all()) {
     const { size, lines, fits } = await tool.evaluate((element) => {
       const label = element.querySelector<HTMLElement>('.tool-label')!

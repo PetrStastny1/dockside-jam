@@ -1,9 +1,9 @@
-// Text and marks of the ferry label and the Schedule (BRIEF §3 "Levé a pravé molo", §10 "Rozpis"): colour patch with
-// symbol, capacity, pair code and, with tide, both capacities with the valid one highlighted.
+// Text and marks of the ferry label and the Schedule (BRIEF §3 "Levé a pravé molo", §10 "Rozpis"): colour chip in the
+// Schedule, capacity, pair code and, with tide, both capacities with the valid one highlighted.
 
 import type { ColorId } from '../../content/types.ts'
 import { iconSvg } from '../../game/render/icons.ts'
-import { patchHtml } from '../../game/render/symbols.ts'
+import { patchStyle } from '../../game/render/patchColour.ts'
 import type { FerryRules } from '../../game/logic/types.ts'
 import type { Translate } from '../../i18n/index.ts'
 
@@ -28,8 +28,15 @@ function tideHtml(t: Translate, ferry: FerryRules, valid: number | null): string
 export function ferryInfoHtml(t: Translate, ferry: FerryRules | null, capacity: number, used: number): string {
   if (ferry === null) return ''
   const label = t('game.berth.ferry', { color: colorName(t, ferry.color), used, capacity })
-  return `<span class="ferry-main" role="img" aria-label="${label}">${patchHtml(ferry.color)}<span class="occupancy" aria-hidden="true">${used}/${capacity}</span></span>${pairHtml(t, ferry)}${tideHtml(t, ferry, capacity)}`
+  return `<span class="ferry-main" role="img" aria-label="${label}"><span class="occupancy" aria-hidden="true">${used}/${capacity}</span></span>${pairHtml(t, ferry)}${tideHtml(t, ferry, capacity)}`
 }
+
+/**
+ * The pair code and the tide capacities drawn small beside the ramp of the ferry at the berth (LOG, v1.4 "Mechaniky");
+ * screen readers get them from the label (`ferryInfoHtml`). Empty for an ordinary ferry or an empty berth.
+ */
+export const ferryMarksHtml = (t: Translate, ferry: FerryRules | null, capacity: number): string =>
+  ferry === null ? '' : `${pairHtml(t, ferry)}${tideHtml(t, ferry, capacity)}`
 
 /** The rest of one schedule from the active ferry, for the Schedule window. */
 export function scheduleListHtml(t: Translate, ferries: readonly FerryRules[], activeCapacity: number | null): string {
@@ -37,7 +44,7 @@ export function scheduleListHtml(t: Translate, ferries: readonly FerryRules[], a
   const items = ferries.map((ferry, index) => {
     const active = index === 0 && activeCapacity !== null
     const capacity = active ? activeCapacity : ferry.capacity
-    return `<li${active ? ' data-active' : ''}>${patchHtml(ferry.color)}<span class="schedule-color">${colorName(t, ferry.color)}</span><span class="schedule-capacity">${t('game.berth.places', { count: capacity })}</span>${pairHtml(t, ferry)}${tideHtml(t, ferry, active ? activeCapacity : null)}${active ? `<span class="schedule-now">${t('game.schedule.now')}</span>` : ''}</li>`
+    return `<li${active ? ' data-active' : ''}><span class="colour-chip" style="${patchStyle(ferry.color)}" data-color="${ferry.color}"></span><span class="schedule-color">${colorName(t, ferry.color)}</span><span class="schedule-capacity">${t('game.berth.places', { count: capacity })}</span>${pairHtml(t, ferry)}${tideHtml(t, ferry, active ? activeCapacity : null)}${active ? `<span class="schedule-now">${t('game.schedule.now')}</span>` : ''}</li>`
   })
   return `<ol>${items.join('')}</ol>`
 }

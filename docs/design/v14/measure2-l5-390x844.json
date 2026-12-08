@@ -1,0 +1,219 @@
+{
+  "shot": "l5-390x844",
+  "level": "rovinj/5",
+  "waiting": 2,
+  "grid": "4 × 3",
+  "window": {
+    "width": 390,
+    "height": 844
+  },
+  "orientation": "portrait",
+  "backdrop": {
+    "cover": {
+      "px": {
+        "left": -86.3,
+        "top": 0,
+        "width": 562.7,
+        "height": 844
+      },
+      "percent": {
+        "left": -22.1,
+        "top": 0,
+        "right": 122.1,
+        "bottom": 100
+      }
+    },
+    "cut": {
+      "sides": 86.3
+    },
+    "blurredSidesShown": false
+  },
+  "bands": {
+    "header": [
+      0.9,
+      7.8
+    ],
+    "ferries": [
+      10.3,
+      40.2
+    ],
+    "queue": [
+      41,
+      50
+    ],
+    "board": [
+      52,
+      87
+    ],
+    "tools": [
+      88,
+      99.1
+    ]
+  },
+  "positions": {
+    "header": {
+      "px": {
+        "left": 8,
+        "top": 8,
+        "width": 374,
+        "height": 57.9
+      },
+      "percent": {
+        "left": 2.1,
+        "top": 0.9,
+        "right": 97.9,
+        "bottom": 7.8
+      }
+    },
+    "ferries": [
+      {
+        "px": {
+          "left": 31.2,
+          "top": 87,
+          "width": 156,
+          "height": 252
+        },
+        "percent": {
+          "left": 8,
+          "top": 10.3,
+          "right": 48,
+          "bottom": 40.2
+        }
+      },
+      {
+        "px": {
+          "left": 202.8,
+          "top": 87,
+          "width": 156,
+          "height": 252
+        },
+        "percent": {
+          "left": 52,
+          "top": 10.3,
+          "right": 92,
+          "bottom": 40.2
+        }
+      }
+    ],
+    "queue": {
+      "px": {
+        "left": 8,
+        "top": 346,
+        "width": 374,
+        "height": 76
+      },
+      "percent": {
+        "left": 2.1,
+        "top": 41,
+        "right": 97.9,
+        "bottom": 50
+      }
+    },
+    "board": {
+      "px": {
+        "left": 9,
+        "top": 445.8,
+        "width": 372,
+        "height": 281.6
+      },
+      "percent": {
+        "left": 2.3,
+        "top": 52.8,
+        "right": 97.7,
+        "bottom": 86.2
+      }
+    },
+    "buttons": {
+      "px": {
+        "left": 116.8,
+        "top": 754.3,
+        "width": 265.2,
+        "height": 70.2
+      },
+      "percent": {
+        "left": 30,
+        "top": 89.4,
+        "right": 97.9,
+        "bottom": 97.7
+      }
+    }
+  },
+  "ramps": {
+    "quayEdge": {
+      "picture": "614–620 / 1536",
+      "window": [
+        337.4,
+        340.7
+      ]
+    },
+    "bottoms": [
+      339,
+      339
+    ],
+    "offsetPx": [
+      0,
+      0
+    ]
+  },
+  "cell": {
+    "width": 86,
+    "depth": 76,
+    "ratio": 0.884,
+    "lot": {
+      "width": 86,
+      "height": 76
+    },
+    "reference": 0.884
+  },
+  "vehicleWidth": {
+    "parking": 49.6,
+    "queue": 44.6,
+    "deck": 29.4
+  },
+  "vehicleToFerry": {
+    "ferryWidth": 156,
+    "deck": 0.188,
+    "parking": 0.318,
+    "reference": {
+      "deck": 0.208,
+      "parking": 0.281
+    },
+    "offFromReferencePercent": {
+      "deck": -9.3,
+      "parking": 13.1
+    }
+  },
+  "asphalt": {
+    "reference": {
+      "hex": "#907f79",
+      "oklch": "oklch(61.1% 0.023 39.9)"
+    },
+    "sketch": {
+      "hex": "#91807a",
+      "oklch": "oklch(61.3% 0.022 41.8)"
+    },
+    "hueGapDegrees": 1.9,
+    "deltaE2000": 0.53
+  },
+  "orangeRedYellow": {
+    "bodies": {
+      "O": {
+        "hex": "#e36710",
+        "oklch": "oklch(65.4% 0.175 47.3)"
+      },
+      "R": {
+        "hex": "#c11a31",
+        "oklch": "oklch(52.2% 0.197 21.9)"
+      },
+      "Y": {
+        "hex": "#dec010",
+        "oklch": "oklch(80.9% 0.165 97.7)"
+      }
+    },
+    "deltaE2000": {
+      "O-R": 25.6,
+      "O-Y": 34.2,
+      "R-Y": 57.5
+    }
+  }
+}

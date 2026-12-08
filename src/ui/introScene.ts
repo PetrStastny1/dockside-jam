@@ -4,10 +4,11 @@
 
 import type { ColorId, QuayEdgePicture, SkinLook, VehicleTypeId } from '../content/types.ts'
 import { ferrySvg } from '../game/render/ferry.ts'
+import { coverBox, WIDEST_SCENE } from '../game/render/layout.ts'
 import { arrowSvg, parkingSvg } from '../game/render/icons.ts'
 import { DEFAULT_HULL } from '../game/render/spriteNames.ts'
 import { hullSprite, vehicleSprite } from '../game/render/sprites.ts'
-import { patchStyle, symbolSvg } from '../game/render/symbols.ts'
+import { patchStyle } from '../game/render/patchColour.ts'
 import { vehicleSvg } from '../game/render/vehicles.ts'
 
 /** Moments of the scene in ms from its start (BRIEF §10). */
@@ -71,26 +72,13 @@ export function introTimeline({ exit, board, ferry }: SceneMotion): { at: number
 }
 
 /**
- * The title picture at the full height of the frame, centred: a narrower frame cuts only its sides, a wider one shows
- * the blurred continuation beside it. `quayY` is where its quay edge then lies; the scene is moved to meet it.
+ * The title picture covering the frame (the game screen's cover, `coverBox`): a taller frame cuts the sides, a wider
+ * one the top and bottom, and a frame wider than 16:9 shows the blurred continuation beside it. `quayY` is where its
+ * quay edge then lies in the frame; the scene is moved to meet it.
  */
-export function introFullHeight(picture: QuayEdgePicture, frame: { width: number; height: number }) {
-  const width = (frame.height * picture.width) / picture.height
-  return { left: (frame.width - width) / 2, top: 0, width, height: frame.height, quayY: (frame.height * picture.quayEdgeY) / picture.height }
-}
-
-/**
- * Where the title picture goes so its quay edge meets `frame.quayY`, centred, when the scene cannot move to the quay
- * of the full-height picture. The picture is always whole in height
- * (BRIEF "Kulisa"): at most as tall as the frame allows above and below the quay edge, so a frame wider or taller than
- * it shows the blurred continuation around it instead of a crop.
- */
-export function introPlacement(picture: QuayEdgePicture, frame: { width: number; height: number; quayY: number }) {
-  const edge = picture.quayEdgeY / picture.height
-  const aspect = picture.width / picture.height
-  const height = Math.min(frame.quayY / edge, (frame.height - frame.quayY) / (1 - edge))
-  const width = height * aspect
-  return { left: (frame.width - width) / 2, top: frame.quayY - height * edge, width, height }
+export function introCover(picture: QuayEdgePicture, frame: { width: number; height: number }) {
+  const box = coverBox(frame.width, frame.height, picture, WIDEST_SCENE)
+  return { ...box, quayY: box.top + (box.height * picture.quayEdgeY) / picture.height }
 }
 
 export interface IntroSceneOptions {
@@ -126,7 +114,6 @@ function shipHtml(actor: Actor, deck: Actor, color: ColorId, look: SkinLook) {
   return `<div class="scene-ship" data-actor="${actor}" data-color="${color}" style="${patchStyle(color)}">
     ${hullHtml(look)}
     <div class="scene-deck">${deckUnit(deck, color, 1)}${deckUnit(deck, color, 2)}</div>
-    <span class="scene-ramp">${symbolSvg(color)}</span>
   </div>`
 }
 
@@ -134,9 +121,9 @@ function carHtml(type: VehicleTypeId, color: ColorId, actor?: Actor) {
   return `<span class="scene-car"${actor ? ` data-actor="${actor}"` : ''} style="--body: var(--car-${color.toLowerCase()})">${vehicleHtml(type, color)}<span class="scene-car-arrow">${arrowSvg()}</span></span>`
 }
 
-/** The next ferry peeking out from behind the docked one: a small hull with its ramp in its colour and symbol. */
+/** The next ferry peeking out from behind the docked one: a small hull with its ramp in its colour. */
 const nextHtml = (actor: Actor, color: ColorId, look: SkinLook) =>
-  `<span class="scene-next" data-actor="${actor}" style="${patchStyle(color)}">${hullHtml(look)}${symbolSvg(color)}</span>`
+  `<span class="scene-next" data-actor="${actor}" style="${patchStyle(color)}">${hullHtml(look)}</span>`
 
 export function introSceneHtml({ look, vehicles, label }: IntroSceneOptions): string {
   const type = (index: number) => vehicles[index % vehicles.length]

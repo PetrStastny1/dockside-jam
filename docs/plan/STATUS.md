@@ -1,6 +1,31 @@
 # Stav stavby – Dockside Jam
 
-## Verze 1.3 (Petr, 7. 12. 2026) – hotovo, PR #5 (nemergovat, merguje ředitel)
+## Verze 1.4 (Petr, 7. 12. 2026) – běží
+
+Integrační větev `release/dockside-jam-v1.4` z `main` c398d0b. Plán: `docs/plan/PLAN.md`, „Verze 1.4“. Rozhodnutí: `docs/decisions/LOG.md`, „Verze 1.4“. **PR nemergovat (Petr).**
+
+| Krok | Stav |
+|---|---|
+| Arbitr: informace bez symbolů na autech | rozhodnuto (LOG) |
+| WP20 layout + náčrt | hotovo, mergnuto lokálně (nepushnuto) |
+| Náčrt 1 (rozložení) | Petr schválil, doplnil „jeden pohled jako předloha“ (BRIEF) |
+| Doplňky A–D do BRIEF a LOG | hotovo (nový běh manažera, commit na release) |
+| WP21a view-sketch (3D pohled, A–D, náčrt 390 × 844 a 1920 × 1080 L5 + největší mřížka) | hotovo, `wp/wp21-view` b79c9df ve `.worktrees/wp21-view` (E2E_PORT 43421), NEmergnuto (merge až po OK a code review) |
+| Visual reviewer náčrtu (1 kolo) | hotovo: bez blockeru, 4 major a minor otevřené pro stavbu (LOG 8. 12.) |
+| Náčrt 2 Petrovi + specifikace obrázků (PROMPTY „Herní plocha v1.4“ ve `wp/wp21-view`) | odesláno řediteli 8. 12.; ČEKÁ NA PETROVO OK a obrázky, nic dalšího nedělat |
+| Petr k náčrtu 2 (BRIEF „Po náčrtu 2“, LOG B1/B2) | zapsáno 8. 12. |
+| WP21b plane-sketch: parkoviště a fronta v perspektivě, L5 390 × 844, s ASPHALT, PAINT-WEAR, CURB | hotovo (`wp/wp21-view` b755267), visual review 1 kolo bez blockeru; náčrt 3 odeslán 8. 12., Petr: „ještě ne“ (BRIEF). Release nepushovat, wp/wp21-view nemergovat |
+| WP22 no-symbols (zrušení symbolů barev, oprava řezání spritů, ΔE barev aut) | hotovo, review bez blocker/major, mergnuto do `wp/wp21-view` (fc87afa), worktree odstraněn |
+| WP21c sketch4: náčrt 4 podle „Po náčrtu 3“ (390 × 844 a 432 × 768, všechny obrázky, červená skriptem) | hotovo (`wp/wp21-view` 6078c19), visual review 1 kolo bez blockeru; odesláno 8. 12., Petr: „zatím ne OK“ (BRIEF „Po náčrtu 4“) |
+| WP21d sketch5 (bez obrubníku, stání podle směru, hustá úroveň + L5, 3D rampa, silnější perspektiva, tmavší červená) | hotovo (`wp/wp21-view` 6a4e1b3), visual review 1 kolo bez blockeru; náčrt 5 odeslán 8. 12., Petr: NE (BRIEF „Po náčrtu 5“) |
+| WP21e sketch6 (doslovně podle předlohy, rovinj/12, 390 × 844 a 432 × 768) | hotovo (`wp/wp21-view` 7895e3e), překryv v tolerancích 2c, visual review + kontrola oprav; náčrt 6 Petr schválil 8. 12. |
+| WP21f finish-game | hotovo, mergnuto do release (021700b). Review 3 kola, poslední bez blocker/major |
+| WP23 cover | hotovo, mergnuto do release (f050820) |
+| Kontrola celku v1.4 | hotovo. Nálezy z kontroly celku (2 blocker, 3 major a šipky přes auta) opravené a znovu zkontrolované. Mergnuto: `wp/release-map` (88ead19) a `wp/release-mechanics` (2c17a15). Na release e2dc222: check.sh OK, celá e2e v Chromiu 357 prošlo, 0 selhalo. Závěrečná vizuální kontrola: na výšku 4/4, 844 × 390 dotyk 5, myš 4, na šířku 1366 a 1920 3/3. Jeden major: na šířku velká prázdná dlažba náměstí, což plyne z kulisy L a B2 a jde Petrovi jako známé omezení u brány |
+| BRÁNA: snímky 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080, 844 × 390 vedle předlohy řediteli; STOP před pushem release a PR | odesláno řediteli 8. 12., čeká na Petrovo OK. Pak push release (nasadí Pages), PR do main bez merge, CI, REPORT |
+| Kontrola celku, PR, CI | čeká. **Nepushovat release/** před OK (push nasadí rozpracovanou hru).** |
+
+## Verze 1.3 (Petr, 7. 12. 2026) – hotovo, PR #5 mergnut do main c398d0b
 
 Integrační větev `release/dockside-jam-v1.3` z `main` 4f00439. Rozhodnutí: `docs/decisions/LOG.md`, „Verze 1.3“ až „Kontrola celku v1.3“.
 

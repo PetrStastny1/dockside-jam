@@ -193,6 +193,8 @@
 .home-scene {
   grid-area: scene;
   width: 100%;
+  /* Nothing in the scene can be tapped; it never covers the menu, wherever the cover puts it. */
+  pointer-events: none;
 }
 
 .home-actions {
@@ -370,6 +372,23 @@
   justify-items: center;
 }
 
+.scene[data-fit='small'] {
+  --car: clamp(18px, min(5.5vw, 3.8dvh), 48px);
+}
+
+.scene[data-fit='small'] :is(.scene-queue, .scene-lot) {
+  margin-top: var(--space-2);
+}
+
+.scene[data-fit='hidden'] {
+  visibility: hidden;
+}
+
+.scene[data-fit='queue'] .scene-lot,
+.scene:is([data-fit='none'], [data-fit='hidden']) :is(.scene-queue, .scene-lot) {
+  display: none;
+}
+
 .scene-berths {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -459,25 +478,6 @@
   mix-blend-mode: soft-light;
 }
 
-/* The symbol of the ferry colour on its ramp. */
-.scene-ramp {
-  position: absolute;
-  top: 77.5%;
-  right: 28%;
-  bottom: 0;
-  left: 28%;
-  display: grid;
-  place-items: center;
-  color: var(--patch-symbol);
-}
-
-.scene-ramp .symbol {
-  width: min(45%, 18px);
-  padding: 2px;
-  border-radius: 4px;
-  background: var(--patch);
-}
-
 /* The next ferry peeks out from behind the docked one, on the outer side. */
 .scene-next {
   position: absolute;
@@ -485,7 +485,6 @@
   bottom: calc(var(--ship-w) * 0.3);
   width: calc(var(--ship-w) * 0.5);
   height: calc(var(--ship-w) * 0.5 * 512 / 317);
-  color: var(--patch-symbol);
   transition: opacity var(--motion-fade) var(--ease-in-out);
 }
 
@@ -495,21 +494,6 @@
 
 .scene-berth:last-child .scene-next {
   left: calc(50% + var(--ship-w) / 2 - var(--ship-w) * 0.18);
-}
-
-.scene-next .symbol {
-  position: absolute;
-  top: 50%;
-  left: 40%;
-  width: 40%;
-  padding: 3%;
-  border-radius: 3px;
-  background: var(--patch);
-  transform: translate(-50%, -50%);
-}
-
-.scene-berth:last-child .scene-next .symbol {
-  left: 60%;
 }
 
 .scene-next[data-state='none'] {
@@ -772,6 +756,48 @@ dialog[data-window='voyage'] .window-body {
 .map-frame {
   position: relative;
   width: min(100cqw, 100cqh * var(--map-ratio));
+}
+
+/* The map page: the picture covers the whole window and the bar lies over it (map.ts `fitMapCover` sets the frame). */
+dialog[data-window='map'] .window-frame {
+  position: relative;
+}
+
+dialog[data-window='map'] .window-head {
+  position: relative;
+  z-index: 2;
+}
+
+dialog[data-window='map'] .window-body {
+  padding: 0;
+  overflow: hidden;
+}
+
+.map-stage[data-cover] {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.map-stage[data-cover] .map-frame {
+  position: absolute;
+  width: auto;
+}
+
+.map-stage[data-cover] .map-picture {
+  border-radius: 0;
+}
+
+/* The blurred continuation beside a picture that is not wider than 16:9 (as the title screen's `.home-fill`). */
+.map-fill {
+  position: absolute;
+  inset: 37.5%;
+  width: 25%;
+  height: 25%;
+  object-fit: cover;
+  pointer-events: none;
+  filter: blur(calc(var(--backdrop-blur) / 4)) saturate(0.55) brightness(0.8);
+  transform: scale(4.32);
 }
 
 .map-picture,

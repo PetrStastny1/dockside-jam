@@ -405,6 +405,7 @@ test('a booster without stock opens the purchase window with price and wallet', 
   await openWith(page, playerProfile(1, { coins: 100 }))
   await openLevel(page, FIRST_PORT, 2)
   const space = page.getByRole('button', { name: /^\+1 space/ })
+  await page.getByRole('button', { name: 'More' }).click()
   await space.click()
   const booster = dialog(page, 'booster')
   await expectWindowChrome(booster)
@@ -639,6 +640,8 @@ test.describe('with reduced motion', () => {
     await page.waitForTimeout(1200)
     await expect(page.locator('.scene [data-actor="redCar"]')).toHaveAttribute('data-state', 'parked')
     await expect(page.locator('.scene-slot')).toHaveCount(5)
+    // BRIEF v1.4: colours are told apart by colour alone, the ramps carry no symbol.
+    await expect(page.locator('.scene .symbol, .scene-ramp')).toHaveCount(0)
   })
 })
 

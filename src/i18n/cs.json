@@ -41,7 +41,8 @@
         "undo": "Zpět",
         "shuffle": "Zamíchat",
         "space": "+1 místo",
-        "schedule": "Rozpis"
+        "schedule": "Rozpis",
+        "more": "Další"
       },
       "gifts": {
         "one": "{count} dárek ze série",
@@ -56,10 +57,7 @@
       "left": "1 · Levé",
       "right": "2 · Pravé",
       "ferry": "Loď barvy {color}, obsazeno {used} z {capacity}",
-      "nextFerry": "Příští loď: {color}, {capacity}",
       "none": "Žádná další loď",
-      "priority": "Přednost",
-      "then": "Poté",
       "waitingPartner": "Čeká na druhou loď",
       "pair": "Dvojice {code}",
       "tideCapacity": "{high} za přílivu, {low} za odlivu",
@@ -115,12 +113,10 @@
       "title": "Rozpis",
       "close": "Zpět do hry",
       "now": "Teď",
-      "priority": "Přednost a Poté: když mají obě lodě stejnou barvu, auto jede napřed na levou loď, pokud se na ni vejde. Jinak jede na pravou, pokud se vejde tam."
+      "priority": "Napřed levá loď: když mají obě lodě stejnou barvu, auto jede napřed na levou loď, pokud se na ni vejde. Jinak jede na pravou, pokud se vejde tam."
     },
     "tips": {
       "direction": "Ťukni na auto a vyjeď",
-      "leftFirst": "Napřed levá loď",
-      "nextFerry": "Příští trajekt",
       "lastSpace": "Zbývá 1 volné místo",
       "mechanics": {
         "vans": "Dodávka zabere dvě místa",

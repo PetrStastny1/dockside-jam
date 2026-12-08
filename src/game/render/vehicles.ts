@@ -1,5 +1,5 @@
 // Vehicle bodies seen from above, front up (BRIEF §9 "Typy vozidel"). The body takes the patch colour through
-// `--body`; glass, wheels and type details stay neutral. Every type fills the same cell, so the arrow, the symbol and
+// `--body`; glass, wheels and type details stay neutral. Every type fills the same cell, so the arrow and
 // the ×2 mark sit in the same place on all of them.
 
 import type { VehicleTypeId } from '../../content/types.ts'

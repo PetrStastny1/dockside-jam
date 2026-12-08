@@ -18,9 +18,11 @@ const GAP = 2 / TARGET
 const RESTARTS = 60
 const DIRECTIONS = [0, 180, 270, 90, 315, 225, 45, 135, 292.5, 247.5, 337.5, 202.5, 22.5, 157.5, 67.5, 112.5]
 
-export function placeMapLabels(frame: HTMLElement): void {
-  const area = frame.getBoundingClientRect()
-  if (area.width === 0) return
+/** Puts the names beside their points inside `visible` (screen px; the whole map frame when not given). */
+export function placeMapLabels(frame: HTMLElement, visible?: { left: number; top: number; right: number; bottom: number }): void {
+  const map = frame.getBoundingClientRect()
+  if (map.width === 0) return
+  const area = visible ?? map
   const points = [...frame.querySelectorAll<HTMLElement>('.map-point')]
   const labels = new Map(
     [...frame.querySelectorAll<HTMLElement>('.map-label')].map((label) => [label.dataset.portLabel ?? '', label]),
@@ -92,8 +94,8 @@ export function placeMapLabels(frame: HTMLElement): void {
     item.choice = best.choices[index]
   })
   for (const { label, boxes, choice } of items) {
-    label.style.left = `${((boxes[choice].left - area.left) / area.width) * 100}%`
-    label.style.top = `${((boxes[choice].top - area.top) / area.height) * 100}%`
+    label.style.left = `${((boxes[choice].left - map.left) / map.width) * 100}%`
+    label.style.top = `${((boxes[choice].top - map.top) / map.height) * 100}%`
   }
   frame.dataset.labels = 'placed'
 }
