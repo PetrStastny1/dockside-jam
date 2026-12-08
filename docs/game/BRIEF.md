@@ -347,17 +347,16 @@ Platí spolu s „Po náčrtu 5“ a v rozporu má přednost. Bod 2b dovoluje op
 >
 > Pošli náčrt 6 na 390×844 a 432×768 vedle předlohy + snímek překryvu + tabulku měření a čekej na OK.
 
-#### Náčrt 6 schválen, dodělávka (Petr, 8. 12. 2026, verze 1.4)
+#### Náčrt 6 schválen, dodělávka (Petr, 8. 12. 2026, verze 1.4, upravené znění)
 
-Platí spolu s textem výše a v rozporu má přednost. Bod 1 nahrazuje u úzkých vysokých telefonů pevné pásy v1.4 (fronta 41–50 %, parkoviště 52–87 %): parkoviště je těsně pod frontou.
+Platí spolu s textem výše a v rozporu má přednost. Upravené znění nahrazuje první verzi téže zprávy. Bod 1 ruší toleranci ±10 % velikosti auta z „Doplnění k náčrtu 6“ bod 2c a strop „auta nejvýš o 10 % větší než v předloze“. Bod 2 nahrazuje u úzkých vysokých telefonů pevné pásy v1.4: parkoviště je těsně pod frontou. Sprity vozidel (brouci) se nemění, jen se zvětší.
 
 > Dockside Jam v1.4 – náčrt 6: OK. Pokračuj na dodělávku s těmito úpravami (pořád nemergovat do main bez mého OK k PR):
 >
-> 1. 390 × 844 (a podobné úzké vysoké telefony): odstraň pás prázdné dlažby mezi frontou a parkovištěm. Parkoviště drž těsně pod frontou jako v předloze; volné místo nejdřív využij na větší parkoviště (auta ale nejvýš o 10 % větší než v předloze), zbytek dej pod tlačítka.
-> 2. Paluby trajektů: místa na palubě jako v předloze – mřížka podle kapacity (2 sloupce), naložená auta velká (šířka auta na palubě ≈ 0,2 šířky trajektu jako teď, ale celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy). Prázdná místa se světlou ikonkou auta jako v předloze.
-> 3. Pak podle plánu: rozložení na šířku, úvod a mapa přes celou obrazovku, snímky v pěti rozlišeních, code review, PR a CI. Před PR mi pošli snímky (390×844, 432×768, 1366×768, 1920×1080, 844×390) vedle předlohy.
->
-> Sprity aut (brouci vs. sedany předlohy) teď neměň – řešíme samostatně po v1.4.
+> 1. Auta větší: brouci zůstávají, ale ať vyplní své pruhy jako sedany v předloze. Zvětši sprity aut na parkovišti zhruba o 15–20 % (u brouka hlavně do šířky a výšky, ať působí stejně „plně“ jako auta předlohy), tolerance ±10 % z bodu 2c pro velikost auta tím ruším. Mezery mezi auty za sebou drž jako v předloze, šipky nesmí překrýt auta. Stejně zvětši auta ve frontě a na palubách.
+> 2. 390 × 844 (a podobné úzké vysoké telefony): odstraň pás prázdné dlažby mezi frontou a parkovištěm. Parkoviště drž těsně pod frontou jako v předloze; volné místo nejdřív využij na větší parkoviště, zbytek dej pod tlačítka.
+> 3. Paluby trajektů: místa na palubě jako v předloze – mřížka podle kapacity (2 sloupce), naložená auta velká, celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy. Prázdná místa se světlou ikonkou auta jako v předloze.
+> 4. Pak podle plánu: rozložení na šířku, úvod a mapa přes celou obrazovku, snímky v pěti rozlišeních, code review, PR a CI. Před PR mi pošli snímky (390×844, 432×768, 1366×768, 1920×1080, 844×390) vedle předlohy.
 
 #### Symboly barev zrušené (Petr, 8. 12. 2026, verze 1.4)
 

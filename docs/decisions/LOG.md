@@ -689,3 +689,18 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
     - WP21f ve `wp/wp21-view`: body 1 a 2, rozložení na šířku podle B2, snímky hry;
     - WP23 cover ve `wp/wp23-cover`: úvod a mapa přes celou obrazovku (D4), body přístavů na mapě přepočtené podle ořezu.
   - Potom code review celého WP21 a WP23, merge do `release/dockside-jam-v1.4` a kontrola celku (reviewer opus, QA, Codex, vizuální kontrola).
+
+## 8. 12. 2026 – Verze 1.4: upravené znění OK k náčrtu 6 (Petr)
+
+- **Platí upravené znění** zprávy, doslova v BRIEF, sekce v1.4, „Náčrt 6 schválen, dodělávka (… upravené znění)“. Nahrazuje první verzi zapsanou výše:
+  > Dockside Jam v1.4 – náčrt 6: OK. Pokračuj na dodělávku s těmito úpravami (pořád nemergovat do main bez mého OK k PR):
+  >
+  > 1. Auta větší: brouci zůstávají, ale ať vyplní své pruhy jako sedany v předloze. Zvětši sprity aut na parkovišti zhruba o 15–20 % (u brouka hlavně do šířky a výšky, ať působí stejně „plně“ jako auta předlohy), tolerance ±10 % z bodu 2c pro velikost auta tím ruším. Mezery mezi auty za sebou drž jako v předloze, šipky nesmí překrýt auta. Stejně zvětši auta ve frontě a na palubách.
+  > 2. 390 × 844 (a podobné úzké vysoké telefony): odstraň pás prázdné dlažby mezi frontou a parkovištěm. Parkoviště drž těsně pod frontou jako v předloze; volné místo nejdřív využij na větší parkoviště, zbytek dej pod tlačítka.
+  > 3. Paluby trajektů: místa na palubě jako v předloze – mřížka podle kapacity (2 sloupce), naložená auta velká, celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy. Prázdná místa se světlou ikonkou auta jako v předloze.
+  > 4. Pak podle plánu: rozložení na šířku, úvod a mapa přes celou obrazovku, snímky v pěti rozlišeních, code review, PR a CI. Před PR mi pošli snímky (390×844, 432×768, 1366×768, 1920×1080, 844×390) vedle předlohy.
+- **Změny proti první verzi:**
+  - auta na parkovišti, ve frontě a na palubách jsou zhruba o 15–20 % větší, u brouka hlavně do šířky a výšky, aby vyplnila pruhy jako sedany předlohy;
+  - tolerance ±10 % velikosti auta (bod 2c) a strop „nejvýš o 10 % větší než předloha“ se ruší;
+  - mezery mezi auty za sebou zůstávají podle předlohy a šipky nesmí překrýt auta.
+- **Dál platí:** brána před pushem `release/**` a před PR (snímky 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080, 844 × 390 vedle předlohy, u 844 × 390 dotyk nebo myš), do `main` se nikdy nemerguje, sprity vozidel se nemění.
