@@ -22,92 +22,116 @@
       "height": 768
     }
   },
-  "carInBay": {
-    "method": "the picture of each car as drawn against the white lines of its bay on screen: width against the bay width at its middle, height against the bay depth (Petr: 0.85–0.90 in both)",
+  "carInLane": {
+    "method": "the picture of each vehicle as drawn: its length against its pitch along its lane (its cells with the gaps, the vehicles stand nose to tail), its other side against the white lines of its lane at its middle (Petr: 0.85–0.90 in both)",
     "target": [
       0.85,
       0.9
     ],
     "across": {
-      "cars": 6,
-      "width": {
-        "mean": 0.876,
+      "vehicles": 6,
+      "length": {
+        "mean": 0.877,
         "range": [
-          0.876,
+          0.877,
           0.877
         ]
       },
-      "depth": {
+      "width": {
         "mean": 0.872,
         "range": [
           0.87,
-          0.874
+          0.875
         ]
       },
       "perRow": [
         {
           "row": 2,
-          "width": 0.876,
-          "depth": 0.874
+          "length": 0.877,
+          "width": 0.874
         },
         {
           "row": 3,
-          "width": 0.876,
-          "depth": 0.87
+          "length": 0.877,
+          "width": 0.87
         },
         {
           "row": 4,
-          "width": 0.876,
-          "depth": 0.874
+          "length": 0.877,
+          "width": 0.875
         },
         {
           "row": 5,
-          "width": 0.877,
-          "depth": 0.87
+          "length": 0.877,
+          "width": 0.87
         }
       ]
     },
     "along": {
-      "cars": 4,
+      "vehicles": 4,
+      "length": {
+        "mean": 0.876,
+        "range": [
+          0.876,
+          0.876
+        ]
+      },
       "width": {
         "mean": 0.874,
         "range": [
-          0.871,
-          0.877
-        ]
-      },
-      "depth": {
-        "mean": 0.877,
-        "range": [
-          0.876,
+          0.872,
           0.877
         ]
       },
       "perRow": [
         {
           "row": 1,
-          "width": 0.872,
-          "depth": 0.876
+          "length": 0.876,
+          "width": 0.872
         },
         {
           "row": 4,
-          "width": 0.874,
-          "depth": 0.877
+          "length": 0.876,
+          "width": 0.874
         },
         {
           "row": 5,
-          "width": 0.877,
-          "depth": 0.876
+          "length": 0.876,
+          "width": 0.877
         }
       ]
     },
+    "vansAcross": {
+      "vehicles": 0,
+      "length": {
+        "mean": null,
+        "range": null
+      },
+      "width": {
+        "mean": null,
+        "range": null
+      },
+      "perRow": []
+    },
+    "vansAlong": {
+      "vehicles": 0,
+      "length": {
+        "mean": null,
+        "range": null
+      },
+      "width": {
+        "mean": null,
+        "range": null
+      },
+      "perRow": []
+    },
     "reference": {
       "across": {
-        "width": 0.824,
-        "depth": 0.799
+        "length": 0.824,
+        "width": 0.799
       },
       "along": {
-        "depthOfRow": 1.013
+        "lengthOfRow": 1.013
       }
     },
     "lineWidth": {
@@ -118,9 +142,9 @@
   "backRow": {
     "method": "width of one pitch of the raster at the middle of the far row against the near row, and how much smaller (Petr: 25–30 %)",
     "sketch": {
-      "far": 41.1,
-      "near": 56.7,
-      "smallerPercent": 27.5
+      "far": 41.6,
+      "near": 55.9,
+      "smallerPercent": 25.5
     },
     "reference": {
       "smallerPercent": 14.2,
@@ -135,18 +159,18 @@
       "deck": 1.033
     },
     "sketch": {
-      "parking": 0.67,
-      "queue": 0.947,
+      "parking": 0.693,
+      "queue": 0.95,
       "decks": [
         {
-          "far": 64.9,
+          "far": 65.9,
           "near": 76,
-          "ratio": 0.855
+          "ratio": 0.867
         },
         {
-          "far": 64.9,
+          "far": 65.9,
           "near": 76,
-          "ratio": 0.855
+          "ratio": 0.867
         }
       ]
     }
@@ -155,9 +179,9 @@
     "method": "the picture of a car on a deck against the width of its ferry",
     "sketch": [
       {
-        "width": 26.3,
-        "height": 38.4,
-        "ofFerry": 0.174
+        "width": 26.5,
+        "height": 38.8,
+        "ofFerry": 0.175
       }
     ],
     "reference": {
@@ -189,113 +213,113 @@
       "lightness": 59.2
     },
     "sketch": {
-      "hex": "#a3938b",
-      "oklch": "oklch(67.4% 0.023 46)",
-      "lightness": 67.4
+      "hex": "#a2918a",
+      "oklch": "oklch(67% 0.023 46)",
+      "lightness": 67
     },
     "hueGapDegrees": 14.7,
-    "deltaE2000": 9.07
+    "deltaE2000": 8.64
   },
   "tapAreas": {
     "method": "the box of each car on screen (its cells), and with the reach that takes taps around a small car (layout.ts tapReach)",
-    "reach": 4.8,
+    "reach": 4.6,
     "smallest": {
-      "width": 43.6,
-      "height": 36.6
+      "width": 43.7,
+      "height": 36.8
     },
     "smallestWithReach": {
-      "width": 53.2,
-      "height": 46.2
+      "width": 52.9,
+      "height": 46
     },
     "cars": [
       {
         "car": "0",
-        "width": 51.2,
-        "height": 43.9,
+        "width": 50.6,
+        "height": 43.4,
         "withReach": {
-          "width": 60.8,
-          "height": 53.5
+          "width": 59.8,
+          "height": 52.7
         }
       },
       {
         "car": "1",
-        "width": 49.6,
-        "height": 41.3,
+        "width": 49.1,
+        "height": 41.1,
         "withReach": {
-          "width": 59.2,
-          "height": 50.9
+          "width": 58.4,
+          "height": 50.3
         }
       },
       {
         "car": "2",
-        "width": 52.9,
-        "height": 43.9,
+        "width": 52.1,
+        "height": 43.4,
         "withReach": {
-          "width": 62.5,
-          "height": 53.5
+          "width": 61.4,
+          "height": 52.7
         }
       },
       {
         "car": "6",
-        "width": 52.9,
-        "height": 43.9,
+        "width": 52.1,
+        "height": 43.4,
         "withReach": {
-          "width": 62.5,
-          "height": 53.5
+          "width": 61.4,
+          "height": 52.7
         }
       },
       {
         "car": "8",
-        "width": 46.5,
+        "width": 46.3,
         "height": 38.9,
         "withReach": {
-          "width": 56.1,
-          "height": 48.5
+          "width": 55.6,
+          "height": 48.1
         }
       },
       {
         "car": "9",
-        "width": 43.6,
-        "height": 36.6,
+        "width": 43.7,
+        "height": 36.8,
         "withReach": {
-          "width": 53.2,
-          "height": 46.2
+          "width": 52.9,
+          "height": 46
         }
       },
       {
         "car": "11",
-        "width": 56.4,
-        "height": 46.6,
+        "width": 55.3,
+        "height": 45.8,
         "withReach": {
-          "width": 66,
-          "height": 56.2
+          "width": 64.5,
+          "height": 55.1
         }
       },
       {
         "car": "12",
-        "width": 56.4,
-        "height": 46.6,
+        "width": 55.3,
+        "height": 45.8,
         "withReach": {
-          "width": 66,
-          "height": 56.2
+          "width": 64.5,
+          "height": 55.1
         }
       },
       {
         "car": "14",
-        "width": 48,
-        "height": 41.3,
+        "width": 47.7,
+        "height": 41.1,
         "withReach": {
-          "width": 57.6,
-          "height": 50.9
+          "width": 56.9,
+          "height": 50.3
         }
       },
       {
         "car": "15",
-        "width": 45,
+        "width": 44.9,
         "height": 38.9,
         "withReach": {
-          "width": 54.6,
-          "height": 48.5
+          "width": 54.2,
+          "height": 48.1
         }
       }
     ]
