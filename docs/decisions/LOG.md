@@ -633,3 +633,23 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Velikost parkoviště se bere z pásu, ne z pevného měřítka buňky ani z velikosti mřížky: asi 95 % šířky okna a výška až k tlačítkům.
   - Šířka auta odpovídá šířce auta v předloze jako podíl šířky okna.
   - Manažer před odesláním porovná složené snímky sám a když náčrt předlohu viditelně nepřipomíná, nechá ho opravit. Dvakrát po sobě „NE“ nesmí přijít.
+
+## 8. 12. 2026 – Verze 1.4: doplnění k náčrtu 6, RAMP-3D a překryv s předlohou (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Doplnění k náčrtu 6: RAMP-3D a překryv s předlohou“:
+  > Dockside Jam v1.4 – doplnění k náčrtu 6 (nový obrázek a změna postupu). Pořád nepushovat ani nemergovat.
+  >
+  > 1. RAMP-3D je hotový: /Users/petrstastny/Documents/Projekty/hry/dockside-jam-obrazky/hotove/RAMP-3D.png (1024×768, průhledné pozadí, šikmá rampa v pohledu ~62°, vzadu užší, viditelná tloušťka vpředu, zábradlí s červeno-bílými pruhy, plocha neutrálně šedá #d8d8d8 pro obarvení). Zapoj ho do náčrtu 6, chevrony přidej kódem.
+  >
+  > 2. Hlavní problém ale není rampa – je to parkoviště a velikost aut. Po pěti kolech měním postup:
+  >    a) Překryvné srovnání: ve vývojovém buildu udělej přepínač, který přes hru položí předlohu pristav-uroven.png se 50% průhledností (zarovnanou na šířku okna 432×768). Vývojář ladí rozložení přímo proti ní, dokud se parkoviště, auta, trajekty a tlačítka nekryjí s předlohou. Do náčrtu přidej i snímek tohoto překryvu.
+  >    b) Pokud se CSS 3D (rotateX) nedaří dostat na vzhled předlohy, zahoď ho. Předloha je ve skutečnosti skoro plochý pohled shora s mírnou perspektivou. Klidně postav plochou mřížku a perspektivu jen naznač (mírné zúžení vzadu, sprity aut kreslené z úhlu 62°). Cíl je vypadat jako předloha, ne technicky správné 3D.
+  >    c) Hotové je to, až se překryv s předlohou shoduje: parkoviště ±3 % šířky okna, auto ±10 % velikosti, trajekty a tlačítka na stejném místě.
+  >
+  > Zbytek zadání náčrtu 6 platí (Rovinj 12, parkoviště přes skoro celou šířku až k tlačítkům, auta stejně velká jako v předloze a natěsno, čáry 3 px, výrazné chevrony, prolnutý okraj asfaltu, paluby se 2 sloupci velkých aut se stínem, zadní řada max. 10–15 % menší).
+  >
+  > Pošli náčrt 6 na 390×844 a 432×768 vedle předlohy + snímek překryvu + tabulku měření a čekej na OK.
+- **Co ruší:** povinnost „skutečné perspektivy roviny (CSS 3D)“ z „Po náčrtu 2“ bod A1. Smí to být plochá mřížka s naznačenou perspektivou, rozhoduje shoda s předlohou.
+- **Přijetí náčrtu:** shoda v překryvu – parkoviště ±3 % šířky okna, auto ±10 % velikosti, trajekty a tlačítka na stejném místě. Odchylky se změří a jdou do tabulky.
+- **Překryv jen ve vývoji** (ředitel, k potvrzení: ne): přepínač podmíněný `import.meta.env.DEV` nebo dev parametrem v adrese. Do produkčního buildu se nedostane obrázek předlohy ani kód přepínače, ověří se v build výstupu.
+- **RAMP-3D** se převede přes `tools/art/surfaces.ts`, chevrony kreslí kód.
