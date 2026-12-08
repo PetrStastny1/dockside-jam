@@ -743,3 +743,15 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Možnost „místa jen u přídě“ nechává prázdnou palubu.
   - Možnost „auto velké jako místo“ by měnila velikost aut trajekt od trajektu.
 - **K potvrzení Petrem:** ano. „Mřížka podle kapacity“ se tu vykládá jako pevná mřížka 2 × 2, ve které je otevřeno tolik míst, kolik je kapacita.
+
+## 8. 12. 2026 – Verze 1.4: pořadí otevřených míst na palubě (manažer, k potvrzení)
+
+- **Otázka:** při kapacitě 2 se nedají splnit obě pravidla „otevřená místa od přídě“ a „dodávka zabírá dvě místa za sebou“. Prázdný trajekt ukazuje otevřenou přední řadu, dodávka pak zajede i na místo, které bylo vidět zavřené. Týká se to 401 trajektů s dodávkou stejné barvy.
+- **Rozhodnutí:** otevřená místa se plní po sloupcích od přídě: (levý, příď), (levý, záď), (pravý, příď), (pravý, záď).
+  - Kapacita 1: levé místo u přídě.
+  - Kapacita 2: celý levý sloupec.
+  - Kapacita 3: levý sloupec a pravé místo u přídě.
+  - Kapacita 4: všechna místa.
+  - Dodávka tak vždy stojí jen na místech, která byla vidět jako otevřená, a zavřené místo se nikdy neotevře ani neobsadí.
+- **Důvod:** zavřené místo musí hráči spolehlivě říkat „sem nic nepřijde“. První místo dál leží u přídě. Jde jen o vykreslení, dá se levně vrátit.
+- **K potvrzení Petrem:** ano.
