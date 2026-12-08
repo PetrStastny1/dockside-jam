@@ -704,3 +704,13 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - tolerance ±10 % velikosti auta (bod 2c) a strop „nejvýš o 10 % větší než předloha“ se ruší;
   - mezery mezi auty za sebou zůstávají podle předlohy a šipky nesmí překrýt auta.
 - **Dál platí:** brána před pushem `release/**` a před PR (snímky 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080, 844 × 390 vedle předlohy, u 844 × 390 dotyk nebo myš), do `main` se nikdy nemerguje, sprity vozidel se nemění.
+
+## 8. 12. 2026 – Verze 1.4: doplněk k WP21f, nejplnější pruh (Petr)
+
+- **Petrova zpráva doslova** (také v BRIEF, sekce v1.4, „Doplněk k WP21f: nejplnější pruh“):
+  > Dockside Jam v1.4 – doplněk k WP21f: když se zvětšená auta s mezerami podle předlohy nevejdou do nejdelšího pruhu v kampani, zvětši parkoviště (na úkor prostoru pod tlačítky, na šířku na úkor okraje náměstí). Auta ani mezery kvůli tomu nezmenšuj. Do měření v JSON přidej nejplnější pruh v kampani a jestli se vešel. Pokud se nevejde ani tak, zastav se a pošli mi snímek.
+- **Jak to provedu (manažer):**
+  - nejplnější pruh se počítá z dat všech 480 úrovní, ne odhadem;
+  - do měřicího JSON přibude úroveň, pruh a počet aut nejplnějšího pruhu a to, jestli se vejde na 390 × 844, 432 × 768 a na velikostech na šířku;
+  - když se nevejde ani po zvětšení parkoviště, práce se zastaví a řediteli jde snímek té úrovně;
+  - brána před pushem `release/**` a před PR dál platí.
