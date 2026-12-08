@@ -17,7 +17,7 @@ Integrační větev `release/dockside-jam-v1.4` z `main` c398d0b. Plán: `docs/p
 | WP21b plane-sketch: parkoviště a fronta v perspektivě, L5 390 × 844, s ASPHALT, PAINT-WEAR, CURB | hotovo (`wp/wp21-view` b755267), visual review 1 kolo bez blockeru; náčrt 3 odeslán 8. 12., Petr: „ještě ne“ (BRIEF). Release nepushovat, wp/wp21-view nemergovat |
 | WP22 no-symbols (zrušení symbolů barev, oprava řezání spritů, ΔE barev aut) | hotovo, review bez blocker/major, mergnuto do `wp/wp21-view` (fc87afa), worktree odstraněn |
 | WP21c sketch4: náčrt 4 podle „Po náčrtu 3“ (390 × 844 a 432 × 768, všechny obrázky, červená skriptem) | hotovo (`wp/wp21-view` 6078c19), visual review 1 kolo bez blockeru; odesláno 8. 12., Petr: „zatím ne OK“ (BRIEF „Po náčrtu 4“) |
-| WP21d sketch5 (bez obrubníku, stání podle směru, hustá úroveň + L5, 3D rampa, silnější perspektiva, tmavší červená) | běží ve `.worktrees/wp21-view`; pak visual review 1 kolo a STOP do OK. Nepushovat, nemergovat |
+| WP21d sketch5 (bez obrubníku, stání podle směru, hustá úroveň + L5, 3D rampa, silnější perspektiva, tmavší červená) | hotovo (`wp/wp21-view` 6a4e1b3), visual review 1 kolo bez blockeru; náčrt 5 odeslán řediteli 8. 12.; ČEKÁ NA PETROVO OK a obrázek RAMP-3D. Nepushovat, nemergovat |
 | WP21 zbytek kola (cover úvodu a mapy, mechaniky, snímky D6) | čeká na OK |
 | Kontrola celku, PR, CI | čeká. **Nepushovat release/** před OK (push nasadí rozpracovanou hru).** |
 

@@ -586,3 +586,22 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - R/O 22,9;
   - rampa skloněná deska bez nového obrázku.
   Pruhy se doplní ve stejném balíčku.
+
+## 8. 12. 2026 – Verze 1.4: náčrt 5 (WP21d)
+
+- **WP21d** (`wp/wp21-view`, a63bb6c až 6a4e1b3):
+  - obrubník a CURB pryč, asfalt světlejší (L 65–67, ΔE k předloze 7–9);
+  - jízdní pruhy místo stání, auto 0,86–0,88 pruhu i rozteče;
+  - zadní řada o 25,5 % menší, sbíhání parkoviště 0,63–0,70;
+  - paluba ve 2 sloupcích, vzadu užší (0,80–0,89);
+  - rampa jako skloněná deska;
+  - červená o stupeň tmavší (R/O nejméně 22,9);
+  - nový PAINT-WEAR bez fullAlpha.
+  Kontroly manažera: lint, typecheck, test, build OK. Vývojář: celá e2e v Chromiu 204 prošlo.
+- **Šipky pruhů** (volba vývojáře, k potvrzení: ano): samostatné šipky pruhů nejsou. Pruhy v našich úrovních nemají jeden směr (auta v pruhu míří proti sobě a mění se po zamíchání), směr ukazují chevrony před auty.
+- **Visual reviewer náčrtu 5 (1 kolo):** bez blockeru. Splněno: zadní řada, červená, auto v pruhu číselně, obrubník pryč. Major, otevřené:
+  - rampa pořád působí plochá, chce nový obrázek RAMP-3D;
+  - asfalt má ostrou hranu, není prolnutý; u marseille/15 je úzký ostrov;
+  - velká prázdná pole v řídkých řadách a slabé čáry a šipky pruhů;
+  - marseille/15 působí řídce, hustotou je předloze blíž rovinj/12.
+  Minor: nejmenší auto bez dosahu 40,8 px (s dosahem 46 px), trajekt o 10 % širší, slabý stín na palubě, PAINT-WEAR na snímku sotva znát.
