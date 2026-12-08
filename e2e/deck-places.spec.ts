@@ -7,9 +7,10 @@ import { HULL } from '../src/game/render/layout.ts'
 import { readScene } from './sketch-measure.ts'
 import { campaignWins, gameScreen, idle, LEVELS_PER_PORT, openLevel, openWith, playerProfile } from './shell-helpers.ts'
 
-// Places on the decks (docs/decisions/LOG.md, "místa na palubách"): every deck has 2 × 2 places the size of a car, as
-// many open as the ferry takes from the bow, the rest closed (darkened, hatched, no car outline); a car fills its place
-// and is as large for every capacity. rovinj/1 has a ferry of 2 at the left and of 1 at the right, rovinj/18 one of 4 at
+// Places on the decks (docs/decisions/LOG.md, "místa na palubách", "pořadí otevřených míst na palubě"): every deck has
+// 2 × 2 places the size of a car, as many open as the ferry takes column by column from the bow, the rest closed
+// (darkened, hatched, no car outline); a car fills its place and is as large for every capacity; a van stands on two
+// places open before it boarded. rovinj/1 has a ferry of 2 at the left and of 1 at the right, rovinj/18 one of 4 at
 // the right. With SCREENS=1 the decks are shot to docs/design/v14/final/decks-<capacities>-<w>x<h>.png.
 
 test.use({ reducedMotion: 'reduce' })
@@ -136,3 +137,35 @@ for (const viewport of [
     expect(errors).toEqual([])
   })
 }
+
+/** Each cell `column,row` of the deck of `berth` covered by a place, and whether that place is closed or taken. */
+function cellsOf(page: Page, berth: 0 | 1) {
+  return page.locator(`.berth[data-berth="${berth}"] .deck`).evaluate((deck) =>
+    [...deck.querySelectorAll<HTMLElement>('.deck-unit')]
+      .flatMap((unit) => {
+        const style = getComputedStyle(unit)
+        const [column, row] = [Number.parseInt(style.gridColumnStart, 10) - 1, Number.parseInt(style.gridRowStart, 10) - 1]
+        const rows = unit.hasAttribute('data-span') ? 2 : 1
+        return Array.from({ length: rows }, (_, index) => ({ cell: `${column},${row + index}`, closed: unit.hasAttribute('data-closed'), taken: unit.hasAttribute('data-filled') }))
+      })
+      .sort((a, b) => a.cell.localeCompare(b.cell)),
+  )
+}
+
+test('390 × 844 istanbul/1: a van boards a ferry of 2 onto its open left column; no place turns open or closed', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const errors = await open(page, 'istanbul', 1)
+  const before = await cellsOf(page, 1)
+  // The ferry of 2 places at the right: its left column open, the right one closed.
+  expect(before.map(({ cell, closed }) => `${cell}${closed ? ' closed' : ''}`)).toEqual(['0,0', '0,1', '1,0 closed', '1,1 closed'])
+  const van = page.locator('.board .car[data-car="11"]')
+  await expect(van).toHaveAttribute('data-size', '2')
+  await van.click()
+  await idle(page)
+  const after = await cellsOf(page, 1)
+  await expect(page.locator('.berth[data-berth="1"] .deck-unit[data-span="2"] img.deck-sprite')).toHaveCount(1)
+  expect(after.filter(({ taken }) => taken).map(({ cell }) => cell)).toEqual(['0,0', '0,1'])
+  expect(after.map(({ cell, closed }) => `${cell}${closed ? ' closed' : ''}`)).toEqual(before.map(({ cell, closed }) => `${cell}${closed ? ' closed' : ''}`))
+  await shootDecks(page, 'decks-2-van-390x844')
+  expect(errors).toEqual([])
+})

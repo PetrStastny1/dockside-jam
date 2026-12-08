@@ -265,8 +265,8 @@ test('a ferry: the hull sprite of the skin painted in its colour, its ramp in th
   })
   expect(inside).toBe(true)
   // Places are painted on the deck in the worn white of the parking, an open empty one with the white outline of a car.
-  // The deck is a plane in perspective like the parking (its rows in the venice/8 test below); a ferry of 2 has its
-  // open places side by side at the bow.
+  // The deck is a plane in perspective like the parking (its rows in the venice/8 test below): the two places of a
+  // row lie side by side, as wide.
   const outline = await left.evaluate((berth) => {
     const units = [...berth.querySelectorAll('.deck-unit')].map((unit) => unit.getBoundingClientRect())
     return {

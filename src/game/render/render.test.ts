@@ -424,62 +424,72 @@ describe('places on the deck', () => {
   /** `[column, row, rows, vehicle, open]` of each place. */
   const placed = (capacity: number, sizes: number[]) =>
     deckPlaces(capacity, sizes).map(({ column, row, rows, vehicle, open }) => [column, row, rows, vehicle, open])
-  /** Each of the 2 × 2 places of the deck is drawn exactly once, and as many units are open as the ferry takes. */
-  const wholeDeck = (capacity: number, sizes: number[]) => {
-    const places = deckPlaces(capacity, sizes)
-    const cells = places.flatMap(({ column, row, rows }) => Array.from({ length: rows }, (_, index) => `${column},${row + index}`))
-    assert.deepEqual(cells.sort(), ['0,0', '0,1', '1,0', '1,1'], `${capacity}: ${sizes}`)
-    assert.equal(places.filter((place) => place.open).reduce((sum, place) => sum + place.rows, 0), capacity, `${capacity}: ${sizes}`)
-  }
+  /** The cells `column,row` of the places, the open ones or all. */
+  const cellsOf = (capacity: number, sizes: number[], only: (open: boolean, vehicle: number | null) => boolean) =>
+    deckPlaces(capacity, sizes)
+      .filter(({ open, vehicle }) => only(open, vehicle))
+      .flatMap(({ column, row, rows }) => Array.from({ length: rows }, (_, index) => `${column},${row + index}`))
+      .sort()
+  const loads = [
+    [1, []],
+    [1, [1]],
+    [2, []],
+    [2, [1]],
+    [2, [1, 1]],
+    [2, [2]],
+    [3, []],
+    [3, [1]],
+    [3, [1, 1]],
+    [3, [1, 1, 1]],
+    [3, [2]],
+    [3, [1, 2]],
+    [3, [2, 1]],
+    [4, []],
+    [4, [1, 1, 1, 1]],
+    [4, [2]],
+    [4, [2, 1]],
+    [4, [1, 2]],
+    [4, [1, 1, 2]],
+    [4, [2, 1, 1]],
+    [4, [2, 2]],
+  ] as const
 
-  test('every capacity has the same 2 × 2 places the size of a car: as many open as it takes, from the bow, the rest closed', () => {
-    assert.deepEqual(placed(1, []), [
-      [0, 0, 1, null, true],
-      [1, 0, 1, null, false],
-      [0, 1, 1, null, false],
-      [1, 1, 1, null, false],
-    ])
-    assert.deepEqual(placed(2, [1]), [
+  test('every capacity has the same 2 × 2 places the size of a car, open column by column from the bow', () => {
+    // The left one at the bow, the left one at the stern, the right one at the bow, the right one at the stern.
+    const open = (capacity: number) => cellsOf(capacity, [], (isOpen) => isOpen)
+    assert.deepEqual(open(1), ['0,0'])
+    assert.deepEqual(open(2), ['0,0', '0,1'])
+    assert.deepEqual(open(3), ['0,0', '0,1', '1,0'])
+    assert.deepEqual(open(4), ['0,0', '0,1', '1,0', '1,1'])
+    assert.deepEqual(placed(3, [1, 1]), [
       [0, 0, 1, 0, true],
       [1, 0, 1, null, true],
-      [0, 1, 1, null, false],
+      [0, 1, 1, 1, true],
       [1, 1, 1, null, false],
     ])
-    assert.deepEqual(placed(3, [1]), [
-      [0, 0, 1, 0, true],
-      [1, 0, 1, null, true],
-      [0, 1, 1, null, true],
-      [1, 1, 1, null, false],
-    ])
-    assert.deepEqual(placed(4, [1, 1, 1]), [
-      [0, 0, 1, 0, true],
-      [1, 0, 1, 1, true],
-      [0, 1, 1, 2, true],
-      [1, 1, 1, null, true],
-    ])
-    for (const [capacity, sizes] of [
-      [1, []],
-      [1, [1]],
-      [2, []],
-      [2, [1, 1]],
-      [2, [2]],
-      [3, []],
-      [3, [1, 1, 1]],
-      [3, [1, 2]],
-      [4, []],
-      [4, [2, 1]],
-      [4, [1, 1, 2]],
-      [4, [2, 2]],
-    ] as const) wholeDeck(capacity, [...sizes])
+    for (const [capacity, sizes] of loads) {
+      const label = `${capacity}: ${sizes}`
+      // Each place drawn once, as many units open as the ferry takes.
+      assert.deepEqual(cellsOf(capacity, [...sizes], () => true), ['0,0', '0,1', '1,0', '1,1'], label)
+      assert.deepEqual(cellsOf(capacity, [...sizes], (isOpen) => isOpen), open(capacity), label)
+      // A vehicle only ever stands on a place open on the empty ferry; a closed place is never taken or opened.
+      const taken = cellsOf(capacity, [...sizes], (_, vehicle) => vehicle !== null)
+      assert.ok(
+        taken.every((cell) => open(capacity).includes(cell)),
+        label,
+      )
+      assert.equal(taken.length, sizes.reduce((sum, size) => sum + size, 0), label)
+    }
   })
 
-  test('a vehicle of 2 takes the two places of a column, one behind the other, even after single cars', () => {
-    // A ferry of 2: the left column; the right one is closed.
+  test('a vehicle of 2 takes the two places of an open column, one behind the other, even after single cars', () => {
+    // A ferry of 2: its open left column.
     assert.deepEqual(placed(2, [2]), [
       [0, 0, 2, 0, true],
       [1, 0, 1, null, false],
       [1, 1, 1, null, false],
     ])
+    // A ferry of 3: the left column, the only one open whole; the car at the right bow.
     assert.deepEqual(placed(3, [1, 2]), [
       [0, 0, 2, 1, true],
       [1, 0, 1, 0, true],
