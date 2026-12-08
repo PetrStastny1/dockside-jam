@@ -311,6 +311,25 @@ Má přednost před bodem 2 v „Po náčrtu 4“: místo stání pro každé au
 > Nový PAINT-WEAR je v /Users/petrstastny/Documents/Projekty/hry/dockside-jam-obrazky/hotove/PAINT-WEAR.png (1024×1024, bílá 100 % + plně průhledná ošoupaná místa 23 %, dlaždice bez švu). Zapoj ho do náčrtu 5; fullAlpha převod už není potřeba, krytí je binární.
 > Oprava k bodu 2: předloha nemá mřížku stání, ale jízdní pruhy s bílými čárami a směrovými šipkami, ve kterých auta stojí natěsno. Udělej to stejně jako v předloze – čáry oddělují pruhy, ne jednotlivá auta.
 
+#### Po náčrtu 5: NE, doslovně podle předlohy (Petr, 8. 12. 2026, verze 1.4)
+
+Má přednost před vším výše v sekci v1.4. Ruší cíl „zadní řada o 25–30 % menší“ a „boky se sbíhají víc“ z „Po náčrtu 4“ bod 6: perspektiva je jako v předloze (zadní řada nejvýš o 10–15 % menší, boky jen mírně sbíhavé). Velikost parkoviště a aut se bere z předlohy v podílu šířky okna.
+
+> Dockside Jam v1.4 – náčrt 5: NE. Je to krok zpátky, parkoviště vypadá úplně jinak než předloha. Pořád nepushovat ani nemergovat.
+>
+> Oprava zadání: perspektivu jsem přehnal. Předloha má zadní řadu jen asi o 14 % menší a parkoviště je skoro obdélník. Vrať perspektivu na úroveň předlohy (zadní řada max. 10–15 % menší, boky jen mírně sbíhavé). Žádný výrazný lichoběžník.
+>
+> Náčrt 6 – drž se předlohy co nejdoslovněji, měř proti ní v pixelech:
+> 1. Srovnávej na Rovinj 12 (4 × 3 jako předloha), úroveň 5 už nedávej.
+> 2. Parkoviště přes skoro celou šířku obrazovky jako v předloze (okraje dlažby po stranách jen pár procent), výškou až k tlačítkům dole.
+> 3. Auta stejně velká jako v předloze (změř šířku auta v px proti šířce okna a dodrž), stojí natěsno, mezery mezi auty jako v předloze.
+> 4. Čáry pruhů bílé, cca 3 px, dobře viditelné. Mezi pruhy bílé šipky jako v předloze (↑ ← →). Tvoje řešení s chevrony před auty beru, ale musí být stejně výrazné jako šipky v předloze.
+> 5. Okraj asfaltu prolnutý do dlažby (CSS), žádná ostrá hrana.
+> 6. Paluby trajektů: 2 sloupce míst jako v předloze, naložená auta velká a se stínem.
+> 7. Rampy: použij RAMP-3D, Petr ho dodá. Do té doby nech současnou.
+>
+> Pošli náčrt 6 na 390×844 a 432×768 vedle předlohy, s tabulkou měření (šířka parkoviště, šířka auta, zmenšení zadní řady – vše jako podíl šířky okna, hra vs. předloha) a čekej na OK.
+
 #### Symboly barev zrušené (Petr, 8. 12. 2026, verze 1.4)
 
 Má přednost před vším výše i níže. Ruší pravidla o symbolech barev a přístupnosti barev: §9 (symbol stejného tvaru a barvy na autě, palubní kartě, příští kartě a v Rozpisu, sloupce „Tvar“ a „Barva tvaru“ v tabulce barev, nášivky s kontrastním okrajem, rozlišení bez barev), volbu „Symboly barev“ z rozhodnutí arbitra v1.4 i Petrovo potvrzení „Symboly barev ve výchozím stavu vypnuté“ v „Doplnění po náčrtu“. Název barvy zůstává jen v přístupném popisku (`aria-label`) a v textu Rozpisu.
