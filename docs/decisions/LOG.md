@@ -714,3 +714,17 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - do měřicího JSON přibude úroveň, pruh a počet aut nejplnějšího pruhu a to, jestli se vejde na 390 × 844, 432 × 768 a na velikostech na šířku;
   - když se nevejde ani po zvětšení parkoviště, práce se zastaví a řediteli jde snímek té úrovně;
   - brána před pushem `release/**` a před PR dál platí.
+
+## 8. 12. 2026 – Verze 1.4: scéna úvodu na malém telefonu (manažer, k potvrzení)
+
+- **Otázka:** úvod je teď přes celé okno (cover) a trajekty musí ležet na hraně nábřeží obrázku. Na malém telefonu se mezi hranu nábřeží a kartu menu nevejdou. Co s tím?
+- **Rozhodnutí:** karta menu má přednost. Scéna se zmenšuje po krocích: plná, jen fronta, jen trajekty, a nakonec se skryje.
+  - Na 390 × 844: trajekty a fronta (nový hráč), jen trajekty (vracející se hráč s řádkem odznaků).
+  - Na 360 × 640 a 375 × 667: trajekty u nového hráče, u vracejícího se hráče skryté.
+  - Na 320 × 568: skryté vždy.
+  - Obrázek přístavu je vidět vždy.
+- **Důvod:**
+  - ovládání musí zůstat celé vidět;
+  - zmenšovat trajekty mimo hranu nábřeží by porušilo doplněk D;
+  - zmenšovat kartu by šlo proti cílům 44 px.
+- **K potvrzení Petrem:** ano.
