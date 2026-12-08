@@ -96,7 +96,7 @@
   },
   "parking": {
     "asphaltWidth": {
-      "ofWindowWidth": 0.3074,
+      "ofWindowWidth": 0.3075,
       "reference": 0.9766
     },
     "outerLine": {
@@ -109,8 +109,8 @@
     },
     "fromTo": {
       "ofWindowHeight": [
-        0.3045,
-        0.7499
+        0.294,
+        0.7601
       ],
       "reference": [
         0.5209,
@@ -191,5 +191,60 @@
     "ferries": 0,
     "waitingPlaces": 0,
     "boosters": 0
+  },
+  "fullestLane": {
+    "levelId": "geiranger:18",
+    "lane": "column 0",
+    "cars": 6,
+    "fits": true,
+    "neededPx": 1020.73,
+    "availablePx": 1041.89,
+    "carLengthsPx": [
+      135.3,
+      138.18,
+      141.13,
+      144.13,
+      147.21,
+      150.34
+    ],
+    "gapsPx": [
+      {
+        "now": 21.61,
+        "reference": 21.62
+      },
+      {
+        "now": 22.08,
+        "reference": 22.08
+      },
+      {
+        "now": 22.55,
+        "reference": 22.55
+      },
+      {
+        "now": 23.03,
+        "reference": 23.03
+      },
+      {
+        "now": 23.52,
+        "reference": 23.52
+      }
+    ],
+    "endArrowsPx": [
+      {
+        "car": 3,
+        "head": 22.25,
+        "shown": 29.17
+      },
+      {
+        "car": 12,
+        "head": 24.2,
+        "shown": 36.03
+      }
+    ],
+    "outside": {
+      "cars": 0,
+      "arrows": 0
+    },
+    "overCar": 0
   }
 }

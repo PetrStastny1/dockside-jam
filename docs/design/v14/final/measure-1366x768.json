@@ -109,8 +109,8 @@
     },
     "fromTo": {
       "ofWindowHeight": [
-        0.3015,
-        0.7492
+        0.3013,
+        0.749
       ],
       "reference": [
         0.5209,
@@ -191,5 +191,60 @@
     "ferries": 0,
     "waitingPlaces": 0,
     "boosters": 0
+  },
+  "fullestLane": {
+    "levelId": "geiranger:18",
+    "lane": "column 0",
+    "cars": 6,
+    "fits": true,
+    "neededPx": 719.19,
+    "availablePx": 732.41,
+    "carLengthsPx": [
+      95.36,
+      97.41,
+      99.48,
+      101.6,
+      103.77,
+      105.98
+    ],
+    "gapsPx": [
+      {
+        "now": 15.23,
+        "reference": 15.24
+      },
+      {
+        "now": 15.55,
+        "reference": 15.56
+      },
+      {
+        "now": 15.89,
+        "reference": 15.9
+      },
+      {
+        "now": 16.23,
+        "reference": 16.23
+      },
+      {
+        "now": 16.58,
+        "reference": 16.58
+      }
+    ],
+    "endArrowsPx": [
+      {
+        "car": 3,
+        "head": 15.55,
+        "shown": 20.03
+      },
+      {
+        "car": 12,
+        "head": 16.91,
+        "shown": 24.71
+      }
+    ],
+    "outside": {
+      "cars": 0,
+      "arrows": 0
+    },
+    "overCar": 0
   }
 }
