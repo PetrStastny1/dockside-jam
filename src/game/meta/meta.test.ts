@@ -863,6 +863,14 @@ describe('session and storage', () => {
     assert.deepEqual(session.profile, before)
   })
 
+  test('a profile saved with the removed colour symbols setting loads without it being used', () => {
+    const old = { ...newProfile(content), settings: { ...newProfile(content).settings, colorSymbols: false } }
+    const loaded = readProfile(JSON.stringify(old), content)
+    assert.equal(loaded.problem, null)
+    assert.equal(loaded.profile.coins, newProfile(content).coins)
+    assert.equal(loaded.profile.settings.sound, true)
+  })
+
   test('unreadable, invalid or newer stored profiles start a new one and say why', () => {
     const cases: [string, string][] = [
       ['{not json', 'unreadable'],

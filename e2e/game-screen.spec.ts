@@ -225,7 +225,8 @@ test('a ferry: the hull sprite of the skin painted in its colour, its ramp in th
   }
   // The colour and the occupancy are only for screen readers; the ramp and the places show them.
   await expect(left.locator('.ferry-info')).toHaveClass(/visually-hidden/)
-  await expect(left.locator('.ferry-info .patch[data-color="B"]')).toHaveCount(1)
+  await expect(left.locator('.ferry-info .ferry-main')).toHaveAttribute('aria-label', /Blue/)
+  await expect(page.locator('.symbol')).toHaveCount(0)
   await expect(left.locator('.deck-unit')).toHaveCount(2)
   await expect(right.locator('.deck-unit')).toHaveCount(1)
   await expect(left.locator('.deck-unit[data-filled]')).toHaveCount(0)

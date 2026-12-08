@@ -1075,7 +1075,7 @@
   background: var(--tarp);
 }
 
-.patch {
+.colour-chip {
   display: inline-grid;
   place-items: center;
   width: 28px;
@@ -1085,13 +1085,6 @@
   border-radius: 8px;
   background: var(--patch);
   box-shadow: 0 0 0 2px var(--car-edge-dark);
-  color: var(--patch-symbol);
-}
-
-.patch .symbol {
-  width: 70%;
-  min-width: var(--size-symbol-min);
-  height: auto;
 }
 
 /* Cause of a refused tap (BRIEF §3 edge cases): a short red outline. */
