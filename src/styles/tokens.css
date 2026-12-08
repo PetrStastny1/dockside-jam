@@ -44,6 +44,14 @@
   --tarp-symbol: #ffffff;
   --ice: rgb(191 230 245 / 80%);
   --ice-number: #0a4254;
+  /* The frost over a frozen car: the colour of the car shows through it. */
+  --ice-frost: rgb(205 236 250 / 38%);
+  --ice-edge: rgb(235 248 255 / 95%);
+  --ice-shine: rgb(255 255 255 / 55%);
+  /* The number of a switch's ferry in its white disc on the asphalt. */
+  --switch-number: #101923;
+  /* The smallest disc of a switch's number on the asphalt and of the number in the ice, so they read on a phone. */
+  --mechanic-mark-min: 18px;
   --oneway-lane: #3a4048;
   --oneway-arrow: #ffffff;
 
@@ -136,6 +144,8 @@
   --gate-open: #2f803b;
   --gate-closed: #b3324a;
   --gate-arm: #ffffff;
+  /* The later of two ferries of one colour, waiting behind the first (LOG, v1.4 "Pořadí trajektů"). */
+  --ferry-later: brightness(0.6) saturate(0.55);
   --arrow-fill: #ffffff;
   --arrow-edge: #101923;
   --vehicle-glass: #cfe6ee;

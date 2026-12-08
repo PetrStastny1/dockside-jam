@@ -247,15 +247,16 @@ export function readScene(page: Page) {
       return { id: car.dataset.car ?? '', dir, aspect: image.naturalWidth / image.naturalHeight, way: dir === 'N' || dir === 'S' ? 'along' : 'across', row: Number.parseInt(car.style.gridRow, 10) - 1, column: Number.parseInt(car.style.gridColumn, 10) - 1, size: Number(car.dataset.size), picture, tap: boxOf(car) }
     })
     // Every painted arrow in front of a car, and whether it reaches over the picture of any car.
-    // In a free cell the arrow picture, elsewhere its head with as much stem as fits (game.css `.car-chevron`).
+    // In a free cell the arrow picture, elsewhere its head with as much stem as fits (game.css `.car-chevron`); the bent
+    // arrow of a switch (`.switch-arrow`).
+    const overCar = (box: DOMRect) => cars.some(({ picture }) => box.right > picture.left + 0.5 && box.left < picture.left + picture.width - 0.5 && box.bottom > picture.top + 0.5 && box.top < picture.top + picture.height - 0.5)
     const arrows = [...board.querySelectorAll<HTMLElement>('.car:not([data-moving])')].flatMap((car) => {
-      const arrow = car.querySelector(car.dataset.front === 'free' ? '.arrow-paint' : '.car-chevron')
+      const arrow = car.querySelector(car.querySelector('.switch-arrow') ? '.car-chevron' : car.dataset.front === 'free' ? '.arrow-paint' : '.car-chevron')
       if (!arrow) return []
-      const box = arrow.getBoundingClientRect()
       const dir = car.dataset.dir
-      const overCar = cars.some(({ picture }) => box.right > picture.left + 0.5 && box.left < picture.left + picture.width - 0.5 && box.bottom > picture.top + 0.5 && box.top < picture.top + picture.height - 0.5)
+      const box = arrow.getBoundingClientRect()
       const [length, head] = dir === 'N' || dir === 'S' ? [box.height, box.width] : [box.width, box.height]
-      return [{ car: car.dataset.car ?? '', front: car.dataset.front ?? '', length, head, overCar, box: boxOf(arrow) }]
+      return [{ car: car.dataset.car ?? '', kind: car.querySelector('.switch-arrow') ? 'switch' : 'arrow', front: car.dataset.front ?? '', length, head, overCar: overCar(box), box: boxOf(arrow) }]
     })
     const lane = board.querySelector('.lane')
     // The middle of each cell on screen, row by row.

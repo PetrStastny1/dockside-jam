@@ -5,6 +5,7 @@ import { HULL, QUAY_EDGE, tapReach } from '../src/game/render/layout.ts'
 import { BACKDROP_SIZE } from '../src/game/render/backdrop.ts'
 import { fullestLane, laneFit, openFullest } from './fullest-lane.ts'
 import { REFERENCE6, REFERENCE_SIZE, besideReference, openShot, readScene, round } from './sketch-measure.ts'
+import { campaignWins, idle, LEVELS_PER_PORT, openLevel, openWith, playerProfile } from './shell-helpers.ts'
 
 // The finished game screen of v1.4 (BRIEF v1.4, "Náčrt 6 schválen, dodělávka (… upravené znění)", add-ons C and D):
 // rovinj/12 on the phone, the 9:16 window, the desktop windows and a low landscape window, with a touch screen (the
@@ -15,6 +16,8 @@ import { REFERENCE6, REFERENCE_SIZE, besideReference, openShot, readScene, round
 //   d6/game-<w>x<h>.png            the screenshot alone (add-on D, 6)
 //   final/measure-<w>x<h>.json     the screen measured against the reference and against sketch 6 (each window), and
 //                                  the fullest lane of the campaign on it (e2e/fullest-lane.ts)
+//   final/mechanics-<port>-390x844.png  the marks of the mechanics at the start of a level: ice and switches on the
+//                                  largest grid with both, switches, the pair code, the order of two ferries of one colour
 // Not part of the normal run:
 //   SCREENS=1 E2E_PORT=43421 npx playwright test e2e/finish-game.spec.ts
 
@@ -115,6 +118,10 @@ async function measure(page: Page, viewport: { width: number; height: number }) 
   const overRails = scene.deckBays.flatMap((bays, index) =>
     bays.filter((bay) => bay.left < deckRails[index].left - 1 || bay.right > deckRails[index].right + 1 || bay.top < deckRails[index].top - 1 || bay.bottom > deckRails[index].bottom + 1),
   ).length
+  // The boarded cars as drawn stay between the side rails as well (BRIEF v1.4, upraveného znění 1).
+  const picturesOverRails = scene.deckPictures.flatMap((pictures, index) =>
+    pictures.filter((picture) => picture.left < deckRails[index].left - 1 || picture.left + picture.width > deckRails[index].right + 1),
+  ).length
   const picture = BACKDROP_SIZE[portrait ? 'portrait' : 'landscape']
   const quay = scene.stage.top + (QUAY_EDGE[portrait ? 'portrait' : 'landscape'] / picture.height) * scene.stage.height
   const reach = tapReach(scene.farRow, scene.gap, scene.target)
@@ -154,6 +161,7 @@ async function measure(page: Page, viewport: { width: number; height: number }) 
       carOfFerry: { now: deckCar, sketch6: own.decks.carOfFerry.sketch.map((value) => round(value, 3)), reference: round(ref.deckCar / (ref.ferries[0].right - ref.ferries[0].left), 3) },
       growthPercent: deckCar.map((value) => percent(value / own.decks.carOfFerry.sketch[0])),
       baysOverRails: overRails,
+      carsOverRails: picturesOverRails,
     },
     ferries: ships.map((ship, index) => ({ widthPx: round(ship.width), ofWindowWidth: round(ship.width / W, 4), rampOffQuayPx: round(scene.ramps[index].bottom - quay, 2) })),
     quayEdgePx: round(quay, 1),
@@ -190,6 +198,8 @@ for (const viewport of WINDOWS) {
     writeFileSync(`${FINAL}/measure-${size}.json`, `${JSON.stringify({ ...measured, fullestLane: fullest }, null, 2)}\n`)
     if (!fit.fits) writeFileSync(`${FINAL}/fullest-${size}.png`, await fullestPage.screenshot({ type: 'png' }))
     expect(fit.fits).toBe(true)
+    expect(measured.arrows.overCar).toBe(0)
+    expect(measured.decks.baysOverRails + measured.decks.carsOverRails).toBe(0)
   })
 }
 
@@ -206,3 +216,25 @@ test.describe('on a touch phone', () => {
     await shoot(page, viewport, 'game-844x390-touch', true, false)
   })
 })
+
+const MECHANICS = [
+  { name: 'tallinn', port: 'tallinn', level: 15 },
+  { name: 'tallinn05', port: 'tallinn', level: 5 },
+  { name: 'venice', port: 'venice', level: 20 },
+  { name: 'geiranger', port: 'geiranger', level: 20 },
+  { name: 'athinios', port: 'athinios', level: 1 },
+  { name: 'rovinj', port: 'rovinj', level: 2 },
+]
+
+for (const { name, port, level } of MECHANICS) {
+  test(`mechanics-${name}-390x844: ${port}/${level}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const number = campaign.indexOf(port) * LEVELS_PER_PORT + level
+    const errors = await openWith(page, playerProfile(0, { levels: campaignWins(number, 2), settings: { language: 'cs', sound: false, music: false, vibration: false } }))
+    await openLevel(page, port, level)
+    await idle(page)
+    await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))))
+    expect(errors).toEqual([])
+    writeFileSync(`${FINAL}/mechanics-${name}-390x844.png`, await page.screenshot({ type: 'png' }))
+  })
+}

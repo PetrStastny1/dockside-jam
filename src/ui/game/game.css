@@ -309,6 +309,81 @@
   content: '';
 }
 
+/* The later of two ferries of one colour (screen.ts `renderOrder`): dimmed, its ramp closed by a striped barrier at
+ * the quay end, red and white like the gates of the parking. The barrier is not dimmed with it. */
+.ship[data-later] {
+  filter: var(--ferry-later);
+}
+
+.ramp-barrier {
+  position: absolute;
+  right: calc(100% * var(--deck-left) - var(--ship-h) * 0.02);
+  bottom: calc(var(--ship-h) * 0.03);
+  left: calc(100% * var(--deck-left) - var(--ship-h) * 0.02);
+  display: none;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  height: calc(var(--ship-h) * 0.075);
+  pointer-events: none;
+}
+
+.ship[data-later]:not([data-away], [data-empty]) ~ .ramp-barrier {
+  display: grid;
+}
+
+.barrier-post {
+  width: calc(var(--ship-h) * 0.022);
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-panel-text);
+}
+
+.barrier-arm {
+  height: 62%;
+  border: 1px solid var(--color-panel-text);
+  background: repeating-linear-gradient(135deg, var(--gate-arm) 0 calc(var(--ship-h) * 0.022), var(--gate-closed) calc(var(--ship-h) * 0.022) calc(var(--ship-h) * 0.044));
+  box-shadow: 0 1px 2px var(--paint-edge);
+}
+
+/* The pair code and the tide capacities, small beside the ramp on the side away from the other berth. */
+.ferry-marks {
+  position: absolute;
+  bottom: calc(var(--ship-h) * 0.02);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: calc(var(--font-size-small) * var(--ui-scale));
+  line-height: 1;
+}
+
+.berth[data-berth='0'] .ferry-marks {
+  right: calc(100% * (1 - var(--deck-left)) + var(--ship-h) * 0.03);
+}
+
+.berth[data-berth='1'] .ferry-marks {
+  left: calc(100% * var(--deck-right) + var(--ship-h) * 0.03);
+}
+
+.ferry-marks[hidden] {
+  display: none;
+}
+
+/* Two active ferries of one pair: a white line painted on the quay between the feet of their ramps (screen.ts
+ * `renderOrder`), unworn so the lesson's pulse shows around it; hidden while a ferry is away. */
+.pair-line {
+  position: absolute;
+  height: var(--deck-line);
+  margin-top: calc(var(--ship-h) * 0.012);
+  border-radius: var(--deck-line);
+  background: var(--paint);
+  pointer-events: none;
+}
+
+.pair-line[hidden],
+.berths:has(.ship[data-away]) .pair-line {
+  display: none;
+}
+
 /* The hull sprite takes the top of the ferry box (layout.ts `HULL.sprite`, set by screen.ts), the ramp hangs below it. */
 .ship-picture {
   display: grid;
@@ -355,7 +430,7 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(2, var(--deck-plane-h));
-  gap: var(--grid-gap);
+  gap: var(--deck-gap);
   transform: perspective(var(--scene-p)) rotateX(var(--tilt));
   transform-origin: 50% 100%;
   transform-style: preserve-3d;
@@ -382,7 +457,7 @@
 /* Neighbouring bays share their lines: each outline lies on the middle of the gap. */
 .deck-unit::before {
   position: absolute;
-  inset: calc(var(--grid-gap) / -2 - var(--deck-line) / 2);
+  inset: calc(var(--deck-gap) / -2 - var(--deck-line) / 2);
   border: var(--deck-line) solid var(--paint);
   mask: var(--paint-wear) 0 0 / var(--paint-wear-tile) repeat;
   content: '';
@@ -424,7 +499,7 @@
 }
 
 .deck-unit[data-span='2'] .deck-vehicle {
-  height: calc((2 * var(--deck-plane-h) + var(--grid-gap)) * 0.92);
+  height: calc((2 * var(--deck-plane-h) + var(--deck-gap)) * 0.92);
 }
 
 .deck-sprite {
@@ -1033,7 +1108,9 @@
   --across: calc(var(--along) * 0.377);
   --along: calc(var(--shown) / var(--axis));
   --d: calc(var(--lead) + var(--shown) / 2);
+}
 
+.car-chevron {
   position: absolute;
   z-index: -1;
   width: var(--across);
@@ -1104,7 +1181,10 @@
   --head: min(var(--along), calc(var(--cell) * 0.39 * 25 / 68));
   --across: calc(var(--head) * 1.025);
   --lead: calc((var(--room-from) + (var(--room) - var(--along)) / 2) * var(--axis));
+}
 
+.car[data-front='gap'] .car-chevron,
+.car[data-front='edge'] .car-chevron {
   display: grid;
   grid-template-rows: var(--head) minmax(0, 1fr);
   justify-items: center;
@@ -1124,9 +1204,130 @@
 .car[data-front='free'] .arrow-stem,
 .car[data-front='free'] .arrow-head,
 .car:not([data-front='free']) .arrow-paint,
-.queue .car .car-chevron,
+.queue .car :is(.car-chevron, .switch-mark),
 .car[data-moving] .car-chevron {
   display: none;
+}
+
+/* The bent arrow of a switch takes the whole room of the arrow, head and stem. */
+.switch-arrow {
+  grid-row: 1 / -1;
+}
+
+/* The number of the ferry whose departures turn a switch (LOG, v1.4 "číslo mola u výhybky na autě"): a dark number
+ * in a white disc with a dark outline on the rear corner of the car's picture, against its way, over the frost of a
+ * frozen car and never smaller than `--mechanic-mark-min`. It stands upright with the picture. */
+.switch-mark {
+  --mark: max(var(--mechanic-mark-min), calc(var(--ground-cell) * 0.24));
+
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--mark);
+  height: var(--mark);
+  border: var(--border-strong) solid var(--switch-number);
+  border-radius: 50%;
+  background: var(--paint);
+  color: var(--switch-number);
+  font-size: calc(var(--mark) * 0.68);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.car[data-dir='N'] .switch-mark {
+  bottom: 0;
+  left: 0;
+}
+
+.car[data-dir='S'] .switch-mark {
+  top: 0;
+  right: 0;
+}
+
+.car[data-dir='E'] .switch-mark {
+  bottom: 0;
+  left: 0;
+}
+
+.car[data-dir='W'] .switch-mark {
+  right: 0;
+  bottom: 0;
+}
+
+/* The frost over the picture of a frozen car, the departures it still needs in a small disc in the ice. */
+.car-ice {
+  position: absolute;
+  inset: 4%;
+  display: grid;
+  place-items: center;
+  border: var(--border-strong) solid var(--ice-edge);
+  border-radius: 22%;
+  background:
+    linear-gradient(135deg, var(--ice-shine) 0 14%, transparent 14% 40%, var(--ice-shine) 40% 45%, transparent 45%),
+    var(--ice-frost);
+  box-shadow: inset 0 0 0 1px var(--ice-shine);
+  pointer-events: none;
+}
+
+.ice-number {
+  display: grid;
+  place-items: center;
+  width: max(var(--mechanic-mark-min), calc(var(--ground-cell) * 0.24));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--car-edge-light);
+  color: var(--ice-number);
+  font-size: max(calc(var(--mechanic-mark-min) * 0.7), calc(var(--ground-cell) * 0.17));
+  line-height: 1;
+}
+
+/* A frozen car on a switch: its ice count moves from the middle towards the front just so far that it keeps clear of the
+ * disc on the rear corner (LOG, v1.4 "číslo mola u výhybky na autě", ice and switch on one car). */
+.car[data-mechanic~='switches'] .ice-number {
+  --mark: max(var(--mechanic-mark-min), calc(var(--ground-cell) * 0.24));
+  --to-front: max(0px, calc(var(--mark) * 1.5 + 2px - var(--picture-along) / 2));
+
+  translate: var(--front-x, 0px) var(--front-y, 0px);
+}
+
+.car:is([data-dir='N'], [data-dir='S']) .ice-number {
+  --picture-along: var(--picture-h);
+}
+
+.car:is([data-dir='E'], [data-dir='W']) .ice-number {
+  --picture-along: var(--picture-w);
+}
+
+.car[data-dir='N'] .ice-number {
+  --front-y: calc(-1 * var(--to-front));
+}
+
+.car[data-dir='S'] .ice-number {
+  --front-y: var(--to-front);
+}
+
+.car[data-dir='E'] .ice-number {
+  --front-x: var(--to-front);
+}
+
+.car[data-dir='W'] .ice-number {
+  --front-x: calc(-1 * var(--to-front));
+}
+
+.ice-shard {
+  position: absolute;
+  top: 35%;
+  left: 35%;
+  width: 30%;
+  height: 30%;
+  background: var(--ice);
+  clip-path: polygon(50% 0, 100% 60%, 30% 100%);
+}
+
+.car-ice[data-obstacle] {
+  box-shadow: 0 0 0 3px var(--color-danger);
 }
 
 .car-cover {

@@ -4,7 +4,7 @@ import campaign from '../src/content/campaign.json' with { type: 'json' }
 import type { Level } from '../src/content/types.ts'
 import { berthView, createGame, exitCar, legalExits } from '../src/game/logic/game.ts'
 import { HULL } from '../src/game/render/layout.ts'
-import { readScene } from './sketch-measure.ts'
+import { openShot, readScene } from './sketch-measure.ts'
 import { campaignWins, gameScreen, idle, LEVELS_PER_PORT, openLevel, openWith, playerProfile } from './shell-helpers.ts'
 
 // Places on the decks (docs/decisions/LOG.md, "místa na palubách", "pořadí otevřených míst na palubě"): every deck has
@@ -169,3 +169,28 @@ test('390 × 844 istanbul/1: a van boards a ferry of 2 onto its open left column
   await shootDecks(page, 'decks-2-van-390x844')
   expect(errors).toEqual([])
 })
+
+// BRIEF v1.4, upraveného znění OK k náčrtu 6, 1: a car on a deck 15–20 % larger than in sketch 6 (its width as drawn
+// against the hull of its ferry, docs/design/v14/measure6-l12-*.json, the screen of rovinj/12 there), within the side
+// rails of the deck.
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 432, height: 768 },
+]) {
+  test(`${viewport.width} × ${viewport.height} rovinj/12: the car on the deck as drawn is 15–20 % larger than in sketch 6 and inside the rails`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    expect(await openShot(page, 'rovinj', 12, campaign.indexOf('rovinj') * LEVELS_PER_PORT + 12)).toEqual([])
+    const sketch = (JSON.parse(readFileSync(`docs/design/v14/measure6-l12-${viewport.width}x${viewport.height}.json`, 'utf8')) as { decks: { carOfFerry: { sketch: number[] } } }).decks.carOfFerry.sketch[0]
+    const scene = await readScene(page)
+    expect(scene.deckCars).toHaveLength(1)
+    const berth = scene.deckPictures.findIndex((pictures) => pictures.length > 0)
+    const ferry = scene.ferries[berth]
+    const growth = scene.deckCars[0] / ferry.width / sketch - 1
+    expect(growth, 'larger than in sketch 6').toBeGreaterThanOrEqual(0.15)
+    expect(growth, 'larger than in sketch 6').toBeLessThanOrEqual(0.2)
+    const [picture] = scene.deckPictures[berth]
+    const rails = { left: ferry.left + HULL.deck.left * ferry.width, right: ferry.left + HULL.deck.right * ferry.width }
+    expect(picture.left).toBeGreaterThanOrEqual(rails.left - 1)
+    expect(picture.left + picture.width).toBeLessThanOrEqual(rails.right + 1)
+  })
+}

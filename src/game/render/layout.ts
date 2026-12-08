@@ -592,13 +592,20 @@ function landscapeLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
 
 /**
  * A boarded car is 63.5 of the 313 px of its ferry wide in the reference, and sketch 6 drew it so; the finished screen
- * draws it `LANE.grow` larger, as the cars of the parking (BRIEF v1.4, "Náčrt 6 schválen", 1), at most as wide as its
- * place, half the deck less the gap (render/deck.ts), shares of the ferry width.
+ * draws it 15–20 % larger on screen (BRIEF v1.4, "Náčrt 6 schválen", upraveného znění 1): 21 % in the plane of the
+ * deck, which its tilt draws a little smaller. At most as wide as its place, half the deck less the gap between the
+ * places (render/deck.ts), shares of the ferry width.
  */
-export const DECK_CAR = (63.5 / 313) * LANE.grow
+export const DECK_CAR = (63.5 / 313) * 1.21
+
+/**
+ * The places of a deck lie this share of the gap of the parking apart, so a car fills more of a narrow deck of a phone
+ * (game.css `--deck-gap`).
+ */
+export const DECK_GAP = 0.5
 
 /** Width of a car on the deck of a ferry `shipWidth` wide. */
-const deckCarOf = (shipWidth: number, gap: number) => Math.min(DECK_CAR * shipWidth, fitCells((HULL.deck.right - HULL.deck.left) * shipWidth, 2, gap, 0))
+const deckCarOf = (shipWidth: number, gap: number) => Math.min(DECK_CAR * shipWidth, fitCells((HULL.deck.right - HULL.deck.left) * shipWidth, 2, gap * DECK_GAP, 0))
 
 export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
   return orientationOf(screen.width, screen.height) === 'landscape' ? landscapeLayout(screen, parts) : portraitLayout(screen, parts)

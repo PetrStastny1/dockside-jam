@@ -424,14 +424,14 @@ test('a van on the deck is one sprite in a place of two cells, not two small car
     }, selector)
   const [unit, vehicle, deck] = await Promise.all([flat(''), flat('.deck-vehicle'), wide.evaluate((element) => (element.parentElement as HTMLElement).offsetWidth)])
   const size = (name: string) => screen(page).evaluate((game, property) => Number.parseFloat(getComputedStyle(game).getPropertyValue(property)), name)
-  const [deckCar, fat, deckRow] = await Promise.all([size('--deck-car'), size('--car-fat'), size('--deck-plane-h')])
-  // One column of the deck (half of it less the gap) and both its rows: two places.
-  expect(Math.abs(unit.width - (deck - 4) / 2), 'one column wide').toBeLessThanOrEqual(1)
-  expect(Math.abs(unit.height - (2 * deckRow + 4)), 'two places and their gap deep').toBeLessThanOrEqual(1)
+  const [deckCar, fat, deckRow, gap] = await Promise.all([size('--deck-car'), size('--car-fat'), size('--deck-plane-h'), size('--deck-gap')])
+  // One column of the deck (half of it less the gap between its places) and both its rows: two places.
+  expect(Math.abs(unit.width - (deck - gap) / 2), 'one column wide').toBeLessThanOrEqual(1)
+  expect(Math.abs(unit.height - (2 * deckRow + gap)), 'two places and their gap deep').toBeLessThanOrEqual(1)
   // The van as wide as a car on the deck (its box narrower by the widening of the sprite), standing at 92 % of the
   // depth of its bay so it stays inside it.
   expect(Math.abs(vehicle.width - deckCar / fat)).toBeLessThanOrEqual(1)
-  expect(Math.abs(vehicle.height - (2 * deckRow + 4) * 0.92)).toBeLessThanOrEqual(1)
+  expect(Math.abs(vehicle.height - (2 * deckRow + gap) * 0.92)).toBeLessThanOrEqual(1)
   // The places it covers are not drawn once more as single cars.
   await expect(page.locator('.deck-unit[data-filled]:not([data-span])')).toHaveCount(0)
   // Undo takes the van off the deck again, and the next boarding still finds its places.

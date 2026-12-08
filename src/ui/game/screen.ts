@@ -28,12 +28,13 @@ import { backdropImageUrl } from '../../game/render/backdropImages.ts'
 import { cascadeDurations, type Step } from '../../game/render/cascade.ts'
 import { ferrySkinOverlaySvg, ferrySvg, type FerryLook } from '../../game/render/ferry.ts'
 import { deckPlaces } from '../../game/render/deck.ts'
-import { chevronSvg, coinSvg, deckCarSvg, iconSvg, paintedArrowHeadSvg, paintedArrowSvg, parkingSvg } from '../../game/render/icons.ts'
+import { chevronSvg, coinSvg, deckCarSvg, iconSvg, paintedArrowHeadSvg, paintedArrowSvg, parkingSvg, switchArrowSvg } from '../../game/render/icons.ts'
 import {
   ASPHALT,
   asphaltSpread,
   bayMiddle,
   carFat,
+  DECK_GAP,
   DEPTH,
   HULL,
   PLANE,
@@ -56,7 +57,7 @@ import { hullSprite, paintedHullSprite, vehicleSprite } from '../../game/render/
 import { patchStyle } from '../../game/render/patchColour.ts'
 import { vehicleSvg } from '../../game/render/vehicles.ts'
 import { createTranslator, type MessageKey } from '../../i18n/index.ts'
-import { colorName, ferryInfoHtml, scheduleListHtml } from './ferryCards.ts'
+import { colorName, ferryInfoHtml, ferryMarksHtml, scheduleListHtml } from './ferryCards.ts'
 import { ARROW_KEYS, nearestCar, type GridCar } from './keyboard.ts'
 import { createLessons, type Lesson } from './lessons.ts'
 import { createMotion, motionMs, type MotionName } from './motion.ts'
@@ -146,6 +147,10 @@ const UI_REFERENCE_HEIGHT = 900
 const TIP_MS = 3000
 /** Share of a departure after which the next ferry starts to arrive (the short overlap of §8). */
 const DEPARTURE_LEAD = 2 / 3
+/** Pieces the ice of a car breaks into when it thaws. */
+const ICE_SHARDS = 6
+/** An arrow in a gap or margin is at most this share of a cell long and of its room (game.css `.car-chevron`). */
+const [ARROW_OF_CELL, ARROW_OF_ROOM] = [0.39, 0.9]
 
 const BERTHS: readonly Berth[] = [0, 1]
 const BOOSTERS: readonly BoosterId[] = ['undo', 'shuffle', 'space']
@@ -218,7 +223,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
             <div class="deck"></div>
             <div class="ramp"><span class="ramp-shadow"></span><span class="ramp-body"><span class="ramp-plate"></span><span class="ramp-chevrons">${chevronSvg()}</span></span></div>
             <div class="ferry-info visually-hidden"></div>
+            <div class="ferry-marks" aria-hidden="true" hidden></div>
           </div>
+          <span class="ramp-barrier" aria-hidden="true"><span class="barrier-post"></span><span class="barrier-arm"></span><span class="barrier-post"></span></span>
           <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
         </div>
       </div>
@@ -237,7 +244,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
         <p class="coins">${coinSvg()}<span class="coin-count" aria-hidden="true"></span><span class="visually-hidden"></span></p>
         <button type="button" class="icon-button pause-button" aria-label="${t('game.screen.pause')}">${iconSvg('pause')}</button>
       </header>
-      <div class="berths zone">${BERTHS.map(berthHtml).join('')}</div>
+      <div class="berths zone">${BERTHS.map(berthHtml).join('')}<span class="pair-line" data-mechanic="pairs" aria-hidden="true" hidden></span></div>
       <div class="sea-notes zone">
         <p class="tip" role="status" hidden></p>
         <p class="sea" data-mechanic="tide" hidden></p>
@@ -299,8 +306,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   const coinLabel = find('.coins .visually-hidden')
   const dialog = find<HTMLDialogElement>('dialog.schedule')
   const berthEls = BERTHS.map((berth) => find(`.berth[data-berth="${berth}"]`))
+  const pairLine = find('.pair-line')
   const part = (berth: Berth, selector: string) => find(selector, berthEls[berth])
   const motion = createMotion(gameEl, find('.motion-timer'))
+  const reduced = () => gameEl.dataset.motion === 'reduced'
   const carEls = new Map<number, HTMLButtonElement>()
   /** Car ID per `berth:ferry:deck unit` it boarded from (see `deckHtml`). */
   const boarded = new Map<string, number>()
@@ -391,9 +400,25 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     element.dataset.pose = key
     const type = vehicleType(carId)
     const sprite = vehicleSprite(type, pose, covered ? 'W' : game.rules.cars[carId].color)
-    find('.car-body', element).innerHTML = sprite
-      ? `<img class="vehicle-sprite" src="${sprite.url}" alt="" draggable="false"${sprite.mirrored ? ' data-mirrored' : ''}>`
-      : vehicleSvg(type)
+    // Only the picture is replaced: the ice over it stays (`renderIce`).
+    const body = find('.car-body', element)
+    body.querySelector(':scope > .vehicle-sprite, :scope > .vehicle-body')?.remove()
+    body.insertAdjacentHTML(
+      'afterbegin',
+      sprite ? `<img class="vehicle-sprite" src="${sprite.url}" alt="" draggable="false"${sprite.mirrored ? ' data-mirrored' : ''}>` : vehicleSvg(type),
+    )
+  }
+
+  /**
+   * The frost over the picture of a frozen car with the departures it still needs in it (LOG, v1.4 "Mechaniky"); gone
+   * when the car has thawed.
+   */
+  function renderIce(element: HTMLButtonElement, left: number) {
+    const body = find('.car-body', element)
+    const shell = body.querySelector('.car-ice')
+    if (left === 0) return shell?.remove()
+    if (shell) return void (find('.ice-number', shell).textContent = String(left))
+    body.insertAdjacentHTML('beforeend', `<span class="car-ice" aria-hidden="true"><b class="ice-number">${left}</b></span>`)
   }
 
   /**
@@ -450,9 +475,44 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
 
   /**
-   * Only the vehicle sprite (and the tarp over a covered one): no arrow, colour mark or mechanic mark lies over it; its
-   * direction is painted on the asphalt in front of it (`frontOf`). The mechanics of the car are named in its label and
-   * in `data-mechanic`, where the lessons find them.
+   * Keeps the arrows in gaps and margins off every picture as drawn (OK to sketch 6, point 1): the room of
+   * `paintArrowRoom` counts with the pictures as they stand in the plane, but a picture drawn upright and moved towards
+   * the middle of the plane (game.css `.board .car-body`) reaches a pixel or two further on screen, most in the edge
+   * columns. Where it does, that end of the room is cut by the overlap and a pixel more, brought back into the plane by
+   * the arrow's own scale on screen.
+   */
+  function fitArrowRooms() {
+    const sprites = [...boardEl.querySelectorAll('.car:not([data-moving]) .vehicle-sprite')].map((sprite) => sprite.getBoundingClientRect())
+    for (const { id } of gridCars()) {
+      const element = carEls.get(id)
+      if (!element || element.dataset.front === 'free' || element.hasAttribute('data-moving')) continue
+      paintArrowRoom(element, id)
+      const arrow = find('.car-chevron', element).getBoundingClientRect()
+      const dir = arrowOf(game, id)
+      const along = dir === 'E' || dir === 'W'
+      const [lower, upper] = along ? [arrow.left, arrow.right] : [arrow.top, arrow.bottom]
+      // Overlaps at the end towards the car (lower end for E and S) and at the end away from it.
+      let [atStart, atEnd] = [0, 0]
+      for (const sprite of sprites) {
+        if (sprite.right <= arrow.left || sprite.left >= arrow.right || sprite.bottom <= arrow.top || sprite.top >= arrow.bottom) continue
+        const [from, to] = along ? [sprite.left, sprite.right] : [sprite.top, sprite.bottom]
+        const before = from + to < lower + upper
+        const [behind, ahead] = dir === 'E' || dir === 'S' ? [before, !before] : [!before, before]
+        if (behind) atStart = Math.max(atStart, dir === 'E' || dir === 'S' ? to - lower + 1 : upper - from + 1)
+        if (ahead) atEnd = Math.max(atEnd, dir === 'E' || dir === 'S' ? upper - from + 1 : to - lower + 1)
+      }
+      if (atStart === 0 && atEnd === 0) continue
+      const [roomFrom, room] = ['--room-from', '--room'].map((name) => Number.parseFloat(element.style.getPropertyValue(name)))
+      const toPlane = Math.min(cellSize * ARROW_OF_CELL, room * ARROW_OF_ROOM) / (upper - lower)
+      element.style.setProperty('--room-from', `${roomFrom + atStart * toPlane}px`)
+      element.style.setProperty('--room', `${room - (atStart + atEnd) * toPlane}px`)
+    }
+  }
+
+  /**
+   * The vehicle sprite, the tarp over a covered one, and of the mechanics only the ice and the number of a switch's
+   * ferry on it: no arrow or colour mark lies over it, its direction is painted on the asphalt in front of it
+   * (`frontOf`). The mechanics of the car are named in its label and in `data-mechanic`, where the lessons find them.
    */
   function renderCar(element: HTMLButtonElement, carId: number, legal: boolean, pose: Direction) {
     const car = game.rules.cars[carId]
@@ -461,9 +521,15 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     if (element.dataset.covered !== String(covered)) {
       element.dataset.covered = String(covered)
       delete element.dataset.pose
-      element.innerHTML = `<span class="car-chevron">${paintedArrowSvg()}${paintedArrowHeadSvg()}<span class="arrow-stem"></span></span><span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
+      // A switch turns the arrow: it is painted bent, the number of the ferry whose departures turn it on the rear
+      // corner of the car (LOG, v1.4 "číslo mola u výhybky na autě").
+      const arrow = car.switchBerth === null ? `${paintedArrowSvg()}${paintedArrowHeadSvg()}<span class="arrow-stem"></span>` : switchArrowSvg()
+      const mark =
+        car.switchBerth === null ? '' : `<span class="switch-mark" data-mechanic="switches" aria-hidden="true">${car.switchBerth + 1}</span>`
+      element.innerHTML = `<span class="car-chevron">${arrow}</span><span class="car-body">${mark}</span>${covered ? '<span class="car-cover"></span>' : ''}`
     }
     setPose(element, carId, pose)
+    renderIce(element, ice)
     element.style.setProperty('--body', covered ? 'var(--tarp)' : `var(--car-${car.color.toLowerCase()})`)
     const mechanics = [car.size === 2 && 'vans', car.switchBerth !== null && 'switches', ice > 0 && 'ice', covered && 'tarp'].filter(Boolean)
     if (mechanics.length > 0) element.dataset.mechanic = mechanics.join(' ')
@@ -733,8 +799,30 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     }
   }
 
+  /** The ferry at each berth as drawn, for the order of two ferries of one colour (`renderOrder`). */
+  const shownFerry: ({ color: FerryRules['color']; pair: string | null; free: number; used: number } | null)[] = [null, null]
+
+  /**
+   * Two ferries of one colour that both have room (logic `leftHasPriority`): the later one, the right, is dimmed and
+   * its ramp closed by a striped barrier until it starts loading (LOG, v1.4 "Pořadí trajektů"). No number, no label.
+   */
+  function renderOrder() {
+    const [left, right] = shownFerry
+    const later = left !== null && right !== null && left.color === right.color && left.free > 0 && right.free > 0 && right.used === 0
+    part(1, '.ship').toggleAttribute('data-later', later)
+    part(0, '.ship').removeAttribute('data-later')
+    // Both active ferries of one pair: a line painted on the quay joins their ramps (LOG, v1.4 "kontrola celku a
+    // upřesnění mechanik"); the code beside each ramp tells the pair.
+    pairLine.hidden = left === null || right === null || left.pair === null || left.pair !== right.pair
+  }
+
   function renderBerth(berth: Berth, ferry: FerryRules | null, ferryIndex: number, capacity: number, used: number, arriving: number | null = null) {
+    shownFerry[berth] = ferry && { color: ferry.color, pair: ferry.pair, free: capacity - used, used }
+    renderOrder()
     part(berth, '.ferry-info').innerHTML = ferryInfoHtml(t, ferry, capacity, used)
+    const marks = part(berth, '.ferry-marks')
+    marks.innerHTML = ferryMarksHtml(t, ferry, capacity)
+    marks.hidden = marks.innerHTML === ''
     berthEls[berth].setAttribute('aria-label', ferry ? berthName(berth) : `${berthName(berth)}, ${t('game.berth.none')}`)
     const deck = part(berth, '.deck')
     deck.innerHTML = deckHtml(berth, ferryIndex, ferry, capacity, used, arriving)
@@ -839,6 +927,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     })
     renderQueue(board.queue, board.queueCapacity)
     renderLanes()
+    fitArrowRooms()
     for (const berth of BERTHS) {
       const view = berthView(game, berth)
       renderBerth(berth, view.active, board.ferry[berth], view.capacity, view.used)
@@ -927,7 +1016,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       case 'oneway':
         return flash(boardEl.querySelector(`.oneway[data-cell="${rejection.cell.join(',')}"]`), 'wrong-tap')
       case 'ice':
-        return flash(carEls.get(carId), 'wrong-tap')
+        return flash(carEls.get(carId)?.querySelector('.car-ice'), 'wrong-tap')
       case 'queue':
         return flash(queueEl, 'full-queue')
       case 'notOnGrid':
@@ -1096,10 +1185,45 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
             setPose(element, event.carId, event.dir)
           },
         }
-      // The ice is not drawn over the car until its look comes (WP21): the label tells the taps left.
+      // The number in the ice counts down with a short pop; at 0 the ice breaks into shards. With reduced motion both
+      // change at once.
       case 'thaw':
+        return {
+          step: step('ice', 0),
+          run(duration) {
+            const element = carEls.get(event.carId)
+            if (!element) return Promise.resolve()
+            renderIce(element, event.remaining)
+            const number = element.querySelector('.ice-number')
+            if (!number || reduced()) return Promise.resolve()
+            return motion.animate(number, [{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration, easing: easing('out') }).finished
+          },
+        }
       case 'iceCrack':
-        return { step: step(null, 0), run: async () => undefined }
+        return {
+          step: step('ice', 0),
+          run(duration) {
+            const element = carEls.get(event.carId)
+            const shell = element?.querySelector('.car-ice')
+            if (!element || !shell) return Promise.resolve()
+            if (reduced()) return Promise.resolve(renderIce(element, 0))
+            shell.replaceChildren()
+            const shards = Array.from({ length: ICE_SHARDS }, (_, index) => {
+              const shard = document.createElement('span')
+              shard.className = 'ice-shard'
+              shell.append(shard)
+              const angle = (index / ICE_SHARDS) * Math.PI * 2
+              return motion.animate(
+                shard,
+                [{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(angle) * 60}%, ${Math.sin(angle) * 60}%) rotate(${index * 40}deg)`, opacity: 0 }],
+                { duration, easing: easing('out'), fill: 'forwards' },
+              ).finished
+            })
+            return Promise.all(shards).then(() => {
+              if (alive()) renderIce(element, 0)
+            })
+          },
+        }
       case 'tide':
         return {
           step: step('tide', 0),
@@ -1447,7 +1571,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     // measured one (layout.ts `SPRITE`), so neither rounding nor a hull a little lower lifts a place over the bow rail.
     const deckPlane = Math.floor(planeFor((HULL.deck.bottom - HULL.deck.top) * ship.height * 0.98 - 1, plane.perspective))
     gameEl.style.setProperty('--deck-plane', `${deckPlane}px`)
-    gameEl.style.setProperty('--deck-plane-h', `${(deckPlane - px('--grid-gap')) / 2}px`)
+    gameEl.style.setProperty('--deck-gap', `${px('--grid-gap') * DECK_GAP}px`)
+    gameEl.style.setProperty('--deck-plane-h', `${(deckPlane - px('--grid-gap') * DECK_GAP) / 2}px`)
     gameEl.style.setProperty('--ship-h', `${ship.height}px`)
     gameEl.style.setProperty('--hull-sprite', String(HULL.sprite))
     gameEl.style.setProperty('--hull-stern', String(HULL.stern))
@@ -1464,12 +1589,20 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       const box = layout.ferries[berth]
       boxStyle(berthEls[berth], { ...box, left: box.left - zones.sea.left, top: box.top - zones.sea.top })
     }
+    // The pair line runs between the inner rails of the ramps at their foot (game.css `.ramp-body`, 6 % of a ramp wider
+    // than the deck opening on each side).
+    const [leftFerry, rightFerry] = layout.ferries
+    const rampSpread = (HULL.deck.right - HULL.deck.left) * 0.06
+    pairLine.style.left = `${leftFerry.left - zones.sea.left + leftFerry.width * (HULL.deck.right + rampSpread)}px`
+    pairLine.style.right = `${zones.sea.left + zones.sea.width - rightFerry.left - rightFerry.width * (HULL.deck.left - rampSpread)}px`
+    pairLine.style.top = `${leftFerry.top + leftFerry.height - zones.sea.top}px`
     sizeQueue(queueCapacity)
     // On a portrait window the parking reaches down to the boosters, the paving above it takes the height its grid does
     // not need (BRIEF v1.4, "Po náčrtu 5"); the landscape square keeps it in its middle.
     tipPlane(boardEl, zones.board.height, layout.orientation === 'portrait' ? 0 : 0.5, plane)
     for (const [carId, element] of carEls) if (element.parentElement === boardEl) standOnGrid(element, carId)
     renderLanes()
+    fitArrowRooms()
 
     // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the top bar or the
     // boosters is hidden.

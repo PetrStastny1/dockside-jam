@@ -31,6 +31,13 @@ export function ferryInfoHtml(t: Translate, ferry: FerryRules | null, capacity: 
   return `<span class="ferry-main" role="img" aria-label="${label}"><span class="occupancy" aria-hidden="true">${used}/${capacity}</span></span>${pairHtml(t, ferry)}${tideHtml(t, ferry, capacity)}`
 }
 
+/**
+ * The pair code and the tide capacities drawn small beside the ramp of the ferry at the berth (LOG, v1.4 "Mechaniky");
+ * screen readers get them from the label (`ferryInfoHtml`). Empty for an ordinary ferry or an empty berth.
+ */
+export const ferryMarksHtml = (t: Translate, ferry: FerryRules | null, capacity: number): string =>
+  ferry === null ? '' : `${pairHtml(t, ferry)}${tideHtml(t, ferry, capacity)}`
+
 /** The rest of one schedule from the active ferry, for the Schedule window. */
 export function scheduleListHtml(t: Translate, ferries: readonly FerryRules[], activeCapacity: number | null): string {
   if (ferries.length === 0) return `<p class="ferry-none">${t('game.berth.none')}</p>`

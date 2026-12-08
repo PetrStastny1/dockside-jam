@@ -12,6 +12,7 @@ import {
   bayMiddle,
   coverBox,
   DECK_CAR,
+  DECK_GAP,
   DEPTH,
   FERRY,
   GAPS,
@@ -211,8 +212,8 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
     assert.ok(five.cell < wide.cell && 5 * five.cell + 4 * 4 + 16 <= board.width, '5 × 5 fits the width')
     for (const layout of [wide, gameLayout(screen(390, 844), parts(4, 6)), five, gameLayout(screen(390, 844), parts(3, 6))]) {
       assert.equal(layout.cellDepth, layout.plane.farRow, 'the far row as drawn')
-      // A car on the deck 18 % larger than in the reference against its ferry, within half the deck less the gap.
-      assert.ok(near(layout.deckCar, Math.min(DECK_CAR * layout.ship.width, ((HULL.deck.right - HULL.deck.left) * layout.ship.width - 4) / 2)))
+      // A car on the deck 21 % larger than in the reference against its ferry in its plane, within half the deck less the gap between its places.
+      assert.ok(near(layout.deckCar, Math.min(DECK_CAR * layout.ship.width, ((HULL.deck.right - HULL.deck.left) * layout.ship.width - 4 * DECK_GAP) / 2)))
       assert.ok(layout.deckCar / layout.ship.width >= (63.5 / 313) * 1.15, 'larger than in sketch 6')
     }
   })
@@ -281,7 +282,7 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
         const { size } = queuePlace(zones.queue, 6, 4, 4, layout.cell, layout.plane)
         assert.ok(drawnWaiting(size, 4, layout.plane) <= drawnFar(layout.cell, layout.plane) + 1, `${label}: at most as large as in the far row`)
         assert.ok(layout.button >= 44)
-        assert.ok(near(layout.deckCar, Math.min(DECK_CAR * ship.width, ((HULL.deck.right - HULL.deck.left) * ship.width - 4) / 2)), `${label}: the deck car`)
+        assert.ok(near(layout.deckCar, Math.min(DECK_CAR * ship.width, ((HULL.deck.right - HULL.deck.left) * ship.width - 4 * DECK_GAP) / 2)), `${label}: the deck car`)
       }
     })
   }
