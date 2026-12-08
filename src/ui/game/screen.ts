@@ -403,10 +403,19 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     // Only the picture is replaced: the ice over it stays (`renderIce`).
     const body = find('.car-body', element)
     body.querySelector(':scope > .vehicle-sprite, :scope > .vehicle-body')?.remove()
-    body.insertAdjacentHTML(
-      'afterbegin',
-      sprite ? `<img class="vehicle-sprite" src="${sprite.url}" alt="" draggable="false"${sprite.mirrored ? ' data-mirrored' : ''}>` : vehicleSvg(type),
-    )
+    if (sprite) {
+      const picture = document.createElement('img')
+      picture.className = 'vehicle-sprite'
+      picture.src = sprite.url
+      picture.alt = ''
+      picture.draggable = false
+      if (sprite.mirrored) picture.dataset.mirrored = ''
+      body.prepend(picture)
+    } else {
+      const drawing = document.createElement('template')
+      drawing.innerHTML = vehicleSvg(type)
+      body.prepend(drawing.content)
+    }
   }
 
   /**
@@ -418,7 +427,14 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const shell = body.querySelector('.car-ice')
     if (left === 0) return shell?.remove()
     if (shell) return void (find('.ice-number', shell).textContent = String(left))
-    body.insertAdjacentHTML('beforeend', `<span class="car-ice" aria-hidden="true"><b class="ice-number">${left}</b></span>`)
+    const frost = document.createElement('span')
+    frost.className = 'car-ice'
+    frost.setAttribute('aria-hidden', 'true')
+    const number = document.createElement('b')
+    number.className = 'ice-number'
+    number.textContent = String(left)
+    frost.append(number)
+    body.append(frost)
   }
 
   /**
