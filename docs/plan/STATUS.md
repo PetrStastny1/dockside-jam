@@ -21,7 +21,7 @@ Integrační větev `release/dockside-jam-v1.4` z `main` c398d0b. Plán: `docs/p
 | WP21e sketch6 (doslovně podle předlohy, rovinj/12, 390 × 844 a 432 × 768) | hotovo (`wp/wp21-view` 7895e3e), překryv v tolerancích 2c, visual review + kontrola oprav; náčrt 6 Petr schválil 8. 12. |
 | WP21f finish-game | hotovo, mergnuto do release (021700b). Review 3 kola, poslední bez blocker/major |
 | WP23 cover | hotovo, mergnuto do release (f050820) |
-| Kontrola celku v1.4 (dab3c3b) | hotovo. Reviewer opus a Codex: 2 blocker a 3 major (značky ledu a výhybky, kód dvojice, pořadí trajektů, překryv bodů mapy, auto na palubě). QA a vizuální kontrola bez blocker/major. Oprava mapy `wp/release-map` mergnuta (88ead19, review bez blocker/major). `wp/release-mechanics` (E2E_PORT 43481) dokončuje páry (čára) a kolečko výhybky podle arbitra (LOG) |
+| Kontrola celku v1.4 (dab3c3b) | hotovo. Reviewer opus a Codex: 2 blocker a 3 major. Mapa opravená a mergnutá (88ead19). `wp/release-mechanics` (E2E_PORT 43481): led, páry, pořadí trajektů, auto na palubě +16–18 % a šipky nikdy přes auta hotové (8fef2bd). Kolo oprav 1 běží: číslo mola u výhybky na zadním rohu auta (arbitr, LOG) místo kraje mřížky, kvůli blockeru s překryvem a majoru s přiřazením. Otevřené minor: split/10 šipka v mezeře 3 px na 390 (auta se nezmenšují), auto na palubě na 844 × 390 +13,9 %, test zábrany při nakládání pravého trajektu, kontrast čísla v ledu, čára dvojice slabá, zábrana bez vysvětlení |
 | BRÁNA: snímky 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080, 844 × 390 vedle předlohy řediteli; STOP před pushem release a PR | čeká |
 | Kontrola celku, PR, CI | čeká. **Nepushovat release/** před OK (push nasadí rozpracovanou hru).** |
 
