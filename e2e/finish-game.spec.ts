@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import campaign from '../src/content/campaign.json' with { type: 'json' }
 import { HULL, QUAY_EDGE, tapReach } from '../src/game/render/layout.ts'
 import { BACKDROP_SIZE } from '../src/game/render/backdrop.ts'
+import { fullestLane, laneFit, openFullest } from './fullest-lane.ts'
 import { REFERENCE6, REFERENCE_SIZE, besideReference, openShot, readScene, round } from './sketch-measure.ts'
 
 // The finished game screen of v1.4 (BRIEF v1.4, "Náčrt 6 schválen, dodělávka (… upravené znění)", add-ons C and D):
@@ -12,7 +13,8 @@ import { REFERENCE6, REFERENCE_SIZE, besideReference, openShot, readScene, round
 //   final/game-844x390-touch.png   a touch phone in landscape: the rotate prompt
 //   final/game-844x390-mouse.png   a desktop with a low window: the game
 //   d6/game-<w>x<h>.png            the screenshot alone (add-on D, 6)
-//   final/measure-<w>x<h>.json     the screen measured against the reference and against sketch 6 (each window)
+//   final/measure-<w>x<h>.json     the screen measured against the reference and against sketch 6 (each window), and
+//                                  the fullest lane of the campaign on it (e2e/fullest-lane.ts)
 // Not part of the normal run:
 //   SCREENS=1 E2E_PORT=43421 npx playwright test e2e/finish-game.spec.ts
 
@@ -22,6 +24,7 @@ test.use({ reducedMotion: 'reduce' })
 const FINAL = 'docs/design/v14/final'
 const D6 = 'docs/design/v14/d6'
 const LEVEL = { port: 'rovinj', level: 12, number: campaign.indexOf('rovinj') * 20 + 12 }
+const FULLEST = fullestLane()
 
 const WINDOWS = [
   { width: 390, height: 844, final: true, d6: true },
@@ -177,8 +180,16 @@ for (const viewport of WINDOWS) {
     const errors = await openShot(page, LEVEL.port, LEVEL.level, LEVEL.number)
     expect(errors).toEqual([])
     const measured = await measure(page, viewport)
-    writeFileSync(`${FINAL}/measure-${size}.json`, `${JSON.stringify(measured, null, 2)}\n`)
     await shoot(page, viewport, name, viewport.final, viewport.d6)
+    // The fullest lane in a tab of its own: the profile is set once per tab (shell-helpers.ts `openWith`).
+    const fullestPage = await page.context().newPage()
+    await fullestPage.setViewportSize(viewport)
+    expect(await openFullest(fullestPage, FULLEST)).toEqual([])
+    const fit = laneFit(await readScene(fullestPage), FULLEST)
+    const fullest: unknown = JSON.parse(JSON.stringify(fit, (_key, value: unknown) => (typeof value === 'number' ? round(value, 2) : value)))
+    writeFileSync(`${FINAL}/measure-${size}.json`, `${JSON.stringify({ ...measured, fullestLane: fullest }, null, 2)}\n`)
+    if (!fit.fits) writeFileSync(`${FINAL}/fullest-${size}.png`, await fullestPage.screenshot({ type: 'png' }))
+    expect(fit.fits).toBe(true)
   })
 }
 

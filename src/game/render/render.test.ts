@@ -7,6 +7,7 @@ import { ferrySkinOverlaySvg } from './ferry.ts'
 import { deckPlaces } from './deck.ts'
 import { spriteAspect } from './spriteNames.ts'
 import {
+  ARROW_ROOM,
   BANDS,
   bayMiddle,
   coverBox,
@@ -143,13 +144,20 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
       assert.ok(near(zones.board.height, Math.ceil(layout.plane.height)), 'as deep as its asphalt')
       assert.ok(near(zones.tools.top + 8, bottom(zones.board) + GAPS.tools * height) && near(bottom(zones.tools), height - 8), 'the boosters under it')
       assert.ok(zones.tools.top + 8 + layout.button <= height - 8 + 1e-9, 'the boosters in the window')
+      // The far and near margins hold the arrows at those edges of the grid, taking the paving under the boosters; where
+      // it runs out they are narrower, never under the padding, and the cell stays (add-on "nejplnější pruh").
+      const { margin } = layout.plane
+      const full = near(margin.near, Math.max(8, ARROW_ROOM * layout.cell))
+      const wide = parkingPlane(layout.cell, parts(4, 3), undefined, margin.near + 0.5)
+      const room = zones.tools.top + 8 + layout.button > height - 8 - 2 || wide.width * wide.nearScale > zones.board.width
+      assert.ok(margin.near >= 8 && (full || room), 'room for the arrows, or no paving left or no width')
       // The waiting row and the boosters span the column less a margin of 8 px, the column at most 941 : 1672 wide; the
       // parking reaches half the margin further, nearly the whole column as in the reference.
       const column = Math.min(width, (height * 941) / 1672)
       const [left, edge] = [Math.max((width - column) / 2 + 8, 8), Math.min((width + column) / 2 - 8, width - 8)]
       for (const zone of [zones.queue, zones.tools]) assert.ok(near(zone.left, left) && near(right(zone), edge), 'across the column')
       assert.ok(near(zones.board.left, left - 4) && near(right(zones.board), edge + 4), 'the parking across the column')
-      assert.ok(near(layout.plane.width, zones.board.width, 1e-6), 'the asphalt across the column')
+      assert.ok(near(layout.plane.width * layout.plane.nearScale, zones.board.width, 1e-6), 'the asphalt across the column')
       // A car is never larger against the column than in the reference.
       assert.ok(layout.cell + 4 <= REFERENCE_PITCH * column, 'the pitch of the reference at most')
       assert.deepEqual(layout.topBar, { left, right: width - edge })
@@ -240,16 +248,26 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
         assert.ok(near(ship.height, quay - 68) || near(ship.width, zones.sea.width * FERRY.widest), `${label}: they fill the sea`)
         assert.ok(right(ferries[0]) < ferries[1].left)
         assert.ok(near(layout.topBar.left, 8) && near(width - layout.topBar.right, Math.min(x(0.49), width - 8)), `${label}: the top bar over the sea`)
-        // The parking fills the square right of the sea: its grid as large as the square takes, its asphalt as wide.
-        assert.deepEqual(zones.board, {
+        // The parking fills the square right of the sea: its grid as large as the square takes with the narrow margins
+        // of sketch 6, its asphalt as wide; the margins for the arrows at the far and near edge reach up over the edge
+        // of the square as far as they need, at most to the top of the window (add-on "nejplnější pruh").
+        const square = {
           left: Math.max(x(0.52), 8),
           top: Math.max(y(0.13), 8),
           width: Math.min(x(0.93), width - 8) - Math.max(x(0.52), 8),
           height: Math.min(y(0.97), height - 8) - Math.max(y(0.13), 8),
-        })
-        assert.ok(layout.plane.height <= zones.board.height + 1e-6 && near(layout.plane.width, zones.board.width, 1e-6), `${label}: in the square`)
+        }
+        const narrow = parkingPlane(layout.cell, parts(cols, rows))
+        assert.ok(narrow.height <= square.height + 1e-6 && narrow.width <= square.width + 1e-6, `${label}: the grid in the square`)
         const larger = parkingPlane(layout.cell + 1, parts(cols, rows))
-        assert.ok(larger.width > zones.board.width || larger.height > zones.board.height, `${label}: fills the square`)
+        assert.ok(larger.width > square.width || larger.height > square.height, `${label}: fills the square`)
+        const { margin } = layout.plane
+        const wide = parkingPlane(layout.cell, parts(cols, rows), undefined, margin.near + 0.5)
+        const room = zones.board.top <= 8 + 2 || wide.width * wide.nearScale > square.width
+        assert.ok(margin.near >= 8 && (near(margin.near, Math.max(8, ARROW_ROOM * layout.cell)) || room), `${label}: room for the arrows, or the window full or the square`)
+        assert.ok(near(bottom(zones.board), bottom(square)) && zones.board.top >= 8 - 1e-6 && zones.board.top <= square.top + 1e-6, `${label}: up over the edge of the square`)
+        assert.ok(near(zones.board.left, square.left) && near(zones.board.width, square.width), label)
+        assert.ok(Math.ceil(layout.plane.height) <= zones.board.height + 1e-6 && near(layout.plane.width * layout.plane.nearScale, zones.board.width, 1e-6), `${label}: the asphalt on its place`)
         // The waiting row right under the quay edge, the boosters at the bottom of the quay, apart, in the window.
         assert.ok(near(zones.queue.top, quay + 8) && zones.tools.top >= bottom(zones.queue), label)
         assert.ok(near(bottom(zones.tools), height - 8) && zones.tools.height >= layout.button + 8 - 1e-9, `${label}: the boosters at the bottom`)

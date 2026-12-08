@@ -293,9 +293,14 @@ export function readScene(page: Page) {
       const dir = car.dataset.dir
       const overCar = cars.some(({ picture }) => box.right > picture.left + 0.5 && box.left < picture.left + picture.width - 0.5 && box.bottom > picture.top + 0.5 && box.top < picture.top + picture.height - 0.5)
       const [length, head] = dir === 'N' || dir === 'S' ? [box.height, box.width] : [box.width, box.height]
-      return [{ car: car.dataset.car ?? '', front: car.dataset.front ?? '', length, head, overCar }]
+      return [{ car: car.dataset.car ?? '', front: car.dataset.front ?? '', length, head, overCar, box: boxOf(arrow) }]
     })
     const lane = board.querySelector('.lane')
+    // The middle of each cell on screen, row by row.
+    const cellMiddles = project(
+      board,
+      lotBoxes.map((box) => [(box.left + box.right) / 2, (box.top + box.bottom) / 2]),
+    )
     const [farTop, farBottom] = project(board, [
       [first.left, first.top],
       [first.left, first.bottom],
@@ -336,6 +341,8 @@ export function readScene(page: Page) {
       more: boxOf(document.querySelector('[data-tool="more"]')!),
       rampChevrons: [...document.querySelectorAll('.berth .ramp-chevrons .chevron-paint')].map(boxOf),
       farRow: farBottom.y - farTop.y,
+      cell: Number.parseFloat(style.getPropertyValue('--cell')),
+      cellMiddles,
     }
   })
 }

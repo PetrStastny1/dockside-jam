@@ -17,6 +17,8 @@
 .game {
   /* Set by screen.ts: 1 up to a 900 px tall window, more on taller ones. */
   --ui-scale: 1;
+  /* Set by screen.ts (layout.ts `ParkingPlane.lift`). */
+  --plane-origin: 0px;
   /* A vehicle keeps this small margin inside its cell (or two). */
   --vehicle-inset: calc(var(--cell) * 0.02);
   /* A waiting car is `--car-along` of its place long and keeps `--car-across` of it across (screen.ts sets both from
@@ -718,6 +720,9 @@
   grid-template-rows: var(--board-rows);
   gap: var(--grid-gap);
   padding: var(--asphalt-far) var(--asphalt-side) var(--asphalt-near);
+  /* Drawn at its own size where the padding of sketch 6 ends: a deeper near margin for the arrows lies before that line
+   * and never draws the grid smaller (layout.ts `ParkingPlane.lift`). */
+  transform-origin: 50% calc(100% - var(--plane-origin));
 }
 
 /* A cell of the grid: bare asphalt, only paint lies on it. A tap always goes to the car in it. */

@@ -648,12 +648,14 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   /**
    * Tips the parking or the waiting row back into the perspective of the parking (layout.ts `parkingPlane`) and lifts
    * it so the drawn plane, shorter than its box, lies at `place` of the free height of its band (0 its bottom, 1 its top).
+   * The parking is drawn at its own size above its near edge (`drawnAs`, layout.ts `ParkingPlane.lift`), so its near
+   * edge lies a little above the bottom of its box, which drops by as much.
    */
-  function tipPlane(plane: HTMLElement, band: number, place: number) {
+  function tipPlane(plane: HTMLElement, band: number, place: number, drawnAs?: ParkingPlane) {
     if (parking === null) return
     const depth = plane.offsetHeight
-    const drawn = depth * planeDepth(planeConvergence(parking.perspective, depth))
-    plane.style.setProperty('--plane-lift', `${Math.max(0, (band - drawn) * place)}px`)
+    const [drawn, raised] = drawnAs ? [drawnAs.height, drawnAs.raised] : [depth * planeDepth(planeConvergence(parking.perspective, depth)), 0]
+    plane.style.setProperty('--plane-lift', `${Math.max(0, (band - drawn) * place) - raised}px`)
   }
 
   function renderQueue(queue: readonly number[], capacity: number) {
@@ -1420,6 +1422,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     // only to hold the tap reach of small cars.
     gameEl.style.setProperty('--asphalt-far', `${plane.margin.far}px`)
     gameEl.style.setProperty('--asphalt-near', `${plane.margin.near}px`)
+    gameEl.style.setProperty('--plane-origin', `${plane.lift}px`)
     gameEl.style.setProperty('--asphalt-side', `${plane.margin.side}px`)
     gameEl.style.setProperty('--scene-p', `${plane.perspective}px`)
     // The asphalt widens beyond the plane far away (layout.ts `ASPHALT`): a trapezoid in the plane, its slanted sides
@@ -1464,7 +1467,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     sizeQueue(queueCapacity)
     // On a portrait window the parking reaches down to the boosters, the paving above it takes the height its grid does
     // not need (BRIEF v1.4, "Po náčrtu 5"); the landscape square keeps it in its middle.
-    tipPlane(boardEl, zones.board.height, layout.orientation === 'portrait' ? 0 : 0.5)
+    tipPlane(boardEl, zones.board.height, layout.orientation === 'portrait' ? 0 : 0.5, plane)
     for (const [carId, element] of carEls) if (element.parentElement === boardEl) standOnGrid(element, carId)
     renderLanes()
 

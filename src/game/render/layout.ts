@@ -16,7 +16,10 @@
 //
 // Everything on the ground is seen from above like the backdrop and the sprites, so cells are shortened into the depth
 // (`DEPTH`), in one perspective (`parkingPlane`) shared by the parking, the waiting row and the decks. A car on the
-// parking, in the waiting row and on a deck is drawn about 18 % larger than in sketch 6 (`LANE`, `DECK_CAR`).
+// parking, in the waiting row and on a deck is drawn about 18 % larger than in sketch 6 (`LANE`, `DECK_CAR`). The far and
+// near margins of the asphalt then grow to hold the arrows at those edges of the grid (`ARROW_ROOM`, add-on "nejplnější
+// pruh"): on a portrait window into the paving under the boosters, on a landscape one up over the edge of the square;
+// the cell never shrinks for them, and the near one lies before the origin of the plane, so the cars are drawn as large.
 
 import { BACKDROP_SIZE, BACKDROP_ZONES, type Orientation, type ZoneShare } from './backdrop.ts'
 import { spriteAspect } from './spriteNames.ts'
@@ -234,48 +237,66 @@ export const ASPHALT = { top: 827 / 919, fade: 0.12, fadeMin: 8 } as const
 
 /**
  * How far the asphalt of `plane` reaches beyond its sides at its far edge, in px of the plane, for it to be `ASPHALT.top`
- * as wide on screen there as at its near edge.
+ * as wide on screen there as at its near edge (both drawn against the origin of the plane, `lift` above its near edge).
  */
-export const asphaltSpread = (plane: ParkingPlane): number =>
-  Math.max(0, (plane.width * (ASPHALT.top / planeConvergence(plane.perspective, plane.depth)) - plane.width) / 2)
+export const asphaltSpread = (plane: ParkingPlane): number => {
+  const far = planeConvergence(plane.perspective, plane.depth - plane.lift)
+  return Math.max(0, (plane.width * ((ASPHALT.top * plane.nearScale) / far) - plane.width) / 2)
+}
 
 const fitCells = (length: number, count: number, gap: number, pad: number) => (length - 2 * pad - (count - 1) * gap) / count
 
 /**
  * The parking of `cell` drawn in perspective (`PLANE`): the depth in its plane of each row (far first) and of the
  * asphalt around the grid, the perspective distance, and what it gives on screen. The plane is drawn at its own size at
- * its near edge (the origin of its transform) and smaller by `slope` per pixel up the screen; a row of `DEPTH` of its
- * width there is deeper in the plane the farther it lies, which the rows of the grid take (screen.ts sets them so).
+ * the origin of its transform, `pad` before its grid, and smaller by `slope` per pixel up the screen from there; a row
+ * of `DEPTH` of its width there is deeper in the plane the farther it lies, which the rows of the grid take (screen.ts
+ * sets them so). A deeper near margin lies before the origin (`lift`), so it never draws the grid smaller.
  */
 export interface ParkingPlane {
   /** CSS perspective distance of the plane tipped by `PLANE.tilt`. */
   perspective: number
-  /** How much smaller the plane is drawn per pixel up the screen from its near edge. */
+  /** How much smaller the plane is drawn per pixel up the screen from its origin. */
   slope: number
+  /** Depth of the plane before its origin: its near margin beyond the padding (screen.ts `--plane-origin`). */
+  lift: number
+  /** How far above the bottom of its box the near edge of the plane is drawn on screen, and how much larger than its
+   * own size (`width` is that much wider on screen there). */
+  raised: number
+  nearScale: number
   /** Depth in the plane of each row, the far one first. */
   rows: number[]
   /** Asphalt around the grid in the plane: beyond the far row, before the near one, at the sides. */
   margin: { far: number; near: number; side: number }
-  /** Depth of the whole plane, and its height and width on screen at the near edge. */
+  /** Depth of the whole plane, its height on screen, and its width (on screen at the origin). */
   depth: number
   height: number
   width: number
   /** Depth on screen of the far row, the shallowest of the grid (it sets the tap reach). */
   farRow: number
-  /** Scale of the middle of each row against the near edge, the far one first. */
+  /** Scale of the middle of each row against the origin, the far one first. */
   rowScale: number[]
 }
 
-/** Height on screen above the near edge of a point `depth` deep in a plane drawn smaller by `slope` per pixel up. */
+/** Height on screen above the origin of a point `depth` deep in a plane drawn smaller by `slope` per pixel up. */
 const screenAt = (slope: number, depth: number) => (depth * cosTilt) / (1 + slope * depth * cosTilt)
 /** The inverse of `screenAt`: under a perspective the scale falls linearly up the screen, 1 - slope * y at height y. */
 const depthAt = (slope: number, y: number) => y / (cosTilt * (1 - slope * y))
 
 /**
- * The asphalt is the grid and its margins (BRIEF v1.4, "Po náčrtu 5", 2); with `room`, it is as wide as the room at its
- * near edge, nearly the whole window as in the reference.
+ * The white arrow painted in front of a car at the far or near edge of the grid takes the margin of the asphalt beyond
+ * it (game.css `.car-chevron`): the whole arrow is 0.39 of a cell long, its head 25 of its 68 px, and it takes 0.9 of
+ * its room. A margin of `ARROW_ROOM` of a cell holds that head whole, so the fullest lane of the campaign keeps the
+ * arrows out of its ends (BRIEF v1.4, "Doplněk k WP21f: nejplnější pruh").
  */
-export function parkingPlane(cell: number, parts: LayoutParts, room?: { width: number }): ParkingPlane {
+export const ARROW_ROOM = (0.39 * 25) / 68 / 0.9
+
+/**
+ * The asphalt is the grid and its margins (BRIEF v1.4, "Po náčrtu 5", 2); with `room`, it is as wide as the room at its
+ * near edge, nearly the whole window as in the reference. Its far and near margins are `edge` deep, at least the
+ * padding (`parts.pad`, as sketch 6 drew them); `ARROW_ROOM` of a cell holds the arrows at those edges.
+ */
+export function parkingPlane(cell: number, parts: LayoutParts, room?: { width: number }, edge = parts.pad): ParkingPlane {
   const { grid, cellGap: g, pad, target } = parts
   // Each row with its gap is a pitch drawn `DEPTH` of its width deep; the middles of two pitches are `ratio` apart.
   const ratio = PLANE.backRow ** (1 / (Math.max(grid.rows, PLANE.shallowest) - 1))
@@ -297,16 +318,22 @@ export function parkingPlane(cell: number, parts: LayoutParts, room?: { width: n
   const farRow = screen(top) - screen(top - rows[0])
   // Small cars of the far row take taps around them; the asphalt beyond and beside the grid holds that reach.
   const reach = tapReach(farRow, g, target)
-  const far = Math.max(pad, plane(screen(top) + reach) - top)
+  const far = Math.max(edge, plane(screen(top) + reach) - top)
   const gridWidth = grid.cols * cell + (grid.cols - 1) * g
-  const side = Math.max(pad, reach, room ? (room.width - gridWidth) / 2 : 0)
+  const lift = edge - pad
+  const perspective = Math.tan(tilt) / slope
+  const nearScale = planeConvergence(perspective, -lift)
+  const side = Math.max(pad, reach, room ? (room.width / nearScale - gridWidth) / 2 : 0)
   return {
-    perspective: Math.tan(tilt) / slope,
+    perspective,
     slope,
+    lift,
+    raised: lift + screen(-lift),
+    nearScale,
     rows,
-    margin: { far, near: pad, side },
-    depth: top + far,
-    height: screen(top + far),
+    margin: { far, near: edge, side },
+    depth: lift + top + far,
+    height: screen(top + far) - screen(-lift),
     width: gridWidth + 2 * side,
     farRow,
     rowScale,
@@ -365,7 +392,7 @@ export interface Standing {
 export function standing(plane: ParkingPlane, cell: number, gap: number, [far, near]: [number, number], columns: number, way: Way, aspect: number): Standing {
   const { fill } = LANE
   const [screen, depthOf] = [(depth: number) => screenAt(plane.slope, depth), (y: number) => depthAt(plane.slope, y)]
-  const bottom = plane.margin.near + plane.rows.slice(near + 1).reduce((sum, row) => sum + row + gap, 0)
+  const bottom = plane.margin.near - plane.lift + plane.rows.slice(near + 1).reduce((sum, row) => sum + row + gap, 0)
   const depth = plane.rows.slice(far, near + 1).reduce((sum, row) => sum + row, 0) + (near - far) * gap
   // The pitch of its cells as drawn: from the middle of the gap before them to the middle of the gap behind them.
   const [pitchNear, pitchFar] = [screen(bottom - gap / 2), screen(bottom + depth + gap / 2)]
@@ -428,6 +455,19 @@ function boardCell(board: Box, parts: LayoutParts): number {
   return cell
 }
 
+/**
+ * The deepest far and near margin up to `ARROW_ROOM` of a cell, never less than the padding, whose parking of `cell`
+ * is still at most `width` wide on screen and `fits` in height: the grid keeps the cell its parking with the padding
+ * takes, the arrows then take the room left around it (BRIEF v1.4, "Doplněk k WP21f: nejplnější pruh": the parking
+ * grows, the cars never shrink). A deeper near margin draws the near edge of the asphalt a little wider.
+ */
+function arrowEdge(cell: number, parts: LayoutParts, width: number, fits: (plane: ParkingPlane) => boolean): number {
+  const takes = (plane: ParkingPlane) => plane.width * plane.nearScale <= width && fits(plane)
+  let edge = Math.max(parts.pad, ARROW_ROOM * cell)
+  while (edge > parts.pad && !takes(parkingPlane(cell, parts, undefined, edge))) edge = Math.max(parts.pad, edge - 0.5)
+  return edge
+}
+
 function portraitLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
   const { inset, gap, topBar: bar, width, height } = screen
   const stage = coverBox(width, height, BACKDROP_SIZE.portrait)
@@ -470,9 +510,12 @@ function portraitLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
   // The gap of the reference lies between the painted places and the asphalt, inside the padding of the row.
   const boardTop = (plane: ParkingPlane, size: number) => queueTop + queueDepthOf(plane, size, parts) - parts.queuePad + GAPS.queue * height
   while (cell > 1 && Math.ceil(plane.height) > limit - boardTop(plane, cell)) plane = parkingPlane(--cell, parts)
+  // The margins for the arrows take the paving under the boosters.
+  const margin = arrowEdge(cell, parts, boardRight - boardLeft, (deeper) => Math.ceil(deeper.height) <= limit - boardTop(deeper, cell))
+  plane = parkingPlane(cell, parts, undefined, margin)
   const queue = span(left, edge, queueTop, queueTop + queueDepthOf(plane, cell, parts))
   const board = span(boardLeft, boardRight, boardTop(plane, cell), boardTop(plane, cell) + Math.ceil(plane.height))
-  plane = parkingPlane(cell, parts, board)
+  plane = parkingPlane(cell, parts, board, margin)
   const tools = span(left, edge, bottom(board) + GAPS.tools * height - parts.badge, height - inset.bottom)
   return {
     orientation: 'portrait',
@@ -518,9 +561,12 @@ function landscapeLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
     width: ship.width,
     height: ship.visible,
   })
-  const board = free(zones.board)
-  const cell = boardCell(board, parts)
-  const plane = parkingPlane(cell, parts, board)
+  // The margins for the arrows reach up over the edge of the square, at most to the top of the window.
+  const square = free(zones.board)
+  const cell = boardCell(square, parts)
+  const margin = arrowEdge(cell, parts, square.width, (deeper) => Math.ceil(deeper.height) <= bottom(square) - inset.top)
+  const plane = parkingPlane(cell, parts, square, margin)
+  const board = span(square.left, right(square), Math.min(square.top, bottom(square) - Math.ceil(plane.height)), bottom(square))
   // The waiting row right under the quay edge with its cars as large as along the far row of the parking (B1), or as
   // its place on the quay takes; the boosters at the bottom of the quay.
   const quayside = free(zones.queue)
