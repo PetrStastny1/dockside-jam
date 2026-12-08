@@ -669,3 +669,23 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
   - Kontrola celku: rozložení sedí, šipky byly slabé (major) a na 390 nad mřížkou zůstávala prázdná plocha asfaltu (major).
   - Kontrola oprav: prázdná plocha, čáry 3 px a „…“ 44 px opraveny. Šipky vyřešil další krok, náčrt zkontroloval manažer.
   - Otevřené minor: tvar aut (brouci proti sedanům předlohy; sprity jsou Petrovy), chybějící scenérie předlohy (dům, maják, lana), na 390 dlažba mezi frontou a parkovištěm, „…“ navíc proti předloze.
+
+## 8. 12. 2026 – Verze 1.4: náčrt 6 schválen, dodělávka (Petr)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Náčrt 6 schválen, dodělávka“:
+  > Dockside Jam v1.4 – náčrt 6: OK. Pokračuj na dodělávku s těmito úpravami (pořád nemergovat do main bez mého OK k PR):
+  >
+  > 1. 390 × 844 (a podobné úzké vysoké telefony): odstraň pás prázdné dlažby mezi frontou a parkovištěm. Parkoviště drž těsně pod frontou jako v předloze; volné místo nejdřív využij na větší parkoviště (auta ale nejvýš o 10 % větší než v předloze), zbytek dej pod tlačítka.
+  > 2. Paluby trajektů: místa na palubě jako v předloze – mřížka podle kapacity (2 sloupce), naložená auta velká (šířka auta na palubě ≈ 0,2 šířky trajektu jako teď, ale celá paluba vyplněná místy, ne jedno malé auto uprostřed prázdné plochy). Prázdná místa se světlou ikonkou auta jako v předloze.
+  > 3. Pak podle plánu: rozložení na šířku, úvod a mapa přes celou obrazovku, snímky v pěti rozlišeních, code review, PR a CI. Před PR mi pošli snímky (390×844, 432×768, 1366×768, 1920×1080, 844×390) vedle předlohy.
+  >
+  > Sprity aut (brouci vs. sedany předlohy) teď neměň – řešíme samostatně po v1.4.
+- **Co mění:** na úzkých vysokých telefonech je parkoviště těsně pod frontou. Volné místo zvětší parkoviště, auta nejvýš o 10 % větší než v předloze, a zbytek jde pod tlačítka. Pevné pásy v1.4 pro frontu a parkoviště tam neplatí.
+- **Paluby:** celá paluba vyplněná místy podle kapacity ve 2 sloupcích. Auto na palubě má asi 0,2 šířky trajektu. Prázdná místa mají světlou ikonu auta.
+- **Sprity vozidel** se ve v1.4 nemění (brouci proti sedanům předlohy se řeší po v1.4).
+- **Brána (ředitel):** před pushem `release/**` (nasazuje sdílený náhled) a před otevřením PR STOP. Řediteli se pošlou snímky 390 × 844, 432 × 768, 1366 × 768, 1920 × 1080 a 844 × 390 vedle předlohy a verdikt vizuální kontroly. U 844 × 390 se uvede, jestli jde o dotykové zařízení (výzva k otočení) nebo myš. Do `main` se nikdy nemerguje.
+- **Postup manažera** (k potvrzení: ne):
+  - Dva souběžné balíčky v oddělených souborech:
+    - WP21f ve `wp/wp21-view`: body 1 a 2, rozložení na šířku podle B2, snímky hry;
+    - WP23 cover ve `wp/wp23-cover`: úvod a mapa přes celou obrazovku (D4), body přístavů na mapě přepočtené podle ořezu.
+  - Potom code review celého WP21 a WP23, merge do `release/dockside-jam-v1.4` a kontrola celku (reviewer opus, QA, Codex, vizuální kontrola).
