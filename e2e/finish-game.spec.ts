@@ -218,14 +218,16 @@ test.describe('on a touch phone', () => {
 })
 
 const MECHANICS = [
-  { port: 'tallinn', level: 15 },
-  { port: 'venice', level: 20 },
-  { port: 'athinios', level: 1 },
-  { port: 'rovinj', level: 2 },
+  { name: 'tallinn', port: 'tallinn', level: 15 },
+  { name: 'tallinn05', port: 'tallinn', level: 5 },
+  { name: 'venice', port: 'venice', level: 20 },
+  { name: 'geiranger', port: 'geiranger', level: 20 },
+  { name: 'athinios', port: 'athinios', level: 1 },
+  { name: 'rovinj', port: 'rovinj', level: 2 },
 ]
 
-for (const { port, level } of MECHANICS) {
-  test(`mechanics-${port}-390x844: ${port}/${level}`, async ({ page }) => {
+for (const { name, port, level } of MECHANICS) {
+  test(`mechanics-${name}-390x844: ${port}/${level}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     const number = campaign.indexOf(port) * LEVELS_PER_PORT + level
     const errors = await openWith(page, playerProfile(0, { levels: campaignWins(number, 2), settings: { language: 'cs', sound: false, music: false, vibration: false } }))
@@ -233,6 +235,6 @@ for (const { port, level } of MECHANICS) {
     await idle(page)
     await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))))
     expect(errors).toEqual([])
-    writeFileSync(`${FINAL}/mechanics-${port}-390x844.png`, await page.screenshot({ type: 'png' }))
+    writeFileSync(`${FINAL}/mechanics-${name}-390x844.png`, await page.screenshot({ type: 'png' }))
   })
 }

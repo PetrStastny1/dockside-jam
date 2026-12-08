@@ -9,8 +9,8 @@ import { campaignWins, gameScreen, idle, LEVELS_PER_PORT, openLevel, openWith, p
 import { readScene } from './sketch-measure.ts'
 
 // The marks of the mechanics on the v1.4 game screen (LOG, "Arbitr: zobrazení informací bez symbolů na autech", 3 and
-// 4): frost with the departures left over a frozen car, a bent arrow and the ferry number in a white disc on the asphalt
-// in front of a car on a switch, the pair code and the tide capacities beside the ramp, and the later of two ferries
+// 4; "číslo mola u výhybky na autě"): frost with the departures left over a frozen car, a bent arrow on the asphalt in
+// front of a car on a switch and its ferry number in a white disc on its rear corner, the pair code and the tide capacities beside the ramp, and the later of two ferries
 // of one colour dimmed behind a striped barrier.
 
 const levelOf = (portId: string, level: number): Level =>
@@ -106,7 +106,7 @@ test.describe('with reduced motion', () => {
   })
 })
 
-test('390 × 844 venice/1: a car on a switch has a bent arrow and its ferry number in a white disc on the asphalt, over no car', async ({ page }) => {
+test('390 × 844 venice/1: a car on a switch has a bent arrow on the asphalt and its ferry number in a white disc on its rear corner', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await open(page, 'venice', 1)).toEqual([])
   const level = levelOf('venice', 1)
@@ -117,9 +117,8 @@ test('390 × 844 venice/1: a car on a switch has a bent arrow and its ferry numb
     await expect(car.locator('.switch-mark')).toHaveText(String(berth + 1))
     // The lesson of the port pulses the disc.
     await expect(car.locator('.switch-mark')).toHaveAttribute('data-pulse', '')
-    const [mark] = await boxOf(page, `.board .car[data-car="${carId}"] .switch-mark`)
-    expect(mark.right - mark.left, 'a disc large enough to read').toBeGreaterThanOrEqual(14)
   }
+  expect(await switchDiscProblems(page)).toEqual([])
   const scene = await readScene(page)
   expect(scene.arrows.filter((arrow) => arrow.kind === 'switch')).toHaveLength(Object.keys(level.switches ?? {}).length)
   expect(scene.arrows.filter((arrow) => arrow.overCar)).toEqual([])
@@ -128,64 +127,108 @@ test('390 × 844 venice/1: a car on a switch has a bent arrow and its ferry numb
   expect(await page.locator('.board .switch-mark').first().evaluate((mark) => getComputedStyle(mark).pointerEvents)).toBe('none')
 })
 
-/** The disc of each car on a switch, whether it lies at the end of the car's way out and beyond the cells there. */
-async function switchDiscs(page: Page) {
+/**
+ * What is wrong with the discs of the cars on switches on the parking (LOG, v1.4 "číslo mola u výhybky na autě"), as
+ * text, none when all is well: each lies inside the picture of its own car, its middle in the rear half against the
+ * car's way, at least 14 px, over no other car's picture, no other disc and no ice number.
+ */
+async function switchDiscProblems(page: Page) {
   return page.locator('.board').evaluate((board) => {
-    const lots = [...board.querySelectorAll('.lot')].map((lot) => lot.getBoundingClientRect())
-    return [...board.querySelectorAll<HTMLElement>('.car')].flatMap((car) => {
+    const boxOf = (element: Element) => element.getBoundingClientRect()
+    const over = (one: DOMRect, two: DOMRect) => one.right > two.left + 0.5 && one.left < two.right - 0.5 && one.bottom > two.top + 0.5 && one.top < two.bottom - 0.5
+    const cars = [...board.querySelectorAll<HTMLElement>('.car')].map((car) => ({ id: car.dataset.car!, dir: car.dataset.dir!, picture: boxOf(car.querySelector('.vehicle-sprite')!), car }))
+    const discs = cars.flatMap(({ id, dir, picture, car }) => {
       const mark = car.querySelector('.switch-mark')
-      if (!mark) return []
-      const { left, right, top, bottom } = mark.getBoundingClientRect()
-      const [x, y] = [(left + right) / 2, (top + bottom) / 2]
-      // The cells across the disc's middle: those of its row for a way out at a side, of its column at the far or near edge.
-      const row = lots.filter((lot) => lot.top <= y && y <= lot.bottom)
-      const column = lots.filter((lot) => lot.left <= x && x <= lot.right)
-      const above = lots.every((lot) => y < lot.top)
-      const beyond = {
-        N: above,
-        S: column.length > 0 && column.every((lot) => y > lot.bottom),
-        E: above || (row.length > 0 && row.every((lot) => x > lot.right)),
-        W: above || (row.length > 0 && row.every((lot) => x < lot.left)),
-      }[car.dataset.dir as 'N' | 'S' | 'E' | 'W']
-      return [{ car: car.dataset.car!, end: car.hasAttribute('data-switch-end'), front: car.dataset.front!, box: { left, right, top, bottom }, beyond }]
+      return mark ? [{ id, dir, picture, disc: boxOf(mark) }] : []
+    })
+    const numbers = [...board.querySelectorAll('.ice-number')].map((number) => ({ id: number.closest<HTMLElement>('.car')!.dataset.car!, box: boxOf(number) }))
+    return discs.flatMap(({ id, dir, picture, disc }) => {
+      const problems: string[] = []
+      const [x, y] = [(disc.left + disc.right) / 2, (disc.top + disc.bottom) / 2]
+      if (disc.left < picture.left - 0.5 || disc.right > picture.right + 0.5 || disc.top < picture.top - 0.5 || disc.bottom > picture.bottom + 0.5) problems.push('outside its car')
+      const middle = { N: y > (picture.top + picture.bottom) / 2, S: y < (picture.top + picture.bottom) / 2, E: x < (picture.left + picture.right) / 2, W: x > (picture.left + picture.right) / 2 }[dir as 'N' | 'S' | 'E' | 'W']
+      if (!middle) problems.push('not in the rear half')
+      if (Math.min(disc.width, disc.height) < 14) problems.push(`${disc.width.toFixed(1)} px`)
+      for (const other of cars) if (other.id !== id && over(disc, other.picture)) problems.push(`over car ${other.id}`)
+      for (const other of discs) if (other.id !== id && over(disc, other.disc)) problems.push(`over the disc of car ${other.id}`)
+      for (const number of numbers) if (over(disc, number.box)) problems.push(`over the ice number of car ${number.id}`)
+      return problems.map((problem) => `car ${id}: ${problem}`)
     })
   })
 }
 
-// LOG, v1.4 "kontrola celku a upřesnění mechanik", switch: beside the arrow in a free cell ahead, else in the margin at
-// the end of the way out of the grid; at least 14 px on screen and over no car either way. naples/5 has both, venice/20
-// discs at both sides and the far edge of a full 5 × 5 grid.
-for (const route of ['naples/5', 'venice/20', 'tallinn/15']) {
+/** Plays the solution of a level move by move, checking the discs at the start and after every move. */
+async function playChecking(page: Page, portId: string, level: number) {
+  const data = levelOf(portId, level)
+  let game: Game = createGame(data, { levelNumber: campaign.indexOf(portId) * LEVELS_PER_PORT + level, spaceLimit: 1 })
+  const solution = solve(game.rules, game.board, 1_000_000)
+  if (solution.result !== 'win') throw new Error(`${portId}/${level} has no solution`)
+  expect(await switchDiscProblems(page), 'at the start').toEqual([])
+  for (const [move, carId] of solution.order.entries()) {
+    const result = exitCar(game, carId)
+    if (!result.ok) throw new Error(`car ${carId} refused`)
+    game = result.game
+    await page.locator(`.board .car[data-car="${carId}"]`).click()
+    await idle(page)
+    expect(await switchDiscProblems(page), `after move ${move + 1} (car ${carId})`).toEqual([])
+  }
+}
+
+// The discs never overlap through a whole game where the reviewers found them overlapping at the edge of the grid.
+for (const route of ['geiranger/20', 'venice/10', 'copenhagen/10']) {
   for (const viewport of [
     { width: 390, height: 844 },
     { width: 1920, height: 1080 },
   ]) {
-    test(`${viewport.width} × ${viewport.height} ${route}: a switch's disc lies in the free cell ahead or at the end of the way out, readable and over no car`, async ({ page }) => {
+    test(`${viewport.width} × ${viewport.height} ${route}: every switch's disc lies on its own car's rear corner, readable and over nothing else, through the whole game`, async ({ page }) => {
       await page.setViewportSize(viewport)
       const [portId, level] = route.split('/')
       expect(await open(page, portId, Number(level))).toEqual([])
-      const discs = await switchDiscs(page)
-      expect(discs.length).toBeGreaterThan(0)
-      for (const disc of discs) {
-        expect(disc.end, `car ${disc.car}: at the end of its way when the cell ahead is taken`).toBe(disc.front !== 'free')
-        expect(disc.box.right - disc.box.left, `car ${disc.car}: readable`).toBeGreaterThanOrEqual(14)
-        expect(disc.box.left >= 0 && disc.box.right <= viewport.width && disc.box.top >= 0 && disc.box.bottom <= viewport.height, `car ${disc.car}: in the window`).toBe(true)
-        // At the end of the way out: its middle beyond the cells on the side the car leaves by (or above the grid, in
-        // the corner of a full side).
-        if (disc.end) expect(disc.beyond, `car ${disc.car}: at the edge of the grid`).toBe(true)
-      }
-      if (route === 'naples/5') expect(new Set(discs.map((disc) => disc.end))).toEqual(new Set([true, false]))
-      const scene = await readScene(page)
-      expect(scene.arrows.filter((arrow) => arrow.kind === 'switch' && arrow.overCar)).toEqual([])
-      // Apart from each other and from the buttons, the waiting places, the ferries and their ramps.
-      const boxes = discs.map((disc) => disc.box)
-      const others = [...(await boxOf(page, '.tools button, .queue .slot, .berth .hull-sprite, .berth .ramp-body'))]
-      for (const [index, box] of boxes.entries()) {
-        for (const other of [...boxes.slice(index + 1), ...others]) expect(overlaps(box, other), `disc ${index} apart`).toBe(false)
-      }
+      await playChecking(page, portId, Number(level))
     })
   }
 }
+
+// A switch and ice on one car (tallinn/5 car 1, tallinn/10 car 17, naples/15 car 1): the disc on the rear corner over
+// the frost, the ice number moved from the middle towards the front just clear of it, both readable and apart.
+for (const route of ['tallinn/5', 'tallinn/10', 'naples/15']) {
+  test(`390 × 844 ${route}: a frozen car on a switch shows its ferry number and its ice count apart`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const [portId, level] = route.split('/')
+    expect(await open(page, portId, Number(level))).toEqual([])
+    const data = levelOf(portId, Number(level))
+    const both = Object.keys(data.switches ?? {}).filter((carId) => Object.keys(data.ice ?? {}).includes(carId))
+    expect(both.length).toBeGreaterThan(0)
+    for (const carId of both) {
+      const car = page.locator(`.board .car[data-car="${carId}"]`)
+      await expect(car.locator('.switch-mark')).toBeVisible()
+      await expect(car.locator('.ice-number')).toBeVisible()
+      const [number] = await boxOf(page, `.board .car[data-car="${carId}"] .ice-number`)
+      const [disc] = await boxOf(page, `.board .car[data-car="${carId}"] .switch-mark`)
+      const [picture] = await boxOf(page, `.board .car[data-car="${carId}"] .vehicle-sprite`)
+      expect(number.right - number.left, 'the ice count large enough to read').toBeGreaterThanOrEqual(14)
+      const apart = Math.max(number.left - disc.right, disc.left - number.right, number.top - disc.bottom, disc.top - number.bottom)
+      expect(apart, 'the disc and the ice count at least 1 px apart').toBeGreaterThanOrEqual(1)
+      expect(number.left >= picture.left - 0.5 && number.right <= picture.right + 0.5 && number.top >= picture.top - 0.5 && number.bottom <= picture.bottom + 0.5, 'the ice count inside the car').toBe(true)
+      // The disc is drawn over the frost, not under it: both in the picture, the disc stacked above.
+      expect(await car.locator('.car-body').evaluate((body) => [body.querySelector('.car-ice')!.parentElement === body, getComputedStyle(body.querySelector('.car-ice')!).zIndex, getComputedStyle(body.querySelector('.switch-mark')!).zIndex])).toEqual([true, 'auto', '1'])
+    }
+    expect(await switchDiscProblems(page)).toEqual([])
+  })
+}
+
+// A covered car on a switch keeps its disc, under the tarp and when it is revealed.
+test('390 × 844 copenhagen/10: a covered car on a switch shows its disc before and after the tarp comes off', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await open(page, 'copenhagen', 10)).toEqual([])
+  const data = levelOf('copenhagen', 10)
+  const covered = Object.keys(data.switches ?? {}).filter((carId) => (data.tarps ?? []).map(String).includes(carId))
+  expect(covered.length).toBeGreaterThan(0)
+  const car = page.locator(`.board .car[data-car="${covered[0]}"]`)
+  await expect(car).toHaveAttribute('data-covered', 'true')
+  await expect(car.locator('.switch-mark')).toBeVisible()
+  await playChecking(page, 'copenhagen', 10)
+})
 
 test('athinios/1: the pair code is drawn beside the ramp of both ferries of the pair, and the lesson pulses it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -305,8 +348,8 @@ for (const { portId, level } of markedLevels) {
     await expect(page.locator('.board .car-ice')).toHaveCount(Object.keys(data.ice ?? {}).length)
     const scene = await readScene(page)
     expect(scene.arrows.filter((arrow) => arrow.overCar), 'over a car').toEqual([])
-    const switches = scene.arrows.filter((arrow) => arrow.kind === 'switch').map((arrow) => arrow.box)
-    const marks = [...switches, ...(await boxOf(page, '.board .ice-number')), ...(await boxOf(page, '.board .gate-berth'))]
+    expect(await switchDiscProblems(page)).toEqual([])
+    const marks = [...(await boxOf(page, '.board .switch-mark')), ...(await boxOf(page, '.board .ice-number')), ...(await boxOf(page, '.board .gate-berth'))]
     for (const [index, mark] of marks.entries()) {
       expect(mark.right - mark.left, `mark ${index} large enough to read`).toBeGreaterThanOrEqual(14)
       expect(mark.left >= 0 && mark.right <= 390 && mark.top >= 0 && mark.bottom <= 844, `mark ${index} in the window`).toBe(true)
@@ -315,3 +358,24 @@ for (const { portId, level } of markedLevels) {
     await expect(gameScreen(page)).toHaveAttribute('data-phase', 'playing')
   })
 }
+
+/** Every level with two switches or more, at its start (where reviewers found discs overlapping). */
+const switchLevels = campaign.flatMap((portId) =>
+  readdirSync(`src/content/ports/${portId}/levels`)
+    .map((file) => Number.parseInt(file, 10))
+    .filter((level) => Object.keys(levelOf(portId, level).switches ?? {}).length >= 2)
+    .map((level) => ({ portId, level })),
+)
+
+test('390 × 844: at the start of every level with two switches or more, each disc lies on its own car and over nothing else', async ({ context }) => {
+  test.setTimeout(300_000)
+  const problems: string[] = []
+  for (const { portId, level } of switchLevels) {
+    const page = await context.newPage()
+    await page.setViewportSize({ width: 390, height: 844 })
+    expect(await open(page, portId, level)).toEqual([])
+    problems.push(...(await switchDiscProblems(page)).map((problem) => `${portId}/${level} ${problem}`))
+    await page.close()
+  }
+  expect(problems).toEqual([])
+})

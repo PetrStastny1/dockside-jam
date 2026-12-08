@@ -1102,8 +1102,7 @@
  * as the room. Drawn on the ground: turned to the arrow, then shortened into the depth. `--shown` is how long it looks
  * along the arrow, `--lead` how far it starts from the edge of the car's cells; its head is as wide against its length
  * as in the reference (34 of 68 px as seen, the arrow in a free cell 0.147 of a cell wide and 0.39 long). */
-.car-chevron,
-.switch-mark {
+.car-chevron {
   --axis: 1;
   --arrow: calc(var(--cell) * 0.39 * var(--axis));
   --across: calc(var(--along) * 0.377);
@@ -1121,43 +1120,43 @@
   transform: translate(-50%, -50%) translate(var(--shift)) scaleY(var(--depth)) rotate(var(--turn));
 }
 
-.car[data-dir='N'] :is(.car-chevron, .switch-mark),
-.car[data-dir='S'] :is(.car-chevron, .switch-mark) {
+.car[data-dir='N'] .car-chevron,
+.car[data-dir='S'] .car-chevron {
   --axis: var(--depth);
   --edge-room: var(--asphalt-far);
 }
 
-.car[data-dir='S'] :is(.car-chevron, .switch-mark) {
+.car[data-dir='S'] .car-chevron {
   --edge-room: var(--asphalt-near);
 }
 
-.car[data-dir='E'] :is(.car-chevron, .switch-mark),
-.car[data-dir='W'] :is(.car-chevron, .switch-mark) {
+.car[data-dir='E'] .car-chevron,
+.car[data-dir='W'] .car-chevron {
   --edge-room: var(--asphalt-side);
 }
 
-.car[data-dir='N'] :is(.car-chevron, .switch-mark) {
+.car[data-dir='N'] .car-chevron {
   --shift: 0px, calc(-1 * var(--d));
 
   top: 0;
   left: 50%;
 }
 
-.car[data-dir='S'] :is(.car-chevron, .switch-mark) {
+.car[data-dir='S'] .car-chevron {
   --shift: 0px, var(--d);
 
   top: 100%;
   left: 50%;
 }
 
-.car[data-dir='E'] :is(.car-chevron, .switch-mark) {
+.car[data-dir='E'] .car-chevron {
   --shift: var(--d), 0px;
 
   top: 50%;
   left: 100%;
 }
 
-.car[data-dir='W'] :is(.car-chevron, .switch-mark) {
+.car[data-dir='W'] .car-chevron {
   --shift: calc(-1 * var(--d)), 0px;
 
   top: 50%;
@@ -1165,7 +1164,7 @@
 }
 
 /* In a free cell as in the reference: 68 of 227 px long as drawn (the plane shortens it), in the middle of the cell. */
-.car[data-front='free'] :is(.car-chevron, .switch-mark) {
+.car[data-front='free'] .car-chevron {
   --shown: var(--arrow);
   --lead: calc(var(--grid-gap) + (var(--cell) * var(--axis) - var(--shown)) / 2);
 }
@@ -1175,8 +1174,8 @@
  * plane, from the edge of its cells outward), in its middle: as long as in the reference or as the room leaves, its
  * head (`paintedArrowHeadSvg`, 25 of the 68 px of the arrow long, as wide across as in a free cell) first, then as much
  * of its stem as fits. */
-.car[data-front='gap'] :is(.car-chevron, .switch-mark),
-.car[data-front='edge'] :is(.car-chevron, .switch-mark) {
+.car[data-front='gap'] .car-chevron,
+.car[data-front='edge'] .car-chevron {
   --along: min(calc(var(--cell) * 0.39), calc(var(--room) * 0.9));
   --shown: calc(var(--along) * var(--axis));
   --head: min(var(--along), calc(var(--cell) * 0.39 * 25 / 68));
@@ -1206,7 +1205,7 @@
 .car[data-front='free'] .arrow-head,
 .car:not([data-front='free']) .arrow-paint,
 .queue .car :is(.car-chevron, .switch-mark),
-.car[data-moving] :is(.car-chevron, .switch-mark) {
+.car[data-moving] .car-chevron {
   display: none;
 }
 
@@ -1215,44 +1214,46 @@
   grid-row: 1 / -1;
 }
 
-/* The number of the ferry whose departures turn a switch (LOG, v1.4 "Mechaniky" and "kontrola celku a upřesnění
- * mechanik"): in a small white disc painted on the asphalt, never over a car and never smaller than
- * `--mechanic-mark-min`. In a free cell ahead it lies beside the bent arrow at its middle; when the cell ahead is taken
- * or beyond the grid, in the margin of the asphalt at the end of the car's way out (screen.ts `placeSwitchMarks`).
- * Not turned with the arrow, so the number stays upright. */
+/* The number of the ferry whose departures turn a switch (LOG, v1.4 "číslo mola u výhybky na autě"): a dark number
+ * in a white disc with a dark outline on the rear corner of the car's picture, against its way, over the frost of a
+ * frozen car and never smaller than `--mechanic-mark-min`. It stands upright with the picture. */
 .switch-mark {
-  --mark: max(var(--mechanic-mark-min), calc(var(--cell) * var(--switch-mark)));
-  --beside: calc(var(--across) / 2 + var(--mark) / 2 + var(--cell) * 0.03);
+  --mark: max(var(--mechanic-mark-min), calc(var(--ground-cell) * 0.24));
 
   position: absolute;
-  z-index: -1;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: var(--mark);
   height: var(--mark);
+  border: var(--border-strong) solid var(--switch-number);
   border-radius: 50%;
   background: var(--paint);
   color: var(--switch-number);
-  font-size: calc(var(--mark) * 0.72);
+  font-size: calc(var(--mark) * 0.68);
   font-weight: var(--font-weight-bold);
   line-height: 1;
   pointer-events: none;
-  transform: translate(-50%, -50%) translate(var(--shift)) translate(var(--aside)) scaleY(var(--depth));
 }
 
-.car:is([data-dir='N'], [data-dir='S']) .switch-mark {
-  --aside: var(--beside), 0px;
+.car[data-dir='N'] .switch-mark {
+  bottom: 0;
+  left: 0;
 }
 
-.car:is([data-dir='E'], [data-dir='W']) .switch-mark {
-  --aside: 0px, calc(var(--beside) * var(--depth));
+.car[data-dir='S'] .switch-mark {
+  top: 0;
+  right: 0;
 }
 
-/* At the end of the way out (screen.ts `placeSwitchMarks`). */
-.car[data-switch-end] .switch-mark {
-  --d: var(--end-d);
-  --mark: var(--end-mark);
-  --beside: var(--end-aside);
+.car[data-dir='E'] .switch-mark {
+  bottom: 0;
+  left: 0;
+}
+
+.car[data-dir='W'] .switch-mark {
+  right: 0;
+  bottom: 0;
 }
 
 /* The frost over the picture of a frozen car, the departures it still needs in a small disc in the ice. */
@@ -1280,6 +1281,39 @@
   color: var(--ice-number);
   font-size: max(calc(var(--mechanic-mark-min) * 0.7), calc(var(--ground-cell) * 0.17));
   line-height: 1;
+}
+
+/* A frozen car on a switch: its ice count moves from the middle towards the front just so far that it keeps clear of the
+ * disc on the rear corner (LOG, v1.4 "číslo mola u výhybky na autě", ice and switch on one car). */
+.car[data-mechanic~='switches'] .ice-number {
+  --mark: max(var(--mechanic-mark-min), calc(var(--ground-cell) * 0.24));
+  --to-front: max(0px, calc(var(--mark) * 1.5 + 2px - var(--picture-along) / 2));
+
+  translate: var(--front-x, 0px) var(--front-y, 0px);
+}
+
+.car:is([data-dir='N'], [data-dir='S']) .ice-number {
+  --picture-along: var(--picture-h);
+}
+
+.car:is([data-dir='E'], [data-dir='W']) .ice-number {
+  --picture-along: var(--picture-w);
+}
+
+.car[data-dir='N'] .ice-number {
+  --front-y: calc(-1 * var(--to-front));
+}
+
+.car[data-dir='S'] .ice-number {
+  --front-y: var(--to-front);
+}
+
+.car[data-dir='E'] .ice-number {
+  --front-x: var(--to-front);
+}
+
+.car[data-dir='W'] .ice-number {
+  --front-x: calc(-1 * var(--to-front));
 }
 
 .ice-shard {
