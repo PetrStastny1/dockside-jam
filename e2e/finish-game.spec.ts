@@ -5,6 +5,7 @@ import { HULL, QUAY_EDGE, tapReach } from '../src/game/render/layout.ts'
 import { BACKDROP_SIZE } from '../src/game/render/backdrop.ts'
 import { fullestLane, laneFit, openFullest } from './fullest-lane.ts'
 import { REFERENCE6, REFERENCE_SIZE, besideReference, openShot, readScene, round } from './sketch-measure.ts'
+import { campaignWins, idle, LEVELS_PER_PORT, openLevel, openWith, playerProfile } from './shell-helpers.ts'
 
 // The finished game screen of v1.4 (BRIEF v1.4, "Náčrt 6 schválen, dodělávka (… upravené znění)", add-ons C and D):
 // rovinj/12 on the phone, the 9:16 window, the desktop windows and a low landscape window, with a touch screen (the
@@ -15,6 +16,8 @@ import { REFERENCE6, REFERENCE_SIZE, besideReference, openShot, readScene, round
 //   d6/game-<w>x<h>.png            the screenshot alone (add-on D, 6)
 //   final/measure-<w>x<h>.json     the screen measured against the reference and against sketch 6 (each window), and
 //                                  the fullest lane of the campaign on it (e2e/fullest-lane.ts)
+//   final/mechanics-<port>-390x844.png  the marks of the mechanics at the start of a level: ice and switches on the
+//                                  largest grid with both, switches, the pair code, the order of two ferries of one colour
 // Not part of the normal run:
 //   SCREENS=1 E2E_PORT=43421 npx playwright test e2e/finish-game.spec.ts
 
@@ -213,3 +216,23 @@ test.describe('on a touch phone', () => {
     await shoot(page, viewport, 'game-844x390-touch', true, false)
   })
 })
+
+const MECHANICS = [
+  { port: 'tallinn', level: 15 },
+  { port: 'venice', level: 20 },
+  { port: 'athinios', level: 1 },
+  { port: 'rovinj', level: 2 },
+]
+
+for (const { port, level } of MECHANICS) {
+  test(`mechanics-${port}-390x844: ${port}/${level}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const number = campaign.indexOf(port) * LEVELS_PER_PORT + level
+    const errors = await openWith(page, playerProfile(0, { levels: campaignWins(number, 2), settings: { language: 'cs', sound: false, music: false, vibration: false } }))
+    await openLevel(page, port, level)
+    await idle(page)
+    await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))))
+    expect(errors).toEqual([])
+    writeFileSync(`${FINAL}/mechanics-${port}-390x844.png`, await page.screenshot({ type: 'png' }))
+  })
+}

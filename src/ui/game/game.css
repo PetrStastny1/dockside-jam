@@ -318,12 +318,12 @@
 .ramp-barrier {
   position: absolute;
   right: calc(100% * var(--deck-left) - var(--ship-h) * 0.02);
-  bottom: calc(var(--ship-h) * 0.012);
+  bottom: calc(var(--ship-h) * 0.03);
   left: calc(100% * var(--deck-left) - var(--ship-h) * 0.02);
   display: none;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  height: calc(var(--ship-h) * 0.05);
+  height: calc(var(--ship-h) * 0.075);
   pointer-events: none;
 }
 
@@ -339,7 +339,7 @@
 }
 
 .barrier-arm {
-  height: 55%;
+  height: 62%;
   border: 1px solid var(--color-panel-text);
   background: repeating-linear-gradient(135deg, var(--gate-arm) 0 calc(var(--ship-h) * 0.022), var(--gate-closed) calc(var(--ship-h) * 0.022) calc(var(--ship-h) * 0.044));
   box-shadow: 0 1px 2px var(--paint-edge);
