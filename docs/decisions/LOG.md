@@ -501,3 +501,20 @@ Oprava 7. 12. 2026 (v1.1 kontrola): výchozí vzhled `default` má trup 1 podle 
 - **WP22 no-symbols** (mergnuto do `wp/wp21-view`, fc87afa): symboly barev pryč z kódu, CSS, tokenů a testů (volba „Symboly barev“ nikdy nevznikla). Opravena chyba řezání archů z v1.1: 16 spritů autobusů a kamionů nahoru a dolů mělo jinou barvu, než říká jejich název (např. oranžový autobus jedoucí nahoru se kreslil fialově). Zdrojové archy byly správně, chyba byla v `tools/art/slice.ts`. Nový e2e `sprite-colours.spec.ts` hlídá barvu každého spritu. Review: 1 major (test v CI přeskočený) opraven, minor opraveny; zbývá minor: `readProfile` propouští neznámá pole profilu (WP03).
 - **Rozlišitelnost barev** (ΔE2000, nejmenší přes všechny archy, práh 20): pod prahem je jen R/O 14,2 (VAN-UP). O/Y 23,5, R/Y 39,5, W/K 52,9, W proti plachtě 20,6, K proti plachtě 28,7. Petrovi navržena tmavší červená (#B80C0C) ve všech arších vozidel; oranžová zůstává.
 - **Obrázky:** ASPHALT v pořádku. PAINT-WEAR přegenerovat (skoro žádná ošoupaná místa). CURB funguje, přegenerování volitelné. Prompty jsou v PROMPTY.
+
+## 8. 12. 2026 – Verze 1.4: Petr k náčrtu 3 („ještě ne“)
+
+- **Zadání Petra** je doslova v BRIEF, sekce v1.4, „Po náčrtu 3: ještě ne“:
+  > 1. Auta: sprite auta vyplní stání jako v předloze – cca 85 % šířky políčka (vodorovné auto) a 85 % hloubky (svislé), ne 65 %. Auto stojí uprostřed stání.
+  > 2. Parkoviště vyplní svůj pás: když má úroveň méně řad, zvětši políčka (omezeno šířkou), ať pod mřížkou nezůstává prázdná dlažba. Plocha parkoviště = mřížka + obrubník.
+  > 3. Perspektiva musí být vidět: boky parkoviště a fronty se sbíhají (dole o ~10 % širší než nahoře), zadní řady menší. Teď jsou boky svislé.
+  > 4. Trajekty: zapoj nové obrázky FERRY-1-PAINT až FERRY-5-PAINT (celý trup v barvě nákladu) a ASPHALT, PAINT-WEAR, CURB, RAMP, BUTTON-* z dockside-jam-obrazky/hotove/. Místa na palubě kresli v perspektivě paluby (lichoběžník, obrys čar + ikona auta jako v předloze), ne bílé obdélníky; naložené auto stojí na palubě se stínem.
+  > 5. Porovnání: náčrt ukazuj kromě 390 × 844 i v okně 9:16 (např. 432 × 768), kde se dá srovnat s předlohou 1:1 – včetně měření: šířka políčka, šířka auta v políčku, šířka trajektu vůči šířce obrazovky.
+  >
+  > Pošli náčrt 4 (úroveň 5, 390 × 844 a 432 × 768 vedle předlohy) a čekej na OK.
+- **Upřesnění ředitele a manažera** (k potvrzení: ne):
+  - Bod 3: sbíhání musí být vidět okem. Spodní hrana vnějšího obrubníku parkoviště i fronty má být asi o 10 % širší než horní (změřit i pohledem). Viditelné sbíhání má přednost před změřeným úhlem 16°: když ho 16° s nynější perspektivou nedá, mění se síla perspektivy nebo výška pohledu.
+  - Bod 4: zapojí se všechny zbývající obrázky (FERRY-*-PAINT řezané mřížkou 5 × 2 a rozšíření `art:sprites`, RAMP, BUTTON-*). PAINT-WEAR a CURB mohou přijít znovu, jejich parametry musí jít snadno vyměnit.
+  - Bod 5: pro obě okna se měří šířka políčka, šířka auta v políčku (%) a šířka trajektu vůči šířce obrazovky, vždy vedle hodnoty předlohy.
+  - Při úpravě políček podle bodu 2 se opraví i majory z kontroly náčrtu 3 (přední stěna obrubníku, každé stání ohraničené), protože jde o stejnou plochu.
+  - Kontrola: jedno kolo vizuální kontroly, která projde Petrovy body 1–5 jeden po druhém.
