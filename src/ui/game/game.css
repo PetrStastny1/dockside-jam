@@ -1,19 +1,39 @@
 /*
- * Game screen (BRIEF, "Přestavba herní obrazovky podle předlohy s předností", v1.4, and
- * docs/game/reference/pristav-uroven.png): one centred column in bands of its height over the portrait backdrop: the
- * top bar, the ferries with their ramps on the quay edge, the waiting row, the parking and the boosters. screen.ts
- * places the zones (`.zone`) from layout.ts and sets the cell of the level (`--cell`), the deck place (`--deck-cell`)
- * and the waiting place (`--place-w`, `--place-h`, `--queue-car`). Values come from tokens.css.
+ * Game screen (BRIEF, "Přestavba herní obrazovky podle předlohy s předností", v1.4 with its add-ons, and
+ * docs/game/reference/pristav-uroven.png): the backdrop of the window's orientation covers the window; the top bar,
+ * the ferries with their ramps on the quay edge of the picture, the waiting row, the parking and the boosters lie over
+ * it, in one column on a portrait window and on the free places of the landscape picture on a landscape one. screen.ts
+ * places the zones (`.zone`) from layout.ts and sets the cell of the level (`--cell` wide, `--cell-h` deep), the deck
+ * car (`--deck-car`), the waiting place (`--place-w`, `--place-h`, `--queue-car`) and
+ * the round boosters (`--round-large`). Values come from tokens.css.
+ *
+ * One view (BRIEF v1.4, "jeden pohled"): everything on the ground is seen from above at about 62° like the backdrop
+ * and the sprites. The parking and the waiting row are planes in perspective (BRIEF v1.4, "Po náčrtu 2", A1): square
+ * cells tipped back by `--tilt` through the perspective `--plane-p` (layout.ts `PLANE`), so the lines, chevrons and
+ * "P" painted on them shorten and converge with them, while the cars stand upright on them. The deck is still shortened
+ * by `--depth` (layout.ts `DEPTH`). The textures of the ground are tokens (tokens.css, "Surfaces of the parking").
  */
 
 .game {
   /* Set by screen.ts: 1 up to a 900 px tall window, more on taller ones. */
   --ui-scale: 1;
+  /* Set by screen.ts (layout.ts `ParkingPlane.lift`). */
+  --plane-origin: 0px;
   /* A vehicle keeps this small margin inside its cell (or two). */
-  --vehicle-inset: calc(var(--cell) * 0.06);
-  /* Painted white lines of the parking bays, and the thicker ones of the places on the deck. */
-  --lot-line: max(2px, calc(var(--cell) * 0.05));
-  --deck-line: max(var(--deck-line-min), calc(var(--deck-cell) * 0.06));
+  --vehicle-inset: calc(var(--cell) * 0.02);
+  /* A waiting car is `--car-along` of its place long and keeps `--car-across` of it across (screen.ts sets both from
+   * layout.ts `QUEUE`). Thin white lines of the parking lanes, as in the reference (7 of 941 px, at least 3 px), and
+   * the thicker ones of the places on the deck. */
+  --lot-line: max(3px, calc(var(--cell) * 0.031));
+  --deck-line: max(var(--deck-line-min), calc(var(--deck-car) * 0.12));
+  /* Soft shadow of a vehicle on the ground, cast by the sun at the top right of the backdrops (tokens.css). */
+  --car-shadow: drop-shadow(
+    calc(var(--cell) * var(--sun-shadow-x)) calc(var(--cell) * var(--sun-shadow-y)) calc(var(--cell) * var(--sun-shadow-blur)) var(--ground-shadow)
+  );
+  --deck-shadow: drop-shadow(
+    calc(var(--deck-car) * 2 * var(--sun-shadow-x)) calc(var(--deck-car) * 2 * var(--sun-shadow-y))
+      calc(var(--deck-car) * 2 * var(--sun-shadow-blur)) var(--ground-shadow)
+  );
   /* Asphalt around the grid of the parking and around the waiting places (screen.ts reads them for layout.ts). */
   --board-pad: var(--space-2);
   --queue-pad: var(--space-1);
@@ -149,13 +169,15 @@
   font-size: var(--font-size-small);
 }
 
+/* The coins and the pause button in the blue and cream of the round boosters (BRIEF v1.4 add-on B). */
 .coins {
   min-height: 36px;
   margin-left: auto;
   padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
-  border-color: var(--color-button-dark);
+  border: 3px solid var(--button-cream);
   border-radius: 999px;
-  background: var(--color-button-dark);
+  background: var(--button-blue);
+  box-shadow: inset 0 -3px 0 var(--button-blue-deep), 0 2px 0 var(--button-cream-edge), 0 3px 6px var(--button-shadow);
   color: var(--color-button-dark-text);
   font-size: var(--font-size-action);
   font-variant-numeric: tabular-nums;
@@ -180,6 +202,13 @@
   cursor: pointer;
 }
 
+.pause-button {
+  border: 3px solid var(--button-cream);
+  border-radius: 50%;
+  background: var(--button-blue);
+  box-shadow: inset 0 -3px 0 var(--button-blue-deep), 0 2px 0 var(--button-cream-edge), 0 3px 6px var(--button-shadow);
+}
+
 .icon {
   width: 24px;
   height: 24px;
@@ -193,7 +222,7 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Ferry band: each ferry about 35 % of the column wide (layout.ts `FERRY`), its ramp on the quay edge at the bottom of
+ * Ferry band: each ferry a third of the column wide (layout.ts `FERRY`), its ramp on the quay edge at the bottom of
  * the band. screen.ts places each `.berth` on the part of its ferry in view (`--ship-visible`); the whole sprite is
  * `--ship-h` tall. The tip and the tide lie over the top of the band. */
 
@@ -280,15 +309,15 @@
   content: '';
 }
 
+/* The hull sprite takes the top of the ferry box (layout.ts `HULL.sprite`, set by screen.ts), the ramp hangs below it. */
 .ship-picture {
   display: grid;
   isolation: isolate;
   width: 100%;
-  height: 100%;
+  height: calc(100% * var(--hull-sprite));
 }
 
 .hull-sprite,
-.ramp-tint,
 .ferry-skin,
 .ferry-ship {
   grid-area: 1 / 1;
@@ -297,8 +326,10 @@
   height: 100%;
 }
 
+/* The hulls of one sheet differ by a few pixels in width (their fenders): kept whole, standing on the stern. */
 .hull-sprite {
-  object-fit: fill;
+  object-fit: contain;
+  object-position: 50% 100%;
   filter: drop-shadow(var(--ship-shadow));
 }
 
@@ -308,43 +339,92 @@
     drop-shadow(0 0 4px var(--ship-rim)) drop-shadow(var(--ship-shadow));
 }
 
-/* The open deck of the sprite (layout.ts `HULL`): places in columns of two from the bow, each painted as a white
- * outline in the size of a car, or of both places for a vehicle of 2 (render/deck.ts). A place is a cell, smaller when
- * the deck is (`--deck-cell`, layout.ts `deckCell`). */
+/* The open deck of the sprite (layout.ts `HULL`): always 2 columns and 2 rows of places the size of a car, painted on
+ * it as in the reference (docs/decisions/LOG.md, "místa na palubách"; render/deck.ts): as many open as the ferry takes,
+ * from the bow, an empty one with the light outline of a car; the others closed, darkened and hatched; a vehicle of 2
+ * over both places of a column. The deck is a plane in the perspective of the parking (`--scene-p`), tipped back by
+ * `--tilt`, so the places are trapezoids narrower towards the bow (`--deck-plane-h` a row). A boarded vehicle stands
+ * upright in the middle of its place with a clear shadow under it, `--deck-car` wide (layout.ts `DECK_CAR`), alike for
+ * every capacity. */
 .deck {
   position: absolute;
-  top: 43%;
-  right: 23%;
-  bottom: 25%;
-  left: 23%;
+  right: calc(100% * (1 - var(--deck-right)));
+  bottom: calc(100% * (1 - var(--deck-bottom)));
+  left: calc(100% * var(--deck-left));
+  height: var(--deck-plane);
   display: grid;
-  grid-auto-columns: var(--deck-cell);
-  grid-auto-rows: var(--deck-cell);
-  place-content: center;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, var(--deck-plane-h));
   gap: var(--grid-gap);
+  transform: perspective(var(--scene-p)) rotateX(var(--tilt));
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
 }
 
 .deck-unit {
   position: relative;
   display: grid;
   place-items: center;
+  color: var(--paint);
+  transform-style: preserve-3d;
 }
 
+/* The shadow of a boarded vehicle on the deck: under its picture, cast a little to the lower left by the sun. */
+.deck-unit[data-filled]::after {
+  position: absolute;
+  inset: 12% 14% 4% 6%;
+  border-radius: 35%;
+  background: var(--deck-car-shadow);
+  filter: blur(calc(var(--deck-car) * 0.06));
+  content: '';
+}
+
+/* Neighbouring bays share their lines: each outline lies on the middle of the gap. */
 .deck-unit::before {
   position: absolute;
-  inset: calc(var(--deck-cell) * 0.02) calc(var(--deck-cell) * 0.12);
-  border: var(--deck-line) solid var(--paint-line);
-  border-radius: calc(var(--deck-cell) * 0.08);
+  inset: calc(var(--grid-gap) / -2 - var(--deck-line) / 2);
+  border: var(--deck-line) solid var(--paint);
+  mask: var(--paint-wear) 0 0 / var(--paint-wear-tile) repeat;
   content: '';
+}
+
+/* As in the reference: the clean white outline of a car, a little smaller than a car in the place. */
+.deck-mark {
+  width: calc(var(--deck-car) * 0.8);
+  color: var(--deck-mark);
+}
+
+/* A place beyond the capacity of the ferry: darkened and hatched, with no car outline. */
+.deck-unit[data-closed] {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      var(--deck-closed-hatch) 0 calc(var(--deck-line) * 0.6),
+      transparent calc(var(--deck-line) * 0.6) calc(var(--deck-line) * 2.4)
+    ),
+    var(--deck-closed);
 }
 
 .deck-unit[data-arriving] {
   visibility: hidden;
 }
 
+/* The vehicle stands up (the counter-tilt of the deck) from just above the near edge of its place, in the middle across
+ * it, so its picture lies over the place as drawn. Its box is narrower
+ * by `--car-fat`, which the sprite widens back (`.deck-sprite`). */
 .deck-vehicle {
   position: absolute;
-  inset: calc(var(--deck-cell) * 0.06);
+  bottom: calc(var(--deck-plane-h) * 0.06);
+  left: 50%;
+  z-index: 1;
+  width: calc(var(--deck-car) / var(--car-fat));
+  height: calc(var(--deck-car) / var(--car-fat) / var(--car-up-aspect));
+  transform: translateX(-50%) rotateX(calc(-1 * var(--tilt)));
+  transform-origin: 50% 100%;
+}
+
+.deck-unit[data-span='2'] .deck-vehicle {
+  height: calc((2 * var(--deck-plane-h) + var(--grid-gap)) * 0.92);
 }
 
 .deck-sprite {
@@ -352,33 +432,83 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(var(--vehicle-shadow));
+  object-position: 50% 100%;
+  filter: var(--deck-shadow);
+  scale: var(--car-fat) 1;
 }
 
-/* The ramp of the sprite; the toning (`.ramp-tint`) is part of the picture, this box only marks the ramp that a
- * focused car would drive to. */
+/* The ramp: Petr's RAMP-3D picture (docs/art/PROMPTY.md, tokens.css `--ramp-3d`), a sloping plate drawn as seen from
+ * above, narrower at the stern, between two raised striped rails, hung from the stern down to the quay edge. Its
+ * neutral grey plate takes the colour of the cars the ferry takes (`.ramp-plate`, multiplied over the plate only), the
+ * chevrons are painted over it in code. The shadow falls on the water and the quay to the lower left. The picture
+ * reaches past the deck opening at the quay (`--ramp-spread`), so its rails meet the stern about as wide as the
+ * opening. */
 .ramp {
+  --ramp-spread: -6%;
+
   position: absolute;
-  top: 77.5%;
-  right: 28%;
+  top: calc(100% * var(--hull-stern));
+  right: calc(100% * var(--deck-left));
   bottom: 0;
-  left: 28%;
-  border-radius: 2px 2px 4px 4px;
+  left: calc(100% * var(--deck-left));
 }
 
-/* The grey ramp of the sprite toned in the colour of the cars the ferry takes: masked by the sprite, cut to the ramp
- * between its striped edges. The hue layer keeps the lightness of the sprite, so the white chevrons, the stripes and the
- * shadow stay; the soft light layer then lightens it for white and light cars and darkens it for black without washing
- * the chevrons out. */
-.ramp-tint {
+/* The outline of the picture in shares of its box: the rails from 19–80 % at the stern to its full width at the quay;
+ * the plate between them from 25–75 % to 8–92 %, to its front lip. */
+.ramp-shadow {
+  position: absolute;
+  inset: 0 var(--ramp-spread);
+  background: var(--ramp-cast-shadow);
+  clip-path: polygon(19% 0, 80% 0, 100% 100%, 0 100%);
+  filter: blur(calc(var(--ship-h) * 0.006));
+  transform: translateX(calc(var(--ship-h) * -0.02)) skewX(32deg);
+  transform-origin: 50% 100%;
+}
+
+.ramp-body {
+  position: absolute;
+  inset: 0 var(--ramp-spread);
+  background: var(--ramp-3d) center / 100% 100% no-repeat;
+}
+
+.ramp-plate {
+  position: absolute;
+  inset: 0;
   background: var(--patch);
-  clip-path: inset(76.5% 30.5% 0 30.5%);
-  mask: var(--hull) center / 100% 100% no-repeat;
-  mix-blend-mode: color;
+  clip-path: polygon(25% 2.6%, 74.7% 2.6%, 92% 99%, 8.4% 99%);
+  mix-blend-mode: multiply;
 }
 
-.ramp-tint[data-blend='light'] {
-  mix-blend-mode: soft-light;
+/* The two chevrons of the ramps of the reference: clean white, 50 × 45 px on a ramp 175 px wide, their middle 0.41 of
+ * the way down it. */
+.ramp-chevrons {
+  position: absolute;
+  top: 41%;
+  left: 50%;
+  width: 28.6%;
+  aspect-ratio: 50 / 45;
+  color: var(--ramp-arrow);
+  transform: translate(-50%, -50%);
+}
+
+.ramp-chevrons .chevron-paint {
+  mask: none;
+}
+
+/* A thin dark edge keeps them in view on the ramp of a white or yellow ferry. */
+.ship:is([data-color='W'], [data-color='Y']) .ramp-chevrons .chevron-paint path {
+  stroke: var(--paint-edge);
+  stroke-width: 3.6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* White paint everywhere it lies on the ground, the ramps or the decks is a little worn. */
+.chevron-paint {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask: var(--paint-wear) 0 0 / var(--paint-wear-tile) repeat;
 }
 
 .ramp[data-ready] {
@@ -390,7 +520,7 @@
 /* Pairs: in the middle of the deck however much of the ferry top is cut. */
 .ferry-waiting {
   position: absolute;
-  bottom: calc(var(--ship-h) * (1 - (0.43 + 0.75) / 2));
+  bottom: calc(var(--ship-h) * (1 - (var(--deck-top) + var(--deck-bottom)) / 2));
   left: 50%;
   z-index: 2;
   display: grid;
@@ -464,18 +594,14 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Waiting row: a strip of asphalt inside its stone kerb across the whole band, its places painted on it in white with a
- * large "P" (as in the reference). The places share the width (`--place-w`, `--place-h`, layout.ts `queuePlace`); a
- * waiting vehicle is `--queue-car` large, the cell or the place when the place is smaller. */
+ * Waiting row: places painted in white with a large "P" on a strip of the warm asphalt of the parking under the
+ * ferries, with the same light edge (as in the reference). A place is a cell wide or narrower to share the row
+ * (`--place-w`, layout.ts `queuePlace`); a waiting vehicle is `--queue-car` wide and `--place-h` deep, the cell or less
+ * when the band of a portrait row is lower, its sprite narrower than its box. */
 
 .queue {
   display: grid;
-  place-content: center;
-  padding: var(--queue-pad);
-  border-radius: var(--radius-card);
-  background: var(--asphalt-sheen), var(--asphalt-grain), var(--asphalt);
-  /* The kerb is a shadow ring, so it takes no room from the places. */
-  box-shadow: var(--asphalt-inset), 0 0 0 3px var(--kerb), 0 3px 0 3px var(--kerb-edge), var(--shadow-card);
+  place-content: end center;
 }
 
 /* The waiting row contains its own stacking; while a car drives in from the grid it is lifted above the grid. */
@@ -484,23 +610,29 @@
 }
 
 .queue-slots {
+  --ground-cell: var(--queue-car);
+
   display: grid;
   grid-template-columns: repeat(var(--capacity), var(--place-w));
   grid-template-rows: var(--place-h);
   gap: var(--grid-gap);
+  padding: var(--queue-pad);
 }
 
 .slot {
   display: grid;
   place-items: center;
-  border: max(2px, calc(var(--place-h) * 0.05)) solid var(--paint-line);
+  border: max(2px, calc(var(--place-h) * 0.05)) solid var(--paint);
   border-radius: calc(var(--place-h) * 0.1);
-  color: var(--paint-line);
+  color: var(--paint);
+  mask: var(--paint-wear) 0 0 / var(--paint-wear-tile) repeat;
 }
 
+/* The "P" lies on the ground: shortened into the depth and slanted like the painted letter of the reference. */
 .parking-mark {
   width: 60%;
   height: 60%;
+  transform: scaleY(var(--depth)) skewX(-10deg);
 }
 
 /* The last free place changes its outline shape (BRIEF §6, lesson 3). */
@@ -516,31 +648,125 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Parking: asphalt inside its kerb across the whole band, the grid of the level in its middle at the cell of the level
- * (layout.ts: width over the columns, or the band height over the rows for a tall grid). Below 44 px cells screen.ts
- * widens the tap area of each car (layout.ts `tapReach`). */
+ * Parking: the grid of the level on light warm asphalt, filling its band (layout.ts `parkingPlane`), seen in
+ * perspective: the far row 10 % smaller than the near one (layout.ts `PLANE`), each row drawn `DEPTH` of its width
+ * there deep. No curb and no edge (BRIEF v1.4, "Po náčrtu 5", 5): the asphalt fades into the paving and a white line
+ * runs around the grid, as in the reference. The
+ * vehicles stand close in lanes between thin white lines (`.lane`, "Oprava k bodu 2 náčrtu 4"). Below 44 px cells
+ * screen.ts widens the tap area of each car (layout.ts `tapReach`). */
 
+/* The board stands on the bottom of its band, lifted by screen.ts (`--plane-lift`); its box is deeper than the plane it
+ * draws, so it may reach above the band. */
 .board-area {
   display: grid;
-  place-items: center;
-  border-radius: var(--radius-card);
-  background: var(--asphalt-sheen), var(--asphalt-grain), var(--asphalt);
-  /* The kerb is a shadow ring, so the parking keeps its size. */
-  box-shadow: var(--asphalt-inset), 0 0 0 4px var(--kerb), 0 4px 0 4px var(--kerb-edge), var(--shadow-card);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: end center;
   touch-action: manipulation;
 }
 
-.board {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), var(--cell));
-  grid-template-rows: repeat(var(--rows), var(--cell));
-  gap: var(--grid-gap);
+/* The asphalt of the parking and of the waiting row (BRIEF v1.4 add-on A): the warm, dusty picture, lifted to the light
+ * tone of the reference, laid a little translucent on the paving and fading into it over its last pixels, with no edge
+ * (BRIEF v1.4, "Po náčrtu 5", 5). */
+.board,
+.queue-slots {
+  /* As layout.ts `ASPHALT.fade` and `fadeMin`, which the slanted sides of the parking use. */
+  --edge-fade: max(8px, calc(var(--ground-cell) * 0.12));
+  /* The perspective shortens everything on the plane. */
+  --depth: 1;
+
+  position: relative;
+  margin-bottom: var(--plane-lift);
+  transform: perspective(var(--scene-p)) rotateX(var(--tilt));
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
 }
 
-/* White lines between the bays: each lot draws its outline in the middle of the gap, so neighbours share one line. */
-.lot {
-  outline: var(--lot-line) solid var(--paint-line);
-  outline-offset: calc(var(--grid-gap) / 2 - var(--lot-line) / 2);
+/* The asphalt: its own layer under everything on the plane, so only it is translucent and faded at the edge, not the
+ * cars on it. */
+.board > .asphalt,
+.queue-slots > .asphalt {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(var(--plane-far-light), transparent 50%, var(--plane-near-shade)),
+    linear-gradient(var(--asphalt-lift), var(--asphalt-lift)),
+    var(--asphalt-texture) 0 0 / var(--asphalt-tile) var(--asphalt-tile);
+  opacity: var(--asphalt-opacity);
+  mask:
+    linear-gradient(to right, transparent, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent),
+    linear-gradient(transparent, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* The asphalt of the parking reaches beyond the plane far away (screen.ts `--asphalt-spread`), its slanted sides fading
+ * as drawn by `--asphalt-sides`. */
+.board > .asphalt {
+  inset: 0 calc(-1 * var(--asphalt-spread));
+  mask:
+    var(--asphalt-sides) 0 0 / 100% 100% no-repeat,
+    linear-gradient(transparent, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent);
+  mask-composite: intersect;
+}
+
+/* The outer white line of the parking around its grid, on the middle of the gap beyond its outer cells, as in the
+ * reference. */
+.board::after {
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--asphalt-far) - var(--grid-gap) / 2) calc(var(--asphalt-side) - var(--grid-gap) / 2)
+    calc(var(--asphalt-near) - var(--grid-gap) / 2);
+  border: var(--lot-line) solid var(--paint);
+  mask: var(--paint-wear) 0 0 / var(--paint-wear-tile) repeat;
+  content: '';
+  pointer-events: none;
+}
+
+.board {
+  --ground-cell: var(--cell);
+
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-rows: var(--board-rows);
+  gap: var(--grid-gap);
+  padding: var(--asphalt-far) var(--asphalt-side) var(--asphalt-near);
+  /* Drawn at its own size where the padding of sketch 6 ends: a deeper near margin for the arrows lies before that line
+   * and never draws the grid smaller (layout.ts `ParkingPlane.lift`). */
+  transform-origin: 50% calc(100% - var(--plane-origin));
+}
+
+/* A cell of the grid: bare asphalt, only paint lies on it. A tap always goes to the car in it. */
+.lot,
+.lane {
+  position: relative;
+  pointer-events: none;
+}
+
+/* A lane (screen.ts `renderLanes`): two thin white lines along the sides of its vehicles, open at both ends, to the
+ * middle of the gaps beyond its cells. */
+.lane::before {
+  position: absolute;
+  border: 0 solid var(--paint);
+  mask: var(--paint-wear) 0 0 / var(--paint-wear-tile) repeat;
+  content: '';
+}
+
+.lane[data-way='along']::before {
+  top: calc(var(--grid-gap) / -2);
+  bottom: calc(var(--grid-gap) / -2);
+  left: 50%;
+  width: var(--lane-width);
+  border-inline-width: var(--lot-line);
+  transform: translateX(-50%);
+}
+
+.lane[data-way='across']::before {
+  right: calc(var(--grid-gap) / -2);
+  bottom: var(--lane-bottom);
+  left: calc(var(--grid-gap) / -2);
+  height: var(--lane-depth);
+  border-block-width: var(--lot-line);
 }
 
 .path-dot {
@@ -650,13 +876,13 @@
   z-index: 10;
 }
 
-/* A waiting vehicle in the middle of its place (or two), at the waiting size. */
+/* A waiting vehicle in the middle of its place (or two), at the waiting size, as deep as a cell at that size. */
 .queue .car {
-  --vehicle-inset: calc(var(--queue-car) * 0.06);
+  --vehicle-inset: calc(var(--queue-car) * 0.02);
 
   place-self: center;
   width: var(--queue-car);
-  height: var(--queue-car);
+  height: var(--place-h);
   cursor: default;
 }
 
@@ -674,6 +900,92 @@
   inset: var(--vehicle-inset);
 }
 
+/* On the planes a car stands upright (A2): its picture turned back to face the eye from the near edge of its cells
+ * or place, so it shrinks with the depth of its row but is never slanted; a soft shadow lies under it on the
+ * asphalt. */
+.board .car,
+.queue .car {
+  --pitch: calc(var(--cell) + var(--grid-gap));
+  --middle: calc(var(--cols) / 2);
+  /* The sprite keeps this margin to the sides of its cell or place (the chevrons in front of it count with it). */
+  --vehicle-inset: calc(var(--ground-cell) * (1 - var(--car-across)) / 2);
+  --stand: calc(var(--ground-cell) * 0.06);
+
+  /* A hair above the plane: in 3D the plane and a car on it would otherwise take a tap by rounding, not by order. */
+  transform: translateZ(0.5px);
+  transform-style: preserve-3d;
+}
+
+.queue .car {
+  --pitch: calc(var(--place-w) + var(--grid-gap));
+  --middle: calc(var(--capacity) / 2);
+}
+
+/* Upright from the near edge of its place, then drawn as in the middle of it (screen.ts `--plane-k`): a little
+ * smaller and nearer the middle of the plane, `--car-x` being the middle of the car in steps of the grid from its left.
+ * Its picture stands on the bottom. */
+.board .car-body,
+.queue .car-body {
+  --bay-middle: calc(1 - var(--plane-k));
+
+  inset: auto 0 0;
+  height: calc(100% * cos(var(--tilt)));
+  padding: calc(var(--ground-cell) * (cos(var(--tilt)) - var(--car-along)) - var(--stand)) var(--vehicle-inset) var(--stand);
+  transform: translateX(calc((var(--middle) - var(--car-x)) * var(--pitch) * var(--plane-k))) rotateX(calc(-1 * var(--tilt)))
+    scale3d(var(--bay-middle), var(--bay-middle), var(--bay-middle));
+  transform-origin: 50% 100%;
+}
+
+/* On the parking the picture is its own size (screen.ts `standOnGrid`, layout.ts `standing`): its foot `--car-base`
+ * above the near edge of its cells, so it stands in the middle of its cells as drawn. */
+.board .car-body {
+  inset: auto auto var(--car-base) 50%;
+  width: var(--picture-w);
+  height: var(--picture-h);
+  margin-left: calc(var(--picture-w) / -2);
+  padding: 0;
+}
+
+.board .car-body .vehicle-sprite,
+.queue .car-body .vehicle-sprite {
+  object-position: 50% 100%;
+}
+
+/* On the parking the picture fills its box: a car grows more in width and height than in length (layout.ts `LANE`). A
+ * waiting car is drawn as wide for its length as a car along the rows there (`--car-fat`). */
+.board .car-body .vehicle-sprite {
+  object-fit: fill;
+}
+
+.queue .car-body .vehicle-sprite {
+  scale: var(--car-fat) 1;
+}
+
+/* The soft shadow on the asphalt under a car: under its picture on the parking, in its place in the waiting row. */
+.board .car::before {
+  position: absolute;
+  bottom: calc(var(--foot-bottom) + var(--foot-depth) * 0.04);
+  left: 50%;
+  width: calc(var(--foot-width) * 0.9);
+  height: calc(var(--foot-depth) * 0.9);
+  margin-left: calc(var(--foot-width) * -0.45);
+  border-radius: 40%;
+  background: var(--ground-shadow);
+  filter: blur(calc(var(--ground-cell) * 0.05));
+  content: '';
+  pointer-events: none;
+}
+
+.queue .car::before {
+  position: absolute;
+  inset: 16% 12% 8%;
+  border-radius: 40%;
+  background: var(--ground-shadow);
+  filter: blur(calc(var(--ground-cell) * 0.05));
+  content: '';
+  pointer-events: none;
+}
+
 .vehicle-body,
 .vehicle-sprite {
   display: block;
@@ -683,7 +995,17 @@
 
 .vehicle-sprite {
   object-fit: contain;
-  filter: drop-shadow(var(--vehicle-shadow));
+  filter: var(--car-shadow);
+}
+
+/* The yellow sprite pulled apart from the orange in hue and lightness so they read on a phone (BRIEF v1.4, point 8). */
+.car[data-color='Y'] .vehicle-sprite,
+.deck-vehicle[data-color='Y'] .deck-sprite {
+  filter: var(--sprite-tone-y) var(--car-shadow);
+}
+
+.deck-vehicle .deck-sprite {
+  --car-shadow: var(--deck-shadow);
 }
 
 .vehicle-sprite[data-mirrored] {
@@ -696,7 +1018,115 @@
 }
 
 .car[data-mechanic~='tarp'] .vehicle-sprite {
-  filter: grayscale(1) brightness(0.8) drop-shadow(var(--vehicle-shadow));
+  filter: grayscale(1) brightness(0.8) var(--car-shadow);
+}
+
+/* The white arrow of the reference painted on the asphalt in front of a car (render/icons.ts `paintedArrowSvg`; LOG,
+ * v1.4 chevrons), never over a car: in the cell ahead when it is free, in the gap when it is taken, in the margin of the
+ * asphalt at the edge of the grid (screen.ts `data-front`); as large as in the reference where that fits, else as long
+ * as the room. Drawn on the ground: turned to the arrow, then shortened into the depth. `--shown` is how long it looks
+ * along the arrow, `--lead` how far it starts from the edge of the car's cells; its head is as wide against its length
+ * as in the reference (34 of 68 px as seen, the arrow in a free cell 0.147 of a cell wide and 0.39 long). */
+.car-chevron {
+  --axis: 1;
+  --arrow: calc(var(--cell) * 0.39 * var(--axis));
+  --across: calc(var(--along) * 0.377);
+  --along: calc(var(--shown) / var(--axis));
+  --d: calc(var(--lead) + var(--shown) / 2);
+
+  position: absolute;
+  z-index: -1;
+  width: var(--across);
+  height: var(--along);
+  color: var(--paint);
+  pointer-events: none;
+  transform: translate(-50%, -50%) translate(var(--shift)) scaleY(var(--depth)) rotate(var(--turn));
+}
+
+.car[data-dir='N'] .car-chevron,
+.car[data-dir='S'] .car-chevron {
+  --axis: var(--depth);
+  --edge-room: var(--asphalt-far);
+}
+
+.car[data-dir='S'] .car-chevron {
+  --edge-room: var(--asphalt-near);
+}
+
+.car[data-dir='E'] .car-chevron,
+.car[data-dir='W'] .car-chevron {
+  --edge-room: var(--asphalt-side);
+}
+
+.car[data-dir='N'] .car-chevron {
+  --shift: 0px, calc(-1 * var(--d));
+
+  top: 0;
+  left: 50%;
+}
+
+.car[data-dir='S'] .car-chevron {
+  --shift: 0px, var(--d);
+
+  top: 100%;
+  left: 50%;
+}
+
+.car[data-dir='E'] .car-chevron {
+  --shift: var(--d), 0px;
+
+  top: 50%;
+  left: 100%;
+}
+
+.car[data-dir='W'] .car-chevron {
+  --shift: calc(-1 * var(--d)), 0px;
+
+  top: 50%;
+  left: 0;
+}
+
+/* In a free cell as in the reference: 68 of 227 px long as drawn (the plane shortens it), in the middle of the cell. */
+.car[data-front='free'] .car-chevron {
+  --shown: var(--arrow);
+  --lead: calc(var(--grid-gap) + (var(--cell) * var(--axis) - var(--shown)) / 2);
+}
+
+/* In front of a taken cell or the edge of the grid the arrow takes the free asphalt between the picture of the car and
+ * the next picture or the edge of the asphalt (screen.ts `paintArrowRoom`, `--room` from `--room-from` in px of the
+ * plane, from the edge of its cells outward), in its middle: as long as in the reference or as the room leaves, its
+ * head (`paintedArrowHeadSvg`, 25 of the 68 px of the arrow long, as wide across as in a free cell) first, then as much
+ * of its stem as fits. */
+.car[data-front='gap'] .car-chevron,
+.car[data-front='edge'] .car-chevron {
+  --along: min(calc(var(--cell) * 0.39), calc(var(--room) * 0.9));
+  --shown: calc(var(--along) * var(--axis));
+  --head: min(var(--along), calc(var(--cell) * 0.39 * 25 / 68));
+  --across: calc(var(--head) * 1.025);
+  --lead: calc((var(--room-from) + (var(--room) - var(--along)) / 2) * var(--axis));
+
+  display: grid;
+  grid-template-rows: var(--head) minmax(0, 1fr);
+  justify-items: center;
+}
+
+/* The stem of the arrow, 13 of its 34 px wide. */
+.arrow-stem {
+  width: 38%;
+  background: currentcolor;
+}
+
+/* The arrows of the reference are hardly worn: whole paint, unlike the lines. */
+.car-chevron .chevron-paint {
+  mask: none;
+}
+
+.car[data-front='free'] .arrow-stem,
+.car[data-front='free'] .arrow-head,
+.car:not([data-front='free']) .arrow-paint,
+.queue .car .car-chevron,
+.car[data-moving] .car-chevron {
+  display: none;
 }
 
 .car-cover {
@@ -706,9 +1136,7 @@
   background: var(--tarp);
 }
 
-.patch {
-  display: inline-grid;
-  place-items: center;
+.colour-chip {
   width: 28px;
   aspect-ratio: 1;
   flex: none;
@@ -716,13 +1144,6 @@
   border-radius: 8px;
   background: var(--patch);
   box-shadow: 0 0 0 2px var(--car-edge-dark);
-  color: var(--patch-symbol);
-}
-
-.patch .symbol {
-  width: 70%;
-  min-width: var(--size-symbol-min);
-  height: auto;
 }
 
 /* Cause of a refused tap (BRIEF §3 edge cases): a short red outline. */
@@ -779,20 +1200,23 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Boosters: Undo and Shuffle as large round buttons in the middle of the band, as in the reference; the small round
- * button at its right end opens the panel with +1 space and the Schedule. */
+ * Boosters (BRIEF v1.4 add-on B): Undo and Shuffle as large round buttons standing on the stone of the quay, as in the
+ * reference: saturated blue in a thick cream rim, lit from above with a gloss, the rim's own edge and a shadow on the
+ * stone below; a press sinks the button. The count is a small cream plaque with a blue number; a booster used up
+ * greys out. The small round button at the right end opens the panel with +1 space and the Schedule. layout.ts sizes
+ * the large buttons (`--round-large`).
+ *
+ * WAITING FOR PETR: the drawn button (docs/art/PROMPTY.md, "Herní plocha v1.4", BUTTON-ROUND) replaces the fill, the
+ * rim, the gloss and the shading below with one picture; until then they are flat colours and shadows (no gradient). */
 
-/* Its size is a container, so the buttons follow the band (or the box beside the column on a low window). */
+/* The boosters stand right under the parking (portrait) or the waiting row (landscape), their badges above them. */
 .tools {
-  /* About 70 % of the band high and 18 % of the column wide, as in the reference; a low band gives up the proportion
-   * before the target size. Container units resolve on the buttons, whose container this is. */
-  --round-large: min(100cqh - var(--tool-badge), max(72cqh, var(--target-min) + var(--space-2)), 18cqw);
-
   display: grid;
   grid-template-columns: 1fr auto auto 1fr;
-  align-items: center;
-  gap: var(--space-4);
-  container-type: size;
+  align-items: start;
+  /* The two boosters as far apart as in the reference: 72 px between buttons 141 px across. */
+  gap: var(--space-4) calc(var(--round-large) * 0.51);
+  padding-top: var(--tool-badge);
 }
 
 .tool {
@@ -815,21 +1239,35 @@
   cursor: pointer;
 }
 
-/* Never under the target size; the badges stick out above it into the band. */
+/* Never under the target size; the badges stick out above it. The picture of the button (BUTTON-ROUND, tokens.css)
+ * has its rim, gloss and shadow; the button fills about 90 % of it, so it is drawn a little larger than the box. */
 .tool-round {
   --round: max(var(--target-min), var(--round-large));
 
   width: var(--round);
   height: var(--round);
   padding: 0;
-  border: max(3px, calc(var(--round) * 0.07)) solid var(--kerb);
+  border: 0;
   border-radius: 50%;
-  box-shadow: 0 3px 0 var(--kerb-edge), var(--shadow-card);
+  background: var(--button-round) center / 112% 112% no-repeat;
+  color: var(--color-button-dark-text);
+}
+
+/* A press shows the sunk button (BUTTON-ROUND-PRESSED) at once, its icon lower with it (no movement over time, so
+ * reduced motion needs nothing). */
+.tool-round:active:not(:disabled) {
+  background-image: var(--button-round-pressed);
+}
+
+.tool-round:active:not(:disabled) .icon {
+  transform: translateY(calc(var(--round) * 0.05));
 }
 
 .tools .tool-round .icon {
-  width: calc(var(--round) * 0.5);
-  height: calc(var(--round) * 0.5);
+  position: relative;
+  width: calc(var(--round) * 0.48);
+  height: calc(var(--round) * 0.48);
+  filter: drop-shadow(0 1px 0 var(--button-blue-deep));
 }
 
 .tools > .tool-round:first-child {
@@ -845,9 +1283,15 @@
   --round: max(var(--target-min), var(--round-large) * 0.62);
 }
 
-.tool:disabled {
+/* A round booster keeps its picture, greyed below. */
+.tool:disabled:not(.tool-round) {
   background: var(--ramp-idle);
   cursor: default;
+}
+
+/* A booster used up (or not usable now) greys out, rim and plaque too. */
+.tool-round:is(:disabled, [data-out]) {
+  filter: grayscale(1) brightness(0.92);
 }
 
 .tool .icon {
@@ -861,31 +1305,28 @@
   top: calc(-1 * var(--tool-badge));
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 1px;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 5px;
-  border: var(--border-strong) solid var(--color-button-dark);
-  border-radius: 11px;
-  font-size: 13px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
   zoom: var(--ui-scale);
 }
 
+/* The count: the cream plaque (BUTTON-PLAQUE) with a blue number. */
 .tool-stock {
   right: -4px;
-  justify-content: center;
-  background: var(--color-panel);
-  color: var(--color-panel-text);
-}
-
-.tool:disabled .tool-stock {
-  border-color: var(--ramp-idle);
-  background: var(--ramp-idle);
-  color: var(--color-button-dark-text);
+  background: var(--button-plaque) center / 100% 100% no-repeat;
+  color: var(--button-blue);
 }
 
 .tool-gift {
   left: -4px;
+  border: var(--border-strong) solid var(--button-cream);
   background: var(--color-terracotta);
   color: var(--color-button-dark-text);
 }

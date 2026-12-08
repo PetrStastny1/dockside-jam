@@ -1,0 +1,240 @@
+{
+  "shot": "sketch4-l5-390x844",
+  "level": "rovinj/5",
+  "window": {
+    "width": 390,
+    "height": 844
+  },
+  "reference": {
+    "size": {
+      "width": 941,
+      "height": 1672
+    },
+    "shownAt": {
+      "width": 475,
+      "height": 844
+    }
+  },
+  "cell": {
+    "method": "width of a cell of the parking on screen at the near and the far edge, px and share of the window width",
+    "reference": {
+      "near": {
+        "px": 226.8,
+        "share": 0.241
+      },
+      "far": {
+        "px": 194.7,
+        "share": 0.207
+      }
+    },
+    "sketch": {
+      "near": {
+        "px": 85.7,
+        "share": 0.22
+      },
+      "far": {
+        "px": 80.7,
+        "share": 0.207
+      }
+    }
+  },
+  "carInCell": {
+    "method": "rows far (0) to near (2). picture: the sprite as drawn, a car across the row by its width against the width of its bay, one along by its height against the depth of its bay. body: the saturated pixels of the body (chrome, glass and wheels left out), measured the same way on the reference",
+    "target": 0.85,
+    "sketchPicture": {
+      "across": [
+        0.89,
+        null,
+        0.891
+      ],
+      "along": [
+        null,
+        null,
+        0.851
+      ]
+    },
+    "sketchBody": {
+      "across": [
+        0.803,
+        null,
+        0.795
+      ],
+      "along": [
+        null,
+        null,
+        0.776
+      ]
+    },
+    "referenceBody": {
+      "across": [
+        0.859,
+        0.834,
+        0.802
+      ],
+      "along": [
+        0.99,
+        0.982,
+        0.965
+      ]
+    },
+    "queueAgainstFarRow": {
+      "method": "ground: the width on screen of the box a car stands in (its cell at the size of its row), the same for any way of the car; picture: its sprite as drawn, which depends on the way it faces",
+      "queue": [
+        {
+          "car": "0",
+          "ground": 78.1,
+          "width": 42.9,
+          "height": 62.5
+        },
+        {
+          "car": "8",
+          "ground": 78.1,
+          "width": 42.5,
+          "height": 62.5
+        }
+      ],
+      "farRow": [
+        {
+          "car": "1",
+          "ground": 78.5,
+          "width": 69.9,
+          "height": 52.5
+        },
+        {
+          "car": "9",
+          "ground": 78.5,
+          "width": 69.9,
+          "height": 52.7
+        }
+      ]
+    }
+  },
+  "ferry": {
+    "method": "width of the hull sprite against the window width",
+    "reference": {
+      "px": 313,
+      "share": 0.333
+    },
+    "sketch": [
+      {
+        "px": 142.7,
+        "share": 0.366
+      },
+      {
+        "px": 142.7,
+        "share": 0.366
+      }
+    ]
+  },
+  "convergence": {
+    "method": "far width against near width; lines: the outer painted lines; curb: the outer edges of the curb (Petr: 0.88–0.92)",
+    "reference": {
+      "parkingLines": 0.858,
+      "queueLines": 0.938
+    },
+    "sketch": {
+      "parkingLines": 0.899,
+      "parkingCurb": 0.886,
+      "queueLines": 0.913,
+      "queueCurb": 0.881
+    },
+    "rows": {
+      "reference": [
+        156.5,
+        217,
+        187.5
+      ],
+      "sketch": [
+        72,
+        77.2,
+        83
+      ]
+    }
+  },
+  "curbFace": {
+    "method": "the front face of the far curb on screen; the reference value scaled to the window width",
+    "reference": {
+      "px": 6,
+      "atWindowWidth": 2.49
+    },
+    "sketch": {
+      "px": 2.46
+    }
+  },
+  "light": {
+    "reference": {
+      "far": {
+        "hex": "#978681",
+        "oklch": "oklch(63.3% 0.022 33.9)"
+      },
+      "near": {
+        "hex": "#776c6d",
+        "oklch": "oklch(54.2% 0.014 12.3)"
+      },
+      "oklchLightnessFar": 63.3,
+      "oklchLightnessNear": 54.2
+    },
+    "sketch": {
+      "far": {
+        "hex": "#988780",
+        "oklch": "oklch(63.6% 0.023 42.7)"
+      },
+      "near": {
+        "hex": "#796a62",
+        "oklch": "oklch(53.7% 0.023 50.1)"
+      },
+      "oklchLightnessFar": 63.6,
+      "oklchLightnessNear": 53.7
+    }
+  },
+  "asphalt": {
+    "reference": {
+      "hex": "#887a77",
+      "oklch": "oklch(59.2% 0.018 31.3)"
+    },
+    "sketch": {
+      "hex": "#8d7c75",
+      "oklch": "oklch(60% 0.023 44.3)"
+    },
+    "hueGapDegrees": 13,
+    "deltaE2000": 2.28
+  },
+  "tapAreas": {
+    "smallest": {
+      "width": 79.9,
+      "height": 68.9
+    },
+    "cars": [
+      {
+        "car": "1",
+        "width": 79.9,
+        "height": 68.9
+      },
+      {
+        "car": "3",
+        "width": 85.8,
+        "height": 79.3
+      },
+      {
+        "car": "4",
+        "width": 88.9,
+        "height": 79.3
+      },
+      {
+        "car": "5",
+        "width": 85.8,
+        "height": 79.3
+      },
+      {
+        "car": "6",
+        "width": 88.9,
+        "height": 79.3
+      },
+      {
+        "car": "9",
+        "width": 82.6,
+        "height": 68.9
+      }
+    ]
+  }
+}

@@ -640,6 +640,8 @@ test.describe('with reduced motion', () => {
     await page.waitForTimeout(1200)
     await expect(page.locator('.scene [data-actor="redCar"]')).toHaveAttribute('data-state', 'parked')
     await expect(page.locator('.scene-slot')).toHaveCount(5)
+    // BRIEF v1.4: colours are told apart by colour alone, the ramps carry no symbol.
+    await expect(page.locator('.scene .symbol, .scene-ramp')).toHaveCount(0)
   })
 })
 

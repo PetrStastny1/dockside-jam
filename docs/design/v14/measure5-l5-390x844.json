@@ -1,0 +1,271 @@
+{
+  "shot": "sketch5-l5-390x844",
+  "level": "rovinj/5",
+  "campaignNumber": 5,
+  "why": "level 5 as in sketches 2 to 4",
+  "grid": {
+    "cols": 4,
+    "rows": 3,
+    "carsOnGrid": 6
+  },
+  "window": {
+    "width": 390,
+    "height": 844
+  },
+  "reference": {
+    "size": {
+      "width": 941,
+      "height": 1672
+    },
+    "shownAt": {
+      "width": 475,
+      "height": 844
+    }
+  },
+  "carInLane": {
+    "method": "the picture of each vehicle as drawn: its length against its pitch along its lane (its cells with the gaps, the vehicles stand nose to tail), its other side against the white lines of its lane at its middle (Petr: 0.85–0.90 in both)",
+    "target": [
+      0.85,
+      0.9
+    ],
+    "across": {
+      "vehicles": 4,
+      "length": {
+        "mean": 0.882,
+        "range": [
+          0.882,
+          0.882
+        ]
+      },
+      "width": {
+        "mean": 0.869,
+        "range": [
+          0.864,
+          0.876
+        ]
+      },
+      "perRow": [
+        {
+          "row": 0,
+          "length": 0.882,
+          "width": 0.869
+        },
+        {
+          "row": 2,
+          "length": 0.882,
+          "width": 0.87
+        }
+      ]
+    },
+    "along": {
+      "vehicles": 2,
+      "length": {
+        "mean": 0.878,
+        "range": [
+          0.878,
+          0.878
+        ]
+      },
+      "width": {
+        "mean": 0.882,
+        "range": [
+          0.882,
+          0.882
+        ]
+      },
+      "perRow": [
+        {
+          "row": 2,
+          "length": 0.878,
+          "width": 0.882
+        }
+      ]
+    },
+    "vansAcross": {
+      "vehicles": 0,
+      "length": {
+        "mean": null,
+        "range": null
+      },
+      "width": {
+        "mean": null,
+        "range": null
+      },
+      "perRow": []
+    },
+    "vansAlong": {
+      "vehicles": 0,
+      "length": {
+        "mean": null,
+        "range": null
+      },
+      "width": {
+        "mean": null,
+        "range": null
+      },
+      "perRow": []
+    },
+    "reference": {
+      "across": {
+        "length": 0.824,
+        "width": 0.799
+      },
+      "along": {
+        "lengthOfRow": 1.013
+      }
+    },
+    "lineWidth": {
+      "sketch": 2,
+      "referenceAtWindowWidth": 3.32
+    }
+  },
+  "backRow": {
+    "method": "width of one pitch of the raster at the middle of the far row against the near row, and how much smaller (Petr: 25–30 %)",
+    "sketch": {
+      "far": 61.4,
+      "near": 82.5,
+      "smallerPercent": 25.6
+    },
+    "reference": {
+      "smallerPercent": 14.2,
+      "note": "its outer lines, top against bottom: its far row is less smaller still"
+    }
+  },
+  "convergence": {
+    "method": "far width against near width of the plane (parking and waiting row: the asphalt; decks: the plane of the places); sketch 4: parking 0.886–0.899",
+    "reference": {
+      "parking": 0.858,
+      "queue": 0.938,
+      "deck": 1.033
+    },
+    "sketch": {
+      "parking": 0.631,
+      "queue": 0.889,
+      "decks": [
+        {
+          "far": 56.6,
+          "near": 71,
+          "ratio": 0.797
+        },
+        {
+          "far": 56.6,
+          "near": 71,
+          "ratio": 0.797
+        }
+      ]
+    }
+  },
+  "deckCars": {
+    "method": "the picture of a car on a deck against the width of its ferry",
+    "sketch": [
+      {
+        "width": 29.5,
+        "height": 43.2,
+        "ofFerry": 0.207
+      }
+    ],
+    "reference": {
+      "ofFerry": 0.203
+    }
+  },
+  "ferry": {
+    "method": "width of the hull sprite against the window width",
+    "reference": {
+      "px": 313,
+      "share": 0.333
+    },
+    "sketch": [
+      {
+        "px": 142.7,
+        "share": 0.366
+      },
+      {
+        "px": 142.7,
+        "share": 0.366
+      }
+    ]
+  },
+  "asphalt": {
+    "method": "mean of the asphalt pixels of the parking (no car, paint or dark gap), OKLCH lightness and ΔE2000 against the reference",
+    "reference": {
+      "hex": "#887a77",
+      "oklch": "oklch(59.2% 0.018 31.3)",
+      "lightness": 59.2
+    },
+    "sketch": {
+      "hex": "#a29189",
+      "oklch": "oklch(66.9% 0.024 46.5)",
+      "lightness": 66.9
+    },
+    "hueGapDegrees": 15.2,
+    "deltaE2000": 8.63
+  },
+  "tapAreas": {
+    "method": "the box of each car on screen (its cells), and with the reach that takes taps around a small car (layout.ts tapReach)",
+    "reach": 0,
+    "smallest": {
+      "width": 63.5,
+      "height": 52.7
+    },
+    "smallestWithReach": {
+      "width": 63.5,
+      "height": 52.7
+    },
+    "cars": [
+      {
+        "car": "1",
+        "width": 63.5,
+        "height": 52.7,
+        "withReach": {
+          "width": 63.5,
+          "height": 52.7
+        }
+      },
+      {
+        "car": "3",
+        "width": 85.3,
+        "height": 70.1,
+        "withReach": {
+          "width": 85.3,
+          "height": 70.1
+        }
+      },
+      {
+        "car": "4",
+        "width": 97.1,
+        "height": 70.1,
+        "withReach": {
+          "width": 97.1,
+          "height": 70.1
+        }
+      },
+      {
+        "car": "5",
+        "width": 85.3,
+        "height": 70.1,
+        "withReach": {
+          "width": 85.3,
+          "height": 70.1
+        }
+      },
+      {
+        "car": "6",
+        "width": 97.1,
+        "height": 70.1,
+        "withReach": {
+          "width": 97.1,
+          "height": 70.1
+        }
+      },
+      {
+        "car": "9",
+        "width": 72.3,
+        "height": 52.7,
+        "withReach": {
+          "width": 72.3,
+          "height": 52.7
+        }
+      }
+    ]
+  }
+}

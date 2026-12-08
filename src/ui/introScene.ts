@@ -7,7 +7,7 @@ import { ferrySvg } from '../game/render/ferry.ts'
 import { arrowSvg, parkingSvg } from '../game/render/icons.ts'
 import { DEFAULT_HULL } from '../game/render/spriteNames.ts'
 import { hullSprite, vehicleSprite } from '../game/render/sprites.ts'
-import { patchStyle, symbolSvg } from '../game/render/symbols.ts'
+import { patchStyle } from '../game/render/patchColour.ts'
 import { vehicleSvg } from '../game/render/vehicles.ts'
 
 /** Moments of the scene in ms from its start (BRIEF §10). */
@@ -126,7 +126,6 @@ function shipHtml(actor: Actor, deck: Actor, color: ColorId, look: SkinLook) {
   return `<div class="scene-ship" data-actor="${actor}" data-color="${color}" style="${patchStyle(color)}">
     ${hullHtml(look)}
     <div class="scene-deck">${deckUnit(deck, color, 1)}${deckUnit(deck, color, 2)}</div>
-    <span class="scene-ramp">${symbolSvg(color)}</span>
   </div>`
 }
 
@@ -134,9 +133,9 @@ function carHtml(type: VehicleTypeId, color: ColorId, actor?: Actor) {
   return `<span class="scene-car"${actor ? ` data-actor="${actor}"` : ''} style="--body: var(--car-${color.toLowerCase()})">${vehicleHtml(type, color)}<span class="scene-car-arrow">${arrowSvg()}</span></span>`
 }
 
-/** The next ferry peeking out from behind the docked one: a small hull with its ramp in its colour and symbol. */
+/** The next ferry peeking out from behind the docked one: a small hull with its ramp in its colour. */
 const nextHtml = (actor: Actor, color: ColorId, look: SkinLook) =>
-  `<span class="scene-next" data-actor="${actor}" style="${patchStyle(color)}">${hullHtml(look)}${symbolSvg(color)}</span>`
+  `<span class="scene-next" data-actor="${actor}" style="${patchStyle(color)}">${hullHtml(look)}</span>`
 
 export function introSceneHtml({ look, vehicles, label }: IntroSceneOptions): string {
   const type = (index: number) => vehicles[index % vehicles.length]

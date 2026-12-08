@@ -23,27 +23,17 @@
   /* Translucent layer under the game elements, so they keep contrast over a detailed backdrop. */
   --color-scrim: rgb(255 244 221 / 72%);
 
-  /* Car colours in campaign order: patch background and symbol colour (contrast at least 4.9:1). */
+  /* Car colours in campaign order: ferry ramp, Schedule chip and car paint. */
   --car-r: #b3324a;
-  --car-r-symbol: #ffffff;
   --car-b: #245dbb;
-  --car-b-symbol: #ffffff;
   --car-y: #f2ce3c;
-  --car-y-symbol: #101923;
   --car-g: #2f803b;
-  --car-g-symbol: #ffffff;
   --car-o: #f0802b;
-  --car-o-symbol: #101923;
   --car-v: #653b9b;
-  --car-v-symbol: #ffffff;
   --car-p: #e878af;
-  --car-p-symbol: #101923;
   --car-t: #1ab5b0;
-  --car-t-symbol: #101923;
   --car-w: #fafaf5;
-  --car-w-symbol: #101923;
   --car-k: #25272e;
-  --car-k-symbol: #ffffff;
   /* Every patch has a double light and dark edge, so white and charcoal read like the rest. */
   --car-edge-light: #ffffff;
   --car-edge-dark: #101923;
@@ -70,6 +60,73 @@
   --asphalt-inset: inset 0 2px 6px rgb(16 25 35 / 50%);
   --kerb: #eadcc0;
   --kerb-edge: #b49e78;
+  /*
+   * Ground of the game screen in one view with the backdrop (BRIEF v1.4, "jeden pohled" and add-on A;
+   * docs/art/PROMPTY.md, "Herní plocha v1.4"): the asphalt of the parking and the waiting row is the picture ASPHALT,
+   * lifted to the light warm tone of the reference by a warm light wash, laid a little translucent on the paving and
+   * fading into the paving, no curb and no edge (BRIEF v1.4, "Po náčrtu 4", 1, and "Po náčrtu 5", 5); the paint a worn
+   * warm white; the soft shadow of the low sun at the top right of the backdrops (as fractions of a cell).
+   */
+  --asphalt-lift: rgb(238 222 216 / 24%);
+  --asphalt-opacity: 0.96;
+  --paint: #efe4d3;
+  /* Depth of light on the parking and the waiting row (BRIEF v1.4, "Po náčrtu 2", A5): the asphalt of the reference is
+   * lighter far away than near, OKLCH lightness 63 % against 54 % (measure3-plane JSON). Nearly neutral, so the warm
+   * asphalt picture stays within 15° of the hue of the reference. */
+  --plane-far-light: rgb(255 248 247 / 9%);
+  --plane-near-shade: rgb(52 38 38 / 6%);
+  --paint-edge: rgb(16 25 35 / 60%);
+  --ground-shadow: rgb(40 28 18 / 42%);
+  /* The shadow of a car on a deck, darker than on the asphalt so it reads on the dark deck. */
+  --deck-car-shadow: rgb(8 10 14 / 62%);
+  /* An open empty place on a deck: the clean white outline of a car, as in the reference. A closed place (beyond the
+   * capacity of the ferry) is darkened and hatched, so it reads without its colour. */
+  --deck-mark: #fff;
+  --deck-closed: rgb(8 10 14 / 42%);
+  --deck-closed-hatch: rgb(255 255 255 / 16%);
+  /* The shadow of a raised ramp on the water and the quay. */
+  --ramp-cast-shadow: rgb(10 30 40 / 50%);
+  /* The chevrons on a ramp: clean white, as on the ramps of the reference. */
+  --ramp-arrow: #ffffff;
+  --sun-shadow-x: -0.06;
+  --sun-shadow-y: 0.13;
+  --sun-shadow-blur: 0.05;
+  /*
+   * Filter over the yellow vehicle sprites, so it reads apart from the orange on a phone (BRIEF v1.4, point 8). The red
+   * and orange sprites are shown as they are: the red is repainted crimson in the sprites themselves and the orange
+   * keeps #F26B09 ("Červená auta přebarvená skriptem", tools/art/recolour.ts).
+   */
+  --sprite-tone-y: hue-rotate(10deg) brightness(1.12);
+  /*
+   * Round buttons of the game (BRIEF v1.4 add-on B, sampled on the reference: blue #205b95, rim #f8ddbf): saturated blue
+   * in a thick cream rim, lit from above, standing on the stone; the pause button and the coins take the same colours.
+   */
+  --button-blue: #1f5ea3;
+  --button-blue-light: #5c97d6;
+  --button-blue-deep: #123c6b;
+  --button-cream: #f6e2c4;
+  --button-cream-edge: #b9956a;
+  --button-gloss: rgb(255 255 255 / 42%);
+  --button-shadow: rgb(46 30 12 / 45%);
+  /*
+   * Petr's pictures of the playing field (docs/art/PROMPTY.md, "Herní plocha v1.4"), converted by
+   * `node tools/art/surfaces.ts` (tools/art/surfaces.json): a picture delivered anew needs that run and at most its
+   * values here.
+   */
+  /* ASPHALT (tile 512 × 512, straight from above): average #907f79, drawn at half size for a fine grain. */
+  --asphalt-texture: url('../game/render/surfaces/asphalt.webp');
+  --asphalt-tile: 256px;
+  /* PAINT-WEAR (tile 256 × 256, alpha mask): fully opaque white paint with fully transparent worn spots (23 % of it). */
+  --paint-wear: url('../game/render/surfaces/paint-wear.webp');
+  --paint-wear-tile: 128px;
+  /* BUTTON-ROUND, BUTTON-ROUND-PRESSED and BUTTON-PLAQUE (256 × 256, the plaque cut to itself): the round boosters with
+   * their shadow, the button about 90 % of the picture, and the plaque of the count. */
+  --button-round: url('../ui/game/buttons/round.webp');
+  --button-round-pressed: url('../ui/game/buttons/round-pressed.webp');
+  --button-plaque: url('../ui/game/buttons/plaque.webp');
+  /* RAMP-3D (384 px wide, cut to itself, docs/art/PROMPTY.md): the whole ramp with its rails, its plate neutral grey
+   * for the colour of the ferry. */
+  --ramp-3d: url('../game/render/surfaces/ramp-3d.webp');
   --path-dot: #ffffff;
   --slot-line: rgb(18 45 55 / 60%);
   --ferry-deck: #59636d;
@@ -120,8 +177,6 @@
   --font-weight-bold: 700;
   /* Line height of one-line labels in the game: priority marks, the tip and the tide. */
   --label-line: 1.2;
-  /* Ice number and colour symbols stay at least this big on the smallest phone. */
-  --size-symbol-min: 14px;
 
   /* Space and shape */
   --space-1: 4px;

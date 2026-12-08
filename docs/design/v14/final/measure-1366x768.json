@@ -1,0 +1,252 @@
+{
+  "window": {
+    "width": 1366,
+    "height": 768,
+    "final": true,
+    "d6": true
+  },
+  "orientation": "landscape",
+  "level": "rovinj/12",
+  "method": "cars per pitch of the parking columns at the near edge of the grid (the reference: 907.3 px over 4 columns), so a landscape window compares with the portrait reference; growth against sketch 6 per pitch (docs/design/v14/measure6-l12-*.json, the same window on a phone, else 432 × 768), its height growth from the shape of the picture (sketch 6 drew it at its own shape); shares of the window as there",
+  "cars": {
+    "acrossFar": {
+      "widthPx": 101.9,
+      "heightPx": 91.4,
+      "perPitch": {
+        "now": 0.746,
+        "sketch6": 0.746,
+        "reference": 0.763
+      },
+      "ofWindowWidth": {
+        "now": 0.0746,
+        "reference": 0.1838
+      },
+      "growthPercent": {
+        "width": 0,
+        "height": 19.1,
+        "againstReferenceWidth": -2.2
+      }
+    },
+    "acrossNear": {
+      "widthPx": 113.2,
+      "heightPx": 101.5,
+      "perPitch": {
+        "now": 0.829,
+        "sketch6": 0.829,
+        "reference": 0.842
+      },
+      "ofWindowWidth": {
+        "now": 0.0829,
+        "reference": 0.203
+      },
+      "growthPercent": {
+        "width": 0,
+        "height": 19.3,
+        "againstReferenceWidth": -1.6
+      }
+    },
+    "alongFar": {
+      "widthPx": 65.1,
+      "heightPx": 91.2,
+      "perPitch": {
+        "now": 0.476,
+        "sketch6": 0.403,
+        "reference": 0.401
+      },
+      "ofWindowWidth": {
+        "now": 0.0476,
+        "reference": 0.0967
+      },
+      "growthPercent": {
+        "width": 18.1,
+        "height": 13.1,
+        "againstReferenceWidth": 18.7
+      }
+    },
+    "alongNear": {
+      "widthPx": 72.3,
+      "heightPx": 101.3,
+      "perPitch": {
+        "now": 0.529,
+        "sketch6": 0.447,
+        "reference": 0.441
+      },
+      "ofWindowWidth": {
+        "now": 0.0529,
+        "reference": 0.1063
+      },
+      "growthPercent": {
+        "width": 18.4,
+        "height": 13.1,
+        "againstReferenceWidth": 20
+      }
+    },
+    "apartNoseToTail": {
+      "ofWindowWidth": 0.0139,
+      "perPitch": 0.139,
+      "reference": {
+        "ofWindowWidth": 0.0329,
+        "perPitch": 0.137
+      }
+    }
+  },
+  "arrows": {
+    "overCar": 0,
+    "count": 10
+  },
+  "parking": {
+    "asphaltWidth": {
+      "ofWindowWidth": 0.4099,
+      "reference": 0.9766
+    },
+    "outerLine": {
+      "ofWindowWidth": 0.4002,
+      "reference": 0.9642
+    },
+    "backRowSmallerPercent": {
+      "now": 10,
+      "reference": 11
+    },
+    "fromTo": {
+      "ofWindowHeight": [
+        0.3013,
+        0.749
+      ],
+      "reference": [
+        0.5209,
+        0.8774
+      ]
+    },
+    "cellPitchPx": 136.7
+  },
+  "queue": {
+    "gapToAsphalt": false,
+    "gapToOuterLine": false,
+    "car": {
+      "widthPx": 64.6,
+      "heightPx": 90.6,
+      "perPitch": 0.473,
+      "reference": 0.388,
+      "againstFarRowAlong": -0.7
+    }
+  },
+  "decks": {
+    "places": [
+      {
+        "places": 4,
+        "open": 2,
+        "columns": 2
+      },
+      {
+        "places": 4,
+        "open": 1,
+        "columns": 2
+      }
+    ],
+    "carOfFerry": {
+      "now": [
+        0.231
+      ],
+      "sketch6": [
+        0.202
+      ],
+      "reference": 0.203
+    },
+    "growthPercent": [
+      14.4
+    ],
+    "baysOverRails": 0
+  },
+  "ferries": [
+    {
+      "widthPx": 179.4,
+      "ofWindowWidth": 0.1313,
+      "rampOffQuayPx": -0.01
+    },
+    {
+      "widthPx": 179.4,
+      "ofWindowWidth": 0.1313,
+      "rampOffQuayPx": -0.01
+    }
+  ],
+  "quayEdgePx": 401.8,
+  "topBarOverFerries": 0,
+  "boosters": [
+    80.7,
+    80.7
+  ],
+  "taps": {
+    "method": "the box of each car on screen; a small car takes taps up to `reach` around it besides (layout.ts tapReach)",
+    "reach": 0,
+    "smallest": {
+      "width": 119.5,
+      "height": 102.6
+    },
+    "more": {
+      "width": 50.1,
+      "height": 50.1
+    }
+  },
+  "clipped": {
+    "asphalt": false,
+    "cars": 0,
+    "ferries": 0,
+    "waitingPlaces": 0,
+    "boosters": 0
+  },
+  "fullestLane": {
+    "levelId": "geiranger:18",
+    "lane": "column 0",
+    "cars": 6,
+    "fits": true,
+    "neededPx": 719.19,
+    "availablePx": 732.41,
+    "carLengthsPx": [
+      95.36,
+      97.41,
+      99.48,
+      101.6,
+      103.77,
+      105.98
+    ],
+    "gapsPx": [
+      {
+        "now": 15.23,
+        "reference": 15.24
+      },
+      {
+        "now": 15.55,
+        "reference": 15.56
+      },
+      {
+        "now": 15.89,
+        "reference": 15.9
+      },
+      {
+        "now": 16.23,
+        "reference": 16.23
+      },
+      {
+        "now": 16.58,
+        "reference": 16.58
+      }
+    ],
+    "endArrowsPx": [
+      {
+        "car": 3,
+        "head": 15.55,
+        "shown": 20.03
+      },
+      {
+        "car": 12,
+        "head": 16.91,
+        "shown": 24.71
+      }
+    ],
+    "outside": {
+      "cars": 0,
+      "arrows": 0
+    },
+    "overCar": 0
+  }
+}

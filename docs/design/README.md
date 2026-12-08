@@ -9,4 +9,4 @@ Závazné pro další obrazovky:
 - **Tlačítka** tmavě modrá (`#0A4254`) s bílým textem, odznak počtu vpravo nahoře, ztlumený na neaktivním tlačítku; jedno hlavní tlačítko na obrazovce; cíle aspoň 44 × 44 px, popisky na jeden řádek i na 320 px.
 - **Štítky a tipy** nikdy nepřekrývají loď, palubu, frontu ani jiné informační prvky; mají vlastní rezervované místo, aby se rozložení při zobrazení nehýbalo.
 - **Rozložení**: na šířku jeden vycentrovaný blok (horní lišta, levý sloupec s moly a frontou, mřížka vpravo); kulisa zarovnaná jediným pravidlem §9 vůči bloku. Na výšku smí střední část svisle posunout, když výška nestačí.
-- **Symboly barev** vždy v odděleném poli od šipky a ×2, tvar nejméně 14 px.
+- **Symboly barev** se nekreslí (zrušeno v1.4, BRIEF „Symboly barev zrušené“); barvy aut musí být rozlišitelné samy.

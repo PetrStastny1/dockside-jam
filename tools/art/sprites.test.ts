@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { allSpriteFiles } from '../../src/game/render/spriteNames.ts'
-import { cutSheet, HULL_SHEET_GRID, vehicleSheetGrid } from './slice.ts'
+import { cutGrid, cutSheet, HULL_SHEET_GRID, PAINTED_HULL_SHEET_GRID, vehicleSheetGrid } from './slice.ts'
 import budget from './sprites.json' with { type: 'json' }
 import { webpSize } from './webp.ts'
 
@@ -47,6 +47,23 @@ describe('cutting a sheet', () => {
     cuts.forEach(({ box }, index) => {
       assert.deepEqual({ x: box.x + 3, y: box.y + 3, width: box.width - 6, height: box.height - 6 }, { x: rects[index].x, y: rects[index].y, width: rects[index].w, height: rects[index].h }, `sprite ${index}`)
     })
+  })
+
+  test('a portrait sheet of tall sprites of different heights is still two rows of five, row by row', () => {
+    // Like BUS-UP: the sheet is portrait because the sprites are tall, and the heights in a row differ so much that the
+    // centres of the second row's tall sprites lie above those of the first row's short ones.
+    const heights = [60, 40, 56, 44, 50]
+    const rects: Rect[] = []
+    for (let row = 0; row < 2; row++) {
+      for (let column = 0; column < 5; column++) rects.push({ x: 10 + column * 24, y: 10 + row * 70 + (row === 0 ? 60 - heights[column] : 0), w: 12, h: heights[column] })
+    }
+    const width = 140
+    const height = 150
+    const cuts = cutSheet(sheet(width, height, rects), width, height, vehicleSheetGrid(width, height))
+    assert.deepEqual(
+      cuts.map(({ box }) => [box.x + 3, box.y + 3]),
+      rects.map((rect) => [rect.x, rect.y]),
+    )
   })
 
   test('a portrait sheet is 2 sprites wide and 5 tall', () => {
@@ -103,6 +120,32 @@ describe('cutting a sheet', () => {
     assert.throws(() => cutSheet(sheet(60, 30, rects), 60, 30, { rows: 1, columns: 2 }), /found 1 sprites in a 60 × 30 sheet \(0 specks ignored\), expected 2/)
   })
 
+  test('touching sprites on a fixed grid are cut at the emptiest line near each grid line, each keeping its edge', () => {
+    // Sprites a little off a grid of 26 px cells: sprite 1 reaches 2 px over the first line and touches sprite 2 there
+    // only by a 1 px bridge; the cut takes that line, not the grid line.
+    const rects: Rect[] = [
+      { x: 6, y: 2, w: 22, h: 30 },
+      { x: 29, y: 2, w: 21, h: 30 },
+      { x: 28, y: 10, w: 1, h: 1 },
+      { x: 56, y: 2, w: 20, h: 30 },
+      { x: 82, y: 2, w: 20, h: 30 },
+      { x: 108, y: 2, w: 20, h: 30 },
+      ...[6, 31, 56, 82, 108].map((x) => ({ x, y: 38, w: 20, h: 30 })),
+    ]
+    const cuts = cutGrid(sheet(130, 70, rects), 130, 70, PAINTED_HULL_SHEET_GRID)
+    assert.equal(cuts.length, 10)
+    const first = cuts[0].box
+    assert.ok(first.x + first.width >= 28, `the first sprite keeps its right edge: ${JSON.stringify(first)}`)
+    const second = cuts[1].box
+    assert.ok(second.x >= 28, `the second sprite starts at the cut: ${JSON.stringify(second)}`)
+    assert.deepEqual(cuts.map(({ box }) => box.y < 35), [true, true, true, true, true, false, false, false, false, false])
+  })
+
+  test('a cell of the fixed grid without a sprite is refused by its number', () => {
+    const rects: Rect[] = [0, 1, 2, 3].map((column) => ({ x: 4 + column * 26, y: 2, w: 18, h: 30 }))
+    assert.throws(() => cutGrid(sheet(130, 70, rects), 130, 70, PAINTED_HULL_SHEET_GRID), /cell 5 of a 130 × 70 sheet is empty/)
+  })
+
   test('refuses an alpha channel of the wrong length', () => {
     assert.throws(() => cutSheet(new Uint8Array(10), 100, 40, HULL_SHEET_GRID), /alpha has 10 values, expected 4000/)
   })
@@ -113,8 +156,8 @@ describe('sprites in the project', () => {
   const files = readdirSync(spriteDir)
   const expected = allSpriteFiles()
 
-  test('all 5 types × 3 directions × 10 colours and 5 ferry hulls are there, and nothing else', () => {
-    assert.equal(expected.length, 5 * 3 * 10 + 5)
+  test('all 5 types × 3 directions × 10 colours, 5 ferry hulls and each hull in 10 colours are there, and nothing else', () => {
+    assert.equal(expected.length, 5 * 3 * 10 + 5 + 5 * 10)
     assert.deepEqual(
       expected.filter((name) => !files.includes(name)),
       [],

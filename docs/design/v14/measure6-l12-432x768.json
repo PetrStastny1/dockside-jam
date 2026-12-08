@@ -1,0 +1,493 @@
+{
+  "shot": "sketch6-l12-432x768",
+  "level": "rovinj/12",
+  "window": {
+    "width": 432,
+    "height": 768
+  },
+  "method": "lengths and places across as shares of the window width (the reference: of its 941 px), heights as shares of the window height (of its 1672 px); apart in percentage points of the window, off in % of the reference",
+  "within": {
+    "parkingPoints": 2.41,
+    "carPercent": 4.5,
+    "ferryPoints": 1.32,
+    "boosterPoints": 1.07
+  },
+  "parking": {
+    "asphaltBottom": {
+      "sketch": 0.9815,
+      "reference": 0.9766,
+      "apartPoints": 0.49,
+      "offPercent": 0.5
+    },
+    "asphaltTop": {
+      "sketch": 0.8832,
+      "reference": 0.8789,
+      "apartPoints": 0.44,
+      "offPercent": 0.5
+    },
+    "outerLineBottom": {
+      "sketch": 0.9413,
+      "reference": 0.9642,
+      "apartPoints": -2.29,
+      "offPercent": -2.4
+    },
+    "outerLineTop": {
+      "sketch": 0.8035,
+      "reference": 0.8276,
+      "apartPoints": -2.41,
+      "offPercent": -2.9
+    },
+    "topPerBottom": {
+      "sketch": 0.854,
+      "reference": 0.858
+    },
+    "backRowSmallerPercent": {
+      "sketch": 10,
+      "reference": 11,
+      "method": "the outer line at the middle of the far row against the near row"
+    },
+    "asphaltFrom": {
+      "sketch": 0.5335,
+      "reference": 0.5209,
+      "apartPoints": 1.25
+    },
+    "asphaltTo": {
+      "sketch": 0.8701,
+      "reference": 0.8774,
+      "apartPoints": -0.73
+    }
+  },
+  "cars": {
+    "acrossFar": {
+      "sketch": 0.1755,
+      "reference": 0.1838,
+      "apartPoints": -0.83,
+      "offPercent": -4.5
+    },
+    "acrossNear": {
+      "sketch": 0.195,
+      "reference": 0.203,
+      "apartPoints": -0.79,
+      "offPercent": -3.9
+    },
+    "alongFar": {
+      "sketch": 0.0949,
+      "reference": 0.0967,
+      "apartPoints": -0.18,
+      "offPercent": -1.8
+    },
+    "alongNear": {
+      "sketch": 0.1052,
+      "reference": 0.1063,
+      "apartPoints": -0.11,
+      "offPercent": -1
+    },
+    "apartNoseToTail": {
+      "sketch": 0.0327,
+      "reference": 0.0329,
+      "apartPoints": -0.02,
+      "offPercent": -0.7
+    }
+  },
+  "lines": {
+    "sketchPx": 3,
+    "sketch": 0.0069,
+    "reference": 0.0074,
+    "apartPoints": -0.05,
+    "offPercent": -6.6
+  },
+  "arrows": {
+    "method": "every arrow in front of a car; as large as in the reference where the room in front of the car takes it, else as long as that room",
+    "overCar": 0,
+    "each": [
+      {
+        "car": "0",
+        "front": "gap",
+        "length": {
+          "sketch": 0.0398,
+          "reference": 0.0723,
+          "apartPoints": -3.25,
+          "offPercent": -45
+        },
+        "head": {
+          "sketch": 0.0311,
+          "reference": 0.0361,
+          "apartPoints": -0.5,
+          "offPercent": -13.9
+        }
+      },
+      {
+        "car": "1",
+        "front": "gap",
+        "length": {
+          "sketch": 0.0293,
+          "reference": 0.0723,
+          "apartPoints": -4.3,
+          "offPercent": -59.5
+        },
+        "head": {
+          "sketch": 0.024,
+          "reference": 0.0361,
+          "apartPoints": -1.22,
+          "offPercent": -33.7
+        }
+      },
+      {
+        "car": "3",
+        "front": "gap",
+        "length": {
+          "sketch": 0.0643,
+          "reference": 0.0723,
+          "apartPoints": -0.8,
+          "offPercent": -11.1
+        },
+        "head": {
+          "sketch": 0.0244,
+          "reference": 0.0361,
+          "apartPoints": -1.17,
+          "offPercent": -32.4
+        }
+      },
+      {
+        "car": "4",
+        "front": "edge",
+        "length": {
+          "sketch": 0.028,
+          "reference": 0.0723,
+          "apartPoints": -4.42,
+          "offPercent": -61.2
+        },
+        "head": {
+          "sketch": 0.0293,
+          "reference": 0.0361,
+          "apartPoints": -0.69,
+          "offPercent": -19
+        }
+      },
+      {
+        "car": "5",
+        "front": "free",
+        "length": {
+          "sketch": 0.0721,
+          "reference": 0.0723,
+          "apartPoints": -0.02,
+          "offPercent": -0.2
+        },
+        "head": {
+          "sketch": 0.0372,
+          "reference": 0.0361,
+          "apartPoints": 0.11,
+          "offPercent": 3
+        }
+      },
+      {
+        "car": "6",
+        "front": "gap",
+        "length": {
+          "sketch": 0.0327,
+          "reference": 0.0723,
+          "apartPoints": -3.95,
+          "offPercent": -54.7
+        },
+        "head": {
+          "sketch": 0.0296,
+          "reference": 0.0361,
+          "apartPoints": -0.65,
+          "offPercent": -18.1
+        }
+      },
+      {
+        "car": "7",
+        "front": "gap",
+        "length": {
+          "sketch": 0.0419,
+          "reference": 0.0723,
+          "apartPoints": -3.04,
+          "offPercent": -42
+        },
+        "head": {
+          "sketch": 0.0328,
+          "reference": 0.0361,
+          "apartPoints": -0.33,
+          "offPercent": -9.3
+        }
+      },
+      {
+        "car": "8",
+        "front": "gap",
+        "length": {
+          "sketch": 0.0715,
+          "reference": 0.0723,
+          "apartPoints": -0.08,
+          "offPercent": -1.1
+        },
+        "head": {
+          "sketch": 0.0302,
+          "reference": 0.0361,
+          "apartPoints": -0.6,
+          "offPercent": -16.5
+        }
+      },
+      {
+        "car": "10",
+        "front": "gap",
+        "length": {
+          "sketch": 0.0415,
+          "reference": 0.0723,
+          "apartPoints": -3.08,
+          "offPercent": -42.6
+        },
+        "head": {
+          "sketch": 0.0328,
+          "reference": 0.0361,
+          "apartPoints": -0.33,
+          "offPercent": -9.2
+        }
+      },
+      {
+        "car": "11",
+        "front": "gap",
+        "length": {
+          "sketch": 0.0415,
+          "reference": 0.0723,
+          "apartPoints": -3.08,
+          "offPercent": -42.6
+        },
+        "head": {
+          "sketch": 0.0353,
+          "reference": 0.0361,
+          "apartPoints": -0.09,
+          "offPercent": -2.4
+        }
+      }
+    ]
+  },
+  "decks": {
+    "places": [
+      {
+        "places": 2,
+        "columns": 2
+      },
+      {
+        "places": 1,
+        "columns": 1
+      }
+    ],
+    "carOfFerry": {
+      "sketch": [
+        0.202
+      ],
+      "reference": 0.203
+    }
+  },
+  "ferries": [
+    {
+      "width": {
+        "sketch": 0.3326,
+        "reference": 0.3326,
+        "apartPoints": 0,
+        "offPercent": 0
+      },
+      "middle": {
+        "sketch": 0.3331,
+        "reference": 0.3332,
+        "apartPoints": 0,
+        "offPercent": 0
+      },
+      "ramp": {
+        "left": {
+          "sketch": 0.24,
+          "reference": 0.2391,
+          "apartPoints": 0.09,
+          "offPercent": 0.4
+        },
+        "right": {
+          "sketch": 0.4262,
+          "reference": 0.4251,
+          "apartPoints": 0.11,
+          "offPercent": 0.3
+        }
+      },
+      "quay": {
+        "sketch": 0.4017,
+        "reference": 0.3953,
+        "apartPoints": 0.63
+      }
+    },
+    {
+      "width": {
+        "sketch": 0.3326,
+        "reference": 0.3316,
+        "apartPoints": 0.1,
+        "offPercent": 0.3
+      },
+      "middle": {
+        "sketch": 0.7333,
+        "reference": 0.7333,
+        "apartPoints": 0,
+        "offPercent": 0
+      },
+      "ramp": {
+        "left": {
+          "sketch": 0.6402,
+          "reference": 0.6472,
+          "apartPoints": -0.7,
+          "offPercent": -1.1
+        },
+        "right": {
+          "sketch": 0.8264,
+          "reference": 0.8395,
+          "apartPoints": -1.32,
+          "offPercent": -1.6
+        }
+      },
+      "quay": {
+        "sketch": 0.4017,
+        "reference": 0.3953,
+        "apartPoints": 0.63
+      }
+    }
+  ],
+  "rampChevrons": [
+    {
+      "width": {
+        "sketch": 0.0532,
+        "reference": 0.0531,
+        "apartPoints": 0.01,
+        "offPercent": 0.2
+      },
+      "height": {
+        "sketch": 0.0479,
+        "reference": 0.0478,
+        "apartPoints": 0.01,
+        "offPercent": 0.1
+      },
+      "ofRamp": {
+        "sketch": 0.286,
+        "reference": 0.286
+      }
+    },
+    {
+      "width": {
+        "sketch": 0.0532,
+        "reference": 0.0531,
+        "apartPoints": 0.01,
+        "offPercent": 0.2
+      },
+      "height": {
+        "sketch": 0.0479,
+        "reference": 0.0478,
+        "apartPoints": 0.01,
+        "offPercent": 0.1
+      },
+      "ofRamp": {
+        "sketch": 0.286,
+        "reference": 0.276
+      }
+    }
+  ],
+  "boosters": [
+    {
+      "size": {
+        "sketch": 0.1497,
+        "reference": 0.1498,
+        "apartPoints": -0.02,
+        "offPercent": -0.1
+      },
+      "middle": {
+        "sketch": 0.387,
+        "reference": 0.3826,
+        "apartPoints": 0.44,
+        "offPercent": 1.2
+      },
+      "height": {
+        "sketch": 0.9325,
+        "reference": 0.9432,
+        "apartPoints": -1.07
+      }
+    },
+    {
+      "size": {
+        "sketch": 0.1497,
+        "reference": 0.1498,
+        "apartPoints": -0.02,
+        "offPercent": -0.1
+      },
+      "middle": {
+        "sketch": 0.613,
+        "reference": 0.6089,
+        "apartPoints": 0.41,
+        "offPercent": 0.7
+      },
+      "height": {
+        "sketch": 0.9325,
+        "reference": 0.9432,
+        "apartPoints": -1.07
+      }
+    }
+  ],
+  "tapAreas": {
+    "method": "the box of each car on screen (its cells); a small car takes taps up to `reach` around it besides (layout.ts tapReach)",
+    "reach": 0,
+    "smallest": {
+      "width": 88,
+      "height": 75.6
+    },
+    "more": {
+      "width": 44,
+      "height": 44
+    },
+    "cars": [
+      {
+        "car": "0",
+        "width": 92.7,
+        "height": 79.6
+      },
+      {
+        "car": "1",
+        "width": 92.5,
+        "height": 75.6
+      },
+      {
+        "car": "3",
+        "width": 88,
+        "height": 75.6
+      },
+      {
+        "car": "4",
+        "width": 88,
+        "height": 75.6
+      },
+      {
+        "car": "5",
+        "width": 102.8,
+        "height": 83.7
+      },
+      {
+        "car": "6",
+        "width": 102.8,
+        "height": 83.7
+      },
+      {
+        "car": "7",
+        "width": 97.8,
+        "height": 83.7
+      },
+      {
+        "car": "8",
+        "width": 97.8,
+        "height": 83.7
+      },
+      {
+        "car": "10",
+        "width": 92.7,
+        "height": 79.6
+      },
+      {
+        "car": "11",
+        "width": 97.5,
+        "height": 79.6
+      }
+    ]
+  }
+}

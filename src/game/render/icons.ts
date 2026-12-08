@@ -29,3 +29,24 @@ export const arrowSvg = (): string =>
 /** Painted "P" of an empty waiting place. */
 export const parkingSvg = (): string =>
   '<svg class="parking-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4h5.5a4.5 4.5 0 0 1 0 9H8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+/**
+ * Two chevrons of white paint pointing north, as on the ferry ramps of the reference.
+ */
+export const chevronSvg = (): string =>
+  '<svg class="chevron-paint" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1 10.5 12 1l11 9.5v5.5L12 6.5 1 16zM1 18 12 8.5 23 18v5.5L12 14 1 23.5z" fill="currentColor"/></svg>'
+
+/**
+ * A painted arrow with a stem pointing up, the white arrows (↑ ← →) on the asphalt of the reference: 68 px long, its
+ * head 34 px wide and 25 px deep, its stem 13 px wide.
+ */
+export const paintedArrowSvg = (): string =>
+  '<svg class="chevron-paint arrow-paint" viewBox="0 0 34 68" preserveAspectRatio="none" aria-hidden="true"><path d="M17 0 34 25H23.5V68h-13V25H0z" fill="currentColor"/></svg>'
+
+/** The head of that arrow alone (34 px wide, 25 px deep), where its stem does not fit in front of a car. */
+export const paintedArrowHeadSvg = (): string =>
+  '<svg class="chevron-paint arrow-head" viewBox="0 0 34 25" preserveAspectRatio="none" aria-hidden="true"><path d="M17 0 34 25H0z" fill="currentColor"/></svg>'
+
+/** Painted outline of a car seen from the front, in an empty place on a ferry deck (as in the reference). */
+export const deckCarSvg = (): string =>
+  '<svg class="deck-mark" viewBox="0 0 24 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7.5 7 3h10l2 4.5"/><path d="M2.5 7.5h19v5h-19z"/><path d="M4.5 12.5v2M19.5 12.5v2M9.5 10.5h5"/></g><g fill="currentColor"><circle cx="5.8" cy="10" r="1.1"/><circle cx="18.2" cy="10" r="1.1"/></g></svg>'
