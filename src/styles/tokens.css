@@ -64,13 +64,11 @@
    * Ground of the game screen in one view with the backdrop (BRIEF v1.4, "jeden pohled" and add-on A;
    * docs/art/PROMPTY.md, "Herní plocha v1.4"): the asphalt of the parking and the waiting row is the picture ASPHALT,
    * lifted to the light warm tone of the reference by a warm light wash, laid a little translucent on the paving and
-   * ending in a thin light edge, no curb (BRIEF v1.4, "Po náčrtu 4", 1); the paint a worn warm white; the soft shadow of
-   * the low sun at the top right of the backdrops (as fractions of a cell); the shade of the front edge of a ramp.
+   * fading into the paving, no curb and no edge (BRIEF v1.4, "Po náčrtu 4", 1, and "Po náčrtu 5", 5); the paint a worn
+   * warm white; the soft shadow of the low sun at the top right of the backdrops (as fractions of a cell).
    */
   --asphalt-lift: rgb(238 222 216 / 24%);
   --asphalt-opacity: 0.96;
-  --asphalt-edge: rgb(246 236 220 / 70%);
-  --asphalt-edge-width: 1.5px;
   --paint: #efe4d3;
   /* Depth of light on the parking and the waiting row (BRIEF v1.4, "Po náčrtu 2", A5): the asphalt of the reference is
    * lighter far away than near, OKLCH lightness 63 % against 54 % (measure3-plane JSON). Nearly neutral, so the warm
@@ -81,21 +79,17 @@
   --ground-shadow: rgb(40 28 18 / 42%);
   /* The shadow of a car on a deck, darker than on the asphalt so it reads on the dark deck. */
   --deck-car-shadow: rgb(8 10 14 / 62%);
-  /* The shadow of a raised ramp on the water and the quay, and the shade where it meets the stern. */
+  /* The shadow of a raised ramp on the water and the quay. */
   --ramp-cast-shadow: rgb(10 30 40 / 50%);
-  --ramp-hinge-shade: rgb(16 25 35 / 45%);
   --sun-shadow-x: -0.06;
   --sun-shadow-y: 0.13;
   --sun-shadow-blur: 0.05;
-  --ramp-edge-shade: #101923;
   /*
    * Filter over the yellow vehicle sprites, so it reads apart from the orange on a phone (BRIEF v1.4, point 8). The red
    * and orange sprites are shown as they are: the red is repainted crimson in the sprites themselves and the orange
    * keeps #F26B09 ("Červená auta přebarvená skriptem", tools/art/recolour.ts).
    */
   --sprite-tone-y: hue-rotate(10deg) brightness(1.12);
-  /* Stripes of the raised edges of a ramp, a pattern drawn in code (a mask: black is painted). */
-  --rail-stripes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 16 16 0H8L0 8zM16 8v8H8z'/%3E%3C/svg%3E");
   /*
    * Round buttons of the game (BRIEF v1.4 add-on B, sampled on the reference: blue #205b95, rim #f8ddbf): saturated blue
    * in a thick cream rim, lit from above, standing on the stone; the pause button and the coins take the same colours.
@@ -118,14 +112,14 @@
   /* PAINT-WEAR (tile 256 × 256, alpha mask): fully opaque white paint with fully transparent worn spots (23 % of it). */
   --paint-wear: url('../game/render/surfaces/paint-wear.webp');
   --paint-wear-tile: 128px;
-  /* RAMP (tile 256 × 256, neutral light grey): tread plate of a ramp, multiplied with the ferry colour. */
-  --ramp-texture: url('../game/render/surfaces/ramp.webp');
   /* BUTTON-ROUND, BUTTON-ROUND-PRESSED and BUTTON-PLAQUE (256 × 256, the plaque cut to itself): the round boosters with
    * their shadow, the button about 90 % of the picture, and the plaque of the count. */
   --button-round: url('../ui/game/buttons/round.webp');
   --button-round-pressed: url('../ui/game/buttons/round-pressed.webp');
   --button-plaque: url('../ui/game/buttons/plaque.webp');
-  --ramp-tile: 96px;
+  /* RAMP-3D (384 px wide, cut to itself, docs/art/PROMPTY.md): the whole ramp with its rails, its plate neutral grey
+   * for the colour of the ferry. */
+  --ramp-3d: url('../game/render/surfaces/ramp-3d.webp');
   --path-dot: #ffffff;
   --slot-line: rgb(18 45 55 / 60%);
   --ferry-deck: #59636d;

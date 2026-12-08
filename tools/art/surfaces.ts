@@ -3,7 +3,8 @@
 // Run again after a picture is delivered anew: node tools/art/surfaces.ts [folder with the PNG pictures]
 //
 // Like convert.ts the pictures are decoded, scaled and encoded in the canvas of the Playwright Chromium. Per picture
-// (surfaces.json): the size of the square it is scaled to, `crop` to cut it to its opaque part first (the plaque does not
+// (surfaces.json): the size of the square it is scaled to (with `keepAspect`, its width, the height following the
+// picture: a whole object such as the ramp, not a tile), `crop` to cut it to its opaque part first (the plaque does not
 // reach the edges of the picture), `fullAlpha` to scale a mask's alpha so its usual value becomes fully opaque (for a
 // mask whose paint between its worn spots is not fully opaque, which would fade every white line).
 // Everything else about a picture in the game (its tile size) is in src/styles/tokens.css, so a new picture needs at most
@@ -28,6 +29,7 @@ interface Converted {
   webp: string
   /** The alpha the mask had between its spots and was scaled up from. */
   usualAlpha: number
+  height: number
 }
 
 const problems: string[] = []
@@ -43,7 +45,7 @@ try {
     let result: Converted | undefined
     for (const quality of QUALITIES) {
       result = await page.evaluate(
-        async ({ base64, size, crop, fullAlpha, quality, visible }) => {
+        async ({ base64, size, keepAspect, crop, fullAlpha, quality, visible }) => {
           const picture = new Image()
           picture.src = `data:image/png;base64,${base64}`
           await picture.decode()
@@ -77,7 +79,8 @@ try {
           current.width = box.width
           current.height = box.height
           current.getContext('2d')!.drawImage(full, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height)
-          while (current.width / 2 >= size && current.height / 2 >= size) {
+          const [width, height] = [size, keepAspect ? Math.round((size * box.height) / box.width) : size]
+          while (current.width / 2 >= width && current.height / 2 >= height) {
             const next = document.createElement('canvas')
             next.width = Math.round(current.width / 2)
             next.height = Math.round(current.height / 2)
@@ -87,25 +90,25 @@ try {
             current = next
           }
           const canvas = document.createElement('canvas')
-          canvas.width = size
-          canvas.height = size
+          canvas.width = width
+          canvas.height = height
           const context = canvas.getContext('2d')!
           context.imageSmoothingQuality = 'high'
-          context.drawImage(current, 0, 0, size, size)
+          context.drawImage(current, 0, 0, width, height)
           const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality))
           if (!blob || blob.type !== 'image/webp') throw new Error('the browser cannot encode WebP')
           const bytes = new Uint8Array(await blob.arrayBuffer())
           let binary = ''
           for (let at = 0; at < bytes.length; at += 0x8000) binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000))
-          return { webp: btoa(binary), usualAlpha }
+          return { webp: btoa(binary), usualAlpha, height }
         },
-        { base64: readFileSync(source).toString('base64'), size: job.size, crop: job.crop, fullAlpha: job.fullAlpha, quality, visible: VISIBLE_ALPHA },
+        { base64: readFileSync(source).toString('base64'), size: job.size, keepAspect: job.keepAspect ?? false, crop: job.crop, fullAlpha: job.fullAlpha, quality, visible: VISIBLE_ALPHA },
       )
       if (Buffer.byteLength(result.webp, 'base64') <= job.maxBytes) break
     }
     const webp = Buffer.from(result!.webp, 'base64')
     const encoded = webpSize(webp)
-    if (webp.length > job.maxBytes || encoded.width !== job.size || encoded.height !== job.size) {
+    if (webp.length > job.maxBytes || encoded.width !== job.size || encoded.height !== result!.height) {
       problems.push(`${source}: WebP ${encoded.width} × ${encoded.height}, ${webp.length} B does not fit`)
       continue
     }

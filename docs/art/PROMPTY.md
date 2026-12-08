@@ -645,7 +645,8 @@ Postup v ChatGPT je stejný jako u kulis: na začátku chatu nahraj `docs/game/r
 | ASPHALT | `src/game/render/surfaces/asphalt.webp` | 1024 × 1024, hra zmenší na 512 × 512 | dlaždice bez švu, kolmo shora | ne | jeden |
 | PAINT-WEAR | `src/game/render/surfaces/paint-wear.webp` | 1024 × 1024, hra zmenší na 256 × 256 | dlaždice bez švu, maska v alfa kanálu | ano | jeden |
 | CURB (nepoužívá se) | ~~`src/game/render/surfaces/curb.webp`~~ | 1024 × 1024, hra zmenší na 512 × 512 | 9-slice, ve hře řezy 60 / 52 / 66 / 52 px (při 512 px, změřeno na dodaném obrázku) | ano, prostředek prázdný | jeden |
-| RAMP | `src/game/render/surfaces/ramp.webp` | 1024 × 1024, hra zmenší na 256 × 256 | dlaždice bez švu, kolmo shora, neutrálně šedá | ne | jeden |
+| RAMP (nepoužívá se) | ~~`src/game/render/surfaces/ramp.webp`~~ | 1024 × 1024, hra zmenší na 256 × 256 | dlaždice bez švu, kolmo shora, neutrálně šedá | ne | jeden |
+| RAMP-3D | `src/game/render/surfaces/ramp-3d.webp` | 1024 × 768, hra ořízne na obrys a zmenší na šířku 384 px | celá rampa jako jeden obrázek, pohled 62° | ano | jeden |
 | FERRY-1-PAINT … FERRY-5-PAINT | `src/game/render/sprites/ferry-<n>-<barva>.webp` (např. `ferry-1-r.webp`) | 1536 × 1024, arch 10 trupů | arch jako `FERRY.png`, pohled 62° | ano | 10 barev nákladu |
 | BUTTON-ROUND | `src/ui/game/buttons/round.webp`, `round-pressed.webp`, `plaque.webp` | 1024 × 1024 | samostatné obrázky, pohled 62° | ano | normální, stisknuté; štítek počtu |
 
@@ -698,7 +699,12 @@ seamless tileable alpha mask texture, 1024 × 1024 px PNG with transparency, str
 1024 × 1024 px PNG with transparent background, a rectangular frame of warm limestone curb stones that reaches exactly to all four edges of the image (no transparent margin outside the frame), around an empty fully transparent centre, in the hand-painted style of the curbs of the attached reference image, seen from the same high three-quarter view (about 62 degrees from the ground). Exact band widths in pixels, measured from the image edge: top band 112 px (88 px top face of the stones, then 24 px inner vertical face in shade), bottom band 112 px (64 px top face, then 48 px outer vertical face in clear shade, noticeably darker than the top face), left and right bands 128 px of top face only. The stones are one step greyer and slightly darker than the honey-coloured quay paving so the curb stands out from it, with a thin dark joint line between the curb and the centre. Square corner stones, straight joints exactly every 128 px along every band, slight wear and a little sand dust on the inner edge. The whole centre is fully transparent. No asphalt, no lines, no objects, no text, no watermark.
 ```
 
-## RAMP · Plech nájezdové rampy
+## RAMP-3D · Celá nájezdová rampa
+
+- Dodáno 8. 12. 2026: PNG 1024 × 768 s průhledným pozadím, šikmá rampa v pohledu asi 62°, vzadu užší, vpředu viditelná tloušťka, zábradlí s červenobílými pruhy, plocha neutrálně šedá `#d8d8d8`.
+- Ve hře od 8. 12. 2026: převod `node tools/art/surfaces.ts` (`keepAspect`, ořez na obrys) na `ramp-3d.webp` 384 × 302 (`--ramp-3d` v `src/styles/tokens.css`). Rampa visí ze zádi na hranu nábřeží, šedou plochu mezi zábradlími hra násobí barvou nákladu a šipky na ni kreslí sama (`.ramp` v `src/ui/game/game.css`). Obrys plochy v obrázku po ořezu: nahoře 25–75 % šířky, dole 8–92 %.
+
+## RAMP · Plech nájezdové rampy (nepoužívá se od RAMP-3D)
 
 - Formát: PNG 1024 × 1024 px, dlaždice bez švu, neutrálně světle šedá (hra ji násobí barvou nákladu trajektu, takže nesmí mít vlastní barvu).
 - Obsah (cz): slzičkový plech rampy předlohy, kolmo shora. Šipky a pruhy po stranách kreslí hra.

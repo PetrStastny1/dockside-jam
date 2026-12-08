@@ -28,14 +28,16 @@ import { backdropImageUrl } from '../../game/render/backdropImages.ts'
 import { cascadeDurations, type Step } from '../../game/render/cascade.ts'
 import { ferrySkinOverlaySvg, ferrySvg, type FerryLook } from '../../game/render/ferry.ts'
 import { deckPlaces } from '../../game/render/deck.ts'
-import { chevronSvg, coinSvg, deckCarSvg, iconSvg, parkingSvg } from '../../game/render/icons.ts'
+import { chevronSvg, coinSvg, deckCarSvg, iconSvg, paintedArrowSvg, parkingSvg } from '../../game/render/icons.ts'
 import {
+  ASPHALT,
+  asphaltSpread,
   bayMiddle,
   DEPTH,
   HULL,
   PLANE,
   gameLayout,
-  LANE,
+  QUEUE,
   planeConvergence,
   planeDepth,
   planeFor,
@@ -213,7 +215,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
           <div class="ship">
             <div class="ship-picture"></div>
             <div class="deck"></div>
-            <div class="ramp"><span class="ramp-shadow"></span><span class="ramp-body"><span class="ramp-plate">${chevronSvg(2)}</span><span class="ramp-rail" data-side="left"></span><span class="ramp-rail" data-side="right"></span></span></div>
+            <div class="ramp"><span class="ramp-shadow"></span><span class="ramp-body"><span class="ramp-plate"></span><span class="ramp-chevrons">${chevronSvg(2)}</span></span></div>
             <div class="ferry-info visually-hidden"></div>
           </div>
           <p class="ferry-waiting" hidden>${t('game.berth.waitingPartner')}</p>
@@ -272,6 +274,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     return element
   }
   const gameEl = find('.game')
+  // Development only: the reference over the screen to lay it out against (referenceOverlay.ts), never in a build.
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('reference')) {
+    void import('./referenceOverlay.ts').then(({ showReference }) => showReference(gameEl))
+  }
   const backdropEl = find('.backdrop')
   const backdropFill = find('.backdrop-fill')
   const safeProbe = find('.safe-probe')
@@ -390,8 +396,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
 
   /**
-   * Where the chevrons in front of a car are painted (LOG, v1.4 chevrons): in the cell ahead when it is free, small in
-   * the gap when a car, a gate or a one-way lane stands there, in the margin of the parking at the edge of the grid.
+   * Where the arrow in front of a car is painted (LOG, v1.4 chevrons): a white arrow as in the reference in the cell
+   * ahead when it is free, a chevron in the gap when a car, a gate or a one-way lane stands there, and in the margin of
+   * the parking at the edge of the grid.
    */
   function frontOf(carId: number): 'free' | 'gap' | 'edge' {
     const head = game.board.carCell[carId]
@@ -417,7 +424,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     if (element.dataset.covered !== String(covered)) {
       element.dataset.covered = String(covered)
       delete element.dataset.pose
-      element.innerHTML = `<span class="car-chevron">${chevronSvg(2)}${chevronSvg(1)}</span><span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
+      element.innerHTML = `<span class="car-chevron">${paintedArrowSvg()}${chevronSvg(1)}</span><span class="car-body"></span>${covered ? '<span class="car-cover"></span>' : ''}`
     }
     setPose(element, carId, pose)
     element.style.setProperty('--body', covered ? 'var(--tarp)' : `var(--car-${car.color.toLowerCase()})`)
@@ -1357,10 +1364,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     gameEl.style.setProperty('--depth', String(DEPTH))
     gameEl.style.setProperty('--cell', `${cell}px`)
     gameEl.style.setProperty('--tilt', `${PLANE.tilt}deg`)
-    // A waiting vehicle faces the ferries and is as large as one along the rows in the far row (layout.ts `standing`).
-    const farCar = standing(plane, cell, px('--grid-gap'), [0, 0], 1, 'along', spriteAspect('car', 'N')).picture
-    gameEl.style.setProperty('--car-across', String((LANE.fill * (cell + px('--grid-gap'))) / cell))
-    gameEl.style.setProperty('--car-along', String(farCar.height / cell))
+    // A waiting vehicle faces the ferries and takes the depth of its place as in the reference (layout.ts `QUEUE`).
+    gameEl.style.setProperty('--car-across', String(QUEUE.fill))
+    gameEl.style.setProperty('--car-along', String(QUEUE.fill))
     // Cells are square in the plane of the parking, and the rows deeper in it the farther they lie, so each is drawn as
     // deep as its width there (layout.ts `parkingPlane`).
     gameEl.style.setProperty('--cell-h', `${cell}px`)
@@ -1371,6 +1377,20 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     gameEl.style.setProperty('--asphalt-near', `${plane.margin.near}px`)
     gameEl.style.setProperty('--asphalt-side', `${plane.margin.side}px`)
     gameEl.style.setProperty('--scene-p', `${plane.perspective}px`)
+    // The asphalt widens beyond the plane far away (layout.ts `ASPHALT`): a trapezoid in the plane, its slanted sides
+    // fading into the paving as its ends do (game.css `--edge-fade`), drawn as a blurred polygon.
+    const spread = asphaltSpread(plane)
+    const [asphaltWidth, asphaltDepth] = [plane.width + 2 * spread, plane.depth]
+    const fade = Math.max(ASPHALT.fadeMin, cell * ASPHALT.fade)
+    const sides = [
+      [fade / 2, -fade],
+      [asphaltWidth - fade / 2, -fade],
+      [asphaltWidth - spread - fade / 2, asphaltDepth + fade],
+      [spread + fade / 2, asphaltDepth + fade],
+    ]
+    const sidesSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${asphaltWidth} ${asphaltDepth}' preserveAspectRatio='none'><filter id='f' filterUnits='userSpaceOnUse' x='${-2 * fade}' y='${-2 * fade}' width='${asphaltWidth + 4 * fade}' height='${asphaltDepth + 4 * fade}'><feGaussianBlur stdDeviation='${fade / 3}'/></filter><polygon filter='url(#f)' points='${sides.map((point) => point.join(',')).join(' ')}'/></svg>`
+    gameEl.style.setProperty('--asphalt-spread', `${spread}px`)
+    gameEl.style.setProperty('--asphalt-sides', `url("data:image/svg+xml,${encodeURIComponent(sidesSvg)}")`)
     gameEl.style.setProperty('--deck-cell', `${layout.deckCell}px`)
     gameEl.style.setProperty('--deck-cell-h', `${Math.round(layout.deckCell * DEPTH)}px`)
     // The deck plane, drawn over the deck of the sprite in the perspective of the parking: two rows of places fill it
@@ -1379,14 +1399,6 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     const deckPlane = Math.floor(planeFor((HULL.deck.bottom - HULL.deck.top) * ship.height - 1, plane.perspective))
     gameEl.style.setProperty('--deck-plane', `${deckPlane}px`)
     gameEl.style.setProperty('--deck-plane-h', `${(deckPlane - px('--grid-gap')) / 2}px`)
-    // The ramp from the quay up to the stern, narrower by the same share per pixel up the screen, tipped more steeply.
-    const rampDrawn = (1 - HULL.stern) * ship.height
-    const rampTilt = (PLANE.ramp * Math.PI) / 180
-    const rampFar = 1 - plane.slope * rampDrawn
-    gameEl.style.setProperty('--ramp-tilt', `${PLANE.ramp}deg`)
-    gameEl.style.setProperty('--ramp-narrow', String(1 - rampFar))
-    gameEl.style.setProperty('--ramp-p', `${Math.tan(rampTilt) / plane.slope}px`)
-    gameEl.style.setProperty('--ramp-plane', `${rampDrawn / (Math.cos(rampTilt) * rampFar)}px`)
     gameEl.style.setProperty('--deck-place', `${layout.deckPlace}px`)
     gameEl.style.setProperty('--ship-h', `${ship.height}px`)
     gameEl.style.setProperty('--hull-sprite', String(HULL.sprite))

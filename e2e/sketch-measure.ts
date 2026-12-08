@@ -46,9 +46,10 @@ export function tapsFor(port: string, level: number, number: number): number[] {
   return best.taps
 }
 
-export async function openShot(page: Page, port: string, level: number, number: number) {
+/** `search` with `reference` lays the reference over the screen on the development server (src/ui/game/referenceOverlay.ts). */
+export async function openShot(page: Page, port: string, level: number, number: number, search?: string) {
   const profile = playerProfile(0, { levels: campaignWins(number, 2), coins: 340, settings: { language: 'cs', sound: false, music: false, vibration: false } })
-  const errors = await openWith(page, profile)
+  const errors = await openWith(page, profile, search)
   await openLevel(page, port, level)
   for (const carId of tapsFor(port, level, number)) {
     await idle(page)

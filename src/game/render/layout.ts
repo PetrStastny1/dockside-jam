@@ -16,9 +16,10 @@
 // of its height; its blurred continuation fills the sides.
 //
 // Everything on the ground is seen from above like the backdrop and the sprites, so cells are shortened into the depth
-// (`DEPTH`), in one perspective (`parkingPlane`) shared by the parking, the waiting row, the decks and the ramps.
+// (`DEPTH`), in one perspective (`parkingPlane`) shared by the parking, the waiting row and the decks.
 
 import { BACKDROP_SIZE, BACKDROP_ZONES, type Orientation, type ZoneShare } from './backdrop.ts'
+import { spriteAspect } from './spriteNames.ts'
 
 export interface Box {
   left: number
@@ -54,11 +55,12 @@ export const WIDEST_SCENE = 16 / 9
 export const COLUMN_ASPECT = 941 / 1672
 
 /**
- * Each ferry is about `width` of the column wide, its middle at `centres` across the column (or across the sea of the
- * landscape picture). A column narrower than the reference (a phone) widens the ferries up to `widest` so they still
- * reach up the ferry band; the sea of the landscape picture takes ferries up to `widest` of its width.
+ * Each ferry is `width` of the column wide, its middle at `column` across it, as in the reference (313 of 941 px, the
+ * middles at x 313.5 and 690). A column narrower than the reference (a phone) widens the ferries up to `widest` so they
+ * still reach up the ferry band. The sea of the landscape picture takes ferries up to `widest` of its width, their
+ * middles at `centres` across it.
  */
-export const FERRY = { width: 0.35, widest: 0.4, centres: [0.28, 0.72] } as const
+export const FERRY = { width: 313 / 941, widest: 0.4, column: [313.5 / 941, 690 / 941], centres: [0.28, 0.72] } as const
 
 /**
  * The painted hull sprite `ferry-<n>-<colour>.webp` (about 300 × 496, docs/art/PROMPTY.md FERRY-<n>-PAINT), bow up and
@@ -94,16 +96,17 @@ export const DEPTH = 0.88
 
 /**
  * The parking, the waiting row and the decks are planes in perspective (BRIEF v1.4, "Po náčrtu 2", A1), tipped back by
- * `tilt` degrees about their near edge. The parking is seen as in "Po náčrtu 4", 6: the middle of its far row is drawn
- * `backRow` as wide as the middle of its near row (25.5 % smaller: Petr asked for 25–30 %, and the sides converge least
- * near the bottom of it), and every row is as deep on screen as `DEPTH` of its width there, as the rows of the
- * reference are, so a car standing upright, which shrinks with the width, fills its lane alike in every row
- * (`parkingPlane`). A grid of fewer than `shallowest` rows narrows per row as one of
- * that many, so a parking of two rows is not drawn as a steep wedge. The waiting row, the decks and the ramps are seen
- * through the same perspective (BRIEF v1.4, "Po náčrtu 4", 4 and 5): narrower by the same share per pixel up the
- * screen. A ramp rises from the quay to the stern, so it is tipped `ramp` degrees, more than the ground.
+ * `tilt` degrees about their near edge. The parking is seen as in the reference (BRIEF v1.4, "Po náčrtu 5"): the middle
+ * of its far row is drawn `backRow` as wide as the middle of its near row, 10 % smaller, about as the outer lines of
+ * the reference are there (789 against 887 px at y 963 and 1370, 11 %; its outer lines are 0.858 as wide at the top
+ * as at the bottom, which 11 % between the middles of the rows makes 0.84 here), so the parking is almost a
+ * rectangle; and every row is as deep on screen as `DEPTH` of its width there, as the rows of the reference are, so a
+ * car standing upright, which shrinks with the width, fills its lane alike in every row (`parkingPlane`). A grid of
+ * fewer than `shallowest` rows narrows per row as one of that many, so a parking of two rows is not drawn as a steep
+ * wedge. The waiting row and the decks are seen through the same perspective (BRIEF v1.4, "Po náčrtu 4", 4 and 5):
+ * narrower by the same share per pixel up the screen. A ramp is Petr's picture RAMP-3D, drawn in its own view.
  */
-export const PLANE = { tilt: 16, backRow: 0.745, shallowest: 3, ramp: 40 } as const
+export const PLANE = { tilt: 16, backRow: 0.9, shallowest: 3 } as const
 
 const tilt = (PLANE.tilt * Math.PI) / 180
 const cosTilt = Math.cos(tilt)
@@ -217,6 +220,25 @@ const span = (left: number, right: number, top: number, bottom: number): Box => 
 const right = (box: Box) => box.left + box.width
 const bottom = (box: Box) => box.top + box.height
 
+/**
+ * The pitch of the columns of the reference parking per width of the picture: 907 px between its outer lines at the
+ * near row over 4 columns, of 941 px.
+ */
+export const REFERENCE_PITCH = 907 / 4 / 941
+
+/**
+ * The asphalt of the reference narrows less than its lines: `top` as wide at its far edge as at its near edge (827 and
+ * 919 px), wider beside the grid far away. It fades into the paving over `fade` of a cell, at least `fadeMin` px.
+ */
+export const ASPHALT = { top: 827 / 919, fade: 0.12, fadeMin: 8 } as const
+
+/**
+ * How far the asphalt of `plane` reaches beyond its sides at its far edge, in px of the plane, for it to be `ASPHALT.top`
+ * as wide on screen there as at its near edge.
+ */
+export const asphaltSpread = (plane: ParkingPlane): number =>
+  Math.max(0, (plane.width * (ASPHALT.top / planeConvergence(plane.perspective, plane.depth)) - plane.width) / 2)
+
 const fitCells = (length: number, count: number, gap: number, pad: number) => (length - 2 * pad - (count - 1) * gap) / count
 
 /**
@@ -249,7 +271,11 @@ const screenAt = (slope: number, depth: number) => (depth * cosTilt) / (1 + slop
 /** The inverse of `screenAt`: under a perspective the scale falls linearly up the screen, 1 - slope * y at height y. */
 const depthAt = (slope: number, y: number) => y / (cosTilt * (1 - slope * y))
 
-export function parkingPlane(cell: number, parts: LayoutParts): ParkingPlane {
+/**
+ * With `room`, the asphalt fills it (BRIEF v1.4, "Po náčrtu 5", 2): the plane is as wide as the room at its near edge
+ * and as high on screen, the grid at its near edge; without it, the asphalt is only as large as the grid and its margins.
+ */
+export function parkingPlane(cell: number, parts: LayoutParts, room?: { width: number; height: number }): ParkingPlane {
   const { grid, cellGap: g, pad, target } = parts
   // Each row with its gap is a pitch drawn `DEPTH` of its width deep; the middles of two pitches are `ratio` apart.
   const ratio = PLANE.backRow ** (1 / (Math.max(grid.rows, PLANE.shallowest) - 1))
@@ -257,43 +283,55 @@ export function parkingPlane(cell: number, parts: LayoutParts): ParkingPlane {
   const pitch = cell + g
   const slope = (2 * half) / (DEPTH * pitch)
   const [screen, plane] = [(depth: number) => screenAt(slope, depth), (y: number) => depthAt(slope, y)]
-  const rows: number[] = []
-  const rowScale: number[] = []
-  let depth = pad
-  for (let row = 0; row < grid.rows; row++) {
-    const scale = 1 - slope * screen(depth)
-    const end = plane(screen(depth) + (DEPTH * pitch * scale) / (1 + half))
-    rows.unshift(end - depth - g)
-    rowScale.unshift(scale / (1 + half))
-    depth = end
+  /** The rows of the grid standing `near` deep in the plane, and the least asphalt beyond them. */
+  const gridFrom = (near: number) => {
+    const rows: number[] = []
+    const rowScale: number[] = []
+    let depth = near
+    for (let row = 0; row < grid.rows; row++) {
+      const scale = 1 - slope * screen(depth)
+      const end = plane(screen(depth) + (DEPTH * pitch * scale) / (1 + half))
+      rows.unshift(end - depth - g)
+      rowScale.unshift(scale / (1 + half))
+      depth = end
+    }
+    const top = depth - g
+    const farRow = screen(top) - screen(top - rows[0])
+    // Small cars of the far row take taps around them; the asphalt beyond and beside the grid holds that reach.
+    const reach = tapReach(farRow, g, target)
+    return { rows, rowScale, top, farRow, reach, far: Math.max(pad, plane(screen(top) + reach) - top) }
   }
-  const top = depth - g
-  const farRow = screen(top) - screen(top - rows[0])
-  // Small cars of the far row take taps around them; the asphalt beyond and beside the grid holds that reach.
-  const reach = tapReach(farRow, g, target)
-  const far = Math.max(pad, plane(screen(top) + reach) - top)
-  const side = Math.max(pad, reach)
+  const near = pad
+  const { rows, rowScale, top, farRow, reach, far: least } = gridFrom(near)
+  // The spare height of the room goes beyond the grid: a grid standing deeper would be drawn smaller than the cars of
+  // the reference, which are measured at its near rows.
+  const far = room ? Math.max(least, plane(room.height) - top) : least
+  const gridWidth = grid.cols * cell + (grid.cols - 1) * g
+  const side = Math.max(pad, reach, room ? (room.width - gridWidth) / 2 : 0)
   return {
     perspective: Math.tan(tilt) / slope,
     slope,
     rows,
-    margin: { far, near: pad, side },
+    margin: { far, near, side },
     depth: top + far,
     height: screen(top + far),
-    width: grid.cols * cell + (grid.cols - 1) * g + 2 * side,
+    width: gridWidth + 2 * side,
     farRow,
     rowScale,
   }
 }
 
 /**
- * Lanes of the parking (BRIEF v1.4, "Oprava k bodu 2 náčrtu 4"): as in the reference, vehicles stand nose to tail in
- * lanes between thin white lines, not each in a bay. A vehicle is `fill` of its pitch long as drawn (its cells with
- * their gaps, so the vehicles of a lane stand close), its other side by its picture, and its lane is as wide as makes
- * the picture take `fill` of it. A lane is at most its pitch wide: a short tall picture (a van across the rows) is
- * then shorter than `fill` of its pitch.
+ * Lanes and vehicles of the parking as in the reference (BRIEF v1.4, "Oprava k bodu 2 náčrtu 4" and "Po náčrtu 5", 3),
+ * measured on it against the pitch of its columns (907 px between its outer lines over 4 columns, 227 px at the near
+ * row, 202 px at the far one): a car across the rows is `across` of its pitch long (185–197 of 227 px in the near row,
+ * 173 of 202 in the far one), a car along them `along` of the pitch wide (100 of 227, 91 of 202), both at the upper end
+ * as the plane draws the far rows a little smaller against the window than the reference does; and the lines of a
+ * lane lie so the vehicle takes `fill` of it across (a car across the rows 119 of 149 px, one along them 100 of 125).
+ * A lane is at most its pitch wide, a vehicle along the rows at most `long` of its pitch long: a short tall picture (a
+ * van across the rows) is then shorter.
  */
-export const LANE = { fill: 0.875 } as const
+export const LANE = { across: 0.87, along: 0.46, fill: 0.8, long: 0.92 } as const
 
 export type Way = 'across' | 'along'
 
@@ -337,10 +375,19 @@ export function standing(plane: ParkingPlane, cell: number, gap: number, [far, n
   const scale = 1 - plane.slope * middle
   const across = (columns * (cell + gap)) * scale
   const deep = pitchFar - pitchNear
-  // Drawn size of the picture: `fill` of the pitch along its way, at most `fill` of the pitch across it.
-  const [long, wide] = way === 'across' ? [across, deep] : [deep, across]
-  const length = Math.min(fill * long, fill * wide * (way === 'across' ? aspect : 1 / aspect))
-  const drawn = way === 'across' ? { width: length, height: length / aspect } : { width: length * aspect, height: length }
+  // Drawn size of the picture: as long or as wide as in the reference, its lane at most its pitch, a vehicle along the
+  // rows at most `long` of its pitch.
+  const drawn =
+    way === 'across'
+      ? (() => {
+          const length = Math.min(LANE.across * across, fill * deep * aspect)
+          return { width: length, height: length / aspect }
+        })()
+      : (() => {
+          // A van across two rows fills them as long as it takes, as wide as its picture makes it.
+          const width = near > far ? LANE.long * deep * aspect : Math.min(LANE.along * across, LANE.long * deep * aspect)
+          return { width, height: width / aspect }
+        })()
   const picture = { width: drawn.width / scale, height: drawn.height / scale }
   const foot = middle - drawn.height / 2
   const span = (height: number, width: number): LaneSpan => {
@@ -403,23 +450,29 @@ function portraitLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
     height: ship.visible,
   })
 
-  const band = span(left, edge, at(BANDS.board[0]), at(BANDS.board[1]))
-  // The parking fills its band (BRIEF v1.4, "Po náčrtu 3", 2) and the waiting row takes from the top of it what its cars
-  // need to be as large as in the far row (B1): a grid limited by the width leaves room for that, one that fills the
-  // band gives it up with a smaller cell. The parking moves down by it, and the boosters move up by what is left to
-  // stand right under the parking (as in v1.3); the rest of the window is below them.
+  // The asphalt of the parking fills its band (BRIEF v1.4, "Po náčrtu 5", 2): nearly the whole width of the column, as
+  // in the reference (0.98 of it), and down to the boosters.
+  const band = span(
+    Math.max(column.left + gap / 2, inset.left - gap / 2),
+    Math.min(column.left + columnWidth - gap / 2, width - inset.right + gap / 2),
+    at(BANDS.board[0]),
+    at(BANDS.board[1]),
+  )
+  // The waiting row takes from the top of the band what its cars need to be as large as in the far row (B1): a grid
+  // limited by the width leaves room for that, one that fills the band gives it up with a smaller cell.
   const queueBand = at(BANDS.queue[1]) - at(BANDS.queue[0])
   const growFor = (plane: ParkingPlane, size: number) =>
-    Math.max(0, Math.ceil(queueHeight(waitingSize(size, plane, parts.pad) + 2 * parts.pad, plane)) - queueBand)
-  let cell = boardCell(band, parts)
+    Math.max(0, Math.ceil(queueHeight(waitingSize(size, parts.cellGap, plane, parts.pad) + 2 * parts.pad, plane)) - queueBand)
+  // A vehicle is never larger against the column than in the reference: a small grid keeps the cells of the reference
+  // and more asphalt around it.
+  let cell = Math.min(boardCell(band, parts), Math.floor(REFERENCE_PITCH * columnWidth - parts.cellGap))
   let plane = parkingPlane(cell, parts)
   while (growFor(plane, cell) > 0 && Math.ceil(plane.height) + growFor(plane, cell) > band.height) plane = parkingPlane(--cell, parts)
   const grow = growFor(plane, cell)
-  const drawn = Math.min(band.height - grow, Math.ceil(plane.height))
+  const board = span(band.left, right(band), band.top + grow, bottom(band))
+  plane = parkingPlane(cell, parts, board)
   const queue = span(left, edge, at(BANDS.queue[0]), at(BANDS.queue[1]) + grow)
-  const board = span(left, edge, band.top + grow, band.top + grow + drawn)
-  const rise = band.height - drawn - grow
-  const tools = span(left, edge, at(BANDS.tools[0]) - rise, height - inset.bottom - rise)
+  const tools = span(left, edge, at(BANDS.tools[0]), height - inset.bottom)
   const deckCell = Math.floor(Math.min(cell, deckFit(ship.width, parts.cellGap)))
   return {
     orientation: 'portrait',
@@ -428,7 +481,7 @@ function portraitLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout {
     topBar: { left, right: width - edge },
     // The tip and the tide lie over the top of the ferry band, under the top bar.
     zones: { sea, notes: span(left, edge, notesTop, quay), queue, board, tools },
-    ferries: [ferry(FERRY.centres[0]), ferry(FERRY.centres[1])],
+    ferries: [ferry(FERRY.column[0]), ferry(FERRY.column[1])],
     cell,
     plane,
     cellDepth: plane.farRow,
@@ -513,11 +566,18 @@ export function gameLayout(screen: LayoutScreen, parts: LayoutParts): GameLayout
 const queueHeight = (depth: number, plane: ParkingPlane) => depth * planeDepth(planeConvergence(plane.perspective, depth))
 
 /**
- * The size of a waiting vehicle drawn as large as a car of the far row of the parking `plane`, both drawn as in the
- * middle of their place (`bayMiddle` for the waiting row, `pad` around it).
+ * A waiting place of the reference is 120 px deep and its car, facing the ferries, 118 px long: the car is `fill` of the
+ * depth of its place (screen.ts sets it as `--car-along`).
  */
-function waitingSize(cell: number, plane: ParkingPlane, pad: number): number {
-  const farCar = cell * plane.rowScale[0]
+export const QUEUE = { fill: 0.9 } as const
+
+/**
+ * The size of a waiting place whose car, facing the ferries, is drawn as large as a car along the rows of the far row
+ * of the parking `plane` (BRIEF v1.4, "Po náčrtu 2", B1), both drawn as in the middle of their place (`bayMiddle` for
+ * the waiting row, `pad` around it).
+ */
+function waitingSize(cell: number, gap: number, plane: ParkingPlane, pad: number): number {
+  const farCar = (standing(plane, cell, gap, [0, 0], 1, 'along', spriteAspect('car', 'N')).picture.height * plane.rowScale[0]) / QUEUE.fill
   let size = farCar
   // The shrink of the waiting place depends on its size: a few steps settle it well under a pixel.
   for (let step = 0; step < 4; step++) {
@@ -542,7 +602,7 @@ export function queuePlace(
   plane: ParkingPlane,
 ): { width: number; height: number; size: number } {
   const deepest = planeFor(queue.height, plane.perspective)
-  const size = Math.floor(Math.min(waitingSize(cell, plane, pad), deepest - 2 * pad))
+  const size = Math.floor(Math.min(waitingSize(cell, gap, plane, pad), deepest - 2 * pad))
   return { width: Math.floor(Math.min(size, fitCells(queue.width, places, gap, pad))), height: size, size }
 }
 

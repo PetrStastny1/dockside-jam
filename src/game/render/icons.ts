@@ -39,6 +39,13 @@ export const chevronSvg = (count: 1 | 2): string =>
     ? '<svg class="chevron-paint" data-count="2" viewBox="0 0 24 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1 10.5 12 1l11 9.5v5.5L12 6.5 1 16zM1 18 12 8.5 23 18v5.5L12 14 1 23.5z" fill="currentColor"/></svg>'
     : '<svg class="chevron-paint" data-count="1" viewBox="0 0 24 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 8.5 12 0l11 8.5V12L12 3.5 1 12z" fill="currentColor"/></svg>'
 
+/**
+ * A painted arrow with a stem pointing up, the white arrows (↑ ← →) on the asphalt of the reference: 68 px long, its
+ * head 34 px wide and 25 px deep, its stem 13 px wide.
+ */
+export const paintedArrowSvg = (): string =>
+  '<svg class="chevron-paint arrow-paint" viewBox="0 0 34 68" preserveAspectRatio="none" aria-hidden="true"><path d="M17 0 34 25H23.5V68h-13V25H0z" fill="currentColor"/></svg>'
+
 /** Painted outline of a car seen from the front, in an empty place on a ferry deck (as in the reference). */
 export const deckCarSvg = (): string =>
   '<svg class="deck-mark" viewBox="0 0 24 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7.5 7 3h10l2 4.5"/><path d="M2.5 7.5h19v5h-19z"/><path d="M4.5 12.5v2M19.5 12.5v2M9.5 10.5h5"/></g><g fill="currentColor"><circle cx="5.8" cy="10" r="1.1"/><circle cx="18.2" cy="10" r="1.1"/></g></svg>'

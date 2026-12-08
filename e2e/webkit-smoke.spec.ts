@@ -149,7 +149,7 @@ test('game screen: the painted hull sprite is drawn, the ramp arrows stay readab
   expect((await rectOf(hull)).width).toBeGreaterThan(0)
 
   // The ramp in the cargo colour still shows its chevrons with their dark edge (its lightness varies), not one flat colour.
-  const ramp = await page.locator('.berth[data-berth="0"] .ramp-plate').screenshot()
+  const ramp = await page.locator('.berth[data-berth="0"] .ramp-chevrons').screenshot()
   const detail = await page.evaluate(async (png) => {
     const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob())
     const canvas = document.createElement('canvas')
