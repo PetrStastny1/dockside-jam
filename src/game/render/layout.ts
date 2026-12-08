@@ -141,12 +141,6 @@ export function planeScale(share: number, convergence: number): number {
   return distance / (distance + share)
 }
 
-/**
- * A waiting place is at least this share of a cell wide: a waiting vehicle faces the ferries, and the sprite of a car
- * seen from behind is about 0.57 of its cell wide.
- */
-export const QUEUE_PLACE_MIN = 0.7
-
 /** The large round boosters are this share of a ferry wide, as in the reference (140 of 313 px). */
 export const ROUND_BUTTON = 0.45
 
