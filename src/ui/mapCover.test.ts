@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
+import campaign from '../content/campaign.json' with { type: 'json' }
 import { mapCover } from './mapCover.ts'
 
 const portrait = { width: 1024, height: 1536 }
@@ -43,5 +45,37 @@ describe('map cover', () => {
     const cover = mapCover({ ...base, stage: { width: 1920, height: 1080 }, picture: landscape, ports: [{ id: 'west', x: 4.9, y: 75.6 }] })
     assert.equal(cover.frame.width, 1920)
     assert.equal(cover.ports[0].moved, false)
+  })
+
+  test('no two targets of the real campaign overlap on any common window, and a port the cut does not touch stays', () => {
+    const windows = [[320, 568], [360, 640], [360, 800], [390, 844], [412, 915], [844, 390], [1366, 768], [1920, 1080], [2560, 1080]]
+    for (const [width, height] of windows) {
+      const orientation = width > height ? 'landscape' : 'portrait'
+      const ports = campaign.map((id) => {
+        const { mapPos } = JSON.parse(readFileSync(`src/content/ports/${id}/port.json`, 'utf8')) as { mapPos: Record<string, { x: number; y: number }> }
+        return { id, ...mapPos[orientation] }
+      })
+      const cover = mapCover({ ...base, stage: { width, height }, picture: orientation === 'landscape' ? landscape : portrait, ports })
+      const centres = cover.ports.map((port) => ({ id: port.id, x: cover.frame.left + (port.x / 100) * cover.frame.width, y: cover.frame.top + (port.y / 100) * cover.frame.height }))
+      for (const [index, a] of centres.entries()) {
+        assert.ok(a.x >= cover.visible.left + 22 - 1e-6 && a.x <= cover.visible.left + cover.visible.width - 22 + 1e-6, `${a.id} x on ${width}x${height}`)
+        assert.ok(a.y >= cover.visible.top + 22 - 1e-6 && a.y <= cover.visible.top + cover.visible.height - 22 + 1e-6, `${a.id} y on ${width}x${height}`)
+        for (const b of centres.slice(index + 1)) {
+          assert.ok(Math.abs(a.x - b.x) >= 44 - 1e-6 || Math.abs(a.y - b.y) >= 44 - 1e-6, `${a.id} and ${b.id} overlap on ${width}x${height}`)
+        }
+      }
+    }
+  })
+
+  test('a port pushed onto a neighbour by the cut is moved along the edge, the neighbour stays', () => {
+    const cover = mapCover({
+      ...base,
+      stage: { width: 390, height: 844 },
+      picture: portrait,
+      ports: [{ id: 'inside', x: 50, y: 50 }, { id: 'cut', x: 0, y: 50.5 }, { id: 'cutToo', x: 0, y: 50.6 }],
+    })
+    assert.equal(cover.ports[0].moved, false)
+    const [, a, b] = cover.ports.map((port) => cover.frame.top + (port.y / 100) * cover.frame.height)
+    assert.ok(Math.abs(a - b) >= 44 - 1e-6)
   })
 })
