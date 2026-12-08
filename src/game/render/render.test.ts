@@ -7,13 +7,13 @@ import { ferrySkinOverlaySvg } from './ferry.ts'
 import { deckPlaces } from './deck.ts'
 import {
   BANDS,
-  BAY,
   bayMiddle,
   coverBox,
   DEPTH,
   FERRY,
   gameLayout,
   HULL,
+  LANE,
   orientationOf,
   parkingPlane,
   PLANE,
@@ -295,7 +295,7 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
     assert.ok(Math.abs(drawnWaiting(high.size, 4, plane) - drawnFar(86, plane)) <= 1)
   })
 
-  test('the parking: its far row 27.5 % smaller than its near row, every row drawn DEPTH of its width deep', () => {
+  test('the parking: its far row 25.5 % smaller than its near row, every row drawn DEPTH of its width deep', () => {
     // BRIEF v1.4, "Po náčrtu 4", 6: the back row 25–30 % smaller; the rows of the reference about as deep as wide.
     assert.ok(PLANE.backRow >= 0.7 && PLANE.backRow <= 0.75)
     for (const rows of [2, 3, 4, 5, 6]) {
@@ -319,30 +319,44 @@ describe('layout: the backdrop covers the window, the parts lie on its free plac
     }
   })
 
-  test('a car stands in the middle of its bay, its picture BAY.fill of the bay as drawn in both directions', () => {
+  test('a vehicle stands in the middle of its cells in its lane, LANE.fill of its pitch long and of its lane wide as drawn', () => {
     const parts: LayoutParts = { grid: { cols: 4, rows: 4 }, cellGap: 4, pad: 8, places: 5, badge: 8, target: 44 }
     const plane = parkingPlane(80, parts)
     const scaleAt = (depth: number) => 1 - plane.slope * screenAt(plane, depth)
-    for (const [rows, columns, way, aspect] of [
-      [[0, 0], 1, 'across', 1.316],
-      [[3, 3], 1, 'across', 1.316],
-      [[0, 0], 1, 'along', 0.684],
-      [[2, 2], 1, 'along', 0.684],
-      [[1, 2], 1, 'along', 0.447],
-      [[3, 3], 2, 'across', 1.855],
+    for (const [rows, columns, way, aspect, short] of [
+      [[0, 0], 1, 'across', 1.316, false],
+      [[3, 3], 1, 'across', 1.316, false],
+      [[0, 0], 1, 'along', 0.684, false],
+      [[2, 2], 1, 'along', 0.684, false],
+      [[1, 2], 1, 'along', 0.447, false],
+      // A van across the rows is short and tall: its lane takes the whole row, so it is shorter than its pitch.
+      [[3, 3], 2, 'across', 1.855, true],
     ] as const) {
       const label = `${way} in rows ${rows.join('–')}`
       const stand = standing(plane, 80, 4, [rows[0], rows[1]], columns, way, aspect)
       const bottom = plane.margin.near + plane.rows.slice(rows[1] + 1).reduce((sum, row) => sum + row + 4, 0)
-      const [near0, far0] = [screenAt(plane, bottom + stand.bay.bottom), screenAt(plane, bottom + stand.bay.bottom + stand.bay.depth)]
+      const depth = plane.rows.slice(rows[0], rows[1] + 1).reduce((sum, row) => sum + row, 0) + (rows[1] - rows[0]) * 4
+      const [pitchNear, pitchFar] = [screenAt(plane, bottom - 2), screenAt(plane, bottom + depth + 2)]
+      const middle = (pitchNear + pitchFar) / 2
       const foot = screenAt(plane, bottom + stand.base)
-      const drawn = stand.picture.height * scaleAt(bottom + stand.base) * (1 - stand.shrink)
-      assert.ok(near(drawn / (far0 - near0), BAY.fill, 1e-9), `${label}: depth`)
-      assert.ok(near(foot - near0, far0 - (foot + drawn), 1e-9), `${label}: in the middle`)
-      assert.ok(near(stand.picture.width / stand.bay.width, BAY.fill, 1e-9), `${label}: width`)
+      const drawn = { height: stand.picture.height * scaleAt(bottom + stand.base) * (1 - stand.shrink), width: stand.picture.width * (1 - plane.slope * middle) }
+      assert.ok(near(foot + drawn.height / 2, middle, 1e-9), `${label}: in the middle`)
       assert.ok(near(stand.picture.width / stand.picture.height, aspect, 1e-9), label)
-      const length = way === 'across' ? columns * 80 + (columns - 1) * 4 : (rows[1] - rows[0] + 1) * 80 + (rows[1] - rows[0]) * 4
-      assert.ok(near(way === 'across' ? stand.picture.width : stand.picture.height, (way === 'across' ? BAY.across : BAY.along) * length, 1e-9), label)
+      const pitchAcross = columns * 84 * (1 - plane.slope * middle)
+      if (way === 'across') {
+        const [laneNear, laneFar] = [screenAt(plane, bottom + stand.lane.bottom), screenAt(plane, bottom + stand.lane.bottom + stand.lane.depth)]
+        assert.ok(near(drawn.height / (laneFar - laneNear), LANE.fill, 1e-9), `${label}: across its lane`)
+        if (short) {
+          assert.ok(near(laneFar - laneNear, pitchFar - pitchNear, 1e-9), `${label}: the lane is the row`)
+          assert.ok(drawn.width / pitchAcross < LANE.fill, `${label}: shorter`)
+        } else assert.ok(near(drawn.width / pitchAcross, LANE.fill, 1e-9), `${label}: along its pitch`)
+      } else {
+        assert.ok(near(drawn.height / (pitchFar - pitchNear), LANE.fill, 1e-9), `${label}: along its pitch`)
+        assert.ok(near(stand.picture.width / stand.lane.width, LANE.fill, 1e-9), `${label}: across its lane`)
+        assert.ok(stand.lane.width < 84, `${label}: narrower than its column`)
+      }
+      // Inside its cells, so a tap on the picture is a tap on the vehicle.
+      assert.ok(foot >= screenAt(plane, bottom) - 1e-9 && foot + drawn.height <= screenAt(plane, bottom + depth) + 1e-9, `${label}: inside its cells`)
     }
   })
 

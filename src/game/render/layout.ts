@@ -95,14 +95,15 @@ export const DEPTH = 0.88
 /**
  * The parking, the waiting row and the decks are planes in perspective (BRIEF v1.4, "Po náčrtu 2", A1), tipped back by
  * `tilt` degrees about their near edge. The parking is seen as in "Po náčrtu 4", 6: the middle of its far row is drawn
- * `backRow` as wide as the middle of its near row (27.5 % smaller; Petr 25–30 %), and every row is as deep on screen as
- * `DEPTH` of its width there, as the rows of the reference are, so a car standing upright, which shrinks with the width,
- * fills its bay alike in every row (`parkingPlane`). A grid of fewer than `shallowest` rows narrows per row as one of
+ * `backRow` as wide as the middle of its near row (25.5 % smaller: Petr asked for 25–30 %, and the sides converge least
+ * near the bottom of it), and every row is as deep on screen as `DEPTH` of its width there, as the rows of the
+ * reference are, so a car standing upright, which shrinks with the width, fills its lane alike in every row
+ * (`parkingPlane`). A grid of fewer than `shallowest` rows narrows per row as one of
  * that many, so a parking of two rows is not drawn as a steep wedge. The waiting row, the decks and the ramps are seen
  * through the same perspective (BRIEF v1.4, "Po náčrtu 4", 4 and 5): narrower by the same share per pixel up the
  * screen. A ramp rises from the quay to the stern, so it is tipped `ramp` degrees, more than the ground.
  */
-export const PLANE = { tilt: 16, backRow: 0.725, shallowest: 3, ramp: 40 } as const
+export const PLANE = { tilt: 16, backRow: 0.745, shallowest: 3, ramp: 40 } as const
 
 const tilt = (PLANE.tilt * Math.PI) / 180
 const cosTilt = Math.cos(tilt)
@@ -286,47 +287,72 @@ export function parkingPlane(cell: number, parts: LayoutParts): ParkingPlane {
 }
 
 /**
- * A vehicle on the parking and its bay (BRIEF v1.4, "Po náčrtu 4", 2). Its picture is `across` of its cells long when it
- * lies across the rows (facing E or W), `along` when it lies along them (N or S), its other side by the picture; the
- * bay is painted around it in its way, so the picture takes `fill` of the bay in both directions as drawn: a car along
- * the rows has a narrow long bay, one across them a wide short one.
+ * Lanes of the parking (BRIEF v1.4, "Oprava k bodu 2 náčrtu 4"): as in the reference, vehicles stand nose to tail in
+ * lanes between thin white lines, not each in a bay. A vehicle is `fill` of its pitch long as drawn (its cells with
+ * their gaps, so the vehicles of a lane stand close), its other side by its picture, and its lane is as wide as makes
+ * the picture take `fill` of it. A lane is at most its pitch wide: a short tall picture (a van across the rows) is
+ * then shorter than `fill` of its pitch.
  */
-export const BAY = { across: 0.84, along: 0.8, fill: 0.875 } as const
+export const LANE = { fill: 0.875 } as const
 
 export type Way = 'across' | 'along'
 
-/** A vehicle standing upright in its bay on the parking, in px of the plane from the near edge of its cells. */
+/** The area across a lane on the parking, in px of the plane from the near edge of the cells of its vehicle. */
+export interface LaneSpan {
+  /** Its near edge above the near edge of the cells, and its depth. */
+  bottom: number
+  depth: number
+  /** Its width, centred on the cells. */
+  width: number
+}
+
+/** A vehicle standing upright in its lane on the parking, in px of the plane from the near edge of its cells. */
 export interface Standing {
   /** Its picture before the perspective. */
   picture: { width: number; height: number }
   /** Depth of the foot of the picture above the near edge of its cells. */
   base: number
-  /** How much smaller the picture is drawn than at its foot: as in the middle of its bay. */
+  /** How much smaller the picture is drawn than at its foot: as in the middle of its cells. */
   shrink: number
-  /** The bay: its near edge above the near edge of the cells, its depth and its width. */
-  bay: { bottom: number; depth: number; width: number }
+  /** What the picture covers of the plane as drawn, for its shadow. */
+  footprint: LaneSpan
+  /** Its lane: across the rows as deep as makes the picture `LANE.fill` of it, along them as wide; as long as its
+   * cells. */
+  lane: LaneSpan
 }
 
 /**
  * A vehicle of the parking `plane` in the rows `far` to `near` (indices, the far row 0) and `columns` columns, lying
- * `way`, its picture `aspect` wide per high. It stands with its picture in the middle of its cells as drawn, the bay
- * around it.
+ * `way`, its picture `aspect` wide per high. It stands with its picture in the middle of its cells as drawn, in its
+ * lane.
  */
 export function standing(plane: ParkingPlane, cell: number, gap: number, [far, near]: [number, number], columns: number, way: Way, aspect: number): Standing {
-  const length = way === 'across' ? columns * cell + (columns - 1) * gap : (near - far + 1) * cell + (near - far) * gap
-  const picture = way === 'across' ? { width: BAY.across * length, height: (BAY.across * length) / aspect } : { width: BAY.along * length * aspect, height: BAY.along * length }
+  const { fill } = LANE
+  const [screen, depthOf] = [(depth: number) => screenAt(plane.slope, depth), (y: number) => depthAt(plane.slope, y)]
   const bottom = plane.margin.near + plane.rows.slice(near + 1).reduce((sum, row) => sum + row + gap, 0)
   const depth = plane.rows.slice(far, near + 1).reduce((sum, row) => sum + row, 0) + (near - far) * gap
-  const middle = screenAt(plane.slope, bottom + depth / 2)
+  // The pitch of its cells as drawn: from the middle of the gap before them to the middle of the gap behind them.
+  const [pitchNear, pitchFar] = [screen(bottom - gap / 2), screen(bottom + depth + gap / 2)]
+  const middle = (pitchNear + pitchFar) / 2
   const scale = 1 - plane.slope * middle
-  const [drawn, bayDrawn] = [picture.height * scale, (picture.height * scale) / BAY.fill]
-  const foot = middle - drawn / 2
-  const [bayNear, bayFar] = [depthAt(plane.slope, middle - bayDrawn / 2), depthAt(plane.slope, middle + bayDrawn / 2)]
+  const across = (columns * (cell + gap)) * scale
+  const deep = pitchFar - pitchNear
+  // Drawn size of the picture: `fill` of the pitch along its way, at most `fill` of the pitch across it.
+  const [long, wide] = way === 'across' ? [across, deep] : [deep, across]
+  const length = Math.min(fill * long, fill * wide * (way === 'across' ? aspect : 1 / aspect))
+  const drawn = way === 'across' ? { width: length, height: length / aspect } : { width: length * aspect, height: length }
+  const picture = { width: drawn.width / scale, height: drawn.height / scale }
+  const foot = middle - drawn.height / 2
+  const span = (height: number, width: number): LaneSpan => {
+    const [spanNear, spanFar] = [depthOf(middle - height / 2), depthOf(middle + height / 2)]
+    return { bottom: spanNear - bottom, depth: spanFar - spanNear, width }
+  }
   return {
     picture,
-    base: depthAt(plane.slope, foot) - bottom,
+    base: depthOf(foot) - bottom,
     shrink: 1 - scale / (1 - plane.slope * foot),
-    bay: { bottom: bayNear - bottom, depth: bayFar - bayNear, width: picture.width / BAY.fill },
+    footprint: span(drawn.height, picture.width),
+    lane: way === 'across' ? span(drawn.height / fill, columns * (cell + gap)) : { bottom: -gap / 2, depth: depth + gap, width: picture.width / fill },
   }
 }
 

@@ -4,8 +4,8 @@
 //
 // Like convert.ts the pictures are decoded, scaled and encoded in the canvas of the Playwright Chromium. Per picture
 // (surfaces.json): the size of the square it is scaled to, `crop` to cut it to its opaque part first (the plaque does not
-// reach the edges of the picture), `fullAlpha` to scale a mask's alpha so its usual value becomes fully opaque (the paint
-// wear lies at about 190 of 255 between its worn spots, which would fade every white line).
+// reach the edges of the picture), `fullAlpha` to scale a mask's alpha so its usual value becomes fully opaque (for a
+// mask whose paint between its worn spots is not fully opaque, which would fade every white line).
 // Everything else about a picture in the game (its tile size) is in src/styles/tokens.css, so a new picture needs at most
 // its new values there.
 

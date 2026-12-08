@@ -115,8 +115,7 @@
   /* ASPHALT (tile 512 × 512, straight from above): average #907f79, drawn at half size for a fine grain. */
   --asphalt-texture: url('../game/render/surfaces/asphalt.webp');
   --asphalt-tile: 256px;
-  /* PAINT-WEAR (tile 256 × 256, alpha mask): worn spots of the white paint; the converter scales its usual alpha to
-   * fully opaque, so the paint keeps its own opacity. */
+  /* PAINT-WEAR (tile 256 × 256, alpha mask): fully opaque white paint with fully transparent worn spots (23 % of it). */
   --paint-wear: url('../game/render/surfaces/paint-wear.webp');
   --paint-wear-tile: 128px;
   /* RAMP (tile 256 × 256, neutral light grey): tread plate of a ramp, multiplied with the ferry colour. */

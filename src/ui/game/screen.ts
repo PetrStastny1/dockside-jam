@@ -30,12 +30,12 @@ import { ferrySkinOverlaySvg, ferrySvg, type FerryLook } from '../../game/render
 import { deckPlaces } from '../../game/render/deck.ts'
 import { chevronSvg, coinSvg, deckCarSvg, iconSvg, parkingSvg } from '../../game/render/icons.ts'
 import {
-  BAY,
   bayMiddle,
   DEPTH,
   HULL,
   PLANE,
   gameLayout,
+  LANE,
   planeConvergence,
   planeDepth,
   planeFor,
@@ -43,8 +43,10 @@ import {
   standing,
   tapReach,
   type Box,
+  type LaneSpan,
   type ParkingPlane,
   type Standing,
+  type Way,
 } from '../../game/render/layout.ts'
 import { DEFAULT_HULL, spriteAspect } from '../../game/render/spriteNames.ts'
 import { hullSprite, paintedHullSprite, vehicleSprite } from '../../game/render/sprites.ts'
@@ -316,8 +318,8 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
   const directionName = (dir: Direction) => t(`game.car.directions.${dir}`)
 
-  // The cells of the grid are bare asphalt (BRIEF v1.4, "Po náčrtu 4", 2): they only hold the grid together; every
-  // vehicle has its own bay painted around it (`renderBays`).
+  // The cells of the grid are bare asphalt: they only hold the grid together; the lanes are painted over them
+  // (`renderLanes`).
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const lot = document.createElement('span')
@@ -456,28 +458,36 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     element.style.gridRow = `${Math.min(...ys) + 1} / span ${Math.max(...ys) - Math.min(...ys) + 1}`
   }
 
-  /** The picture of a car on the parking and its bay in the current layout (layout.ts `standing`). */
-  function standingOf(carId: number): Standing | null {
-    if (parking === null) return null
-    const cells = cellsOf(game, carId)
-    const [xs, ys] = [cells.map(([x]) => x), cells.map(([, y]) => y)]
+  /** A vehicle as it stands on the parking: its cells, its way and the shape of its picture. */
+  interface Parked {
+    cells: readonly Cell[]
+    way: Way
+    aspect: number
+  }
+
+  function parkedOf(carId: number): Parked {
     const dir = arrowOf(game, carId)
-    const way = dir === 'N' || dir === 'S' ? 'along' : 'across'
-    const aspect = spriteAspect(vehicleType(carId), dir)
+    return { cells: cellsOf(game, carId), way: dir === 'N' || dir === 'S' ? 'along' : 'across', aspect: spriteAspect(vehicleType(carId), dir) }
+  }
+
+  /** The picture of a vehicle on the parking and its lane in the current layout (layout.ts `standing`). */
+  function standingOf({ cells, way, aspect }: Parked): Standing | null {
+    if (parking === null) return null
+    const [xs, ys] = [cells.map(([x]) => x), cells.map(([, y]) => y)]
     return standing(parking, cellSize, px('--grid-gap'), [Math.min(...ys), Math.max(...ys)], Math.max(...xs) - Math.min(...xs) + 1, way, aspect)
   }
 
-  /** Stands the picture of a car upright in the middle of its bay (game.css `.board .car-body`). */
+  /** Stands the picture of a car upright in the middle of its cells (game.css `.board .car-body`). */
   function standOnGrid(element: HTMLButtonElement, carId: number) {
-    const stand = standingOf(carId)
+    const stand = standingOf(parkedOf(carId))
     if (stand === null) return
     element.style.setProperty('--picture-w', `${stand.picture.width}px`)
     element.style.setProperty('--picture-h', `${stand.picture.height}px`)
     element.style.setProperty('--car-base', `${stand.base}px`)
     element.style.setProperty('--plane-k', String(stand.shrink))
-    element.style.setProperty('--bay-bottom', `${stand.bay.bottom}px`)
-    element.style.setProperty('--bay-depth', `${stand.bay.depth}px`)
-    element.style.setProperty('--bay-width', `${stand.bay.width}px`)
+    element.style.setProperty('--foot-bottom', `${stand.footprint.bottom}px`)
+    element.style.setProperty('--foot-depth', `${stand.footprint.depth}px`)
+    element.style.setProperty('--foot-width', `${stand.footprint.width}px`)
   }
 
   function placeOnGrid(element: HTMLButtonElement, carId: number) {
@@ -492,22 +502,63 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
   }
 
   /**
-   * Every vehicle on the parking has its own bay painted around it in its way, open at its front (BRIEF v1.4, "Po
-   * náčrtu 4", 2); a free cell is bare asphalt. Painted again when the vehicles move or the layout changes.
+   * The vehicle that last stood in each cell (`x,y`): the lanes are painted where vehicles stand and stay when they
+   * leave, as on a real parking; a shuffle or a turned arrow paints them anew under the vehicles.
    */
-  function renderBays() {
-    for (const bay of boardEl.querySelectorAll('.bay')) bay.remove()
-    for (const { id, cells } of gridCars()) {
-      const stand = standingOf(id)
-      if (stand === null) continue
-      const bay = document.createElement('span')
-      bay.className = 'bay'
-      bay.dataset.open = arrowOf(game, id)
-      spanCells(bay, cells)
-      bay.style.setProperty('--bay-bottom', `${stand.bay.bottom}px`)
-      bay.style.setProperty('--bay-depth', `${stand.bay.depth}px`)
-      bay.style.setProperty('--bay-width', `${stand.bay.width}px`)
-      boardEl.prepend(bay)
+  const parkedIn = new Map<string, Parked>()
+  /** Vehicles whose lanes differ by more than this share across stand in lanes of their own. */
+  const LANE_STEP = 0.02
+
+  /**
+   * Lanes as in the reference (BRIEF v1.4, "Oprava k bodu 2 náčrtu 4"): thin white lines along the sides of the
+   * vehicles, none between the vehicles of a lane, which stand close nose to tail, and open at both ends. A lane runs
+   * over the neighbouring cells of one column (vehicles along the rows) or one row (across them) whose vehicles need
+   * the same width (layout.ts `standing`). Painted again when the vehicles move or the layout changes.
+   */
+  function renderLanes() {
+    for (const lane of boardEl.querySelectorAll('.lane')) lane.remove()
+    for (const { id } of gridCars()) {
+      const parked = parkedOf(id)
+      for (const [x, y] of parked.cells) parkedIn.set(`${x},${y}`, parked)
+    }
+    const spans = new Map<string, { way: Way; lane: LaneSpan }>()
+    for (const [key, parked] of parkedIn) {
+      const stand = standingOf(parked)
+      if (stand !== null) spans.set(key, { way: parked.way, lane: stand.lane })
+    }
+    for (const way of ['along', 'across'] as const) {
+      // Along the rows a lane runs down a column, across them along a row.
+      const [lines, length] = way === 'along' ? [width, height] : [height, width]
+      for (let line = 0; line < lines; line++) {
+        let run: LaneSpan[] = []
+        const paint = (end: number) => {
+          if (run.length === 0) return
+          const lane = document.createElement('span')
+          lane.className = 'lane'
+          lane.dataset.way = way
+          const [start, count] = [end - run.length + 1, run.length]
+          lane.style.gridColumn = way === 'along' ? String(line + 1) : `${start + 1} / span ${count}`
+          lane.style.gridRow = way === 'along' ? `${start + 1} / span ${count}` : String(line + 1)
+          const near = Math.min(...run.map((span) => span.bottom))
+          lane.style.setProperty('--lane-bottom', `${near}px`)
+          lane.style.setProperty('--lane-depth', `${Math.max(...run.map((span) => span.bottom + span.depth)) - near}px`)
+          lane.style.setProperty('--lane-width', `${Math.max(...run.map((span) => span.width))}px`)
+          boardEl.prepend(lane)
+          run = []
+        }
+        for (let step = 0; step < length; step++) {
+          const span = spans.get(way === 'along' ? `${line},${step}` : `${step},${line}`)
+          if (span?.way !== way) {
+            paint(step - 1)
+            continue
+          }
+          // A narrower vehicle (a caravan behind a car) starts a lane of its own, so each fills its lane.
+          const across = (lane: LaneSpan) => (way === 'along' ? lane.width : lane.depth)
+          if (run.length > 0 && Math.abs(across(span.lane) / across(run[0]) - 1) > LANE_STEP) paint(step - 1)
+          run.push(span.lane)
+        }
+        paint(length - 1)
+      }
     }
   }
 
@@ -734,7 +785,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
       else placeInQueue(element, start ?? 0, car.size)
     })
     renderQueue(board.queue, board.queueCapacity)
-    renderBays()
+    renderLanes()
     for (const berth of BERTHS) {
       const view = berthView(game, berth)
       renderBerth(berth, view.active, board.ferry[berth], view.capacity, view.used)
@@ -1306,8 +1357,10 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     gameEl.style.setProperty('--depth', String(DEPTH))
     gameEl.style.setProperty('--cell', `${cell}px`)
     gameEl.style.setProperty('--tilt', `${PLANE.tilt}deg`)
-    gameEl.style.setProperty('--car-across', String(BAY.across))
-    gameEl.style.setProperty('--car-along', String(BAY.along))
+    // A waiting vehicle faces the ferries and is as large as one along the rows in the far row (layout.ts `standing`).
+    const farCar = standing(plane, cell, px('--grid-gap'), [0, 0], 1, 'along', spriteAspect('car', 'N')).picture
+    gameEl.style.setProperty('--car-across', String((LANE.fill * (cell + px('--grid-gap'))) / cell))
+    gameEl.style.setProperty('--car-along', String(farCar.height / cell))
     // Cells are square in the plane of the parking, and the rows deeper in it the farther they lie, so each is drawn as
     // deep as its width there (layout.ts `parkingPlane`).
     gameEl.style.setProperty('--cell-h', `${cell}px`)
@@ -1321,8 +1374,9 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     gameEl.style.setProperty('--deck-cell', `${layout.deckCell}px`)
     gameEl.style.setProperty('--deck-cell-h', `${Math.round(layout.deckCell * DEPTH)}px`)
     // The deck plane, drawn over the deck of the sprite in the perspective of the parking: two rows of places fill it
-    // (BRIEF v1.4, "Po náčrtu 4", 4).
-    const deckPlane = Math.floor(planeFor((HULL.deck.bottom - HULL.deck.top) * ship.height, plane.perspective))
+    // (BRIEF v1.4, "Po náčrtu 4", 4), a pixel short of it so the rounding of the ship box never lifts a place over
+    // the bow rail.
+    const deckPlane = Math.floor(planeFor((HULL.deck.bottom - HULL.deck.top) * ship.height - 1, plane.perspective))
     gameEl.style.setProperty('--deck-plane', `${deckPlane}px`)
     gameEl.style.setProperty('--deck-plane-h', `${(deckPlane - px('--grid-gap')) / 2}px`)
     // The ramp from the quay up to the stern, narrower by the same share per pixel up the screen, tipped more steeply.
@@ -1355,7 +1409,7 @@ export function mountGameScreen(root: HTMLElement, options: GameScreenOptions, e
     // the landscape layout of v1.4 B2.
     tipPlane(boardEl, zones.board.height, layout.orientation === 'portrait' ? 1 : 0.5)
     for (const [carId, element] of carEls) if (element.parentElement === boardEl) standOnGrid(element, carId)
-    renderBays()
+    renderLanes()
 
     // An upgrade is shown whole or not at all: one cut by the screen edge or standing behind the top bar or the
     // boosters is hidden.

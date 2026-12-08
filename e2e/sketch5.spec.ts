@@ -4,11 +4,12 @@ import campaign from '../src/content/campaign.json' with { type: 'json' }
 import { tapReach } from '../src/game/render/layout.ts'
 import { REFERENCE, REFERENCE_SIZE, besideReference, deltaE2000, describe, hueGap, meanColours, oklch, openShot, round } from './sketch-measure.ts'
 
-// Sketch 5 of v1.4 for Petr (BRIEF v1.4, "Po náčrtu 4: ještě jedno kolo"): the game screen at a dense level and at level
-// 5 (rovinj/5), on a phone (390 × 844) and on a 9:16 window (432 × 768, where the reference at the same height is as
-// wide, so the two compare 1:1), each beside the reference and measured against it. Written to docs/design/v14/:
+// Sketch 5 of v1.4 for Petr (BRIEF v1.4, "Po náčrtu 4: ještě jedno kolo" with "Oprava k bodu 2 náčrtu 4"): the game
+// screen at two dense levels and at level 5 (rovinj/5), on a phone (390 × 844) and on a 9:16 window (432 × 768,
+// where the reference at the same height is as wide, so the two compare 1:1), each beside the reference and measured
+// against it. Written to docs/design/v14/:
 //   sketch5-<level>-<w>x<h>.png    the screenshot (left) beside the reference (right)
-//   measure5-<level>-<w>x<h>.json  the reference against the sketch: a car in its bay in both directions, the far row
+//   measure5-<level>-<w>x<h>.json  the reference against the sketch: a car in its lane in both directions, the far row
 //                                  against the near one, far against near width of the parking, the waiting row and the
 //                                  decks, the ferry against the window width, light and colour of the asphalt and the
 //                                  smallest tap area
@@ -26,17 +27,14 @@ const WINDOWS = [
 /** Levels in the order of the campaign: its number, and the port and number within the port. */
 const levelAt = (port: string, level: number) => ({ port, level, number: campaign.indexOf(port) * 20 + level })
 /**
- * The dense level (Petr, point 3): of the levels with 3 columns, the most cars at the start (16 on 3 × 6, four levels
- * have that many); marseille/15 holds only cars and three switches, no tarps, gates or ice that hide colours or cells.
+ * Two dense levels for Petr to choose from (LOG, "jízdní pruhy místo stání"): of the levels with 3 columns the most
+ * cars at the start (marseille/15, 16 on 3 × 6, only cars and three switches, no tarps, gates or ice that hide colours
+ * or cells), and level 12, 4 × 3 like the level 12 of the reference; and level 5 as in sketches 2 to 4.
  */
 const LEVELS = [
   { name: 'dense', ...levelAt('marseille', 15), why: 'the most cars at the start of the levels with 3 columns (16 on 3 × 6); only cars and three switches, no tarp, gate or ice' },
+  { name: 'l12', ...levelAt('rovinj', 12), why: 'level 12 of the campaign, 4 × 3 with 12 cars: the grid and the number of the level of the reference' },
   { name: 'l5', ...levelAt('rovinj', 5), why: 'level 5 as in sketches 2 to 4' },
-  {
-    name: 'l12',
-    ...levelAt('rovinj', 12),
-    why: 'extra: level 12 of the campaign is 4 × 3 with 12 cars, the grid and the number of the reference, in case "3 columns" meant its 3 rows',
-  },
 ]
 
 /**
@@ -44,17 +42,17 @@ const LEVELS = [
  * at the top (y 885.5) and 907.3 px at the bottom (y 1446.5), the waiting places 626.1 px at the top (y 710.5) and
  * 667.5 px at the bottom (y 829.5) (sketch 4). The ferries are 313 px wide. The places on the deck of the blue ferry
  * between their outer lines: 217.5 px at its far row (y 360, x 206–423.5) and 210.5 px at its near row (y 450, x
- * 222.5–433): not narrower at the far end, only shifted. Its cars are 63–64 px wide. A car in its bay by its saturated
- * pixels: the yellow car across the far row 173 × 119 px in its bay 210 × 149 px (lines at x 77 and 287, y 890 and
- * 1039); the green car along the far row 91 × 159 px against its row of 157 px (lines at y 885 and 1042), so it reaches
- * over its row.
+ * 222.5–433): not narrower at the far end, only shifted. Its cars are 63–64 px wide. A car in its lane by its saturated
+ * pixels: the yellow car across the far row 173 × 119 px between the lines of its lane 149 px apart (y 890 and 1039),
+ * 210 px of the lane long up to the next line (x 77 and 287); the green car along the far row 91 × 159 px against its
+ * row of 157 px (lines at y 885 and 1042), so it reaches over its row.
  */
 const REFERENCE_PLANE = {
   parking: { far: 778.8, near: 907.3 },
   queue: { far: 626.1, near: 667.5 },
   deck: { far: 217.5, near: 210.5, car: 63.5 },
   ferry: 313,
-  bays: { across: { car: [173, 119], bay: [210, 149] }, along: { car: 159, row: 157 } },
+  lanes: { across: { car: [173, 119], lane: [210, 149] }, along: { car: 159, row: 157 } },
 }
 
 /** Points of the plane `element` (px from the top left of its box) on screen, through its 3D transform. */
@@ -122,30 +120,59 @@ function readScene(page: Page) {
       ])
       return (right.x - left.x) / cols
     }
-    // Each car with its bay: the bay's lines (its `::before`) projected, the picture of the car as drawn.
-    const bays = [...board.querySelectorAll<HTMLElement>('.bay')]
-    const bayBoxes = flat(board, bays)
-    const cars = [...board.querySelectorAll<HTMLElement>('.car')].map((car) => {
-      const bayIndex = bays.findIndex((bay) => bay.style.gridRow === car.style.gridRow && bay.style.gridColumn === car.style.gridColumn)
-      const box = bayBoxes[bayIndex]
-      const lines = getComputedStyle(bays[bayIndex], '::before')
-      const [bottom, depth, width] = ['--bay-bottom', '--bay-depth', '--bay-width'].map((name) => Number.parseFloat(bays[bayIndex].style.getPropertyValue(name)))
-      const middle = (box.left + box.right) / 2
-      const [farLeft, farRight, nearLeft, nearRight] = project(board, [
-        [middle - width / 2, box.bottom - bottom - depth],
-        [middle + width / 2, box.bottom - bottom - depth],
-        [middle - width / 2, box.bottom - bottom],
-        [middle + width / 2, box.bottom - bottom],
-      ])
+    // Each vehicle in its lane: the lines of the lane (its `::before`) and the pitch of its cells projected at the
+    // middle of its cells, the picture of the vehicle as drawn.
+    const lanes = [...board.querySelectorAll<HTMLElement>('.lane')]
+    const span = (value: string) => {
+      const [start, count = 1] = value.split('/').map((part) => Number.parseInt(part.replace('span', ''), 10))
+      return [start - 1, start + count - 2]
+    }
+    const carElements = [...board.querySelectorAll<HTMLElement>('.car')]
+    const carBoxes = flat(board, carElements)
+    const cars = carElements.map((car, index) => {
       const dir = car.dataset.dir ?? ''
+      const way = dir === 'N' || dir === 'S' ? 'along' : 'across'
+      const [columns, rowSpan] = [span(car.style.gridColumn), span(car.style.gridRow)]
+      const lane = lanes.find((candidate) => {
+        const [laneColumns, laneRows] = [span(candidate.style.gridColumn), span(candidate.style.gridRow)]
+        return candidate.dataset.way === way && laneColumns[0] <= columns[0] && laneColumns[1] >= columns[1] && laneRows[0] <= rowSpan[0] && laneRows[1] >= rowSpan[1]
+      })!
+      const box = carBoxes[index]
+      const [middleX, middleY] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2]
+      const property = (name: string) => Number.parseFloat(lane.style.getPropertyValue(name))
+      const [pitchNear, pitchFar, pitchLeft, pitchRight] = project(board, [
+        [middleX, box.bottom + gap / 2],
+        [middleX, box.top - gap / 2],
+        [box.left - gap / 2, middleY],
+        [box.right + gap / 2, middleY],
+      ])
+      const pitch = way === 'across' ? pitchRight.x - pitchLeft.x : pitchNear.y - pitchFar.y
+      const laneSize = (() => {
+        if (way === 'along') {
+          const [left, right] = project(board, [
+            [middleX - property('--lane-width') / 2, middleY],
+            [middleX + property('--lane-width') / 2, middleY],
+          ])
+          return right.x - left.x
+        }
+        const [near, far] = project(board, [
+          [middleX, box.bottom - property('--lane-bottom')],
+          [middleX, box.bottom - property('--lane-bottom') - property('--lane-depth')],
+        ])
+        return near.y - far.y
+      })()
+      const lines = getComputedStyle(lane, '::before')
+      const picture = pictureOf(car.querySelector<HTMLImageElement>('.vehicle-sprite')!)
       return {
         id: car.dataset.car ?? '',
-        way: dir === 'N' || dir === 'S' ? 'along' : 'across',
+        way,
         size: Number(car.dataset.size),
-        row: Number.parseInt(car.style.gridRow, 10) - 1,
-        line: Number.parseFloat(lines.borderLeftWidth) || Number.parseFloat(lines.borderRightWidth),
-        bay: { width: (farRight.x - farLeft.x + nearRight.x - nearLeft.x) / 2, depth: nearLeft.y - farLeft.y },
-        picture: pictureOf(car.querySelector<HTMLImageElement>('.vehicle-sprite')!),
+        row: rowSpan[1],
+        line: Number.parseFloat(lines.borderLeftWidth) || Number.parseFloat(lines.borderTopWidth),
+        // Along its lane: its length against its pitch; across it: its other side against the lines of the lane.
+        length: (way === 'across' ? picture.width : picture.height) / pitch,
+        width: (way === 'across' ? picture.height : picture.width) / laneSize,
+        picture,
         tap: rect(car),
       }
     })
@@ -206,19 +233,18 @@ for (const level of LEVELS) {
         meanColours(page, png, [scene.board], 'asphalt'),
       ])
 
-      const fills = scene.cars
-        .filter((car) => car.size === 1)
-        .map((car) => ({ ...car, across: car.picture.width / car.bay.width, deep: car.picture.height / car.bay.depth }))
-      const byWay = (way: string) => fills.filter((car) => car.way === way)
-      const fillOf = (way: string) => ({
-        cars: byWay(way).length,
-        width: { mean: meanOf(byWay(way).map((car) => car.across)), range: rangeOf(byWay(way).map((car) => car.across)) },
-        depth: { mean: meanOf(byWay(way).map((car) => car.deep)), range: rangeOf(byWay(way).map((car) => car.deep)) },
-        perRow: Array.from({ length: scene.rows }, (_, row) => {
-          const inRow = byWay(way).filter((car) => car.row === row)
-          return inRow.length === 0 ? null : { row, width: meanOf(inRow.map((car) => car.across)), depth: meanOf(inRow.map((car) => car.deep)) }
-        }).filter(Boolean),
-      })
+      const fillOf = (way: string, size: number) => {
+        const of = scene.cars.filter((car) => car.way === way && car.size === size)
+        return {
+          vehicles: of.length,
+          length: { mean: meanOf(of.map((car) => car.length)), range: rangeOf(of.map((car) => car.length)) },
+          width: { mean: meanOf(of.map((car) => car.width)), range: rangeOf(of.map((car) => car.width)) },
+          perRow: Array.from({ length: scene.rows }, (_, row) => {
+            const inRow = of.filter((car) => car.row === row)
+            return inRow.length === 0 ? null : { row, length: meanOf(inRow.map((car) => car.length)), width: meanOf(inRow.map((car) => car.width)) }
+          }).filter(Boolean),
+        }
+      }
       const reach = tapReach(scene.farRow, scene.gap, scene.target)
       const taps = scene.cars.map(({ id, tap }) => ({ car: id, width: round(tap.width), height: round(tap.height), withReach: { width: round(tap.width + 2 * reach), height: round(tap.height + 2 * reach) } }))
       const widthShare = (px: number) => ratio(px, scene.window.width)
@@ -230,15 +256,17 @@ for (const level of LEVELS) {
         grid: { cols: scene.cols, rows: scene.rows, carsOnGrid: scene.cars.length },
         window: viewport,
         reference: { size: REFERENCE_SIZE, shownAt: { width: round((refWidth * viewport.height) / REFERENCE_SIZE.height), height: viewport.height } },
-        carInBay: {
+        carInLane: {
           method:
-            'the picture of each car as drawn against the white lines of its bay on screen: width against the bay width at its middle, height against the bay depth (Petr: 0.85–0.90 in both)',
+            'the picture of each vehicle as drawn: its length against its pitch along its lane (its cells with the gaps, the vehicles stand nose to tail), its other side against the white lines of its lane at its middle (Petr: 0.85–0.90 in both)',
           target: [0.85, 0.9],
-          across: fillOf('across'),
-          along: fillOf('along'),
+          across: fillOf('across', 1),
+          along: fillOf('along', 1),
+          vansAcross: fillOf('across', 2),
+          vansAlong: fillOf('along', 2),
           reference: {
-            across: { width: ratio(ref.bays.across.car[0], ref.bays.across.bay[0]), depth: ratio(ref.bays.across.car[1], ref.bays.across.bay[1]) },
-            along: { depthOfRow: ratio(ref.bays.along.car, ref.bays.along.row) },
+            across: { length: ratio(ref.lanes.across.car[0], ref.lanes.across.lane[0]), width: ratio(ref.lanes.across.car[1], ref.lanes.across.lane[1]) },
+            along: { lengthOfRow: ratio(ref.lanes.along.car, ref.lanes.along.row) },
           },
           lineWidth: { sketch: round(Math.min(...scene.cars.map((car) => car.line)), 2), referenceAtWindowWidth: round((8 * scene.window.width) / refWidth, 2) },
         },

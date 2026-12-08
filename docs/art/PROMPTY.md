@@ -672,6 +672,8 @@ seamless tileable texture, 1024 × 1024 px PNG, seen exactly straight from above
 seamless tileable alpha mask texture, 1024 × 1024 px PNG with transparency, straight top view. Pure white paint that is about 75% opaque overall, with irregular worn-off spots, tiny chips and scuffs where the paint is fully transparent, like old road paint on asphalt in the attached reference image. Only white and transparency, no other colour, no shading, no shapes or letters. Must tile perfectly on all four edges with no visible seams. No text, no watermark.
 ```
 
+**Nový obrázek ve hře (8. 12. 2026, náčrt 5).** Dodaný podle promptu níže: bílá 100 %, 23 % plochy plně průhledné, krytí binární. Převádí se bez `fullAlpha` (`surfaces.json`). Po zmenšení na 256 × 256 je 14 % plochy průhledné, 19 % na okrajích ošoupaných míst částečně krycí, střední krytí 77 %.
+
 **Přegenerovat (8. 12. 2026, po kontrole ve hře).** Dodaná maska má ošoupaných míst jen 0,3 % plochy a krytí 75 %, takže čáry ve hře působí rovnoměrně čisté. Nový prompt:
 
 ```

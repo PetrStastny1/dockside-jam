@@ -387,13 +387,14 @@ for (const viewport of [
       expect(unit.bottom).toBeLessThanOrEqual(deck.top + bottom * deck.height + 0.5)
     }
     // Two rows of two from the bow (BRIEF v1.4, "Po náčrtu 4", 4) in the perspective of the parking: the far row drawn
-    // narrower and shorter than the near one, and the two together as deep as the deck of the sprite.
+    // narrower and shorter than the near one, and the two together as deep as the deck of the sprite (whole pixels of
+    // the plane, a pixel short of the deck: screen.ts).
     const [far, near] = [units.slice(0, 2), units.slice(2)]
     for (const row of [far, near]) expect(row[0].top).toBeCloseTo(row[1].top, 1)
     expect(far[0].bottom).toBeLessThanOrEqual(near[0].top + 0.5)
     expect(far[0].width).toBeLessThan(near[0].width - 1)
     expect(far[0].height).toBeLessThan(near[0].height)
-    expect(Math.abs(near[0].bottom - far[0].top - (bottom - top) * deck.height)).toBeLessThanOrEqual(1.5)
+    expect(Math.abs(near[0].bottom - far[0].top - (bottom - top) * deck.height)).toBeLessThanOrEqual(2.5)
   })
 }
 
@@ -957,6 +958,34 @@ for (const viewport of [
   })
 }
 
+test('the parking has lanes, not bays: lines along the sides of the vehicles, none between them, kept when a car leaves', async ({ page }) => {
+  await open(page, 'rovinj/1')
+  const lanes = () =>
+    page.locator('.board .lane').evaluateAll((elements) =>
+      elements.map((lane) => {
+        const lines = getComputedStyle(lane, '::before')
+        return {
+          way: (lane as HTMLElement).dataset.way,
+          area: `${(lane as HTMLElement).style.gridColumn}|${(lane as HTMLElement).style.gridRow}`,
+          sides: [lines.borderTopWidth, lines.borderRightWidth, lines.borderBottomWidth, lines.borderLeftWidth].map((width) => Number.parseFloat(width) > 0),
+        }
+      }),
+    )
+  const before = await lanes()
+  expect(before.length).toBeGreaterThan(0)
+  // Two lines on the long sides of a lane, its ends open.
+  for (const lane of before) expect(lane.sides, lane.area).toEqual(lane.way === 'along' ? [false, true, false, true] : [true, false, true, false])
+  // Green cars 4 and 5 point down side by side in the near row, each in a lane of its own column.
+  for (const carId of [4, 5]) {
+    const at = await car(page, carId).evaluate((element) => `${element.style.gridColumn.split(' ')[0]}|${element.style.gridRow.split(' ')[0]}`)
+    expect(before.some((lane) => lane.way === 'along' && lane.area.replace(/ \/ span \d+/g, '') === at), `car ${carId} at ${at}: ${JSON.stringify(before)}`).toBe(true)
+  }
+  // Car 1 leaves; its lane stays painted, as on a parking.
+  await car(page, 1).click()
+  await idle(page)
+  expect(await lanes()).toEqual(before)
+})
+
 test('390 × 844: the places on the deck are painted at least 3 px, as thick for their size as the parking lines', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, 'rovinj/2')
@@ -964,7 +993,7 @@ test('390 × 844: the places on the deck are painted at least 3 px, as thick for
     const game = getComputedStyle(document.querySelector('section.game')!)
     return {
       deck: Number.parseFloat(getComputedStyle(document.querySelector('.deck-unit')!, '::before').borderTopWidth),
-      lot: Number.parseFloat(getComputedStyle(document.querySelector('.board .bay')!, '::before').borderLeftWidth),
+      lot: Math.max(...(['borderLeftWidth', 'borderTopWidth'] as const).map((side) => Number.parseFloat(getComputedStyle(document.querySelector('.board .lane')!, '::before')[side]))),
       deckCell: Number.parseFloat(game.getPropertyValue('--deck-cell')),
       cell: Number.parseFloat(game.getPropertyValue('--cell')),
     }
@@ -989,7 +1018,7 @@ for (const viewport of [
   { width: 1920, height: 1080 },
   { width: 390, height: 844 },
 ]) {
-  test(`${viewport.width} × ${viewport.height}: a car stands upright on its bay and fills it as in the reference; in the waiting row as large as in the far row, smaller on the deck`, async ({ page }, testInfo) => {
+  test(`${viewport.width} × ${viewport.height}: a car stands upright in its lane and fills it as in the reference; in the waiting row as large as in the far row, smaller on the deck`, async ({ page }, testInfo) => {
     await page.setViewportSize(viewport)
     await open(page, 'rovinj/1')
     const landscape = viewport.width > viewport.height
@@ -1009,46 +1038,59 @@ for (const viewport of [
       expect(box.width, 'a car takes one cell').toBeLessThan(cell * 1.2)
       expect(box.height).toBeLessThan(cell)
     }
-    // Each vehicle has its own bay (BRIEF v1.4, "Po náčrtu 4", 2), and its picture as drawn fills the white lines of the
-    // bay as drawn 85–90 % in both directions: across against the bay width at its middle, up against its depth.
+    // The vehicles stand close in lanes between thin white lines (BRIEF v1.4, "Oprava k bodu 2 náčrtu 4"): each
+    // picture as drawn is 85–90 % of its pitch long along its lane (its cells with the gaps) and of its lane wide
+    // between the lines.
     const fills = await page.evaluate(() => {
       const board = document.querySelector<HTMLElement>('.board')!
       const style = getComputedStyle(board)
+      const gap = Number.parseFloat(style.rowGap)
       const matrix = new DOMMatrix(style.transform)
       const [originX, originY] = style.transformOrigin.split(' ').map(Number.parseFloat)
+      const cars = [...board.querySelectorAll<HTMLElement>('.car')]
+      const lanes = [...board.querySelectorAll<HTMLElement>('.lane')]
       board.style.transform = 'none'
       const flat = board.getBoundingClientRect()
-      const bays = [...board.querySelectorAll<HTMLElement>('.bay')].map((bay) => ({ bay, box: bay.getBoundingClientRect() }))
+      const boxes = cars.map((car) => car.getBoundingClientRect())
       board.style.transform = ''
       const project = (x: number, y: number) => {
-        const point = matrix.transformPoint(new DOMPoint(x - originX, y - originY, 0, 1))
+        const point = matrix.transformPoint(new DOMPoint(x - originX - flat.left, y - originY - flat.top, 0, 1))
         return { x: flat.left + originX + point.x / point.w, y: flat.top + originY + point.y / point.w }
       }
-      return [...board.querySelectorAll<HTMLElement>('.car')].map((car) => {
-        const { bay, box } = bays.find(({ bay }) => bay.style.gridRow === car.style.gridRow && bay.style.gridColumn === car.style.gridColumn)!
-        const [bottom, depth, width] = ['--bay-bottom', '--bay-depth', '--bay-width'].map((name) => Number.parseFloat(bay.style.getPropertyValue(name)))
-        const [middle, near] = [(box.left + box.right) / 2 - flat.left, box.bottom - flat.top - bottom]
-        const [farLeft, farRight, nearLeft, nearRight] = [
-          project(middle - width / 2, near - depth),
-          project(middle + width / 2, near - depth),
-          project(middle - width / 2, near),
-          project(middle + width / 2, near),
-        ]
+      const span = (value: string) => {
+        const [start, count = 1] = value.split('/').map((part) => Number.parseInt(part.replace('span', ''), 10))
+        return [start, start + count - 1]
+      }
+      const covers = (lane: HTMLElement, car: HTMLElement) =>
+        (['gridColumn', 'gridRow'] as const).every((axis) => {
+          const [[laneStart, laneEnd], [carStart, carEnd]] = [span(lane.style[axis]), span(car.style[axis])]
+          return laneStart <= carStart && carEnd <= laneEnd
+        })
+      return cars.map((car, index) => {
+        const way = car.dataset.dir === 'N' || car.dataset.dir === 'S' ? 'along' : 'across'
+        const lane = lanes.find((candidate) => candidate.dataset.way === way && covers(candidate, car))!
+        const box = boxes[index]
+        const [x, y] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2]
+        const value = (name: string) => Number.parseFloat(lane.style.getPropertyValue(name))
         const image = car.querySelector<HTMLImageElement>('img.vehicle-sprite')!
         const frame = image.getBoundingClientRect()
         const scale = Math.min(frame.width / image.naturalWidth, frame.height / image.naturalHeight)
-        return {
-          car: car.dataset.car,
-          across: (image.naturalWidth * scale) / ((farRight.x - farLeft.x + nearRight.x - nearLeft.x) / 2),
-          deep: (image.naturalHeight * scale) / (nearLeft.y - farLeft.y),
+        const [width, height] = [image.naturalWidth * scale, image.naturalHeight * scale]
+        if (way === 'across') {
+          const pitch = project(box.right + gap / 2, y).x - project(box.left - gap / 2, y).x
+          const between = project(x, box.bottom - value('--lane-bottom')).y - project(x, box.bottom - value('--lane-bottom') - value('--lane-depth')).y
+          return { car: car.dataset.car, length: width / pitch, width: height / between }
         }
+        const pitch = project(x, box.bottom + gap / 2).y - project(x, box.top - gap / 2).y
+        const between = project(x + value('--lane-width') / 2, y).x - project(x - value('--lane-width') / 2, y).x
+        return { car: car.dataset.car, length: height / pitch, width: width / between }
       })
     })
     expect(fills.length).toBeGreaterThan(0)
     for (const fill of fills) {
-      for (const share of [fill.across, fill.deep]) {
-        expect(share, `car ${fill.car} in its bay`).toBeGreaterThanOrEqual(0.85)
-        expect(share, `car ${fill.car} in its bay`).toBeLessThanOrEqual(0.9)
+      for (const share of [fill.length, fill.width]) {
+        expect(share, `car ${fill.car} in its lane`).toBeGreaterThanOrEqual(0.85)
+        expect(share, `car ${fill.car} in its lane`).toBeLessThanOrEqual(0.9)
       }
     }
     // Car 1 (blue, up) boards the blue left ferry at once; red car 3 waits in the queue, facing the ferries.
@@ -1077,7 +1119,7 @@ for (const viewport of [
     // Two rows of vehicles fit the deck of the ferry sprite (layout.ts `HULL.deck`).
     const ship = await rect(page, '.berth[data-berth="0"] .ship')
     expect(2 * Math.round(deckCell * 0.88) + 4).toBeLessThanOrEqual((HULL.deck.bottom - HULL.deck.top) * ship.height + 1)
-    testInfo.annotations.push({ type: 'sizes', description: `fills ${fills.map((fill) => `${fill.across.toFixed(3)}/${fill.deep.toFixed(3)}`)}, cell ${cell}, waiting ${queueCar}, deck ${deckCell}, deck car ${onDeck.width}, landscape ${landscape}` })
+    testInfo.annotations.push({ type: 'sizes', description: `fills ${fills.map((fill) => `${fill.length.toFixed(3)}/${fill.width.toFixed(3)}`)}, cell ${cell}, waiting ${queueCar}, deck ${deckCell}, deck car ${onDeck.width}, landscape ${landscape}` })
     // At most the mast and the top of the bridge (layout.ts `HULL.crop`) are cut by the sea.
     const visible = await rect(page, '.berth[data-berth="0"] .ship-wrap')
     expect(visible.height / ship.height).toBeGreaterThanOrEqual(1 - HULL.crop - 0.01)
